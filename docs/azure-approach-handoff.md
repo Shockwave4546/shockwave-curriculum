@@ -81,7 +81,12 @@ Prices API, 2026-10-07) and should be re-checked before a purchase.
 > **11-29-2026: Micro-Parsons fix.** Multi-line fragments (a fenced block in a fragment list item) showed blank: 2.5
 > (c, i), 4.1 (h), 4.2 (j), 21 (a, l). Fixed in the app (academy c4fcae5), all 4 solved and checked, deployed.
 > The laptop's `node_modules` had been removed by a cleanup; restored with `npm ci` (locked versions, nothing new).
-> Java is also gone from the laptop. `npm audit` lists 24 issues in the build tools: not looked at yet.
+> Java is also gone from the laptop. `npm audit` listed 24 issues in the build tools (see the next entry).
+>
+> **11-29-2026: security tracking.** Security updates are now tracked in the academy's **`docs/security-updates.md`**
+> (components, how to check each, waiting items, open findings, a log). `npm audit fix` (in-range only, academy
+> 95f4e5f): 24 → 11 findings, 0 critical. **The live site is NOT redeployed with it: on hold until Joe says go.**
+> Not yet checked: back-end Python pins, Piston, OpenProject 17.9.3, Ubuntu updates on the 3 VMs.
 
 ## 0. Decision (2026-10-08 session): three separate Azure VMs
 
