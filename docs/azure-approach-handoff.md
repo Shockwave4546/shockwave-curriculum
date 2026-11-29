@@ -77,6 +77,11 @@ Prices API, 2026-10-07) and should be re-checked before a purchase.
 > PDF. The "Java Tracks: all on one page" card is gone from Tracks. The old `/java-tracks/` and `/bootcamp-guide/` are
 > redirect pages (the OpenProject wiki still links the old guide address; the repo's wiki seed now has the new one).
 > Academy 9d417ca, shockwave-openproject 36c5e9d. Deployed and checked live.
+>
+> **11-29-2026: Micro-Parsons fix.** Multi-line fragments (a fenced block in a fragment list item) showed blank: 2.5
+> (c, i), 4.1 (h), 4.2 (j), 21 (a, l). Fixed in the app (academy c4fcae5), all 4 solved and checked, deployed.
+> The laptop's `node_modules` had been removed by a cleanup; restored with `npm ci` (locked versions, nothing new).
+> Java is also gone from the laptop. `npm audit` lists 24 issues in the build tools: not looked at yet.
 
 ## 0. Decision (2026-10-08 session): three separate Azure VMs
 
