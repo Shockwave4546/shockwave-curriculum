@@ -37,6 +37,8 @@ CHAPTER_SLUGS = {
     25: 'ch25-command-based-programming',
     26: 'ch26-architecture-takeaways', 27: 'ch27-program-design-and-abstraction',
     28: 'ch28-algorithms-searching-sorting-recursion',
+    29: 'ch29-git-and-github-basics', 30: 'ch30-git-history-and-merging',
+    31: 'ch31-dev-environment-and-tooling',
 }
 
 CHAPTER_NAMES = {
@@ -53,6 +55,7 @@ CHAPTER_NAMES = {
     25: 'Command-Based Programming',
     26: 'Architecture Takeaways', 27: 'Program Design & Abstraction',
     28: 'Algorithms: Searching, Sorting & Recursion',
+    29: 'Git & GitHub Basics', 30: 'Git: History & Merging', 31: 'Dev Environment & Tooling',
 }
 
 # One voice per chapter -- see docs/kokoro-tts-process.md for the full table/rationale.
@@ -64,6 +67,7 @@ CHAPTER_VOICES = {
     17: 'am_puck', 18: 'bf_emma', 19: 'bm_fable', 20: 'af_jessica', 21: 'am_echo',
     22: 'af_heart', 23: 'am_puck', 24: 'bf_emma', 25: 'am_echo',
     26: 'af_jessica', 27: 'bm_fable', 28: 'af_heart',
+    29: 'am_puck', 30: 'bf_emma', 31: 'am_echo',  # Joe, 11-30-2026
 }
 
 

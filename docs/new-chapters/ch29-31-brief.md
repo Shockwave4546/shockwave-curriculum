@@ -29,7 +29,8 @@ Agents: read this whole file first. It has two parts: **Part A** (capture source
 - **New lesson section, "Try It Yourself":** every Ch.29–31 lesson ends (after Key Takeaways) with
   `## Try It Yourself`: a short numbered checklist of real steps on their own repo / `git-learning` /
   their laptop, each with what they should see when it worked. Ungraded.
-- **No narration now** (Joe reviews the text first). Don't create `narrated-lessons/` files.
+- **Narration: changed 11-30-2026** — Joe wants narration before his review, so he reviews everything at once.
+  Voices: Ch.29 `am_puck`, Ch.30 `bf_emma`, Ch.31 `am_echo`. See Part C.
 - **Team number is 4546** (e.g. robot IP `10.45.46.2`), if a number is needed at all.
 
 ## The lessons (items)
@@ -141,3 +142,33 @@ Verify before you finish:
 
 Final reply: per item, the files written, the MC answer letter, whether it has a Micro-Parsons, anything
 you were unsure of (say it, don't guess), and the checker result.
+
+---
+
+## Part C — narration scripts (one agent per chapter)
+
+Write `narrated-lessons/_build/chNN/lesson_NN_M.py` (one per lesson, e.g. `ch29/lesson_29_1.py`), each defining
+`BEATS = [{"screen": '<html>', "speak": "text"}, ...]`, exactly like `narrated-lessons/_build/ch28/lesson_28_*.py`
+(read two of those first, and the built page `narrated-lessons/ch28-algorithms-searching-sorting-recursion/28.1-narrated-lesson.html`
+to see the screen CSS classes in use: `scr-title`, `scr-eyebrow`, `scr-sub`, `scr-bullets`, `scr-h2`, `pre class="code"`, etc.).
+Read `docs/azure-tts-process.md` sections "Writing narration text: never put literal symbols in it", "Acronyms" and
+"Building a new chapter", and `docs/kokoro-tts-process.md` "Pronunciation pitfalls" (Kokoro has no SSML).
+
+- First beat is the title screen, eyebrow `Ch. NN &middot; <chapter name>` (names: 29 "Git &amp; GitHub Basics",
+  30 "Git: History &amp; Merging", 31 "Dev Environment &amp; Tooling").
+- Cover the whole lesson in order: every section, the pitfalls and key takeaways (spoken paraphrase is fine), and a
+  short closing beat for Try It Yourself ("the lesson page has a checklist to try on your own laptop").
+- **Every code block in the lesson `.md` must appear verbatim** across the beats' screens (a block may be split over
+  several beats). Escape `<`, `>`, `&` in screens. Commands/output use `<pre class="code"><code>…</code></pre>`
+  without Java syntax spans.
+- Speak text: no literal symbols or command syntax read character by character. Say "git commit, dash m" only when
+  the flag matters; spell names the way they should sound ("git hub", "V S code", "W P I lib", "Gradle", "four five four six").
+  Keep beats short (1-4 sentences).
+- Don't synthesize audio and don't run `build_kokoro_batch.py` (the lead does that, memory-capped). Edit only your
+  chapter's `_build/chNN/` folder.
+
+Verify: for every lesson, `python3 tools/check_script_code.py <lesson.md> <built html>` needs a built page, which you
+won't have — instead run this containment check yourself and report it:
+`python3 - <<'X'` … import your `BEATS`, strip tags/unescape the screens, and confirm every fenced block from the
+lesson `.md` (after stripping) appears in the joined screen text. Report per lesson: beat count, words of speak text,
+and the containment result.
