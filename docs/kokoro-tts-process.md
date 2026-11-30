@@ -138,6 +138,16 @@ not a strict round-robin count. Ch.2-13 are built as of 2026-09-22; Ch.25 was bu
 2026-09-25 as part of its Commands v3 rewrite; the rest of Ch.14-28 are assigned here but
 not yet scripted or synthesized.
 
+## Screen gotchas found 11-30-2026 (Ch.29-31)
+
+- **The builder puts each `screen` into a JS template literal without escaping it** (`builder.py`, `` screen: `...` ``).
+  A backslash, backtick or `${` in a screen is read as JS: `|\` at a line end (a `git log --graph` line) became a
+  line continuation and the line vanished on the page. Write a backslash as `\\` in the screen (in a raw string,
+  `\\`), or avoid it. The containment check below catches it, because it reads the screens back out of the built page.
+- **One lesson code block per `<pre class="code"><code>` box.** `tools/check_script_code.py` compares whole boxes (or two
+  adjacent boxes), so a command and its output from two separate lesson blocks must be two boxes on the screen, even
+  in the same beat. Screen-only fixes don't need new audio: the builder reuses each `beat-NN.mp3`, so just rebuild.
+
 ## Everything else stays the same as Azure
 
 Beat-to-beat pause timing, the `_build/template_prefix.html` / `template_logic.js` shared
