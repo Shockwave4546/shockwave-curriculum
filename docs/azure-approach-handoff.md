@@ -87,6 +87,12 @@ Prices API, 2026-10-07) and should be re-checked before a purchase.
 > (components, how to check each, waiting items, open findings, a log). `npm audit fix` (in-range only, academy
 > 95f4e5f): 24 → 11 findings, 0 critical. **The live site is NOT redeployed with it: on hold until Joe says go.**
 > Not yet checked: back-end Python pins, Piston, OpenProject 17.9.3, Ubuntu updates on the 3 VMs.
+>
+> **11-29/11-30-2026: security fixes.** First full check (read-only, Sonnet agent, brief: academy
+> `docs/security-check-brief.md`). Done: **OpenProject 17.9.3 → 17.9.8** (2 critical + 1 high advisories) and **all 3 VMs
+> rebooted** onto kernel 7.0.0-1020 (scheduled 2am run 11-30, all checks passed; scripts: shockwave-openproject
+> `ops/upgrade-openproject.sh`, academy `ops/reboot-vm.sh`). Laptop Node → 22.23.5 from nodejs.org (verified). Still
+> waiting for Joe: Java in Piston, `opentelemetry-api` 1.45.2, MariaDB container, better-sqlite3, and the held site deploy.
 
 ## 0. Decision (2026-10-08 session): three separate Azure VMs
 
