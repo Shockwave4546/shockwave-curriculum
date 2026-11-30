@@ -182,6 +182,58 @@ OPTIONAL / ADVANCED TOPICS
     28.4 Recursive Searching and Sorting                CSA 4.17    [new]
 ```
 
+## Ch.29-58: FRC robot-programming topics (from Team 6328's full deck)
+
+Pulled in 2026-09-22 from `mechacoder-full-deck.html` (one chapter per 6328 lesson); **reordered and
+renumbered 11-30-2026 per Joe** into 10 sections in teaching order. All were still placeholders at the
+time. Targets: **WPILib 2027 alpha-8** (Commands v3), **PhotonVision** for vision (Limelight on SystemCore
+maybe later, as a separate topic). Chapters with no runnable code use multiple-choice exercises (plus
+order-the-steps puzzles where there's a real sequence). 6328's "Working with Claude & LLMs" lesson is left
+out for now. Items (N.1, N.2, ...) are defined per chapter when it's authored. Authoring order: Ch.29-31 first.
+
+```
+VERSION CONTROL
+29  Git & GitHub Basics                     (6328 repo-1)
+30  Git: History & Merging                  (6328 repo-2)
+DEV TOOLING & TESTING
+31  Dev Environment & Tooling               (6328 general-1)
+32  Unit Testing                            (6328 general-2)
+WPILIB DEEP DIVE
+33  WPILib Geometry                         (6328 wpilib-geo)
+34  Vendor Units & Conversions              (6328 wpilib-vendor)
+35  WPILib Timers                           (6328 wpilib-timer)
+36  NetworkTables                           (6328 wpilib-nt)
+37  WPILib Commands                         (6328 wpilib-cmd)    builds on Ch.25, doesn't repeat it
+38  Command Scheduler                       (6328 wpilib-sched)  builds on Ch.25
+39  WPILib Triggers                         (6328 wpilib-trig)   builds on Ch.25
+40  Robot Alerts                            (6328 wpilib-alert)
+HARDWARE
+41  Hardware Fundamentals                   (6328 hardware-1)
+42  Vendor Libraries: TalonFX               (6328 vendorlibs-1)
+ROBOT ARCHITECTURE
+43  Subsystems I                            (6328 subsystems-1)
+44  Subsystems II: Advanced                 (6328 subsystems-2)
+45  Team Utilities I                        (6328 teamutils-1)
+46  Field Constants                         (6328 teamutils-2)
+DEBUGGING & VISUALIZATION
+47  AdvantageKit: AutoLogging               (6328 advkit-1)
+48  Log Replay                              (6328 advkit-2)
+49  AdvantageScope I: Visualization         (6328 advscope-1)
+50  AdvantageScope II: Custom 3D Assets     (6328 advscope-2)
+TROUBLESHOOTING
+51  Troubleshooting I: Runtime Debug        (6328 troubleshooting-1)
+52  Troubleshooting II: CAN & Sim           (6328 troubleshooting-2)
+CONTROL THEORY
+53  Control Fundamentals                    (6328 control-1)
+54  Motion Profiles                         (6328 control-2)
+VISION
+55  PhotonVision                            (new; 6328's vision lesson is Limelight)
+56  AprilTags & Pose                        (6328 vision-1)
+AUTONOMOUS & PATHS
+57  Autonomous I                            (6328 auto-1)
+58  Autonomous II: PathPlanner & Trajectories (6328 auto-2)
+```
+
 ## Dropped from the deck, absorbed elsewhere
 
 - **Reusable Methods** — was a thin, 3-bullet "statement of facts" slide, not real lesson depth.
