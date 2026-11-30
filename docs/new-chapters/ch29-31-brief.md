@@ -13,8 +13,8 @@ Agents: read this whole file first. It has two parts: **Part A** (capture source
   is taught as *what it is* plus its golden rule (never rebase commits others have), not as the team's way.
 - **Learning path:** students first practice alone on **their own personal GitHub repo**; then a mentor
   adds them to the team on GitHub, and they practice together on **the team's shared `git-learning` repo**.
-  Name it exactly like that, generically: "the team's `git-learning` repo (your mentor will send you the
-  link)". **Never** write a real GitHub organization or repo address.
+  **Changed by Joe 11-30-2026:** use the real names: the team's GitHub organization `Shockwave4546` and the
+  practice repo `https://github.com/Shockwave4546/git-learning`.
 - **Students use their own laptops, any OS:** install/setup steps cover Windows, macOS and Linux (WPILib's
   supported systems: 64-bit Windows 11, macOS 15+, Ubuntu 26.04). Driver Station steps refer to the team's
   driver laptop.

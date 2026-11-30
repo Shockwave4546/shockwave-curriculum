@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.29 — Git &amp; GitHub Basics (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.29 — Git &amp; GitHub Basics</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps on your own repo, the team git-learning repo, or your laptop).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "29.1": {
+    title: "Why Version Control?",
+    ref: "29.1 — Why Version Control? (GIT 60.1-60.2, GITHUB 61.4)",
+    body: `
+      <p>This chapter is about the tool every programming team leans on: <strong>Git</strong>. By the end of it you will be able to save your work in a safe history, try ideas without risking the robot code that works, and get your changes reviewed and into the team's code. This first lesson is all concepts, so you know <em>why</em> the commands in the next three lessons look the way they do.</p>
+      <h2>The Problem Git Solves</h2>
+      <p>Picture build season, week five. The robot drove fine on Tuesday. On Thursday it pulls to the left, and nobody can say why. Somebody changed a number in <code class="inline">DriveMotor.java</code>, but who, when, and what was it before?</p>
+      <p>Without version control, teams invent their own systems: <code class="inline">Robot_final.java</code>, <code class="inline">Robot_final_v2.java</code>, <code class="inline">Robot_final_v2_REAL.java</code>, copies on a flash drive, a group chat full of pasted code. That works until two people edit the same file at the same time, or until someone copies an old version over a new one by accident.</p>
+      <p><strong>Version control</strong> is a system that records changes to a set of files over time so that you can recall specific versions later. It gives a team four things:</p>
+      <ul>
+        <li><strong>History</strong> — go back to the version that worked.</li>
+        <li><strong>A safety net</strong> — try a risky idea on the side without breaking the code that works.</li>
+        <li><strong>Collaboration</strong> — several people work on the same project at once, and their changes get combined.</li>
+        <li><strong>Accountability</strong> — see who changed which line, and read the message explaining why.</li>
+      </ul>
+      <h2>What Git Is (and What GitHub Is)</h2>
+      <p><strong>Git</strong> is a free program on your laptop that tracks a project's history. It was created by Linus Torvalds, who also created and maintains the Linux kernel. Git is a <em>distributed</em> version control system: every person's copy of the project contains the <strong>full history</strong>, not just the latest files. If the central copy were lost, any teammate's copy could rebuild it.</p>
+      <p><strong>GitHub</strong> is a website that stores copies of Git projects and adds tools for working together (pull requests, reviews, issues). Git and GitHub are not the same thing: Git is the tool, GitHub is one place to host the shared copy. Lesson 29.2 connects the two.</p>
+      <p>You use Git by typing commands in a terminal, and this chapter teaches the commands. VS Code also has a <strong>Source Control</strong> panel (Ctrl+Shift+G, or the branching icon in the left bar) that does many of the same things with buttons. Each lesson points out where an action lives in that panel once you know the command.</p>
+      <h2>Repository</h2>
+      <p>A <strong>repository</strong> (or <strong>repo</strong>) is a project folder together with its entire history. Inside the folder is a hidden folder named <code class="inline">.git</code>, where Git keeps the history. You never edit <code class="inline">.git</code> by hand. The rest of the folder holds your normal files: robot code, notes, a README.</p>
+      <p>A folder becomes a repository when you run <code class="inline">git init</code> in it, or when you <strong>clone</strong> (copy) an existing repository from somewhere else. Lesson 29.2 does the cloning.</p>
+      <h2>Commit</h2>
+      <p>A <strong>commit</strong> is a saved snapshot of the whole project at one moment. Think of it as a save point in a video game. Each commit records:</p>
+      <ul>
+        <li>the state of every tracked file,</li>
+        <li>who made it and when,</li>
+        <li>a short <strong>message</strong> saying what changed and why,</li>
+        <li>which commit came directly before it (its <em>parent</em>).</li>
+      </ul>
+      <p>Each commit gets a long hash ID, usually shown as its first seven characters. Because every commit points to its parent, the commits form a chain. That chain is the project's <strong>history</strong>:</p>
+      <pre class="code"><code>8d45ea8 Slow intake roller to stop jams
+f76aeac Speed up intake roller
+c3fd909 Add Intake with roller speed</code></pre>
+      <p>Git is built to add data, not erase it. Once something is committed it is very hard to lose, which is exactly why you can experiment freely. (Changes you have <em>not</em> committed are not protected, so commit often.)</p>
+      <h2>The Working Tree, the Staging Area, and the Repository</h2>
+      <p>This is the idea that makes Git's commands make sense. Your files can be in three <strong>states</strong>:</p>
+      <ul>
+        <li><strong>Modified</strong> — you changed the file, but have not told Git to include the change in the next commit.</li>
+        <li><strong>Staged</strong> — you marked the current version of the changed file to go into the next commit.</li>
+        <li><strong>Committed</strong> — the change is safely stored in the repository's history.</li>
+      </ul>
+      <p>These match three places:</p>
+      <ul>
+        <li>The <strong>working tree</strong> is the actual files in your folder, the ones you open and edit.</li>
+        <li>The <strong>staging area</strong> (Git's technical name is the <em>index</em>) is a list of what will go into your <em>next</em> commit.</li>
+        <li>The <strong>repository</strong> (the <code class="inline">.git</code> folder) holds all the commits.</li>
+      </ul>
+      <pre class="code"><code> working tree          staging area          repository
+ (your files)          (next commit)         (saved history)
+
+   edit files
+        |  ---- git add ----&gt;  |
+                               |  ---- git commit ----&gt;  |</code></pre>
+      <p>Why does a staging area exist? It lets you build a commit deliberately. If you fixed a bug in <code class="inline">Intake.java</code> and also started an unfinished experiment in <code class="inline">Shooter.java</code>, you can stage only the intake fix and commit it alone. Each commit then holds one clean idea.</p>
+      <p>You can always ask Git where things stand with <code class="inline">git status</code>. After editing a tracked file and before staging it, it says:</p>
+      <pre class="code"><code>On branch main
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git restore &lt;file&gt;..." to discard changes in working directory)
+	modified:   Intake.java
+
+no changes added to commit (use "git add" and/or "git commit -a")</code></pre>
+      <p>After <code class="inline">git add Intake.java</code>, the same file appears under "Changes to be committed" (staged). After <code class="inline">git commit</code>, <code class="inline">git status</code> reports <code class="inline">nothing to commit, working tree clean</code>: the working tree matches the last commit.</p>
+      <p>One detail trips up almost everyone: <code class="inline">git add</code> stages the file <strong>as it is at that moment</strong>. If you edit the file again after <code class="inline">git add</code>, the new edit is <em>not</em> staged. Run <code class="inline">git add</code> again to stage it.</p>
+      <h2>The Basic Cycle</h2>
+      <p>Day to day, working in Git is one small loop:</p>
+      <ol>
+        <li><strong>Modify</strong> files in your working tree.</li>
+        <li><strong>Stage</strong> the changes you want in the next commit (<code class="inline">git add</code>).</li>
+        <li><strong>Commit</strong> them with a message (<code class="inline">git commit -m "..."</code>).</li>
+      </ol>
+      <p>Then repeat. Lessons 29.2 and 29.3 practice this loop on your own repository, and 29.4 shows how it fits into teamwork.</p>
+      <h2>Try It Yourself</h2>
+      <p>Do this after Git is installed (Lesson 29.2 shows how to install it and check with <code class="inline">git --version</code>).</p>
+      <ol>
+        <li>Make a throwaway folder named <code class="inline">git-sandbox</code> anywhere on your laptop (not inside another repository) and open a terminal in it. VS Code's <strong>Terminal &gt; New Terminal</strong> works too.</li>
+        <li>Run <code class="inline">git init</code>. You should see a line like <code class="inline">Initialized empty Git repository in .../git-sandbox/.git/</code>.</li>
+        <li>Create a text file named <code class="inline">notes.txt</code> with one line in it, then run <code class="inline">git status</code>. You should see <code class="inline">notes.txt</code> listed under "Untracked files".</li>
+        <li>Run <code class="inline">git add notes.txt</code>, then <code class="inline">git status</code> again. The file should now appear under "Changes to be committed".</li>
+        <li>Run <code class="inline">git commit -m "Add first notes"</code>. If Git says "Author identity unknown", finish the one-time setup in Lesson 29.2 and run the commit again. Git should report one file changed, and <code class="inline">git status</code> should say <code class="inline">nothing to commit, working tree clean</code>.</li>
+        <li>Run <code class="inline">git log --oneline</code>. You should see exactly one commit with your message.</li>
+        <li>Open VS Code's Source Control panel on the <code class="inline">git-sandbox</code> folder (File &gt; Open Folder). It should show no changes. Edit <code class="inline">notes.txt</code> and save: the file should appear under <strong>Changes</strong>, matching what <code class="inline">git status</code> showed.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Thinking Git and GitHub are the same thing.</strong> Git is the program that tracks history on your laptop. GitHub is a website that hosts shared copies. You can use Git with no GitHub at all.",
+      "<strong>Expecting a saved file to be a committed file.</strong> Saving a file in your editor only changes the working tree. Nothing is in the history until you stage it and commit it.",
+      "<strong>Editing a file after <code class=\"inline\">git add</code> and assuming the new edit is staged.</strong> Git stages the file exactly as it was when you ran <code class=\"inline\">git add</code>. Stage again to include later edits.",
+      "<strong>Waiting too long between commits.</strong> One giant commit at the end of the day is hard to understand and hard to undo. Commit when one small, working idea is done."
+    ],
+    takeaways: [
+      "Version control records a project's changes over time, giving the team history, a safety net, collaboration, and accountability.",
+      "Git is the tool on your laptop; GitHub is a website that hosts shared copies of Git repositories.",
+      "A repository is a project folder plus its full history, stored in the hidden <code class=\"inline\">.git</code> folder; a commit is a saved snapshot with an author, a message, and a link to its parent.",
+      "Files move from the working tree, to the staging area (<code class=\"inline\">git add</code>), to the repository (<code class=\"inline\">git commit</code>); <code class=\"inline\">git status</code> shows which state each file is in.",
+      "The staging area lets you build each commit from exactly the changes you choose."
+    ],
+    prov: "other-reference-repo: pro-git/01-about-version-control.asc, pro-git/02-what-is-git.asc (GIT 60.1-60.2); github-docs/04-about-pull-requests.md (GITHUB 61.4); wpilib/zero-to-robot/18-git-getting-started.rst (WPILIB 21.18) · Deck context: mechacoder-test/src/lessons/repo-1.js, slides 2-3 (\"Why use Version Control?\", \"Git Fundamentals\")"
+  },
+  "29.2": {
+    title: "Your First Repo",
+    ref: "29.2 — Your First Repo (GIT 60.3-60.4 and 60.7, GITHUB 61.1-61.3)",
+    body: `
+      <p>In this lesson you set up Git on your own laptop, make a free GitHub account, create a personal repository, copy it to your laptop, and make your first commit and push. Everything here happens in <strong>your own</strong> repository, so nothing you do can hurt the team's code. Make mistakes here on purpose; that is what it is for.</p>
+      <p>Git works the same on Windows 11, macOS, and Ubuntu Linux. Where the steps differ by operating system, this lesson says so.</p>
+      <h2>Install Git</h2>
+      <p>First check whether Git is already installed. Open a terminal (on Windows, PowerShell or the terminal inside VS Code; on macOS, the Terminal app; on Linux, your terminal) and run:</p>
+      <pre class="code"><code>git --version</code></pre>
+      <p>If you see something like <code class="inline">git version 2.53.0</code>, you are done (your number may be different). If you get "command not found" or a similar error, install Git:</p>
+      <ul>
+        <li><strong>Windows:</strong> download the installer from <code class="inline">https://git-scm.com/download/win</code> and run it. The default choices are fine. Close and reopen your terminal afterward so it can find Git.</li>
+        <li><strong>macOS:</strong> download from <code class="inline">https://git-scm.com/download/mac</code>. On many Macs, typing <code class="inline">git --version</code> in Terminal also offers to install Apple's command line developer tools, which include Git. Say yes if it asks.</li>
+        <li><strong>Linux (Ubuntu):</strong> run <code class="inline">sudo apt install git</code>. Other distributions are listed at <code class="inline">https://git-scm.com/download/linux</code>.</li>
+      </ul>
+      <h2>Tell Git Who You Are</h2>
+      <p>Every commit records its author. Set your name and email once on each laptop:</p>
+      <pre class="code"><code>git config --global user.name "Maya Ortiz"
+git config --global user.email "maya@example.com"</code></pre>
+      <p>Use your own name and the email address you will use for GitHub. (The <code class="inline">--global</code> flag means "for every repository on this laptop".) If you skip this step, your first commit stops with:</p>
+      <pre class="code"><code>Author identity unknown
+
+*** Please tell me who you are.
+
+Run
+
+  git config --global user.email "you@example.com"
+  git config --global user.name "Your Name"
+
+to set your account's default identity.
+Omit --global to set the identity only in this repository.
+
+fatal: unable to auto-detect email address (got 'maya@laptop.(none)')</code></pre>
+      <p>Run the two <code class="inline">git config</code> commands and try the commit again.</p>
+      <h2>Create a GitHub Account</h2>
+      <ol>
+        <li>Go to <code class="inline">https://github.com/signup</code> and follow the prompts to create a personal account (you can also use <strong>Continue with Google</strong>). The account is free.</li>
+        <li>GitHub asks you to verify your email address. Do it.</li>
+        <li>Turn on two-factor authentication (2FA) when GitHub suggests it. GitHub strongly recommends it, and you will soon have access to the team's code.</li>
+      </ol>
+      <p>Your username is visible to your teammates and mentors, so pick one that is fine for them to see.</p>
+      <h2>Create Your Personal Repository</h2>
+      <p>A <strong>remote</strong> is a copy of your repository that lives on another computer; here it is GitHub's. Create one:</p>
+      <ol>
+        <li>Signed in to GitHub, click the <strong>+</strong> icon in the top right and choose <strong>New repository</strong>.</li>
+        <li>Under <strong>Repository name</strong>, type <code class="inline">my-first-repo</code>.</li>
+        <li>Choose <strong>Private</strong> (only you can see it) or <strong>Public</strong>. Private is fine for practice.</li>
+        <li>Turn on the option to <strong>add a README file</strong>. A README is the front page of a project: a text file describing it. Adding one now gives the repository a first commit, so you have something to clone.</li>
+        <li>Click <strong>Create repository</strong>.</li>
+      </ol>
+      <p>GitHub's page layout changes now and then, so a button may look a little different from this description, but the options above are always there.</p>
+      <h2>Clone It to Your Laptop</h2>
+      <p><strong>Cloning</strong> copies a repository, with its full history, from GitHub to your laptop. On your new repository's page, click the green <strong>Code</strong> button, make sure <strong>HTTPS</strong> is selected, and copy the address. It looks like <code class="inline">https://github.com/YOUR-USERNAME/my-first-repo.git</code>.</p>
+      <p>In your terminal, go to the folder where you keep projects (for example <code class="inline">cd Documents</code>), then clone:</p>
+      <pre class="code"><code>git clone https://github.com/YOUR-USERNAME/my-first-repo.git</code></pre>
+      <p>Git creates a new folder named <code class="inline">my-first-repo</code>:</p>
+      <pre class="code"><code>Cloning into 'my-first-repo'...
+remote: Enumerating objects: 3, done.
+remote: Counting objects: 100% (3/3), done.
+remote: Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+Receiving objects: 100% (3/3), done.</code></pre>
+      <p>Move into the folder and look around:</p>
+      <pre class="code"><code>cd my-first-repo
+git status
+git remote -v</code></pre>
+      <pre class="code"><code>On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+origin	https://github.com/YOUR-USERNAME/my-first-repo.git (fetch)
+origin	https://github.com/YOUR-USERNAME/my-first-repo.git (push)</code></pre>
+      <p>Two things to notice. <code class="inline">On branch main</code> is the repository's main line of work (Lesson 29.3 is about branches). And <code class="inline">origin</code> is the nickname Git gave the GitHub copy when you cloned it. Whenever you hear "push to origin", it means "send to the GitHub copy".</p>
+      <p><strong>Signing in.</strong> If the repository is private, or when you first push, GitHub has to know it is you. On Windows, Git opens a sign-in window in your browser; approve it there. On macOS and Linux, the easiest route is to run your Git commands in VS Code's built-in terminal (<strong>Terminal &gt; New Terminal</strong>): VS Code then handles the GitHub sign-in in your browser for you. GitHub does <strong>not</strong> accept your account password typed into the terminal for Git, so a password prompt that keeps failing means you need a different sign-in route. If the terminal route gives you trouble, clone and push from VS Code instead: open the Command Palette (Ctrl+Shift+P, or Cmd+Shift+P on macOS), choose <strong>Git: Clone</strong>, and VS Code walks you through signing in with GitHub in your browser. Ask a mentor if you get stuck.</p>
+      <h2>Your First Commit and Push</h2>
+      <p>Create a new file in the <code class="inline">my-first-repo</code> folder named <code class="inline">robot-notes.md</code> (use any editor, VS Code is fine) with this text:</p>
+      <pre class="code"><code># Robot notes
+
+- Drive motors: 4, CAN IDs 1-4</code></pre>
+      <p>Now run the cycle from Lesson 29.1. First, ask Git what it sees:</p>
+      <pre class="code"><code>git status</code></pre>
+      <pre class="code"><code>On branch main
+Your branch is up to date with 'origin/main'.
+
+Untracked files:
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+	robot-notes.md
+
+nothing added to commit but untracked files present (use "git add" to track)</code></pre>
+      <p>The file is <strong>untracked</strong>: Git sees it, but it is not part of any commit yet. Stage it, then commit it with a message:</p>
+      <pre class="code"><code>git add robot-notes.md
+git commit -m "Add robot notes"</code></pre>
+      <pre class="code"><code>[main 78cea18] Add robot notes
+ 1 file changed, 3 insertions(+)
+ create mode 100644 robot-notes.md</code></pre>
+      <p>The commit exists, but only on your laptop. Send it to GitHub with <code class="inline">git push</code>:</p>
+      <pre class="code"><code>git push</code></pre>
+      <pre class="code"><code>Enumerating objects: 4, done.
+Counting objects: 100% (4/4), done.
+Delta compression using up to 8 threads
+Compressing objects: 100% (2/2), done.
+Writing objects: 100% (3/3), 336 bytes | 336.00 KiB/s, done.
+Total 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)
+To https://github.com/YOUR-USERNAME/my-first-repo.git
+   9fefaba..78cea18  main -&gt; main</code></pre>
+      <p>Reload your repository's page on GitHub. <code class="inline">robot-notes.md</code> is there, and the commit list (the clock icon, or the link that says how many commits) shows both commits with your messages. Check your history from the terminal with <code class="inline">git log --oneline</code>:</p>
+      <pre class="code"><code>78cea18 Add robot notes
+9fefaba Initial commit</code></pre>
+      <p>Running <code class="inline">git push</code> again with nothing new says <code class="inline">Everything up-to-date</code>.</p>
+      <h2>Where This Lives in VS Code</h2>
+      <p>Open the <code class="inline">my-first-repo</code> folder in VS Code (File &gt; Open Folder) and click the <strong>Source Control</strong> icon in the left bar (or press Ctrl+Shift+G).</p>
+      <ul>
+        <li>A changed or new file appears under <strong>Changes</strong>. Hover over it and click the <strong>+</strong> to <strong>stage</strong> it (this is <code class="inline">git add</code>); it moves to <strong>Staged Changes</strong>.</li>
+        <li>Type your message in the box at the top and click <strong>Commit</strong> (this is <code class="inline">git commit -m</code>).</li>
+        <li>After a commit, the button changes to <strong>Sync Changes</strong>, which sends your commits to GitHub and also brings down new commits from GitHub. The <strong>...</strong> menu has a plain <strong>Push</strong>.</li>
+      </ul>
+      <p>The terminal and the panel do the same thing, so you can mix them. Many people use the panel to see what changed and the terminal to be exact.</p>
+      <h2>Try It Yourself</h2>
+      <ol>
+        <li>In a terminal, run <code class="inline">git --version</code>. You should see a version number. If not, install Git using the steps above and try again.</li>
+        <li>Run the two <code class="inline">git config --global</code> commands with your own name and email, then run <code class="inline">git config --global user.name</code>. It should print the name you set.</li>
+        <li>Create a free GitHub account at <code class="inline">https://github.com/signup</code>, verify your email, and turn on two-factor authentication. You should be able to sign in and see your own profile.</li>
+        <li>Create a repository named <code class="inline">my-first-repo</code> with a README, as described above. Its page on GitHub should show one file, <code class="inline">README.md</code>.</li>
+        <li>Clone it with <code class="inline">git clone</code> and the HTTPS address, then <code class="inline">cd my-first-repo</code> and run <code class="inline">git status</code>. You should see <code class="inline">On branch main</code> and <code class="inline">nothing to commit, working tree clean</code>.</li>
+        <li>Create <code class="inline">robot-notes.md</code> with a line or two about any robot you have seen, then run <code class="inline">git add robot-notes.md</code> and <code class="inline">git commit -m "Add robot notes"</code>. Git should report <code class="inline">1 file changed</code>.</li>
+        <li>Run <code class="inline">git push</code>. Reload the repository page on GitHub: <code class="inline">robot-notes.md</code> should be listed, and the repository should show 2 commits.</li>
+        <li>Make a second small edit to <code class="inline">robot-notes.md</code> and this time make the commit from VS Code's Source Control panel: stage with <strong>+</strong>, type a message, click <strong>Commit</strong>, then <strong>Sync Changes</strong>. Run <code class="inline">git log --oneline</code> in the terminal: you should see three commits.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Committing without staging.</strong> <code class=\"inline\">git commit</code> only records what is staged. If you skip <code class=\"inline\">git add</code>, Git says <code class=\"inline\">no changes added to commit</code> (or <code class=\"inline\">nothing added to commit but untracked files present</code>) and no commit is made.",
+      "<strong>Forgetting to push.</strong> A commit lives only on your laptop until you run <code class=\"inline\">git push</code>. If your teammates cannot see your work on GitHub, check whether you pushed.",
+      "<strong>Using <code class=\"inline\">git add .</code> without looking.</strong> The dot stages <em>everything</em> in the folder, including scratch files, build output, or a file with a password in it. Run <code class=\"inline\">git status</code> first, and prefer naming the file you mean.",
+      "<strong>Typing your GitHub password at a Git prompt.</strong> GitHub rejects account passwords for Git, so repeated failures are not a typo. Use the browser sign-in that Git or VS Code offers.",
+      "<strong>Cloning inside another repository.</strong> Run <code class=\"inline\">git clone</code> from an ordinary folder such as <code class=\"inline\">Documents</code>, not from inside a folder that is already a Git repository, or you get a repository nested in a repository."
+    ],
+    takeaways: [
+      "Install Git, check it with <code class=\"inline\">git --version</code>, and set your name and email once with <code class=\"inline\">git config --global</code>.",
+      "A remote is a copy of the repository on another computer; <code class=\"inline\">origin</code> is the default nickname for the one you cloned from.",
+      "<code class=\"inline\">git clone &lt;address&gt;</code> copies a repository and its full history to your laptop and sets up <code class=\"inline\">origin</code>.",
+      "The cycle is edit, <code class=\"inline\">git add &lt;file&gt;</code>, <code class=\"inline\">git commit -m \"message\"</code>, <code class=\"inline\">git push</code>; a commit is not on GitHub until you push.",
+      "VS Code's Source Control panel does the same steps: <strong>+</strong> to stage, the message box and <strong>Commit</strong> to commit, <strong>Sync Changes</strong> to send and receive."
+    ],
+    prov: "other-reference-repo: pro-git/03-getting-a-repository.asc, pro-git/04-recording-changes.asc, pro-git/07-remotes.asc (GIT 60.3, 60.4, 60.7); github-docs/01-creating-an-account.md, github-docs/02-creating-a-new-repository.md, github-docs/03-cloning-a-repository.md (GITHUB 61.1-61.3); wpilib/zero-to-robot/18-git-getting-started.rst (WPILIB 21.18) · Deck context: mechacoder-test/src/lessons/repo-1.js, slides 5 and 7 (\"Getting the Code\", \"Saving Progress\")"
+  },
+  "29.3": {
+    title: "Branches",
+    ref: "29.3 — Branches (GIT 60.8-60.10, GITHUB 61.2)",
+    body: `
+      <p>You now have a repository and know the commit cycle. This lesson adds the habit that makes teamwork safe: <strong>never do new work directly on <code class="inline">main</code></strong>. You do it on a <em>branch</em>. You will practice in the same personal repository, <code class="inline">my-first-repo</code>, from Lesson 29.2.</p>
+      <h2>Why Branches</h2>
+      <p>Think of <code class="inline">main</code> as the code you would be willing to load onto the robot right now. During build season that code has to keep working while people add the intake logic, tune the shooter, and fix the autonomous routine. If everyone edits <code class="inline">main</code> directly, one half-finished change breaks the robot for everybody.</p>
+      <p>A <strong>branch</strong> is a separate line of development. You make a branch for one task, do your commits there, and <code class="inline">main</code> stays untouched until the team decides your work is ready. If your experiment goes badly, you simply never bring it into <code class="inline">main</code>. That is the safety net from Lesson 29.1.</p>
+      <h2>What a Branch Is</h2>
+      <p>Technically, a branch is just a movable label that points to one commit. Making a branch does not copy your files; it adds a new label on the commit you are standing on. Git remembers which branch you are on with a special pointer called <code class="inline">HEAD</code>. When you commit, the label that <code class="inline">HEAD</code> points to moves forward to the new commit.</p>
+      <p>Because branches are so cheap, Git users make a new one for every small task. The default branch in a repository you create on GitHub is called <code class="inline">main</code>.</p>
+      <h2>See, Create, and Switch Branches</h2>
+      <p>List your branches. The <code class="inline">*</code> marks the one you are on:</p>
+      <pre class="code"><code>git branch</code></pre>
+      <pre class="code"><code>* main</code></pre>
+      <p>Create a new branch and switch to it in one step with <code class="inline">git switch -c</code>:</p>
+      <pre class="code"><code>git switch -c intake-notes</code></pre>
+      <pre class="code"><code>Switched to a new branch 'intake-notes'</code></pre>
+      <pre class="code"><code>git branch</code></pre>
+      <pre class="code"><code>* intake-notes
+  main</code></pre>
+      <p>You can move between branches at any time with <code class="inline">git switch &lt;branch&gt;</code>; for example, <code class="inline">git switch main</code> takes you back. When you switch, Git changes the files in your folder to match the branch you switched to.</p>
+      <h2>Commit on a Branch</h2>
+      <p>Committing on a branch is the same cycle as before. Add a line to <code class="inline">robot-notes.md</code>:</p>
+      <pre class="code"><code>- Intake: one roller, CAN ID 5</code></pre>
+      <p>Then stage and commit:</p>
+      <pre class="code"><code>git add robot-notes.md
+git commit -m "Add intake roller to notes"</code></pre>
+      <pre class="code"><code>[intake-notes f8ad84c] Add intake roller to notes
+ 1 file changed, 1 insertion(+)</code></pre>
+      <p>The commit is on <code class="inline">intake-notes</code>, not on <code class="inline">main</code>. Prove it by switching back and reading the file:</p>
+      <pre class="code"><code>git switch main</code></pre>
+      <pre class="code"><code>Switched to branch 'main'
+Your branch is up to date with 'origin/main'.</code></pre>
+      <p>The intake line is gone from <code class="inline">robot-notes.md</code>: it is not on <code class="inline">main</code>. Run <code class="inline">git switch intake-notes</code> and the line comes back. Git swaps the files for you. This picture of the history shows both branches (<code class="inline">git log --oneline --graph --decorate --all</code> prints it):</p>
+      <pre class="code"><code>* f8ad84c (HEAD -&gt; intake-notes) Add intake roller to notes
+* 78cea18 (origin/main, origin/HEAD, main) Add robot notes
+* 9fefaba Initial commit</code></pre>
+      <h2>Push a Branch</h2>
+      <p>So far the branch exists only on your laptop. To put it on GitHub, push it. The first time, tell Git which GitHub branch it should be linked to:</p>
+      <pre class="code"><code>git push -u origin intake-notes</code></pre>
+      <pre class="code"><code>To https://github.com/YOUR-USERNAME/my-first-repo.git
+ * [new branch]      intake-notes -&gt; intake-notes
+branch 'intake-notes' set up to track 'origin/intake-notes'.</code></pre>
+      <p>Read it as "push my <code class="inline">intake-notes</code> branch to <code class="inline">origin</code>". The <code class="inline">-u</code> links your local branch to the new one on GitHub, so from now on a plain <code class="inline">git push</code> on this branch is enough. Reload your repository on GitHub: the branch dropdown (it says <code class="inline">main</code>) now lists <code class="inline">intake-notes</code>, and GitHub may show a banner offering <strong>Compare &amp; pull request</strong>. That button is the start of Lesson 29.4.</p>
+      <p>If you try a plain <code class="inline">git push</code> on a brand-new branch before linking it, Git stops and tells you the fix:</p>
+      <pre class="code"><code>fatal: The current branch shooter-notes has no upstream branch.
+To push the current branch and set the remote as upstream, use
+
+    git push --set-upstream origin shooter-notes</code></pre>
+      <p><code class="inline">--set-upstream</code> is the long spelling of <code class="inline">-u</code>. Copy the command Git gives you.</p>
+      <h2>Uncommitted Changes Travel With You</h2>
+      <p>Be careful: edits you have <strong>not committed</strong> do not belong to a branch. If you edit a file and then switch branches, Git carries your uncommitted edit along to the new branch, if it can:</p>
+      <pre class="code"><code>git switch main</code></pre>
+      <pre class="code"><code>M	robot-notes.md
+Switched to branch 'main'
+Your branch is up to date with 'origin/main'.</code></pre>
+      <p>The <code class="inline">M</code> means <code class="inline">robot-notes.md</code> is still modified, now sitting on <code class="inline">main</code>, which is exactly where you did not want it. If the edit would collide with a difference between the two branches, Git refuses instead:</p>
+      <pre class="code"><code>error: Your local changes to the following files would be overwritten by checkout:
+	robot-notes.md
+Please commit your changes or stash them before you switch branches.
+Aborting</code></pre>
+      <p>The habit that avoids both: run <code class="inline">git status</code> before you switch, and <strong>commit your work (or finish it) on one branch before moving to another</strong>.</p>
+      <h2>Branch Names</h2>
+      <p>A branch name should say what the work is. Names can use letters, numbers, and hyphens; avoid spaces. A common style is a short prefix plus a description, such as <code class="inline">feature/intake-logic</code> for new work or <code class="inline">fix/shooter-wheel-speed</code> for a bug fix. Ask a mentor whether the team uses a naming style, and follow it.</p>
+      <h2>Good Commit Messages and Small Commits</h2>
+      <p>A commit message is a note to your future self and your teammates. When the robot misbehaves, <code class="inline">git log</code> is where you look first, and a list of messages like <code class="inline">stuff</code>, <code class="inline">fix</code>, and <code class="inline">wip</code> tells you nothing.</p>
+      <ul>
+        <li><strong>Start with a short summary line</strong>, about 50 characters, written as a command in the present tense: <code class="inline">Add intake roller to notes</code>, not <code class="inline">Added intake roller</code> or <code class="inline">intake stuff</code>.</li>
+        <li><strong>Say what changed and why</strong>, not how. The code already shows how.</li>
+        <li><strong>One idea per commit.</strong> If you fixed a CAN ID <em>and</em> added a new auto routine, that is two commits. Stage only the files for the first idea, commit, then stage and commit the second.</li>
+        <li><strong>Commit small and often.</strong> Many small commits are easy to read and easy to undo. One 1,000-line commit is neither.</li>
+        <li><strong>Commit working states.</strong> Try not to commit code that does not build, so that any commit in the history is a good place to return to.</li>
+      </ul>
+      <p>Compare these two histories of the same work:</p>
+      <pre class="code"><code>a3f9c01 stuff
+5be21d7 fix
+c0d44aa wip</code></pre>
+      <pre class="code"><code>a3f9c01 Add intake roller CAN ID to notes
+5be21d7 Fix swapped drive motor IDs in notes
+c0d44aa Add shooter flywheel section to notes</code></pre>
+      <p>The second one tells the story of the project at a glance.</p>
+      <h2>Where This Lives in VS Code</h2>
+      <p>The current branch name is shown at the bottom-left of the VS Code window, in the status bar. Click it to open a list: pick a branch to switch to it, or choose the option to create a new branch. In the Source Control panel, a branch that has not been pushed yet shows a <strong>Publish Branch</strong> button, which is the same as <code class="inline">git push -u origin &lt;branch&gt;</code>.</p>
+      <h2>Try It Yourself</h2>
+      <ol>
+        <li>In your <code class="inline">my-first-repo</code> folder, run <code class="inline">git status</code>, then <code class="inline">git branch</code>. You should be on <code class="inline">main</code> with a clean working tree.</li>
+        <li>Run <code class="inline">git switch -c intake-notes</code>. Git should print <code class="inline">Switched to a new branch 'intake-notes'</code>, and <code class="inline">git branch</code> should show a <code class="inline">*</code> next to <code class="inline">intake-notes</code>.</li>
+        <li>Add the line <code class="inline">- Intake: one roller, CAN ID 5</code> to <code class="inline">robot-notes.md</code>, then run <code class="inline">git add robot-notes.md</code> and <code class="inline">git commit -m "Add intake roller to notes"</code>. Git should report <code class="inline">1 file changed, 1 insertion(+)</code>.</li>
+        <li>Run <code class="inline">git switch main</code> and open <code class="inline">robot-notes.md</code>. The intake line should be missing. Run <code class="inline">git switch intake-notes</code>: it should be back.</li>
+        <li>Run <code class="inline">git push -u origin intake-notes</code>. You should see <code class="inline">[new branch]</code> and <code class="inline">set up to track</code>. On GitHub, open the branch dropdown: <code class="inline">intake-notes</code> should be listed.</li>
+        <li>Make a second small commit on the branch (add a line about another mechanism), then run a plain <code class="inline">git push</code>. It should succeed with no extra flags.</li>
+        <li>Run <code class="inline">git log --oneline --graph --decorate --all</code>. You should see your two new commits with <code class="inline">HEAD -&gt; intake-notes</code> on the newest one and <code class="inline">main</code> still on the older commit.</li>
+        <li>In VS Code, find the branch name in the bottom-left status bar and click it. You should see a list that includes <code class="inline">main</code> and <code class="inline">intake-notes</code>; switch to <code class="inline">main</code> from the list and watch the file change.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Committing on <code class=\"inline\">main</code> by accident.</strong> Before you start work, look at your branch: <code class=\"inline\">git branch</code> marks it with <code class=\"inline\">*</code>, and VS Code shows it in the status bar. Create your branch <em>first</em>, then edit.",
+      "<strong>Switching branches with uncommitted changes.</strong> Your edits come along (or Git refuses). Commit or finish your work first, and check <code class=\"inline\">git status</code> before every switch.",
+      "<strong>Running a plain <code class=\"inline\">git push</code> on a new branch.</strong> Git stops with <code class=\"inline\">has no upstream branch</code>. Use <code class=\"inline\">git push -u origin &lt;branch&gt;</code> the first time.",
+      "<strong>Vague messages like <code class=\"inline\">fix</code>, <code class=\"inline\">stuff</code>, or <code class=\"inline\">wip</code>.</strong> They make the history useless exactly when you need it. Write the summary line as if a teammate will read it at 11 p.m. before a competition.",
+      "<strong>One giant commit holding unrelated changes.</strong> A bug fix tangled with a new feature cannot be reviewed or undone separately. Commit each idea on its own."
+    ],
+    takeaways: [
+      "A branch is a separate line of development, so new work never touches <code class=\"inline\">main</code> until the team is ready; a branch is just a movable label on a commit.",
+      "<code class=\"inline\">git branch</code> lists branches, <code class=\"inline\">git switch -c &lt;name&gt;</code> creates and switches, and <code class=\"inline\">git switch &lt;name&gt;</code> moves between them.",
+      "<code class=\"inline\">git push -u origin &lt;branch&gt;</code> publishes a new branch and links it to GitHub; after that, <code class=\"inline\">git push</code> is enough.",
+      "Uncommitted edits are not tied to a branch and travel with you when you switch, so commit or finish your work before switching.",
+      "Good commits are small and hold one idea, with a short present-tense summary line that says what changed and why."
+    ],
+    prov: "other-reference-repo: pro-git/08-branches-nutshell.asc, pro-git/09-basic-branching-and-merging.asc, pro-git/10-remote-branches.asc (GIT 60.8-60.10); github-docs/02-creating-a-new-repository.md (GITHUB 61.2); wpilib/zero-to-robot/18-git-getting-started.rst (WPILIB 21.18) · Deck context: mechacoder-test/src/lessons/repo-1.js, slides 6-8 and 11 (\"Working on Features\", \"Saving Progress\", \"Sharing with the Team\", \"Habits & Heuristics\")"
+  },
+  "29.4": {
+    title: "Working as a Team",
+    ref: "29.4 — Working as a Team (GIT 60.7, GITHUB 61.4-61.9 and 61.13)",
+    body: `
+      <p>Until now you worked alone in your own repository. A robot team has many people changing the same code, so it adds a few rules. In this lesson you join the team on GitHub and practice the team's workflow on the team's shared <code class="inline">git-learning</code> repo, a safe place built for exactly this. Nothing in <code class="inline">git-learning</code> is robot code, so you cannot break the robot.</p>
+      <h2>Joining the Team on GitHub</h2>
+      <p>Your mentor adds your GitHub username to the team's GitHub organization, <code class="inline">Shockwave4546</code>. GitHub then sends an <strong>invitation</strong> to the email address on your account (and shows it as a notification on GitHub). Open it and accept the invitation. After that, you can see the team's repositories. The team's practice repo is <code class="inline">https://github.com/Shockwave4546/git-learning</code>.</p>
+      <p>If you do not see the invitation, check your spam folder and that the email address on your GitHub account is the one your mentor used. Then ask your mentor.</p>
+      <h2>The Team's Workflow</h2>
+      <p>Every change to the team's code follows the same path:</p>
+      <ol>
+        <li><strong>Branch.</strong> Start a new branch for your task (Lesson 29.3).</li>
+        <li><strong>Commit.</strong> Make small commits on your branch.</li>
+        <li><strong>Push.</strong> Push your branch to GitHub.</li>
+        <li><strong>Open a pull request.</strong> On GitHub, propose merging your branch into <code class="inline">main</code>.</li>
+        <li><strong>Review.</strong> A mentor or lead reads your changes, comments, and approves.</li>
+        <li><strong>Squash and merge.</strong> The pull request is merged into <code class="inline">main</code>, and your branch has done its job.</li>
+      </ol>
+      <p>The <code class="inline">main</code> branch is <strong>protected</strong>: GitHub will not let anyone push to it directly. Protected-branch rules can require, among other things, that changes arrive through a reviewed pull request. If you try to push to <code class="inline">main</code> anyway, GitHub refuses the push with a message that starts like this:</p>
+      <pre class="code"><code>remote: error: GH006: Protected branch update failed for refs/heads/main.</code></pre>
+      <p>That is not a mistake to be afraid of; it is the protection doing its job. Create a branch and open a pull request instead.</p>
+      <h2>Clone <code class="inline">git-learning</code></h2>
+      <p>Clone the team repo the same way you cloned your own. Use the link your mentor sent:</p>
+      <pre class="code"><code>git clone &lt;the link your mentor sent&gt;
+cd git-learning</code></pre>
+      <p>Because you cloned it, <code class="inline">origin</code> already points at the team's copy. Run <code class="inline">git status</code>: you should be on <code class="inline">main</code> with a clean working tree.</p>
+      <h2>Make a Change on a Branch</h2>
+      <p>Your mentor will tell you what the practice change is. In this lesson the practice change is adding your name to a file called <code class="inline">practice/roster.txt</code>. Always start from an up-to-date <code class="inline">main</code>, then branch:</p>
+      <pre class="code"><code>git switch main
+git pull
+git switch -c add-maya-to-roster</code></pre>
+      <p><code class="inline">git pull</code> downloads any new commits from GitHub and brings them into the branch you are on, so your new branch starts from the team's latest work. (Lesson 30.2 explains pulling in full.) Now edit the file, then commit and push:</p>
+      <pre class="code"><code>git add practice/roster.txt
+git commit -m "Add Maya to the practice roster"
+git push -u origin add-maya-to-roster</code></pre>
+      <pre class="code"><code>[add-maya-to-roster 4ae8250] Add Maya to the practice roster
+ 1 file changed, 1 insertion(+)
+To https://github.com/Shockwave4546/git-learning.git
+ * [new branch]      add-maya-to-roster -&gt; add-maya-to-roster
+branch 'add-maya-to-roster' set up to track 'origin/add-maya-to-roster'.</code></pre>
+      <p>When you push a new branch to GitHub, it usually also prints a line with a link for creating a pull request. You can click it, or follow the steps below.</p>
+      <h2>Open a Pull Request</h2>
+      <p>A <strong>pull request</strong> (PR) proposes merging the changes on one branch into another. It is also a place to discuss the work before it becomes part of <code class="inline">main</code>.</p>
+      <ol>
+        <li>On the repository's page on GitHub, click <strong>Compare &amp; pull request</strong> on the banner that appears after your push. (Or open the <strong>Pull requests</strong> tab and click <strong>New pull request</strong>.)</li>
+        <li>Check the two branch menus: <strong>base</strong> should be <code class="inline">main</code>, and <strong>compare</strong> should be your branch.</li>
+        <li>Write a <strong>title</strong> (a short summary, like a commit message) and a <strong>description</strong> that says <em>what</em> you changed and <em>why</em>.</li>
+        <li>Click <strong>Create pull request</strong>.</li>
+      </ol>
+      <p>A pull request page has several parts:</p>
+      <ul>
+        <li><strong>Conversation</strong> — the description, comments, reviews, and a timeline of activity.</li>
+        <li><strong>Commits</strong> — each commit on your branch.</li>
+        <li><strong>Checks</strong> — results of any automated tests or builds the repository runs.</li>
+        <li><strong>Files changed</strong> — the exact lines you added and removed; this is what reviewers comment on.</li>
+        <li>The <strong>merge box</strong> at the bottom — it shows what still has to happen (such as an approval) before the PR can be merged.</li>
+      </ul>
+      <h2>Review</h2>
+      <p>A mentor or lead reviews your pull request. A reviewer opens <strong>Files changed</strong>, reads each file, and can leave comments on specific lines. They can mark each file <strong>Viewed</strong> to keep track of their progress. When they are done, they submit the review as one of three types:</p>
+      <ul>
+        <li><strong>Comment</strong> — general feedback, with no approval or rejection.</li>
+        <li><strong>Approve</strong> — the changes are good to merge.</li>
+        <li><strong>Request changes</strong> — feedback that must be addressed before the PR can be merged.</li>
+      </ul>
+      <p>If you are asked for changes, do <strong>not</strong> open a new pull request. Make the fix on the same branch, commit, and push:</p>
+      <pre class="code"><code>git add practice/roster.txt
+git commit -m "Put Maya's name in alphabetical order"
+git push</code></pre>
+      <p>The pull request updates by itself with your new commit, because it follows your branch. Reply to each comment on GitHub, even if it is only "fixed" or "good catch".</p>
+      <h2>Code Review Etiquette</h2>
+      <p>Reviews are how a team gets better together, and they go best when everyone is kind and specific.</p>
+      <p><strong>As the author:</strong></p>
+      <ul>
+        <li><strong>Keep pull requests small.</strong> A 100-line PR gets a real review. A 1,000-line PR gets a quick glance and a rubber stamp. Explain the <em>why</em> in the description.</li>
+        <li><strong>Feedback is about the code, not about you.</strong> Respond to every comment, even with a few words.</li>
+      </ul>
+      <p><strong>As a reviewer:</strong></p>
+      <ul>
+        <li><strong>Ask, don't accuse.</strong> "What happens if the sensor is null here?" teaches. "This is broken" shuts people down.</li>
+        <li><strong>Approve good-enough work, and praise good ideas out loud.</strong> Perfect is the enemy of merged.</li>
+      </ul>
+      <h2>Squash and Merge</h2>
+      <p>When the review is approved, the pull request is merged into <code class="inline">main</code>. The team merges with <strong>Squash and merge</strong>: it combines <em>all</em> the commits on your branch into <strong>one</strong> commit on <code class="inline">main</code>. Your branch may have had commits like "start roster", "fix typo", "alphabetize"; <code class="inline">main</code> gets a single clean commit that carries the pull request's title.</p>
+      <p>On the merge box, GitHub offers three merge methods in a dropdown: <strong>Create a merge commit</strong>, <strong>Squash and merge</strong>, and <strong>Rebase and merge</strong>. Pick <strong>Squash and merge</strong>, edit the commit message if prompted (by default it uses the PR title, plus a list of the branch's commits when there are two or more), and click <strong>Confirm squash and merge</strong>. After the merge, GitHub offers a <strong>Delete branch</strong> button. Use it: the work is safely in <code class="inline">main</code>, and a tidy branch list is easier to read.</p>
+      <p>One cost of squashing: <code class="inline">main</code> no longer has your individual commits (they stay visible on the closed pull request). Also, after a squash merge your old branch is finished, so <strong>start the next task on a new branch</strong> rather than reusing it. Reusing a squash-merged branch can make GitHub list the old commits again and cause repeated conflicts.</p>
+      <h2>After the Merge: Clean Up</h2>
+      <p>Back on your laptop, return to <code class="inline">main</code>, download the merged result, and delete your finished branch:</p>
+      <pre class="code"><code>git switch main
+git pull</code></pre>
+      <pre class="code"><code>Switched to branch 'main'
+Your branch is up to date with 'origin/main'.
+From https://github.com/Shockwave4546/git-learning
+   09ed182..f98ce16  main       -&gt; origin/main
+Updating 09ed182..f98ce16
+Fast-forward
+ README.md           | 2 ++
+ practice/maya.txt   | 1 +
+ practice/roster.txt | 1 +
+ 3 files changed, 4 insertions(+)
+ create mode 100644 practice/maya.txt</code></pre>
+      <p>Now <code class="inline">git log --oneline</code> on <code class="inline">main</code> shows your whole pull request as one commit:</p>
+      <pre class="code"><code>f98ce16 Add Maya to the practice roster (#1)
+ba3c195 Add a rules line
+09ed182 Set up git-learning</code></pre>
+      <p>To delete your local branch, Git's safe delete (<code class="inline">-d</code>) compares it with <code class="inline">main</code>, and after a squash merge your original commits are not part of <code class="inline">main</code>. Depending on what Git has already heard from GitHub, <code class="inline">-d</code> either refuses or deletes with a warning. The refusal looks like this:</p>
+      <pre class="code"><code>git branch -d add-maya-to-roster</code></pre>
+      <pre class="code"><code>error: the branch 'add-maya-to-roster' is not fully merged
+hint: If you are sure you want to delete it, run 'git branch -D add-maya-to-roster'</code></pre>
+      <p>Both messages are expected after a squash merge. Once your pull request on GitHub shows <strong>Merged</strong>, the work is safe in <code class="inline">main</code>, so the capital <code class="inline">-D</code> (force delete) is fine:</p>
+      <pre class="code"><code>git branch -D add-maya-to-roster</code></pre>
+      <pre class="code"><code>Deleted branch add-maya-to-roster (was 88e650e).</code></pre>
+      <p>Never use <code class="inline">-D</code> on a branch whose pull request is still open or unmerged: it throws away commits that exist nowhere else.</p>
+      <h2>Try It Yourself</h2>
+      <ol>
+        <li>Check your email for the GitHub invitation from your mentor and accept it. When you open the link your mentor sends, you should see the team's <code class="inline">git-learning</code> repo on GitHub.</li>
+        <li>Clone it with <code class="inline">git clone</code> and the link, then <code class="inline">cd git-learning</code>. <code class="inline">git status</code> should show <code class="inline">On branch main</code> and a clean working tree.</li>
+        <li>Run <code class="inline">git switch main</code>, <code class="inline">git pull</code>, and then <code class="inline">git switch -c</code> with a branch name for your task (your mentor will tell you the practice task; this lesson's example uses <code class="inline">add-maya-to-roster</code>).</li>
+        <li>Make the practice change, then <code class="inline">git add</code>, <code class="inline">git commit -m</code> with a clear message, and <code class="inline">git push -u origin &lt;your-branch&gt;</code>. Git should print <code class="inline">[new branch]</code> and <code class="inline">set up to track</code>.</li>
+        <li>On GitHub, click <strong>Compare &amp; pull request</strong>. Confirm base is <code class="inline">main</code> and compare is your branch, write a title and a description of what and why, and click <strong>Create pull request</strong>. You should land on the pull request page with Conversation, Commits, Checks, and Files changed.</li>
+        <li>Click <strong>Files changed</strong> and read your own diff the way a reviewer would. Your change should be the only thing there.</li>
+        <li>Wait for your mentor's review. If they request changes, fix them on the same branch and run <code class="inline">git push</code>: the pull request should show your new commit without you opening anything new.</li>
+        <li>After the PR shows <strong>Merged</strong>, run <code class="inline">git switch main</code>, <code class="inline">git pull</code>, and <code class="inline">git branch -D &lt;your-branch&gt;</code>. <code class="inline">git log --oneline</code> should show your work as one commit at the top.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Trying to push straight to <code class=\"inline\">main</code>.</strong> It is protected, so the push is rejected (<code class=\"inline\">GH006: Protected branch update failed</code>). Work on a branch and open a pull request.",
+      "<strong>Branching from an old <code class=\"inline\">main</code>.</strong> Run <code class=\"inline\">git switch main</code> and <code class=\"inline\">git pull</code> before <code class=\"inline\">git switch -c</code>, so your branch starts from the team's latest work.",
+      "<strong>Opening a new pull request to respond to review.</strong> Push more commits to the same branch instead; the existing pull request updates automatically.",
+      "<strong>Reusing a branch after its pull request was squash-merged.</strong> Start a new branch from an up-to-date <code class=\"inline\">main</code> for the next task.",
+      "<strong>Using <code class=\"inline\">git branch -D</code> on a branch that is not merged.</strong> It permanently drops commits that are nowhere else. Check that the pull request says <strong>Merged</strong> first.",
+      "<strong>Force-pushing a shared branch.</strong> <code class=\"inline\">git push --force</code> overwrites history that other people may have built on. Never do it on <code class=\"inline\">main</code> or on a branch someone else is using.",
+      "<strong>Giant pull requests.</strong> Huge PRs are hard to review, so problems slip through. One task per branch, one idea per PR."
+    ],
+    takeaways: [
+      "Join the team by accepting your mentor's GitHub invitation, then clone the team's <code class=\"inline\">git-learning</code> repo from the link your mentor sends.",
+      "The team's path is branch, commit, push, pull request, review, Squash and merge; <code class=\"inline\">main</code> is protected and cannot be pushed to directly.",
+      "A pull request proposes merging one branch into another, with the discussion in the Conversation tab and the diff in Files changed; reviewers Comment, Approve, or Request changes.",
+      "Respond to review by pushing more commits to the same branch, and keep pull requests small, kind, and clear about why.",
+      "Squash and merge turns all of a branch's commits into one commit on <code class=\"inline\">main</code>; afterward, <code class=\"inline\">git switch main</code>, <code class=\"inline\">git pull</code>, and delete the finished branch (<code class=\"inline\">-D</code>, because after a squash merge the safe <code class=\"inline\">-d</code> refuses or warns)."
+    ],
+    prov: "other-reference-repo: pro-git/07-remotes.asc (GIT 60.7); github-docs/04-about-pull-requests.md, github-docs/05-creating-a-pull-request.md, github-docs/06-reviewing-proposed-changes.md, github-docs/07-about-merge-methods.md, github-docs/08-configuring-commit-squashing.md, github-docs/09-merging-a-pull-request.md, github-docs/13-about-protected-branches.md (GITHUB 61.4-61.9, 61.13) · Deck context: mechacoder-test/src/lessons/repo-1.js, slides 9-11 (\"The Pull Request\", \"Code Review Etiquette\", \"Habits & Heuristics\")"
+  }
+};
+
+let currentItem = "29.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

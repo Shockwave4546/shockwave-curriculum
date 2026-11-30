@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.31 — Dev Environment &amp; Tooling (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.31 — Dev Environment &amp; Tooling</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps on your own repo, the team git-learning repo, or your laptop).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "31.1": {
+    title: "The Toolbox",
+    ref: "31.1 — The Toolbox (WPILIB 21.2-21.5, 21.17, 21.18)",
+    body: `
+      <p>Every robot program you write in this course ends up running on a robot, and getting it there takes a set of tools on your laptop. This chapter sets those tools up. In this lesson you install WPILib (the robot software package), meet the special copy of VS Code that comes with it, create a robot project, and look at what is inside one. Lesson 31.2 builds and deploys code, 31.3 runs it in simulation on your laptop, and 31.4 covers the driver laptop, dashboards, and the robot's network.</p>
+      <p>This course uses <strong>WPILib 2027</strong>, which at the time of writing is an alpha release (alpha 8, released 10-30-2026). It needs a Systemcore with image 14 or newer and the FIRST Driver Station alpha 7 or newer. Alpha software changes, so if something on your screen does not match this lesson, tell a mentor. If you find an older guide online that mentions the roboRIO, the NI Driver Station, or a "2026 WPILib VS Code", it describes last season's setup and does not apply to this season's robot.</p>
+      <h2>What Is in the Toolbox</h2>
+      <p>The WPILib installer puts a full robot-programming setup on your laptop in one go. For Java teams, the parts that matter are:</p>
+      <ul>
+        <li><strong>Visual Studio Code (VS Code)</strong>, the editor you will write code in. WPILib installs its <strong>own separate copy</strong>, even if you already have VS Code, because some of the settings that make WPILib work could break your other projects.</li>
+        <li><strong>The WPILib extension</strong>, which adds the robot commands (create a project, build, deploy, simulate) to that copy of VS Code.</li>
+        <li><strong>A Java JDK</strong>, the kit that compiles and runs Java. It sits next to any Java you already have and does not change your <code class="inline">JAVA_HOME</code> setting.</li>
+        <li><strong>Gradle</strong>, the build tool. It compiles your code, downloads the libraries your project needs, and sends the program to the robot. WPILib adds robot-specific tasks to Gradle (this part is called GradleRIO).</li>
+        <li><strong>WPILib tools</strong>, such as AdvantageScope, Elastic, Glass, OutlineViewer, SysId, the Data Log Tool, and WPIcal. You will meet several of them in 31.3 and 31.4.</li>
+        <li><strong>Offline documentation</strong> for WPILib, so the reference pages work without internet.</li>
+      </ul>
+      <h2>Check Your Laptop</h2>
+      <p>WPILib 2027 supports these systems:</p>
+      <ul>
+        <li>Windows 11, 64-bit only (Arm-based Windows 11 is not supported)</li>
+        <li>macOS 15 or newer, Intel or Arm</li>
+        <li>Ubuntu 26.04, 64-bit (Debian 13, 64-bit, is also supported)</li>
+      </ul>
+      <p>Windows 10 is not blocked, but Microsoft ended support for it in October 2025 and WPILib says future releases may break on it. WPILib installs into a separate folder for each year, so you do not need to uninstall an older season first.</p>
+      <h2>Download the Installer</h2>
+      <p>The installer comes from the WPILib releases page on GitHub: <code class="inline">https://github.com/wpilibsuite/allwpilib/releases</code>. Scroll to the <strong>Downloads</strong> section and click the file for your operating system and chip. It is a disk image (<code class="inline">.iso</code>) on Windows, a <code class="inline">.tar.gz</code> on Linux, and a <code class="inline">.dmg</code> on macOS.</p>
+      <h2>Run the Installer</h2>
+      <p>How you open the installer depends on your system:</p>
+      <ul>
+        <li><strong>Windows 11:</strong> right-click the downloaded <code class="inline">.iso</code> and choose <strong>Mount</strong>, then run <code class="inline">WPILibInstaller.exe</code>. If <strong>Mount</strong> is missing (another program has claimed <code class="inline">.iso</code> files), extract the image with 7-Zip instead and run <code class="inline">WPILibInstaller.exe</code> from the extracted files. If Windows shows "Windows protected your PC", click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+        <li><strong>macOS:</strong> double-click the <code class="inline">.dmg</code>, then select <code class="inline">WPILibInstaller</code>. If a warning says it was downloaded from the internet, click <strong>Open</strong>. Eject any old WPILibInstaller image from the desktop first.</li>
+        <li><strong>Linux:</strong> a double-click will not work, because Ubuntu treats executables in the file manager as shared libraries. In a terminal, go to the folder with the download and run these three commands, replacing <code class="inline">&lt;version&gt;</code> with the version in your file's name:</li>
+      </ul>
+      <pre class="code"><code>tar -xf WPILib_Linux-&lt;version&gt;.tar.gz
+cd WPILib_Linux-&lt;version&gt;/
+./WPILibInstaller</code></pre>
+      <p>Then work through the installer:</p>
+      <ol>
+        <li>Press <strong>Start</strong>.</li>
+        <li>Choose <strong>Everything</strong>. That installs the full environment (VS Code, extensions, the dependencies, a C++ compiler, and the JDK), plus the tools and the documentation. <strong>Tools Only</strong> installs just the WPILib tools and the JDK, with no VS Code.</li>
+        <li>On Windows, choose <strong>Install for this User</strong> (no administrator needed) unless a mentor tells you otherwise. <strong>Install for all Users</strong> needs administrator access and is not offered on macOS or Linux.</li>
+        <li>On the VS Code screen, choose <strong>Download for this computer only</strong>. VS Code cannot be bundled with the installer for licensing reasons, so it downloads (about 300 MB). Click <strong>Next</strong> when it finishes.</li>
+        <li>Wait for the progress bar, then click <strong>Finish</strong>.</li>
+      </ol>
+      <p>A few systems need one more step afterward. On macOS, the installer opens the WPILib VS Code folder; drag the VS Code application to the Dock, then eject the installer image. On Linux, some versions need you to right-click the desktop shortcut and choose <strong>Allow Launching</strong>. Ubuntu may also block VS Code's sandbox; if you see a "SUID sandbox helper" error, ask a mentor, because the fix copies WPILib's AppArmor profiles into place with <code class="inline">sudo</code>.</p>
+      <h2>Launch the Right VS Code</h2>
+      <p>WPILib installs a separate copy of VS Code for each year, named like <code class="inline">2027 WPILib VS Code</code>. <strong>Always launch that one</strong>, not a VS Code you installed yourself. Only the WPILib copy has the extension and the right paths. If you ever type "WPILib" into the Command Palette and nothing appears, you are probably in the wrong VS Code.</p>
+      <p>WPILib recommends two things for this copy: do not use VS Code's Backup and Settings Sync to share settings with your regular VS Code (it can break either one), and do not install the Visual Studio IntelliCode plugin (it is known to break IntelliSense, the code-completion feature, in odd ways).</p>
+      <h2>The Command Palette and the WPILib Commands</h2>
+      <p>The <strong>Command Palette</strong> is VS Code's search box for every action. Open it with Ctrl+Shift+P (Cmd+Shift+P on macOS), or from the <strong>View</strong> menu. In the WPILib copy there is also a small WPILib logo in the top right corner of most windows; clicking it opens the Command Palette with "WPILib" already typed in.</p>
+      <p>All the robot commands start with <code class="inline">WPILib</code>, so typing that word narrows the list. The ones you will use in this chapter are:</p>
+      <ul>
+        <li><strong>WPILib: Create a new project</strong> starts a new robot project.</li>
+        <li><strong>WPILib: Build Robot Code</strong> builds the project with Gradle.</li>
+        <li><strong>WPILib: Deploy Robot Code</strong> builds if needed and sends the program to the Systemcore.</li>
+        <li><strong>WPILib: Simulate Robot Code</strong> runs the program on your laptop.</li>
+        <li><strong>WPILib: Change Desktop Support Enabled Setting</strong> turns on the simulation support from 31.3.</li>
+        <li><strong>WPILib: Manage Vendor Libraries</strong> installs or updates libraries from other companies (for example, motor controller makers).</li>
+        <li><strong>WPILib: Set Team Number</strong> changes the team number stored in a project.</li>
+        <li><strong>WPILib: Start RioLog</strong> opens the view that shows what your robot program prints.</li>
+        <li><strong>WPILib: Open API Documentation</strong> opens the Java documentation for WPILib's classes.</li>
+      </ul>
+      <h2>Create a Robot Project</h2>
+      <p>Open the Command Palette, type <code class="inline">WPILib</code>, and choose <strong>Create a new project</strong>. The <strong>WPILib New Project Creator</strong> walks you through four pages:</p>
+      <ol>
+        <li><strong>Project Type.</strong> Choose an empty template for one of the base classes, or one of WPILib's example projects. There are also templates for command-based projects.</li>
+        <li><strong>Language and Project Base.</strong> Choose <strong>Java</strong> as the language, then the base class or example to start from.</li>
+        <li><strong>Project and Configuration.</strong> Choose a <strong>Base Folder</strong> (where the project goes), a <strong>Project Name</strong>, and whether to <strong>Create a New Folder</strong> (leave it checked so the project gets its own folder). Type your team number, <strong>4546</strong>; it is used for package names in the project and to find the robot when you deploy. <strong>Enable Desktop Support</strong> lets you run the project in simulation (lesson 31.3); check it.</li>
+        <li><strong>Review and Create.</strong> Check the settings and click <strong>Create Project</strong>. Use <strong>Back</strong> to fix anything wrong.</li>
+      </ol>
+      <p>Do not put the project in a folder that OneDrive syncs. OneDrive's caching interferes with the build system, and some Windows setups put Documents and Desktop on OneDrive by default.</p>
+      <p>When the project is created, VS Code offers to open it. You can also open it later with Ctrl+K then Ctrl+O (Cmd+O on macOS) and choosing the project folder. The project's files appear in the Explorer on the left.</p>
+      <h2>Choosing a Base Class</h2>
+      <p>The "base class" is the class your <code class="inline">Robot</code> class extends. It decides how your program is organized. WPILib 2027 offers these:</p>
+      <ul>
+        <li><strong>OpModeRobot</strong> is the base WPILib recommends for most users. You write one class per autonomous routine or teleoperated setup (called opmodes), and the Driver Station shows a list to choose from.</li>
+        <li><strong>TimedRobot</strong> has one <code class="inline">Robot</code> class with methods that run for each mode; periodic methods run every 20 ms by default.</li>
+        <li><strong>TimesliceRobot</strong> extends <code class="inline">TimedRobot</code> so you can give separate time slices to different jobs.</li>
+        <li><strong>RobotBase</strong> is the most minimal base, where you write the whole control flow yourself. WPILib says it is generally not recommended.</li>
+        <li><strong>Command-based templates</strong> (Commands v2 and Commands v3) are built on <code class="inline">TimedRobot</code>, and WPILib highly recommends them for new teams. Chapter 25 taught the command-based style.</li>
+      </ul>
+      <p>Your mentors decide which one the team uses; for practice, use whichever one they name.</p>
+      <h2>What Is in a Robot Project</h2>
+      <p>A new project is an ordinary Gradle project with a few robot-specific parts:</p>
+      <ul>
+        <li><code class="inline">build.gradle</code> sits at the root of the project. It is Gradle's settings file for the project, and it holds settings such as <code class="inline">includeDesktopSupport</code>.</li>
+        <li><code class="inline">src/main/java</code> holds your Java code, in folders named after your packages.</li>
+        <li><code class="inline">vendordeps/</code> holds the files that describe the vendor libraries you have added.</li>
+        <li><code class="inline">gradlew</code> is the script that runs Gradle for the project when you work from a terminal (you type it as <code class="inline">./gradlew</code>).</li>
+        <li><code class="inline">.gitignore</code> tells Git which files to leave out of commits. **Do not edit the <code class="inline">.gitignore</code> that comes with your robot project.** Changing it can break offline deployment.</li>
+      </ul>
+      <h2>Put Your Project in Git</h2>
+      <p>A project you create in VS Code is not a repository yet, because you did not clone it. In Chapter 29 you started by cloning; here you go the other way, turning an existing folder into a repository and sending it to GitHub.</p>
+      <p>First create an <strong>empty</strong> repository on GitHub, as in Lesson 29.2, but leave the README option <strong>off</strong>. (If GitHub makes a first commit for you, your push will be rejected, because the two histories do not match.) Then open a terminal in the project's folder and run:</p>
+      <pre class="code"><code>git init
+git add .
+git commit -m "First commit"
+git remote add origin https://github.com/YOUR-USERNAME/my-robot.git
+git push -u origin main</code></pre>
+      <p><code class="inline">git init</code> turns the folder into a repository. <code class="inline">git add .</code> stages everything that <code class="inline">.gitignore</code> does not exclude, so run <code class="inline">git status</code> first to see what it will pick up. <code class="inline">git remote add origin</code> gives the GitHub copy the nickname <code class="inline">origin</code>, and <code class="inline">-u</code> on the push links your local <code class="inline">main</code> to <code class="inline">origin/main</code>, so later pushes are just <code class="inline">git push</code>. Near the end of the push output you should see:</p>
+      <pre class="code"><code> * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.</code></pre>
+      <h2>Try It Yourself</h2>
+      <ol>
+        <li>Check that your laptop runs Windows 11 (64-bit, not Arm), macOS 15 or newer, or Ubuntu 26.04. If it does not, ask a mentor before going further.</li>
+        <li>Download the WPILib installer for your system from <code class="inline">https://github.com/wpilibsuite/allwpilib/releases</code> (scroll to Downloads), and open it as described above.</li>
+        <li>In the installer, choose <strong>Everything</strong>, then <strong>Download for this computer only</strong>, and finish. You should reach a screen that says the installation is complete.</li>
+        <li>Launch <code class="inline">2027 WPILib VS Code</code> (not any other VS Code). You should see VS Code with a small WPILib logo in the top right corner.</li>
+        <li>Press Ctrl+Shift+P (Cmd+Shift+P on macOS) and type <code class="inline">WPILib</code>. The list should narrow to commands that start with <code class="inline">WPILib</code>, including <strong>WPILib: Create a new project</strong>.</li>
+        <li>Create a project named <code class="inline">practice-robot</code> with team number 4546, <strong>Create a New Folder</strong> checked, <strong>Enable Desktop Support</strong> checked, and a base class your mentor suggests. Pick a folder that OneDrive does not sync. VS Code should offer to open the project, and its files should appear in the Explorer.</li>
+        <li>Open <code class="inline">build.gradle</code> and find the line with <code class="inline">includeDesktopSupport</code>. It should say <code class="inline">true</code>.</li>
+        <li>Create an empty repository on GitHub named <code class="inline">practice-robot</code> (no README), then run the five commands from "Put Your Project in Git" in the project's folder. Reload the repository page: you should see <code class="inline">build.gradle</code> and the other project files.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Launching the wrong VS Code.</strong> Only the <code class=\"inline\">2027 WPILib VS Code</code> copy has the WPILib extension. A VS Code you installed yourself will not show the <code class=\"inline\">WPILib:</code> commands.",
+      "<strong>Creating the project in a OneDrive folder.</strong> OneDrive's caching interferes with the build system. Pick a folder that OneDrive does not sync.",
+      "**Editing the project's <code class=\"inline\">.gitignore</code>.** WPILib warns that changing it can break offline deployment, so leave it alone.",
+      "<strong>Following a 2026 guide.</strong> Steps that mention the roboRIO, the NI Driver Station, or a <code class=\"inline\">2026 WPILib VS Code</code> are last season's. Check this lesson or the 2027 WPILib docs first.",
+      "<strong>Creating the GitHub repository with a README, then pushing a project to it.</strong> The two histories do not match and the push is rejected. Create the repository empty.",
+      "<strong>Mixing settings between VS Code copies.</strong> Do not use Settings Sync between your regular VS Code and the WPILib one, and do not add the IntelliCode plugin."
+    ],
+    takeaways: [
+      "The WPILib installer sets up everything: a separate copy of VS Code with the WPILib extension, a Java JDK, Gradle, the WPILib tools, and offline documentation.",
+      "Always launch the year's own copy, <code class=\"inline\">2027 WPILib VS Code</code>, and use the Command Palette (Ctrl+Shift+P, or Cmd+Shift+P on macOS) to find the <code class=\"inline\">WPILib:</code> commands.",
+      "<strong>WPILib: Create a new project</strong> asks for a project type, language and base, folder and name, your team number (4546), and whether to enable desktop support.",
+      "A robot project has <code class=\"inline\">build.gradle</code>, <code class=\"inline\">src/main/java</code>, <code class=\"inline\">vendordeps/</code>, <code class=\"inline\">gradlew</code>, and a <code class=\"inline\">.gitignore</code> you should not change.",
+      "To put a new project on GitHub: create an empty repository, then <code class=\"inline\">git init</code>, <code class=\"inline\">git add .</code>, <code class=\"inline\">git commit</code>, <code class=\"inline\">git remote add origin</code>, and <code class=\"inline\">git push -u origin main</code>."
+    ],
+    prov: "other-reference-repo: wpilib/zero-to-robot/02-wpilib-installation-guide.rst, 03-vscode-basics.rst, 04-wpilib-commands-vscode.rst, 05-creating-robot-program.rst, 17-systemcore-introduction.rst, 18-git-getting-started.rst (WPILIB 21.2-21.5, 21.17, 21.18) · Deck context: mechacoder-test/src/lessons/general-1.js, slides 2-4 (\"Project Organization\", \"The Big Four\", \"The WPILib Extension\")"
+  },
+  "31.2": {
+    title: "Build and Deploy",
+    ref: "31.2 — Build and Deploy (WPILIB 21.4, 21.6, 21.7, 21.17)",
+    body: `
+      <p>Your Java code does not run on your laptop in a match, and it is not compiled on the robot either. You <strong>build</strong> it on your laptop, then <strong>deploy</strong> the result to the robot's controller. You will do this hundreds of times in a season, so this lesson covers exactly what each step does, the three places to start it from in VS Code, and the few terminal commands you need to find your way around a project.</p>
+      <h2>Why Code Is Built First</h2>
+      <p>The robot controller does not compile your Java itself. Your laptop compiles the code, and the finished program is sent over. Building for a different machine than the one you are sitting at is called <strong>cross-compilation</strong>. The robot controller in 2027 is the <strong>Systemcore</strong>, a controller built around a Raspberry Pi Compute Module 5, with built-in ports for CAN, I2C, USB, and Ethernet, plus reconfigurable inputs and outputs for PWM, digital, and analog devices. It also has a display, LEDs, and an onboard IMU (an inertial sensor). You do not need its specifications to deploy code, but it helps to know what you are deploying to.</p>
+      <h2>Gradle Does the Work</h2>
+      <p>When you pick a WPILib command, VS Code runs <strong>Gradle</strong> underneath. Gradle reads <code class="inline">build.gradle</code>, compiles your code, downloads libraries, and talks to the robot. WPILib's robot-specific additions to Gradle are called GradleRIO, and the extension's description of <strong>WPILib: Build Robot Code</strong> is simply "builds the open project using GradleRIO". Two other commands are worth knowing:</p>
+      <ul>
+        <li><strong>WPILib: Run a command in Gradle</strong> lets you type any Gradle command into the same environment the WPILib commands use.</li>
+        <li><strong>WPILib: Check for WPILib Updates</strong> checks whether the project's GradleRIO version has a newer release. It does not update the VS Code extension or the tools, so ask a mentor before updating a team project.</li>
+      </ul>
+      <h2>Build</h2>
+      <p>To build a project, do any one of these:</p>
+      <ul>
+        <li>Click the WPILib logo in the top right of VS Code to open the WPILib Command Palette, and choose <strong>Build Robot Code</strong>. (Or press Ctrl+Shift+P, type <code class="inline">WPILib</code>, and choose it.)</li>
+        <li>Open the menu behind the three dots (the ellipsis) in the top right corner of the VS Code window and choose <strong>Build Robot Code</strong>.</li>
+        <li>Right-click <code class="inline">build.gradle</code> in the project's file list and choose <strong>Build Robot Code</strong>.</li>
+      </ul>
+      <p>When the build works you see a "Build Successful" message. When it does not, the output names the file and line with the problem. Fix it and build again.</p>
+      <h2>Deploy</h2>
+      <p>To deploy, choose <strong>Deploy Robot Code</strong> from any of those same three places, or press Shift+F5. Deploy builds the code first if it needs to, then sends the program to the Systemcore. Your laptop has to be connected to the robot (31.4 covers how). If it works, you see "Build Successful" and VS Code opens the <strong>RioLog</strong> view, which shows what your robot program prints as it runs.</p>
+      <p>Do not turn the robot off while it is deploying. Cutting the power in the middle can corrupt the Systemcore's filesystem, and your code will not work again until the Systemcore is re-imaged.</p>
+      <p>The run button in VS Code's debug view is <strong>not</strong> how you run robot code. It runs and debugs code on your own laptop, not on a Systemcore. To put code on the robot, always use <strong>Deploy Robot Code</strong>.</p>
+      <h2>Build vs Deploy</h2>
+      <p>Deploy builds the code first only if it has not been built since your last change. If it was already built, deploy skips the build step and sends the existing result. You can force a fresh build by choosing <strong>Build Robot Code</strong> before you deploy. The two commands also differ in two ways that matter:</p>
+      <ul>
+        <li><strong>Build Robot Code downloads dependencies from the internet; Deploy Robot Code does not.</strong> If you have never built the project (a new project, a repository you just cloned, or a vendor library you just added or changed), run <strong>Build Robot Code</strong> while your laptop has internet before you try to deploy. At a competition, where the internet may be missing, do this before you leave.</li>
+        <li><strong>Build Robot Code runs your unit tests if the project has any; Deploy Robot Code does not.</strong></li>
+      </ul>
+      <h2>Clean</h2>
+      <p>If you want to force a complete rebuild, choose <strong>Run Gradle Clean</strong> from the WPILib menu. It deletes the build's output files, so the next build or deploy starts from scratch. It is a good first move when a build behaves strangely and nothing in your code explains it.</p>
+      <h2>Seeing What the Robot Prints</h2>
+      <p>Anything your program prints appears in RioLog, which opens by itself after a deploy. To open it any other time, press Ctrl+Shift+P, type <code class="inline">RioLog</code>, and choose <strong>WPILib: Start RioLog</strong>. It has buttons to pause and resume the display, clear it, hide or show prints and warnings, show timestamps, and <strong>Save Log</strong> to copy the contents into a file. <strong>Set Team Number</strong> tells it which robot to listen to; the deploy process sets that for you. The Driver Station's <strong>Logs</strong> tab (31.4) shows the same kind of messages.</p>
+      <h2>Terminal Basics You Need</h2>
+      <p>Building and deploying use the WPILib commands, but you will often want a terminal open at your project's folder (VS Code has one in its <strong>Terminal</strong> menu) for Git and for looking around. Five commands cover most of it:</p>
+      <ul>
+        <li><code class="inline">pwd</code> prints the folder you are in.</li>
+        <li><code class="inline">ls</code> lists what is in it. <code class="inline">ls -a</code> also shows hidden files, whose names start with a dot, like <code class="inline">.git</code> and <code class="inline">.gitignore</code>.</li>
+        <li><code class="inline">cd folder-name</code> moves into a folder. <code class="inline">cd ..</code> goes up one level.</li>
+        <li><code class="inline">mkdir name</code> makes a new folder.</li>
+      </ul>
+      <p>A short session in a project folder looks like this:</p>
+      <pre class="code"><code>pwd
+/home/maya/Documents/my-robot
+ls
+build.gradle  gradlew  src  vendordeps
+cd src
+pwd
+/home/maya/Documents/my-robot/src
+cd ..
+mkdir notes
+ls
+build.gradle  gradlew  notes  src  vendordeps</code></pre>
+      <p>Your own listing will show more entries and a different path. On macOS and Linux this is the Terminal app's "bash" or "zsh". PowerShell on Windows also understands <code class="inline">pwd</code>, <code class="inline">ls</code>, <code class="inline">cd</code>, and <code class="inline">mkdir</code>, though it prints <code class="inline">ls</code> as a table and writes Windows-style paths like <code class="inline">C:\\Users\\Maya\\Documents\\my-robot</code>.</p>
+      <p>If you read an older guide or the 2026 team deck, you will see Gradle commands such as <code class="inline">./gradlew build</code> and <code class="inline">./gradlew deploy</code> typed into a terminal. The 2027 WPILib pages used for this course only document the VS Code commands above, so stick to those, and ask a mentor before using the terminal versions.</p>
+      <h2>Try It Yourself</h2>
+      <ol>
+        <li>Open your <code class="inline">practice-robot</code> project from Lesson 31.1 in <code class="inline">2027 WPILib VS Code</code>. Click the WPILib logo, choose <strong>Build Robot Code</strong>, and wait. Because it is the first build, your laptop needs internet. You should see a "Build Successful" message.</li>
+        <li>Build again from the three-dot menu in the top right, and then by right-clicking <code class="inline">build.gradle</code>. Each time you should see the same success message.</li>
+        <li>Open the Java file with your <code class="inline">Robot</code> class and delete one semicolon at the end of a line. Build again. The output should point to that file and line instead of succeeding. Put the semicolon back and build until it succeeds.</li>
+        <li>Choose <strong>Run Gradle Clean</strong> from the WPILib menu, then build once more. It should succeed again, this time as a full rebuild.</li>
+        <li>Press Ctrl+Shift+P (Cmd+Shift+P on macOS), type <code class="inline">RioLog</code>, and choose <strong>WPILib: Start RioLog</strong>. A RioLog view should open with its row of buttons, and nothing to show yet because no robot is connected.</li>
+        <li>Open a terminal from VS Code's <strong>Terminal</strong> menu. Run <code class="inline">pwd</code> and <code class="inline">ls</code>. You should see your project's folder and a listing that includes <code class="inline">build.gradle</code> and <code class="inline">src</code>. On macOS or Linux, run <code class="inline">ls -a</code> and find <code class="inline">.gitignore</code> in the listing.</li>
+        <li>With a mentor and a robot ready, deploy your code. Press Shift+F5, or choose <strong>Deploy Robot Code</strong>. You should see "Build Successful" and RioLog opening by itself. Do not power the robot off until the deploy finishes.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Turning the robot off during a deploy.</strong> An interrupted deploy can corrupt the Systemcore's filesystem, and it then needs re-imaging before your code will work.",
+      "<strong>Deploying a project you never built.</strong> After cloning a repository or changing a vendor library, deploy cannot download the dependencies. Run <strong>Build Robot Code</strong> with internet first.",
+      "<strong>Using the debug view's run button to run robot code.</strong> It runs on your laptop, not the robot. Use <strong>Deploy Robot Code</strong>.",
+      "<strong>Assuming deploy runs your tests.</strong> Only <strong>Build Robot Code</strong> runs unit tests, so build before you deploy if your project has tests.",
+      "<strong>Reading old guides.</strong> The <code class=\"inline\">./gradlew build</code> and <code class=\"inline\">./gradlew deploy</code> terminal lines you may see online and in the 2026 deck are not documented in the 2027 pages this course uses. Use the WPILib commands."
+    ],
+    takeaways: [
+      "Your laptop builds the code and sends the finished program to the Systemcore; this is called cross-compilation.",
+      "<strong>Build Robot Code</strong> and <strong>Deploy Robot Code</strong> can be started from the WPILib logo menu, the three-dot menu, or by right-clicking <code class=\"inline\">build.gradle</code>; Shift+F5 deploys.",
+      "Build downloads dependencies and runs unit tests; deploy does neither, so build once with internet before the first deploy of a cloned or changed project.",
+      "<strong>Run Gradle Clean</strong> deletes build output so the next build starts fresh, and RioLog shows what the robot program prints.",
+      "<code class=\"inline\">pwd</code>, <code class=\"inline\">ls</code>, <code class=\"inline\">cd</code>, and <code class=\"inline\">mkdir</code> are the terminal commands you need to move around a project."
+    ],
+    prov: "other-reference-repo: wpilib/zero-to-robot/04-wpilib-commands-vscode.rst, 06-deploying-robot-code.rst, 07-viewing-console-output.rst, 17-systemcore-introduction.rst (WPILIB 21.4, 21.6, 21.7, 21.17) · Deck context: mechacoder-test/src/lessons/general-1.js, slides 5-6 (\"Talking to the Shell\", \"Build & Deploy\")"
+  },
+  "31.3": {
+    title: "Desktop Simulation",
+    ref: "31.3 — Desktop Simulation (WPILIB 21.8-21.9, 21.14)",
+    body: `
+      <p>On a real team the robot is never free when you want it: the mechanical team is working on it, the battery is charging, or it is the night before an event. <strong>Simulation</strong> lets you run your robot program on your own laptop, with no robot at all. You can switch modes, push a joystick, and watch what your code does. It is the fastest way to catch a mistake in your logic before the code goes near a real mechanism.</p>
+      <p>Simulation tests your program's logic. It does not tell you how heavy the arm is or how much the wheels slip, so a program that behaves in simulation still needs testing on the robot.</p>
+      <h2>Turn On Desktop Support</h2>
+      <p>Simulation needs <strong>Desktop Support</strong> switched on in the project. You have three ways to do it:</p>
+      <ul>
+        <li>Check <strong>Enable Desktop Support</strong> when you create the project (Lesson 31.1).</li>
+        <li>Run <strong>WPILib: Change Desktop Support Enabled Setting</strong> from the Command Palette on an existing project. Run it again to turn support back off.</li>
+        <li>Open <code class="inline">build.gradle</code> at the root of the project and change <code class="inline">includeDesktopSupport = false</code> to <code class="inline">includeDesktopSupport = true</code>.</li>
+      </ul>
+      <p>One warning from WPILib: enabling desktop support can have unintended consequences. Not every vendor library supports it, and code that uses a library without simulation support may even crash when you try to simulate.</p>
+      <h2>Run the Simulation</h2>
+      <p>Press Ctrl+Shift+P (Cmd+Shift+P on macOS), type <code class="inline">WPILib</code>, and choose <strong>WPILib: Simulate Robot Code</strong>. VS Code builds the project on your laptop and shows a small dialog listing simulation extensions. <strong>Sim GUI</strong> is selected by default. Press <strong>Ok</strong> and the <strong>Simulation GUI</strong> window opens.</p>
+      <p>If you uncheck <strong>Sim GUI</strong>, the program still runs, but you get only console output in VS Code, which starts like this:</p>
+      <pre class="code"><code>********** Robot program starting **********
+Default disabledInit() method... Override me!
+Default disabledPeriodic() method... Override me!
+Default robotPeriodic() method... Override me!</code></pre>
+      <p>If the dialog bothers you, you can add <code class="inline">"wpilib.skipSelectSimulateExtension": true</code> to VS Code's <code class="inline">settings.json</code>, and the project's <code class="inline">build.gradle</code> settings are used instead.</p>
+      <p>You may see a plain <strong>run</strong> button next to the WPILib logo. <strong>Do not use it for simulation.</strong> It does not set simulation up correctly. Always use <strong>WPILib: Simulate Robot Code</strong>. Simulation can also be started from a terminal with <code class="inline">./gradlew run</code> (2026 and older guides say <code class="inline">./gradlew simulateJava</code>, which no longer works in 2027), but the Command Palette route is the one to use.</p>
+      <h2>Tour of the Simulation GUI</h2>
+      <p>The Simulation GUI looks a lot like the Glass tool from the WPILib toolbox. By default it shows these windows:</p>
+      <ul>
+        <li><strong>Robot State</strong> is the robot's current mode. Click the labels to change mode, just as you would on the Driver Station.</li>
+        <li><strong>Timing</strong> shows the robot's timers and lets you manipulate the timing.</li>
+        <li><strong>System Joysticks</strong> lists the joysticks and keyboards connected to your laptop.</li>
+        <li><strong>FMS</strong> simulates many of the field management system's behaviors.</li>
+        <li><strong>NetworkTables</strong> shows the data your program has published to NetworkTables, the shared table of values that dashboards read.</li>
+        <li><strong>Joysticks</strong> lists the joysticks your robot code reads from.</li>
+        <li><strong>Other Devices</strong> holds devices that fit no other window, such as gyros and third-party devices that support simulation.</li>
+      </ul>
+      <p>More windows, such as <strong>Addressable LEDs</strong>, <strong>Analog Inputs</strong>, <strong>DIO</strong>, <strong>Encoders</strong>, <strong>PDPs</strong>, <strong>PWM Outputs</strong>, and <strong>Solenoids</strong>, are in the <strong>Hardware</strong> menu but are not shown until you add them.</p>
+      <h2>Driving With a Joystick or Keyboard</h2>
+      <p>Your code reads joysticks, so the simulation needs one:</p>
+      <ol>
+        <li>To use a real joystick or gamepad, drag it from <strong>System Joysticks</strong> to a slot under <strong>Joysticks</strong>.</li>
+        <li>The Driver Station applies special mapping to gamepads, and the simulator does not do that by default. Turn it on with the <strong>Map gamepad</strong> toggle under <strong>Joysticks</strong>.</li>
+        <li>No joystick? Drag one of the keyboard entries (for example <strong>Keyboard 0</strong>) into <strong>Joysticks</strong> the same way. To choose which keys control which axes, open the <strong>DS</strong> menu in the menu bar and choose <strong>Keyboard 0 Settings</strong>.</li>
+      </ol>
+      <h2>Keeping Vendor Code From Breaking Simulation</h2>
+      <p>If a vendor's library does not work in simulation, you can wrap its parts in a check that is true only on a real robot. WPILib's <code class="inline">RobotBase.isReal()</code> returns a <code class="inline">boolean</code>:</p>
+      <pre class="code"><code>if (RobotBase.isReal()) {
+    intakeMotor = new VendorMotor(0);
+}</code></pre>
+      <p>On the robot the motor is created; in simulation it is skipped, so the library never runs. Anything you skip this way will be <code class="inline">null</code> in simulation, so code that uses it must also be guarded.</p>
+      <h2>Dashboards in Simulation</h2>
+      <p>Glass, Elastic, and AdvantageScope can show simulation data when they are pointed at your own laptop. In <strong>AdvantageScope</strong>, choose <strong>File</strong>, then <strong>Connect to Simulator</strong> (or press Ctrl+Shift+K); no other setup is needed. In <strong>Glass</strong>, open <strong>NetworkTables Settings</strong> from the <strong>NetworkTables</strong> menu and enter <code class="inline">localhost</code> in the <strong>Team/IP</strong> field. Lesson 31.4 explains what dashboards are for.</p>
+      <h2>Look and Feel, and Resetting</h2>
+      <p>The <strong>View</strong> menu has <strong>Zoom</strong> (text size) and <strong>Style</strong> (<strong>Classic</strong>, <strong>Light</strong>, or <strong>Dark</strong>). The window layout and other widget settings are saved in a file named <code class="inline">imgui.ini</code> in the project folder you ran the simulation from. Delete that file to return the Simulation GUI to a clean slate. Because it lands in your project folder, run <code class="inline">git status</code> before <code class="inline">git add .</code> so you do not commit it by accident.</p>
+      <h2>Try It Yourself</h2>
+      <ol>
+        <li>Open your <code class="inline">practice-robot</code> project. If you checked <strong>Enable Desktop Support</strong> in Lesson 31.1, <code class="inline">build.gradle</code> should say <code class="inline">includeDesktopSupport = true</code>. If it says <code class="inline">false</code>, run <strong>WPILib: Change Desktop Support Enabled Setting</strong> and check the file again.</li>
+        <li>Press Ctrl+Shift+P (Cmd+Shift+P on macOS), type <code class="inline">WPILib</code>, and choose <strong>WPILib: Simulate Robot Code</strong>. Leave <strong>Sim GUI</strong> selected and press <strong>Ok</strong>. The Simulation GUI window should open, with a <strong>Robot State</strong> window and a <strong>System Joysticks</strong> window.</li>
+        <li>In <strong>Robot State</strong>, click a mode label. The mode shown should change.</li>
+        <li>Drag <strong>Keyboard 0</strong> from <strong>System Joysticks</strong> into <strong>Joysticks</strong>. Then open the <strong>DS</strong> menu and choose <strong>Keyboard 0 Settings</strong>; you should see the settings for which keys control which axes.</li>
+        <li>Open the <strong>View</strong> menu and switch <strong>Style</strong> to <strong>Dark</strong>, then back. The window colors should change each time.</li>
+        <li>Open <strong>AdvantageScope</strong> (press Ctrl+Shift+P, choose <strong>WPILib: Start Tool</strong>, and pick it from the list), then choose <strong>File</strong>, then <strong>Connect to Simulator</strong>. It should connect to your running simulation.</li>
+        <li>Close the simulation, then run <code class="inline">git status</code> in the project folder. If <code class="inline">imgui.ini</code> appears as an untracked file, you now know why to look before running <code class="inline">git add .</code>.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Clicking the plain run button.</strong> It does not set up simulation. Use <strong>WPILib: Simulate Robot Code</strong> from the Command Palette.",
+      "<strong>Forgetting to enable Desktop Support.</strong> Without it, simulation is not available. Check the box when you create the project, run <strong>WPILib: Change Desktop Support Enabled Setting</strong>, or set <code class=\"inline\">includeDesktopSupport = true</code> in <code class=\"inline\">build.gradle</code>.",
+      "<strong>Assuming every vendor library works in simulation.</strong> Some do not and can crash the simulation. Wrap their setup in <code class=\"inline\">RobotBase.isReal()</code> and guard code that uses it.",
+      "<strong>Trusting simulation as a final test.</strong> Simulation checks your logic, not the real robot's mass, friction, or wiring, so test on the robot too.",
+      "**Committing <code class=\"inline\">imgui.ini</code>.** The Simulation GUI writes it into your project folder; check <code class=\"inline\">git status</code> before staging everything."
+    ],
+    takeaways: [
+      "Simulation runs your robot program on your laptop, so you can test logic without a robot.",
+      "Turn on Desktop Support (at project creation, with <strong>WPILib: Change Desktop Support Enabled Setting</strong>, or in <code class=\"inline\">build.gradle</code>), then run <strong>WPILib: Simulate Robot Code</strong> and keep <strong>Sim GUI</strong> selected.",
+      "In the Simulation GUI, click <strong>Robot State</strong> labels to change mode, and drag a joystick or keyboard from <strong>System Joysticks</strong> to <strong>Joysticks</strong> to drive.",
+      "<code class=\"inline\">RobotBase.isReal()</code> lets you skip vendor code that does not support simulation.",
+      "AdvantageScope's <strong>Connect to Simulator</strong> and Glass's <code class=\"inline\">localhost</code> setting show simulation data on a dashboard."
+    ],
+    prov: "other-reference-repo: wpilib/zero-to-robot/08-simulation-introduction.rst, 09-simulation-gui.rst, 14-dashboard-intro.rst (WPILIB 21.8, 21.9, 21.14) · Deck context: mechacoder-test/src/lessons/general-1.js, slide 7 (\"Desktop Simulation\")"
+  },
+  "31.4": {
+    title: "Driver Station, Dashboards and the Robot Network",
+    ref: "31.4 — Driver Station, Dashboards and the Robot Network (WPILIB 21.10-21.16)",
+    body: `
+      <p>Code on the robot is only half the story. To run it you need a laptop that can talk to the robot, tell it when to move and when to stop, and show you what it is doing. This lesson covers the <strong>FIRST Driver Station</strong> (the program that enables and disables the robot), dashboards (programs that display robot data), the robot's network addresses, and where logs end up. It ends with a first-day checklist that ties the whole chapter together.</p>
+      <p>Unlike the rest of Chapter 31, the Driver Station steps are for the team's <strong>driver laptop</strong>, not your own laptop. Your mentor will tell you which laptop that is.</p>
+      <h2>The Driver Laptop</h2>
+      <p>WPILib's advice for the driver laptop is to dedicate it to driving: nothing installed except the FIRST Driver Station and the dashboard. That means you do not write code on it, and you do not use it for games or anything else. A few more of WPILib's recommendations:</p>
+      <ul>
+        <li>Use a laptop with a built-in Ethernet port, at least 8 GB of RAM, and an SSD.</li>
+        <li>It should run Windows 11. Linux and macOS are supported, but only Windows is supported when the Driver Station is connected to the field management system (FMS) at a competition.</li>
+        <li>In the power settings, set the laptop never to sleep, turn off Energy Saver, and set the power mode to Best Performance.</li>
+        <li>Before a competition, install all Windows updates and then pause updates for the length of the event. Do not plan on updating at the event.</li>
+        <li>Plug in the charger at the field, and keep the Driver Station window visible and in focus during a match.</li>
+      </ul>
+      <h2>Install the FIRST Driver Station</h2>
+      <p>Download the installer from the FIRST Driver Station releases page, <code class="inline">https://github.com/wpilibsuite/FirstDriverStation-Public/releases/latest</code>. On Windows you download the <code class="inline">.exe</code> and run it; everything is set up by default. On macOS you download the <code class="inline">.pkg</code>. For Linux, only archive files are provided.</p>
+      <p>macOS asks for three permissions: Input Monitoring, Local Network access, and access to data from other apps. Accept all three. The first launch fails until you accept the Input Monitoring prompt, so restart the app after you do. If you declined one, fix it in <strong>System Settings</strong>, in the <strong>Privacy &amp; Security</strong> tab. Linux needs <code class="inline">sudo</code> access and a few extra setup steps for input devices, so ask a mentor for help.</p>
+      <h2>Start It and Set the Team Number</h2>
+      <p>Start the Driver Station from its desktop icon, or from Start, All Apps, <strong>FIRST Driver Station</strong>. At startup it asks you to press the Spacebar to test the E-Stop. This is a safety check that the E-Stop works before you can enable the robot.</p>
+      <p>Then open the <strong>Settings</strong> tab (the gear icon), type your team number, <strong>4546</strong>, in the <strong>Team Number</strong> box, and press Return or click outside the box. The Driver Station uses it to work out the network name it expects the robot to have. Your laptop's network adapter should be set to DHCP (obtain an address automatically), which is how most PCs are set already.</p>
+      <p>By default the Driver Station does not start a dashboard. You can pick one to launch alongside it with the <strong>Dashboard</strong> setting on the same tab.</p>
+      <h2>Reading the Driver Station</h2>
+      <p>The <strong>Status Pane</strong> in the center is always visible. Its indicators show whether the Driver Station is talking to the field, whether a team number is set, whether the radio and the robot answer a ping, whether the connection to the Systemcore is up, whether your <strong>Robot Code</strong> is started and running, and whether at least one gamepad is recognized. Beside them are the robot's battery voltage and a status line such as "No Robot Communication", "No Robot Code", "Emergency Stopped", or "TeleOperated Enabled". When the Systemcore's brownout protection triggers, it reads "Voltage Brownout".</p>
+      <p>The <strong>Operation</strong> tab (the first tab on the left) is where you control the robot:</p>
+      <ul>
+        <li><strong>OpMode</strong> lets you pick an existing opmode to run in a given period of a match.</li>
+        <li><strong>Robot Mode</strong> chooses <strong>Teleoperated</strong>, <strong>Autonomous</strong>, <strong>Utility</strong> (for code that does not run in a regular match), or <strong>Match Mode</strong> (which cycles through the same steps as a real match after you press Enable).</li>
+        <li><strong>Enable</strong> and <strong>Disable</strong> are the master switch. The robot only moves when it is enabled.</li>
+      </ul>
+      <h2>Enable and Disable Safely</h2>
+      <p>These keyboard shortcuts work in the Driver Station:</p>
+      <ul>
+        <li>Spacebar: emergency stop (E-Stop) the robot. It works whether or not the Driver Station window has focus.</li>
+        <li>The three keys above Enter, <code class="inline">[</code>, <code class="inline">]</code>, and <code class="inline">\\</code>, pressed together: enable the robot.</li>
+        <li>Enter: disable the robot.</li>
+        <li>Backspace: an A-Stop, which disables the robot for the rest of autonomous.</li>
+        <li>Esc and <code class="inline">I</code> held together for one second: reset an E-Stop.</li>
+      </ul>
+      <p>At a competition, when you are connected to the FMS, these keyboard shortcuts are ignored. Teams must press the <strong>Team Station E-Stop button</strong> instead. Before you enable the robot, make sure it is safe for it to move and that everyone near it knows.</p>
+      <h2>Gamepads</h2>
+      <p>On the <strong>Gamepad</strong> tab, the Driver Station lists connected gamepads and devices. Drag a device to change its slot, and the Driver Station can lock a device to a slot so that it keeps its position. If a gamepad does not show up, press Left Ctrl to refresh the list; newly plugged-in devices are only picked up while the robot is disabled or while you are on the Gamepad tab.</p>
+      <h2>Dashboards</h2>
+      <p>A <strong>dashboard</strong> is a program that retrieves and displays information about the robot. WPILib describes two kinds:</p>
+      <ul>
+        <li>A <strong>driver dashboard</strong> is for the drive team during a match. It should show only what the driver needs, big and clear, because every second the driver looks at a screen is a second not watching the robot. Most teams also use it to select their autonomous routine.</li>
+        <li>A <strong>programming dashboard</strong> is for debugging: lots of data at once, graphs over time, and the ability to look back at what happened.</li>
+      </ul>
+      <p>WPILib includes three:</p>
+      <ul>
+        <li><strong>Glass</strong> is a programmer's tool for plotting robot data in real time. It looks much like the Simulation GUI from 31.3.</li>
+        <li><strong>AdvantageScope</strong> is for reviewing logs and visualizing data, and it also shows live robot data.</li>
+        <li><strong>Elastic</strong> is a simple, modern dashboard made by Team 353, with draggable and resizable cards. It is meant for competition use, and for testing too.</li>
+      </ul>
+      <p>Dashboards get their data from NetworkTables, the shared table of values that your robot code publishes. Dashboards need to be connected to the robot, so after the Driver Station connects, check that your dashboard has connected too.</p>
+      <h2>The Robot's Network</h2>
+      <p>Every device on a network has an <strong>IP address</strong>: four numbers from 0 to 255 separated by periods. FRC robot networks use addresses starting with <code class="inline">10</code>, in the form <code class="inline">10.TE.AM.x</code>. <strong>TE</strong> is the first digits of your team number and <strong>AM</strong> is the last two. Team 4546 becomes TE = 45 and AM = 46, so the team's addresses begin <code class="inline">10.45.46</code>. (Other examples from WPILib: team 1002 is <code class="inline">10.10.2.x</code>, and team 3456 is <code class="inline">10.34.56.x</code>.) The WPILib network setup for the pits and for home gives these roles:</p>
+      <ul>
+        <li>The robot radio is <code class="inline">10.45.46.1</code>.</li>
+        <li>The Systemcore is <code class="inline">10.45.46.2</code>, assigned by the radio.</li>
+        <li>A second radio, used as an access point at home, is <code class="inline">10.45.46.4</code>.</li>
+        <li>The Driver Station laptop gets an address in <code class="inline">10.45.46.x</code> automatically, from the radio or, at a competition, from the field. This is called <strong>DHCP</strong>, and it is why the laptop's adapter should be set to obtain an address automatically.</li>
+      </ul>
+      <p>Most of the time you do not type those numbers. You use a name instead. <strong>mDNS</strong> lets your laptop find the Systemcore on the network by name, <code class="inline">robot.local</code>, with no name server. Your laptop needs an mDNS provider: Windows has a built-in DNS client for it, macOS has Apple Bonjour by default, and some Linux systems (such as Ubuntu and Mint) have it on already, while others need it installed. If a firewall blocks it, mDNS needs UDP port 5353 open.</p>
+      <p>If you connect your laptop to the Systemcore by <strong>USB</strong>, no network setup is needed. The Systemcore sets up addresses for both ends automatically.</p>
+      <p>A device that asks for an address and gets no answer, such as a laptop plugged directly into a Systemcore with no DHCP server, gives itself an address starting <code class="inline">169.254</code>. This is called a link-local address. Mixing devices set to a fixed (static) address with devices set to DHCP can work on the field but fail in the pits, which is why the team's laptops all use DHCP.</p>
+      <h2>Where the Logs Go</h2>
+      <p>Several kinds of logs exist, and each lives in a different place:</p>
+      <ul>
+        <li><strong>Console output</strong> (what your robot program prints) appears in the Driver Station's <strong>Logs</strong> tab and in VS Code's RioLog view (31.2).</li>
+        <li><strong>Driver Station log files</strong> are saved automatically as <code class="inline">.wpilog</code> files with <code class="inline">FIRST_DS</code> in the file name. They are in <code class="inline">~/.firstds</code> on macOS and Linux, and in <code class="inline">Public Documents/FIRSTDriverStation/Logs</code> on Windows. In the Driver Station's <strong>Settings</strong> tab, <strong>Open Logs Folder</strong> opens that folder and <strong>Open Log Viewer In Browser</strong> opens AdvantageScope Lite in your browser.</li>
+        <li><strong>The Driver Station web page</strong> at <code class="inline">http://localhost:6768</code> has links to download log files and to the log viewer. You can also open the viewer directly at <code class="inline">http://localhost:6768/ascope</code>.</li>
+        <li><strong>On-robot data logs</strong>: your robot code can record data itself with WPILib's <code class="inline">DataLog</code> class, which produces <code class="inline">.wpilog</code> files too.</li>
+      </ul>
+      <p>AdvantageScope opens <code class="inline">.wpilog</code> files and the older Driver Station formats <code class="inline">.dslog</code> and <code class="inline">.dsevents</code>. To open one, choose <strong>File</strong>, then <strong>Open Log</strong>, or press Ctrl+O. For debugging a crash, look at the log's console fields: <strong>ConsoleLine</strong> (the robot's printed lines), <strong>ErrorInfo</strong> (errors and warnings with location and call stack), and <strong>ProgramCrashInfo</strong> (a crash's location, call stack, and time).</p>
+      <h2>Your First-Day Checklist</h2>
+      <p>Here is the whole chapter in order. Work through it on your first day, and ask a mentor wherever one step does not match what you see:</p>
+      <ol>
+        <li>Install WPILib 2027 (<strong>Everything</strong>) and launch <code class="inline">2027 WPILib VS Code</code>.</li>
+        <li>Create a project with team number 4546 and Desktop Support enabled.</li>
+        <li>Put the project in a GitHub repository.</li>
+        <li>Run <strong>WPILib: Build Robot Code</strong> and watch for "Build Successful".</li>
+        <li>Run <strong>WPILib: Simulate Robot Code</strong> and click through the Simulation GUI.</li>
+        <li>On the driver laptop, install the FIRST Driver Station and set the <strong>Team Number</strong> to 4546.</li>
+        <li>Connect the laptop to the robot: by USB, or by Ethernet to the robot's radio.</li>
+        <li>Deploy with <strong>WPILib: Deploy Robot Code</strong>, then check RioLog and the Driver Station's <strong>Logs</strong> tab.</li>
+        <li>Open a dashboard and confirm it connects and shows data.</li>
+        <li>With a mentor's okay and the area clear, enable the robot, then disable it with Enter.</li>
+      </ol>
+      <h2>Try It Yourself</h2>
+      <ol>
+        <li>On the team's driver laptop, with a mentor, open the FIRST Driver Station releases page, <code class="inline">https://github.com/wpilibsuite/FirstDriverStation-Public/releases/latest</code>. Find the file for the laptop's operating system (<code class="inline">.exe</code> for Windows, <code class="inline">.pkg</code> for macOS). If the Driver Station is already installed, skip to step 3.</li>
+        <li>Run the installer. On a Mac, accept the Input Monitoring, Local Network, and data-access prompts, then restart the app if the first launch fails.</li>
+        <li>Start the FIRST Driver Station. It should ask you to press the Spacebar to test the E-Stop. Press it.</li>
+        <li>Open the <strong>Settings</strong> tab, type 4546 in <strong>Team Number</strong>, and press Return. The status pane's <strong>DS</strong> indicator should show that a team number is set.</li>
+        <li>Open the <strong>Operation</strong> tab and find <strong>Teleoperated</strong>, <strong>Autonomous</strong>, <strong>Utility</strong>, and <strong>Match Mode</strong>, along with the <strong>Enable</strong> and <strong>Disable</strong> controls. Do not enable anything yet.</li>
+        <li>Open the <strong>Gamepad</strong> tab and plug in a gamepad. It should appear in the list of connected devices.</li>
+        <li>On Windows, open the <strong>Settings</strong> tab and click <strong>Open Logs Folder</strong>, then find a <code class="inline">.wpilog</code> file with <code class="inline">FIRST_DS</code> in its name. On macOS or Linux, run <code class="inline">ls ~/.firstds</code> in a terminal.</li>
+        <li>Work out your own robot's address: for team 4546, write down the Systemcore's <code class="inline">10.TE.AM.2</code> address. You should get <code class="inline">10.45.46.2</code>.</li>
+        <li>With a mentor and a robot, connect by USB or Ethernet, then run through the first-day checklist above. Finish by enabling the robot only when the area is clear, and disable it with Enter.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Setting the wrong team number in the Driver Station.</strong> It uses the number to find the robot on the network. Open <strong>Settings</strong> and confirm it says 4546.",
+      "<strong>Relying on the keyboard shortcuts at a competition.</strong> When connected to the FMS, the keyboard enable, disable, and E-Stop shortcuts are ignored; press the Team Station E-Stop button.",
+      "<strong>Using the driver laptop for other things.</strong> Extra software can interfere with the Driver Station. Keep it for driving, and write code on your own laptop.",
+      "<strong>Setting a fixed IP address on one device and DHCP on the others.</strong> The mix can work on the field and fail in the pits. Leave laptops on DHCP.",
+      "<strong>Forgetting to check the dashboard.</strong> The Driver Station can show the robot connected while your dashboard is not; confirm both before the match."
+    ],
+    takeaways: [
+      "The FIRST Driver Station enables, disables, and E-Stops the robot; set its <strong>Team Number</strong> to 4546 on the <strong>Settings</strong> tab.",
+      "Spacebar is the emergency stop; Enter disables; <code class=\"inline\">[</code>, <code class=\"inline\">]</code>, and <code class=\"inline\">\\</code> together enable. At the FMS, use the Team Station E-Stop button.",
+      "Driver dashboards show a driver only what they need; programming dashboards (Glass, AdvantageScope) are for debugging; Elastic is built for competition.",
+      "Team 4546's robot network is <code class=\"inline\">10.45.46.x</code>, with the Systemcore at <code class=\"inline\">10.45.46.2</code> and a name, <code class=\"inline\">robot.local</code>, that mDNS resolves.",
+      "Console output shows in the Driver Station's Logs tab and RioLog, and Driver Station logs are <code class=\"inline\">.wpilog</code> files you open in AdvantageScope."
+    ],
+    prov: "other-reference-repo: wpilib/zero-to-robot/10-first-driver-station-installation.rst, 11-first-driver-station-introduction.rst, 12-first-driver-station-best-practices.rst, 13-first-driver-station-log-viewer.rst, 14-dashboard-intro.rst, 15-networking-basics.rst, 16-ip-configurations.rst, 07-viewing-console-output.rst (WPILIB 21.10-21.16, 21.7) · Deck context: mechacoder-test/src/lessons/general-1.js, slides 8-12 (\"FRC Driver Station\", \"The Dashboard\", \"Network & IP Scheme\", \"Logs & Data\", \"First Day Checklist\")"
+  }
+};
+
+let currentItem = "31.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

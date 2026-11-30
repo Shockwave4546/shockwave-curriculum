@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.30 — Git: History &amp; Merging (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc h3{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--ink);margin:22px 0 10px;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.30 — Git: History &amp; Merging</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Exercises and worked examples live in the academy app. Practice on your own repo or the team's <code>git-learning</code> repo.</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "30.1": {
+    title: "Reading History",
+    ref: "30.1 — Reading History (GIT 60.5)",
+    body: `
+      <p>On a robot team the most common sentence in the pit is "it worked yesterday." Every commit you made in Ch.29 is still in your repository, so Git can answer the question that follows: <em>what changed since it worked?</em> This lesson covers four read-only commands for looking back through your project. None of them change your files or your history, so you can run them as often as you like.</p>
+      <ul>
+        <li><code class="inline">git log</code> lists the commits: what happened.</li>
+        <li><code class="inline">git diff</code> shows the exact lines that differ between two versions: what changed.</li>
+        <li><code class="inline">git show</code> shows one commit in full: what that commit did.</li>
+        <li><code class="inline">git blame</code> shows, for each line of a file, the commit that last changed it: where this line came from.</li>
+      </ul>
+      <p>Practice these on your own repo (the one you made in Ch.29). The examples below use <code class="inline">my-first-repo</code>, with a <code class="inline">Constants.java</code> file, a <code class="inline">DriveMotor.java</code> file and a branch called <code class="inline">arm-limits</code> that has one commit of its own.</p>
+      <h2>git log: the List of Commits</h2>
+      <p>Run <code class="inline">git log</code> with no options and Git prints every commit on your current branch, newest first, using the full hash (the long ID), the author, the date and the message:</p>
+      <pre class="code"><code>git log -n 2</code></pre>
+      <pre class="code"><code>commit 2dab3c1122caef1cb72b91f332953440f49e2027
+Author: Sam Ortiz &lt;sam@example.com&gt;
+Date:   Thu Nov 12 10:00:00 2026 -0500
+
+    Lower shooter speed to stop jams
+
+commit ac48f039e35db73c782394319a20a86f0915b5ba
+Author: Sam Ortiz &lt;sam@example.com&gt;
+Date:   Mon Nov 9 10:00:00 2026 -0500
+
+    Speed up intake</code></pre>
+      <p><code class="inline">-n 2</code> limits the output to the two newest commits. When the output is longer than your terminal window, Git opens it in a pager (a scrolling viewer): press the space bar for the next page, the arrow keys to scroll, and <strong>q to quit</strong>. Nothing is broken if the screen looks "stuck": press <code class="inline">q</code>.</p>
+      <p>You almost never need all that detail. The options you will use every week:</p>
+      <ul>
+        <li><code class="inline">--oneline</code> prints one short line per commit: the first 7 characters of the hash, then the message. A short hash is enough to name a commit in any other command.</li>
+        <li><code class="inline">--graph --all</code> draws the branches as a picture and includes every branch, not just the one you are on.</li>
+        <li><code class="inline">--stat</code> adds, under each commit, the list of files it changed and how many lines.</li>
+        <li><code class="inline">-p</code> (patch) adds the exact line changes, in the same format as <code class="inline">git diff</code> (see the next section).</li>
+        <li>A file name after <code class="inline">--</code> (two dashes) keeps only the commits that changed that file.</li>
+      </ul>
+      <pre class="code"><code>git log --oneline --graph --all</code></pre>
+      <pre class="code"><code>* 2dab3c1 Lower shooter speed to stop jams
+| * da85a27 Add arm angle limit
+|/
+* ac48f03 Speed up intake
+* 8ad8df8 Add DriveMotor class
+* 4719f01 Add Constants class with intake and shooter speeds</code></pre>
+      <p>Read the graph from the top: commit <code class="inline">2dab3c1</code> is on <code class="inline">main</code>, and <code class="inline">da85a27</code> is on the <code class="inline">arm-limits</code> branch. Both started from <code class="inline">ac48f03</code>, which is where the line splits. Each <code class="inline">*</code> is one commit.</p>
+      <pre class="code"><code>git log --oneline -- Constants.java</code></pre>
+      <pre class="code"><code>2dab3c1 Lower shooter speed to stop jams
+ac48f03 Speed up intake
+4719f01 Add Constants class with intake and shooter speeds</code></pre>
+      <p>The <code class="inline">DriveMotor</code> commit is missing because it did not touch <code class="inline">Constants.java</code>.</p>
+      <h3>Searching History</h3>
+      <p>Two more filters answer "when did this happen?" and "when did this word appear?":</p>
+      <ul>
+        <li><code class="inline">--author="Sam"</code> and <code class="inline">--since="2026-11-09"</code> keep only commits by that author, or after that date.</li>
+        <li><code class="inline">-S"text"</code> (the "pickaxe") keeps only the commits that changed <em>how many times</em> the text appears in the code: the commit that added it or removed it.</li>
+      </ul>
+      <pre class="code"><code>git log -S"0.9" --oneline</code></pre>
+      <pre class="code"><code>ac48f03 Speed up intake</code></pre>
+      <p>The value <code class="inline">0.9</code> first appeared in the intake commit. The same trick finds when a method name or a constant was added or deleted.</p>
+      <h2>git diff: the Lines That Differ</h2>
+      <p><code class="inline">git diff</code> compares two versions of your files and prints only the lines that differ. With no options, it compares your working tree (the files on disk) against the staging area, so it shows the edits you have made but not yet staged with <code class="inline">git add</code>:</p>
+      <pre class="code"><code>git diff</code></pre>
+      <pre class="code"><code>diff --git a/Constants.java b/Constants.java
+index e22ea37..2b304f4 100644
+--- a/Constants.java
++++ b/Constants.java
+@@ -1,4 +1,4 @@
+ public class Constants {
+-    public static final double INTAKE_SPEED = 0.9;
++    public static final double INTAKE_SPEED = 1.0;
+     public static final double SHOOTER_SPEED = 0.75;
+ }</code></pre>
+      <p>How to read it:</p>
+      <ul>
+        <li>The <code class="inline">---</code> line is the old version and the <code class="inline">+++</code> line is the new one.</li>
+        <li>The line starting with <code class="inline">@@</code> says which lines of the file this chunk covers.</li>
+        <li>A line starting with <code class="inline">-</code> was removed. A line starting with <code class="inline">+</code> was added. A line with neither (just a space) is unchanged context shown around the change.</li>
+        <li>A changed line appears twice: once with <code class="inline">-</code> (before) and once with <code class="inline">+</code> (after).</li>
+      </ul>
+      <p>After you stage the file with <code class="inline">git add Constants.java</code>, plain <code class="inline">git diff</code> prints nothing, because nothing is <em>unstaged</em> any more. To see what is staged and about to go into your next commit, add <code class="inline">--staged</code>:</p>
+      <pre class="code"><code>git diff --staged</code></pre>
+      <p>You can also compare any two commits or branches by naming them. Add <code class="inline">--stat</code> for a summary instead of every line:</p>
+      <pre class="code"><code>git diff main arm-limits --stat</code></pre>
+      <pre class="code"><code> ArmLimits.java | 3 +++
+ Constants.java | 2 +-
+ 2 files changed, 4 insertions(+), 1 deletion(-)</code></pre>
+      <p>Add a file name at the end (<code class="inline">git diff ac48f03 HEAD -- Constants.java</code>) to limit a comparison to one file. <code class="inline">HEAD</code> always means the commit you currently have checked out, and <code class="inline">HEAD~1</code> means the commit just before it.</p>
+      <h2>git show: One Commit in Full</h2>
+      <p><code class="inline">git show</code> followed by a commit (a hash, a branch name, <code class="inline">HEAD</code> or <code class="inline">HEAD~1</code>) prints that commit's message and the changes it made. It is <code class="inline">git log -p -1</code> for any commit you choose:</p>
+      <pre class="code"><code>git show HEAD</code></pre>
+      <pre class="code"><code>commit 2dab3c1122caef1cb72b91f332953440f49e2027
+Author: Sam Ortiz &lt;sam@example.com&gt;
+Date:   Thu Nov 12 10:00:00 2026 -0500
+
+    Lower shooter speed to stop jams
+
+diff --git a/Constants.java b/Constants.java
+index 8a52ca8..e22ea37 100644
+--- a/Constants.java
++++ b/Constants.java
+@@ -1,4 +1,4 @@
+ public class Constants {
+     public static final double INTAKE_SPEED = 0.9;
+-    public static final double SHOOTER_SPEED = 0.8;
++    public static final double SHOOTER_SPEED = 0.75;
+ }</code></pre>
+      <p>Add <code class="inline">--stat</code> (<code class="inline">git show --stat ac48f03</code>) to see only the list of files that commit touched.</p>
+      <h2>git blame: Who Last Changed This Line?</h2>
+      <p><code class="inline">git blame</code> prints a file with one extra column on the left: for every line, the commit that last changed it, who made it and when.</p>
+      <pre class="code"><code>git blame Constants.java</code></pre>
+      <pre class="code"><code>^4719f01 (Sam Ortiz 2026-11-02 10:00:00 -0500 1) public class Constants {
+ac48f039 (Sam Ortiz 2026-11-09 10:00:00 -0500 2)     public static final double INTAKE_SPEED = 0.9;
+2dab3c11 (Sam Ortiz 2026-11-12 10:00:00 -0500 3)     public static final double SHOOTER_SPEED = 0.75;
+^4719f01 (Sam Ortiz 2026-11-02 10:00:00 -0500 4) }</code></pre>
+      <p>Line 2 was last changed by commit <code class="inline">ac48f039</code> on 11-09-2026. A <code class="inline">^</code> in front of a hash marks the first commit in the repository: that line has not changed since it was first committed. To limit the output to one line, use <code class="inline">-L 2,2</code> (lines 2 through 2).</p>
+      <p>Blame only tells you which commit last touched a line. It does not tell you <em>why</em>. The next step is always <code class="inline">git show ac48f03</code>, which gives you the message and the full change. On a team, the author column tells you who to ask, not who to blame: the goal is to understand the change, not to find someone at fault.</p>
+      <h2>Where These Live in VS Code</h2>
+      <p>You can read history without leaving VS Code (Ch.31 sets up your robot project in it):</p>
+      <ul>
+        <li>In the <strong>Source Control</strong> panel, click a changed file. VS Code opens a side-by-side diff: the old version on the left, your edits on the right. This is <code class="inline">git diff</code> and <code class="inline">git diff --staged</code> in picture form.</li>
+        <li>In the <strong>Explorer</strong> panel, the <strong>Timeline</strong> section at the bottom lists the commits that changed the file you have open. Click one to see what it changed (<code class="inline">git log -- file</code> plus <code class="inline">git show</code>).</li>
+        <li>The <strong>Source Control</strong> panel can also show the commit graph (<code class="inline">git log --graph</code>) in newer versions of VS Code.</li>
+      </ul>
+      <p>The terminal commands in this lesson work the same on Windows, macOS and Linux, and they are what you will use when you are helping a teammate over their shoulder.</p>
+      <h2>Try It Yourself</h2>
+      <p>Do these in the terminal, inside your own repo (the one from Ch.29). If it has fewer than three commits, make a couple of small edits and commit them first.</p>
+      <ol>
+        <li><strong>List your commits.</strong> Run <code class="inline">git log --oneline</code>. You should see one short line per commit, newest first. Run plain <code class="inline">git log -n 2</code> and press <code class="inline">q</code> if it opens a pager.</li>
+        <li><strong>See the shape of your branches.</strong> Run <code class="inline">git log --oneline --graph --all</code>. You should see a <code class="inline">*</code> for every commit, with a split in the line wherever a branch left <code class="inline">main</code>.</li>
+        <li><strong>See which files each commit touched.</strong> Run <code class="inline">git log --stat -3</code>. You should see each file name followed by a <code class="inline">+</code> / <code class="inline">-</code> bar.</li>
+        <li><strong>Make an edit and read the diff.</strong> Change one number in any file, save it, then run <code class="inline">git diff</code>. You should see the old line with <code class="inline">-</code> and the new line with <code class="inline">+</code>.</li>
+        <li><strong>Compare staged and unstaged.</strong> Run <code class="inline">git add</code> on that file, then <code class="inline">git diff</code> (it should print nothing), then <code class="inline">git diff --staged</code> (the same change appears again).</li>
+        <li><strong>Read one commit.</strong> Commit the change with <code class="inline">git commit -m "Change one number"</code>, then run <code class="inline">git show HEAD</code>. You should see your commit message and the same <code class="inline">-</code> / <code class="inline">+</code> lines.</li>
+        <li><strong>Find a line's origin.</strong> Run <code class="inline">git blame</code> on one of your files. You should see a hash, your name and a date in front of every line. Pick one hash and run <code class="inline">git show &lt;hash&gt;</code>.</li>
+        <li><strong>Look in VS Code.</strong> Open the repo folder in VS Code, open a file, and expand <strong>Timeline</strong> at the bottom of the Explorer panel. You should see the commits that changed that file; click one to see its diff.</li>
+      </ol>
+    `,
+    pitfalls: [
+      `**Thinking the terminal is frozen when <code class="inline">git log</code> or <code class="inline">git blame</code> fills the screen.** Git opened its pager. Press <code class="inline">q</code> to quit it.`,
+      `**Running <code class="inline">git diff</code> after <code class="inline">git add</code> and seeing nothing.** Plain <code class="inline">git diff</code> shows only <em>unstaged</em> edits. Use <code class="inline">git diff --staged</code> to see what you have staged.`,
+      `**Reading <code class="inline">git log</code> and forgetting it shows only the current branch.** Commits on other branches are hidden until you add <code class="inline">--all</code>.`,
+      `**Expecting <code class="inline">git log -S</code> to find a value that was only changed.** The pickaxe counts how many times the text appears. Changing <code class="inline">0.6</code> to <code class="inline">0.9</code> on one line leaves the count of <code class="inline">INTAKE_SPEED</code> the same, so <code class="inline">-S"INTAKE_SPEED"</code> skips that commit. Search for the new or old value instead (<code class="inline">-S"0.9"</code>).`,
+      `**Treating <code class="inline">git blame</code> as the answer.** It shows the commit that last touched a line, which may be a rename or a reformat. Follow it with <code class="inline">git show &lt;hash&gt;</code> to see what really changed and why.`
+    ],
+    takeaways: [
+      `History is read-only to look at: <code class="inline">git log</code>, <code class="inline">git diff</code>, <code class="inline">git show</code> and <code class="inline">git blame</code> never change your files or commits.`,
+      `<code class="inline">git log --oneline --graph --all</code> is the quick overview; add a file name after <code class="inline">--</code> to see one file's story, or <code class="inline">-S"text"</code> to find when text appeared or disappeared.`,
+      `<code class="inline">git diff</code> shows unstaged edits, <code class="inline">git diff --staged</code> shows what the next commit will contain, and <code class="inline">git diff A B</code> compares any two commits or branches. <code class="inline">-</code> lines are old, <code class="inline">+</code> lines are new.`,
+      `<code class="inline">git show &lt;commit&gt;</code> prints one commit's message and changes; <code class="inline">HEAD</code> is the commit you are on, <code class="inline">HEAD~1</code> the one before it.`,
+      `<code class="inline">git blame &lt;file&gt;</code> names the last commit to touch each line; follow it with <code class="inline">git show</code> to find out why.`,
+      `Press <code class="inline">q</code> to leave the pager. VS Code's Source Control diff and Timeline view show the same information.`
+    ],
+    prov: `<strong>Derived from</strong> <code class="inline">pro-git</code>: <code class="inline">04-recording-changes.asc</code> (GIT 60.4, <code class="inline">git diff</code>), <code class="inline">05-viewing-history.asc</code> (GIT 60.5)<br>Deck context: <code class="inline">mechacoder-test/src/lessons/repo-2.js</code> ("Reading the Timeline" and "Who changed this?" slides)`
+  },
+  "30.2": {
+    title: "Catching Up with Main",
+    ref: "30.2 — Catching Up with Main (GIT 60.7, 60.10, 60.11, GITHUB 61.10)",
+    body: `
+      <p>Picture build season. On Monday you branch off <code class="inline">main</code> to work on the claw. By Wednesday three teammates have had their pull requests merged, so <code class="inline">main</code> on GitHub now has code that your branch has never seen. Your branch is "behind." Nothing is wrong yet, but if you open your pull request now, you are asking the team to merge code that was only ever tested against Monday's <code class="inline">main</code>. The habit this lesson builds is to **catch up with <code class="inline">main</code>** (bring its new commits into your branch) <em>before</em> your pull request, and whenever GitHub tells you your branch is out of date.</p>
+      <p>You will practice on the team's <code class="inline">git-learning</code> repo (<code class="inline">https://github.com/Shockwave4546/git-learning</code>). The examples use a branch called <code class="inline">claw-speed</code> that has one commit of its own.</p>
+      <h2>What Your Laptop Knows About GitHub</h2>
+      <p>When you clone a repo, Git names the GitHub copy <code class="inline">origin</code>. For every branch on GitHub, your laptop keeps a read-only bookmark called a <strong>remote-tracking branch</strong>, such as <code class="inline">origin/main</code>. It records where <code class="inline">main</code> was on GitHub <em>the last time you checked</em>. It does not update by itself.</p>
+      <p><code class="inline">git fetch</code> is how you check. It contacts GitHub, downloads any commits you do not have yet, and moves the <code class="inline">origin/...</code> bookmarks. It never touches your branches or your files, so it is always safe:</p>
+      <pre class="code"><code>git fetch</code></pre>
+      <pre class="code"><code>From https://github.com/Shockwave4546/git-learning
+   fe48a8a..5801d4f  main       -&gt; origin/main</code></pre>
+      <p>That line says <code class="inline">origin/main</code> moved from <code class="inline">fe48a8a</code> to <code class="inline">5801d4f</code>: new commits are on GitHub. Notice that <code class="inline">git status</code> on your branch still says "Your branch is up to date with 'origin/claw-speed'". It only compares your branch with <em>its own</em> copy on GitHub, not with <code class="inline">main</code>, so it will never warn you that <code class="inline">main</code> has moved on. To see what your branch is missing, list the commits that are on <code class="inline">origin/main</code> but not on your branch:</p>
+      <pre class="code"><code>git log --oneline claw-speed..origin/main</code></pre>
+      <pre class="code"><code>5801d4f Lower shooter speed to stop jams
+f3aec56 Add arm angle limit</code></pre>
+      <p>Two commits to catch up on. (<code class="inline">git branch -vv</code> lists your local branches and says <code class="inline">behind 2</code> next to any that have fallen behind their GitHub copy.)</p>
+      <h2>Step 1: Update Your Local main</h2>
+      <p>The next step uses your <em>local</em> <code class="inline">main</code> branch, so bring that up to date first. Switch to it and run <code class="inline">git pull</code>, which is <code class="inline">git fetch</code> followed by merging what it downloaded:</p>
+      <pre class="code"><code>git switch main
+git pull</code></pre>
+      <pre class="code"><code>Switched to branch 'main'
+Your branch is behind 'origin/main' by 2 commits, and can be fast-forwarded.
+  (use "git pull" to update your local branch)
+Updating fe48a8a..5801d4f
+Fast-forward
+ ArmLimits.java | 3 +++
+ Constants.java | 2 +-
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+ create mode 100644 ArmLimits.java</code></pre>
+      <p><strong>Fast-forward</strong> means your local <code class="inline">main</code> had no commits of its own, so Git simply moved it forward to match GitHub. This is the normal case, because on this team nobody commits directly to <code class="inline">main</code>.</p>
+      <h2>Step 2: Merge main Into Your Branch</h2>
+      <p>Switch back to your branch and merge <code class="inline">main</code> into it:</p>
+      <pre class="code"><code>git switch claw-speed
+git merge main</code></pre>
+      <pre class="code"><code>Switched to branch 'claw-speed'
+Your branch is up to date with 'origin/claw-speed'.
+Merge made by the 'ort' strategy.
+ ArmLimits.java | 3 +++
+ Constants.java | 2 +-
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+ create mode 100644 ArmLimits.java</code></pre>
+      <p>Git combined your commit with the two new ones and made a <strong>merge commit</strong> that joins the two lines of history. Its default message is <code class="inline">Merge branch 'main' into claw-speed</code>. The merge has changed your branch: the teammates' files are now in your working tree, so this is the moment to run the robot code or your tests and confirm that your work still fits with theirs.</p>
+      <p>If Git opens a text editor (often nano or vim in a terminal) when you merge, it is asking you to confirm the merge commit's message. Leave the message as it is and save and close: in nano press Ctrl+O, Enter, then Ctrl+X; in vim type <code class="inline">:wq</code> and press Enter. (If you would rather use VS Code for this, run <code class="inline">git config --global core.editor "code --wait"</code> once.)</p>
+      <p>Look at the result:</p>
+      <pre class="code"><code>git log --oneline --graph --all</code></pre>
+      <pre class="code"><code>*   ce68262 Merge branch 'main' into claw-speed
+|\\
+| * 5801d4f Lower shooter speed to stop jams
+| * f3aec56 Add arm angle limit
+* | ae6636f Add Claw class
+|/
+* fe48a8a Add Constants class</code></pre>
+      <p>The two lines of history on the left and right are your commit and the teammates' commits, and they meet at the merge commit. Now push the branch so GitHub has the merge too:</p>
+      <pre class="code"><code>git push</code></pre>
+      <pre class="code"><code>To https://github.com/Shockwave4546/git-learning.git
+   ae6636f..ce68262  claw-speed -&gt; claw-speed</code></pre>
+      <p>If you run <code class="inline">git merge main</code> again straight away, Git answers <code class="inline">Already up to date.</code> There is nothing left to bring in.</p>
+      <p>A shortcut that skips Step 1: <code class="inline">git fetch</code> followed by <code class="inline">git merge origin/main</code> merges GitHub's copy of <code class="inline">main</code> directly, without switching branches. Either way works; the long way just keeps your local <code class="inline">main</code> fresh too.</p>
+      <p>If Git stops with <code class="inline">CONFLICT</code> instead of <code class="inline">Merge made by...</code>, two people changed the same lines. That is the next lesson.</p>
+      <h2>The Update Branch Button on GitHub</h2>
+      <p>You can also let GitHub do the merge. On your pull request page, when the branch is behind <code class="inline">main</code> and there are no conflicts, the merge section near the bottom has an <strong>Update branch</strong> button. Clicking it does the same thing as <code class="inline">git merge main</code>: it adds a merge commit to your branch on GitHub. The button's dropdown also offers <strong>Update with rebase</strong>, which is the rebase described below; this team uses the plain <strong>Update branch</strong> button. After you click it, your laptop does not know yet, so run <code class="inline">git pull</code> on your branch before you do any more work. If you skip that, your next <code class="inline">git push</code> will be rejected because GitHub's copy of your branch has a commit you do not have.</p>
+      <h2>Doing This in VS Code</h2>
+      <ul>
+        <li>The status bar at the bottom left shows your current branch and sync arrows with the number of commits to pull (down) or push (up). Click the sync arrows to pull and push in one action.</li>
+        <li>In the <strong>Source Control</strong> panel, the <code class="inline">...</code> menu has <strong>Fetch</strong>, <strong>Pull</strong> and <strong>Push</strong>.</li>
+        <li>To merge, open the Command Palette (Ctrl+Shift+P, or Cmd+Shift+P on macOS) and run <strong>Git: Merge Branch...</strong>, then choose <code class="inline">main</code>. Make sure you are on your own branch first; the name in the status bar tells you.</li>
+      </ul>
+      <h2>What Rebase Is (and the Golden Rule)</h2>
+      <p>There is a second way to catch up, called <strong>rebase</strong>. Instead of joining the two lines of history with a merge commit, <code class="inline">git rebase main</code> takes your commits off the branch, moves the branch's starting point up to the latest <code class="inline">main</code>, and replays your commits on top. The result is one straight line of history:</p>
+      <pre class="code"><code>git rebase origin/main
+git log --oneline</code></pre>
+      <pre class="code"><code>Successfully rebased and updated refs/heads/claw-speed.
+f7b5c8b Add Claw class
+5801d4f Lower shooter speed to stop jams
+f3aec56 Add arm angle limit
+fe48a8a Add Constants class</code></pre>
+      <p>Look at the hash on your commit. It was <code class="inline">ae6636f</code> before and is <code class="inline">f7b5c8b</code> now. A rebase does not move your commit, it makes a <em>new copy</em> of it with the same change and a different ID, and abandons the old one. The history was rewritten.</p>
+      <p>That is the reason for the <strong>golden rule of rebasing: never rebase commits that other people already have.</strong> Your branch was already on GitHub when we rebased it, so now GitHub has the old commit and your laptop has the new one. Git refuses the push:</p>
+      <pre class="code"><code>git push</code></pre>
+      <pre class="code"><code>To https://github.com/Shockwave4546/git-learning.git
+ ! [rejected]        claw-speed -&gt; claw-speed (non-fast-forward)
+error: failed to push some refs to 'https://github.com/Shockwave4546/git-learning.git'</code></pre>
+      <p>The only way past that is a <strong>force push</strong>, which overwrites GitHub's copy. If a teammate had already pulled your branch and built on the old commit, their work now sits on a commit that no longer exists, and sorting that out is painful. Merging never rewrites anything, which is why it is the safe default for a team and why this team catches up with merge. If a rebase goes wrong while it is running, <code class="inline">git rebase --abort</code> puts your branch back exactly as it was.</p>
+      <p>Merge or rebase, the goal is the same: your branch includes everything on <code class="inline">main</code> before your pull request is merged.</p>
+      <h2>Try It Yourself</h2>
+      <p>Do this on the team's <code class="inline">git-learning</code> repo once your mentor has added you to it (Ch.29).</p>
+      <ol>
+        <li>**Start from a fresh <code class="inline">main</code>.** Run <code class="inline">git switch main</code> then <code class="inline">git pull</code>. You should see <code class="inline">Already up to date.</code> or a fast-forward summary.</li>
+        <li><strong>Make a branch with one commit.</strong> Run <code class="inline">git switch -c yourname-catchup</code>, add a line to a file you are allowed to edit (your mentor will tell you which), then <code class="inline">git add</code>, <code class="inline">git commit -m "Add a note"</code> and <code class="inline">git push -u origin yourname-catchup</code>.</li>
+        <li>**Let <code class="inline">main</code> move.** Ask a teammate or your mentor to merge a pull request into <code class="inline">main</code> (or merge a tiny change of your own from a second branch). Wait until it shows as merged on GitHub.</li>
+        <li><strong>Check what you are missing.</strong> Run <code class="inline">git fetch</code>. You should see a line like <code class="inline">abc1234..def5678  main       -&gt; origin/main</code>. Then run <code class="inline">git log --oneline yourname-catchup..origin/main</code>; you should see the commits that landed.</li>
+        <li><strong>Catch up.</strong> Run <code class="inline">git switch main</code>, <code class="inline">git pull</code>, <code class="inline">git switch yourname-catchup</code>, <code class="inline">git merge main</code>. You should see <code class="inline">Merge made by the 'ort' strategy.</code> and the files that changed. Save and close the editor if it opens.</li>
+        <li><strong>See the merge.</strong> Run <code class="inline">git log --oneline --graph --all</code>. You should see a merge commit where the two lines of history meet.</li>
+        <li><strong>Push, then look on GitHub.</strong> Run <code class="inline">git push</code>. If you open a pull request for the branch, you should not see an <strong>Update branch</strong> button, because nothing is missing.</li>
+        <li><strong>Try Update branch.</strong> Ask your teammate to merge another change into <code class="inline">main</code>. Open your pull request on GitHub, find <strong>Update branch</strong> near the bottom, and click it. Then run <code class="inline">git pull</code> on your laptop. You should see the merge commit arrive.</li>
+      </ol>
+    `,
+    pitfalls: [
+      `**Merging a stale local <code class="inline">main</code>.** <code class="inline">git merge main</code> uses your laptop's <code class="inline">main</code>, which only knows what it had the last time you pulled. Switch to <code class="inline">main</code> and <code class="inline">git pull</code> first, or merge <code class="inline">origin/main</code> after a <code class="inline">git fetch</code>.`,
+      `**Thinking <code class="inline">git fetch</code> changed your code.** It only updates the <code class="inline">origin/...</code> bookmarks. Your branches and files stay exactly as they were until you merge or pull.`,
+      `**Expecting <code class="inline">git status</code> to say that <code class="inline">main</code> moved.** It only compares your branch with its own GitHub copy. Use <code class="inline">git fetch</code> and then <code class="inline">git log --oneline &lt;your-branch&gt;..origin/main</code>.`,
+      `**Running <code class="inline">git pull</code> on a branch that has commits of its own and getting "Need to specify how to reconcile divergent branches".** Git wants you to choose merge or rebase. Use <code class="inline">git fetch</code> and <code class="inline">git merge</code> instead, or run <code class="inline">git config --global pull.rebase false</code> once to make merge the default.`,
+      `**Clicking Update branch on GitHub and then not running <code class="inline">git pull</code>.** GitHub's copy of your branch is now ahead of your laptop's, so your next push is rejected.`,
+      `<strong>Rebasing a branch that is already pushed or that a teammate is using.</strong> The rebase rewrites commits, and the push is rejected or forces everyone else to untangle their work. When in doubt, merge.`
+    ],
+    takeaways: [
+      `<code class="inline">origin/main</code> is your laptop's last-known copy of GitHub's <code class="inline">main</code>; <code class="inline">git fetch</code> refreshes it without touching your files.`,
+      `To catch up: update your local <code class="inline">main</code> with <code class="inline">git pull</code>, switch back to your branch, run <code class="inline">git merge main</code>, test, and <code class="inline">git push</code>.`,
+      `A fast-forward just moves a branch pointer; a merge commit joins two lines of history. Catch up before you open a pull request and whenever GitHub says your branch is out of date.`,
+      `The <strong>Update branch</strong> button on a pull request does the same merge on GitHub; run <code class="inline">git pull</code> afterwards so your laptop has it.`,
+      `Rebase replays your commits on top of the latest <code class="inline">main</code> as new commits with new IDs. The golden rule: never rebase commits that others already have. Merge is the team's way.`
+    ],
+    prov: `<strong>Derived from</strong> <code class="inline">pro-git</code>: <code class="inline">07-remotes.asc</code> (GIT 60.7), <code class="inline">10-remote-branches.asc</code> (GIT 60.10), <code class="inline">11-rebasing.asc</code> (GIT 60.11); <code class="inline">github-docs</code>: <code class="inline">10-keeping-your-pull-request-in-sync.md</code> (GITHUB 61.10)<br>Deck context: <code class="inline">mechacoder-test/src/lessons/repo-2.js</code> ("Two Paths to Integration" and "The Golden Rule of Rebasing" slides)`
+  },
+  "30.3": {
+    title: "Merge Conflicts",
+    ref: "30.3 — Merge Conflicts (GIT 60.9, GITHUB 61.11, 61.12)",
+    body: `
+      <p>Two students edit the same file on the same afternoon. Most of the time Git combines their work without any help: Maya adds a method at the top of <code class="inline">Claw.java</code> and Dana changes a number at the bottom, and Git merges both. But when two people change <em>the same lines</em> in different ways, Git cannot know which version is right. It stops and asks you to decide. That stop is a <strong>merge conflict</strong>.</p>
+      <p>A conflict is not an error, and it is not a sign that someone did something wrong. It is Git saying "a human has to choose here." On a team that edits <code class="inline">Constants.java</code> all season, you will see them often. This lesson shows what they look like and how to resolve one calmly. You will practice with a partner on the team's <code class="inline">git-learning</code> repo (<code class="inline">https://github.com/Shockwave4546/git-learning</code>): you will cause a conflict on purpose and fix it together.</p>
+      <h2>Why Conflicts Happen</h2>
+      <p>Maya is on a branch called <code class="inline">faster-intake</code> and changes the intake speed in <code class="inline">Constants.java</code> from <code class="inline">0.6</code> to <code class="inline">0.9</code>. Meanwhile, Dana, on her own branch, changes the <em>same line</em> from <code class="inline">0.6</code> to <code class="inline">0.4</code> (she wants a gentler intake that does not crush the game piece), and her pull request is merged into <code class="inline">main</code> first. Both changes are valid. Now Maya catches up with <code class="inline">main</code> (30.2):</p>
+      <pre class="code"><code>git merge main</code></pre>
+      <pre class="code"><code>Auto-merging Constants.java
+CONFLICT (content): Merge conflict in Constants.java
+Automatic merge failed; fix conflicts and then commit the result.</code></pre>
+      <p><code class="inline">CONFLICT (content)</code> means both sides changed the same lines. Git merged every part it could, paused the merge in the middle, and is waiting for you. Conflicts have the same shape wherever they come from: a <code class="inline">git merge main</code> on your laptop, a <code class="inline">git pull</code>, or the "This branch has conflicts" warning on a pull request. Git can also conflict when one person edits a file and another deletes it.</p>
+      <h2>What Git Tells You</h2>
+      <p><code class="inline">git status</code> lists the files that need your attention:</p>
+      <pre class="code"><code>git status</code></pre>
+      <pre class="code"><code>On branch faster-intake
+Your branch is up to date with 'origin/faster-intake'.
+
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add &lt;file&gt;..." to mark resolution)
+	both modified:   Constants.java
+
+no changes added to commit (use "git add" and/or "git commit -a")</code></pre>
+      <p><code class="inline">Unmerged paths</code> is your to-do list: every file listed under it still has a conflict. The same status tells you the way out: <code class="inline">git merge --abort</code> cancels the whole merge and puts your branch back exactly as it was before you ran <code class="inline">git merge</code>. Use it any time you feel lost.</p>
+      <h2>Reading Conflict Markers</h2>
+      <p>Git edits the conflicted file and wraps each conflict in markers. Open <code class="inline">Constants.java</code>:</p>
+      <pre class="code"><code>public class Constants {
+&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+    public static final double INTAKE_SPEED = 0.9;
+=======
+    public static final double INTAKE_SPEED = 0.4;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; main
+    public static final double SHOOTER_SPEED = 0.8;
+}</code></pre>
+      <ul>
+        <li><code class="inline">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> starts the conflict. Everything between it and <code class="inline">=======</code> is <strong>your side</strong>: the version on the branch you are standing on (<code class="inline">HEAD</code>), Maya's <code class="inline">0.9</code>.</li>
+        <li><code class="inline">=======</code> is the divider.</li>
+        <li>Everything between <code class="inline">=======</code> and <code class="inline">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</code> is the <strong>incoming side</strong>: the version from the branch you are merging in, whose name appears after the <code class="inline">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>. Here it is Dana's <code class="inline">0.4</code>.</li>
+        <li>Lines outside the markers (the class line and <code class="inline">SHOOTER_SPEED</code>) merged fine and are not in dispute.</li>
+      </ul>
+      <p>The file as it stands will not compile, because the markers are not Java. Your job is to turn the whole block, markers included, into the final code you want.</p>
+      <h2>Resolving It in VS Code</h2>
+      <p>Open the file in VS Code. In the <strong>Source Control</strong> panel, the conflicted file is listed under <strong>Merge Changes</strong> and is marked <code class="inline">C</code>. Above the conflict, VS Code shows clickable choices:</p>
+      <ul>
+        <li><strong>Accept Current Change</strong> keeps your side (above <code class="inline">=======</code>).</li>
+        <li><strong>Accept Incoming Change</strong> keeps the incoming side.</li>
+        <li><strong>Accept Both Changes</strong> keeps both, one after the other.</li>
+        <li><strong>Compare Changes</strong> opens a side-by-side view of the two versions.</li>
+      </ul>
+      <p>(Newer versions of VS Code may also offer a <strong>Resolve in Merge Editor</strong> button, which shows both sides and the result in three panes. It does the same job.)</p>
+      <p>None of these is "the right one" automatically. The right result is the one the two of you decide on, and sometimes it is a mix that neither of you wrote. Maya and Dana talk, agree on <code class="inline">0.5</code>, and Maya clicks any choice, then types the agreed value so the file reads:</p>
+      <pre class="code"><code>public class Constants {
+    public static final double INTAKE_SPEED = 0.5;
+    public static final double SHOOTER_SPEED = 0.8;
+}</code></pre>
+      <p>Save the file. Before you go on, check that no marker is left behind (you can also just search the file for <code class="inline">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>):</p>
+      <pre class="code"><code>git diff --check</code></pre>
+      <p>If it prints nothing, no conflict markers remain. If a marker is still in the file, it prints a line like <code class="inline">Constants.java:2: leftover conflict marker</code>.</p>
+      <h2>Committing the Fix</h2>
+      <p>Resolving a file is not finished until Git is told. Stage the file, which tells Git "this one is resolved", and then commit:</p>
+      <pre class="code"><code>git add Constants.java
+git status</code></pre>
+      <pre class="code"><code>On branch faster-intake
+Your branch is up to date with 'origin/faster-intake'.
+
+All conflicts fixed but you are still merging.
+  (use "git commit" to conclude merge)
+
+Changes to be committed:
+	modified:   Constants.java</code></pre>
+      <pre class="code"><code>git commit</code></pre>
+      <pre class="code"><code>[faster-intake 73d4595] Merge branch 'main' into faster-intake</code></pre>
+      <p>Git offers the default message <code class="inline">Merge branch 'main' into faster-intake</code>; leave it (save and close the editor if one opens) or add a line saying how you resolved it, such as "intake speed 0.5, agreed with Dana". Then build or test the robot code, and <code class="inline">git push</code> so your pull request has the fix:</p>
+      <pre class="code"><code>git push</code></pre>
+      <pre class="code"><code>   1639be1..73d4595  faster-intake -&gt; faster-intake</code></pre>
+      <p>In VS Code the same steps are: click the <code class="inline">+</code> next to the file under <strong>Merge Changes</strong> to stage it (the same as <code class="inline">git add</code>), check that the commit message box already holds the merge message, and click <strong>Commit</strong>. If you try to commit while a file is still unresolved, Git refuses with <code class="inline">Committing is not possible because you have unmerged files.</code></p>
+      <h2>Resolving on GitHub</h2>
+      <p>If your pull request shows that it has conflicts, you may see a <strong>Resolve conflicts</strong> button near the bottom of the page. It opens an editor on the website with the same markers, and the same decision to make. When you finish, <strong>Mark as resolved</strong> and then <strong>Commit merge</strong> merge the whole base branch into your branch, exactly like <code class="inline">git merge main</code> on your laptop. The button only handles simple "two people changed the same lines" conflicts; for the rest, use your laptop as above. After using it, run <code class="inline">git pull</code> on your branch.</p>
+      <h2>Fewer, Smaller Conflicts</h2>
+      <p>You cannot avoid conflicts, but you can make them small:</p>
+      <ul>
+        <li>Catch up with <code class="inline">main</code> often (30.2), so you only ever merge a day's worth of changes.</li>
+        <li>Keep branches and pull requests small and short-lived.</li>
+        <li>Tell a teammate before you change a shared file like <code class="inline">Constants.java</code>, and edit different lines when you can.</li>
+      </ul>
+      <h2>Try It Yourself</h2>
+      <p>Do this on the team's <code class="inline">git-learning</code> repo with a partner (Partner A and Partner B). Your mentor will tell you which file to use; you both need to be able to change the same line in it.</p>
+      <ol>
+        <li>**Both start from a fresh <code class="inline">main</code>.** Run <code class="inline">git switch main</code> and <code class="inline">git pull</code>, then make your own branch: <code class="inline">git switch -c a-conflict</code> (Partner A) or <code class="inline">git switch -c b-conflict</code> (Partner B).</li>
+        <li><strong>Both change the same line, differently.</strong> Agree on one line in the file and give each of you a different version of it (for example, <code class="inline">A</code> writes <code class="inline">speed = 0.5</code> and <code class="inline">B</code> writes <code class="inline">speed = 0.8</code>). Save, then <code class="inline">git add</code>, <code class="inline">git commit -m "Change the speed"</code> and <code class="inline">git push -u origin a-conflict</code> (or <code class="inline">b-conflict</code>).</li>
+        <li><strong>Partner B merges A's branch.</strong> Run <code class="inline">git fetch</code>, then <code class="inline">git merge origin/a-conflict</code>. You should see <code class="inline">CONFLICT (content): Merge conflict in ...</code> and <code class="inline">Automatic merge failed</code>.</li>
+        <li><strong>Read what Git says.</strong> Run <code class="inline">git status</code>. You should see <code class="inline">You have unmerged paths</code> and <code class="inline">both modified:</code> followed by the file name.</li>
+        <li><strong>Find the markers.</strong> Open the file in VS Code. You should see <code class="inline">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code>, <code class="inline">=======</code> and <code class="inline">&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/a-conflict</code> around the two versions, and clickable choices above them. Which side is yours?</li>
+        <li><strong>Resolve it together.</strong> Agree on the final line, make the file say exactly that, save, and run <code class="inline">git diff --check</code>. You should see no output.</li>
+        <li><strong>Finish the merge.</strong> Run <code class="inline">git add</code> on the file, then <code class="inline">git commit</code> (keep the default message) and <code class="inline">git push</code>. You should see the push line for <code class="inline">b-conflict</code>.</li>
+        <li><strong>Swap roles and abort once.</strong> Start over with two new branches (<code class="inline">a-conflict2</code> and <code class="inline">b-conflict2</code>, both made from <code class="inline">main</code>) and change the same line differently again, then push both. This time Partner A runs <code class="inline">git fetch</code> and <code class="inline">git merge origin/b-conflict2</code>, and when the conflict appears, runs <code class="inline">git merge --abort</code> instead of resolving it. Run <code class="inline">git status</code>: you should see <code class="inline">nothing to commit, working tree clean</code>, and the file should be back to Partner A's own version.</li>
+      </ol>
+    `,
+    pitfalls: [
+      `<strong>Panicking and deleting the repo.</strong> A conflict does not damage anything. Your commits are safe, and <code class="inline">git merge --abort</code> returns you to where you started.`,
+      `<strong>Leaving the markers in the file.</strong> <code class="inline">&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code class="inline">=======</code> and <code class="inline">&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> are not Java, so the code will not compile. Run <code class="inline">git diff --check</code> or search the file before you stage it.`,
+      `<strong>Picking a side without asking.</strong> Clicking Accept Current Change can silently throw away a teammate's work. If you do not know why the other side changed, ask them.`,
+      `<strong>Accepting both changes and not looking at the result.</strong> Both versions together can mean two constants with the same name or two motors on the same port, which compiles badly or behaves worse. Read the final code and build it.`,
+      `**Forgetting to <code class="inline">git add</code> and commit.** After editing the file the merge is still paused, and <code class="inline">git status</code> says "All conflicts fixed but you are still merging."`
+    ],
+    takeaways: [
+      `A merge conflict happens when two branches change the same lines in different ways (or one edits a file the other deletes). Git pauses the merge and asks you to decide.`,
+      `<code class="inline">git status</code> lists the <code class="inline">Unmerged paths</code>, and <code class="inline">git merge --abort</code> cancels the merge and restores your branch.`,
+      `Between <code class="inline">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> and <code class="inline">=======</code> is your side; between <code class="inline">=======</code> and <code class="inline">&gt;&gt;&gt;&gt;&gt;&gt;&gt; branch</code> is the incoming side. Edit the block until it holds the code you want and delete all three marker lines.`,
+      `VS Code offers Accept Current, Accept Incoming, Accept Both and Compare above each conflict. The right answer is whatever you and your teammate agree on.`,
+      `Finish with <code class="inline">git add &lt;file&gt;</code>, <code class="inline">git commit</code> and <code class="inline">git push</code>, after you build or test the code. Catching up often and keeping changes small keeps conflicts rare and easy.`
+    ],
+    prov: `<strong>Derived from</strong> <code class="inline">pro-git</code>: <code class="inline">09-basic-branching-and-merging.asc</code> (GIT 60.9, "Basic Merge Conflicts"); <code class="inline">github-docs</code>: <code class="inline">11-resolving-a-merge-conflict-on-github.md</code> (GITHUB 61.11), <code class="inline">12-resolving-a-merge-conflict-using-the-command-line.md</code> (GITHUB 61.12)<br>Deck context: <code class="inline">mechacoder-test/src/lessons/repo-2.js</code> ("Handling Conflicts" slide)`
+  },
+  "30.4": {
+    title: "Undoing Things",
+    ref: "30.4 — Undoing Things (GIT 60.6, 60.12)",
+    body: `
+      <p>Everybody makes mistakes with Git, usually five minutes before a deadline: a typo in a commit message, a file you forgot to include, an edit you wish you had never made, a commit that broke the shooter. The good news is that Git has a safe way to undo nearly all of it. The skill is picking the right tool, and the question that picks it is: <strong>where is the mistake right now?</strong></p>
+      <ul>
+        <li>In a file you have edited but not staged: <code class="inline">git restore</code>.</li>
+        <li>Staged, but not committed yet: <code class="inline">git restore --staged</code>.</li>
+        <li>In your last commit, and you have not pushed it: <code class="inline">git commit --amend</code>, or <code class="inline">git reset</code>.</li>
+        <li>Already pushed to GitHub: <code class="inline">git revert</code>.</li>
+        <li>Not a mistake at all, you just need to switch tasks with work half done: <code class="inline">git stash</code>.</li>
+      </ul>
+      <p>Practice these on your own repo (the one from Ch.29), where nothing you break affects the team. The examples use <code class="inline">my-first-repo</code>.</p>
+      <h2>Discarding an Edit You Do Not Want</h2>
+      <p>You changed <code class="inline">Constants.java</code> while experimenting and the whole thing is junk. <code class="inline">git status</code> shows the file as modified and tells you the command:</p>
+      <pre class="code"><code>git status</code></pre>
+      <pre class="code"><code>On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git restore &lt;file&gt;..." to discard changes in working directory)
+	modified:   Constants.java
+
+no changes added to commit (use "git add" and/or "git commit -a")</code></pre>
+      <pre class="code"><code>git restore Constants.java</code></pre>
+      <p>Git prints nothing, and the file is back to its state in the last commit. <strong>This cannot be undone.</strong> Those edits were never saved in Git, so there is nothing to bring back. Before you run it, read <code class="inline">git diff</code> to be sure you want to lose what it shows.</p>
+      <p>If you had already staged the change with <code class="inline">git add</code>, <code class="inline">git status</code> tells you a different command:</p>
+      <pre class="code"><code>git restore --staged Constants.java</code></pre>
+      <p>This <strong>unstages</strong> the file: it moves out of "Changes to be committed" but your edit stays in the file on disk. Run <code class="inline">git restore Constants.java</code> after it only if you want the edit gone too.</p>
+      <h2>Fixing the Last Commit: Amend</h2>
+      <p>You committed with a typo in the message and forgot a file. As long as you have <strong>not pushed</strong> the commit, you can replace it. Stage the forgotten file, then amend:</p>
+      <pre class="code"><code>git add ArmLimits.java
+git commit --amend -m "Add Arm class and its limits"</code></pre>
+      <pre class="code"><code>[main 5b7e7d2] Add Arm class and its limits
+ Date: Wed Nov 4 16:00:00 2026 -0500
+ 2 files changed, 2 insertions(+)
+ create mode 100644 Arm.java
+ create mode 100644 ArmLimits.java</code></pre>
+      <p>Amend does not edit the old commit; it replaces it with a new one, so its ID changes (here <code class="inline">5fb3a9d</code> became <code class="inline">5b7e7d2</code>). The history looks as if you got it right the first time. Without <code class="inline">-m</code>, Git opens an editor with the old message so you can change it. If you only forgot a file and the message is fine, <code class="inline">git commit --amend --no-edit</code> keeps the message.</p>
+      <p>The catch is the same as the golden rule of rebasing (30.2): do not amend a commit that is already on GitHub, because you would be rewriting history that other people may have.</p>
+      <h2>Undoing a Pushed Commit: Revert</h2>
+      <p>You pushed a commit that set the shooter speed to <code class="inline">8.0</code>, and now the robot is a danger. The commit is public, so do not erase it. Instead, add a new commit that does the exact opposite. That is <code class="inline">git revert</code>:</p>
+      <pre class="code"><code>git log --oneline -3</code></pre>
+      <pre class="code"><code>584e926 Max out the shooter
+5b7e7d2 Add Arm class and its limits
+134f076 Add Claw class</code></pre>
+      <pre class="code"><code>git revert 584e926</code></pre>
+      <pre class="code"><code>[main 8500ced] Revert "Max out the shooter"
+ Date: Fri Nov 13 16:00:00 2026 -0500
+ 1 file changed, 1 insertion(+), 1 deletion(-)</code></pre>
+      <p>(Git opens an editor with the message <code class="inline">Revert "Max out the shooter"</code>: save and close it, or add <code class="inline">--no-edit</code> to skip it.) The file is back to the old value, and the history now reads: bad commit, then a commit that undoes it. Nothing was rewritten, so a normal <code class="inline">git push</code> works and teammates just pull the fix:</p>
+      <pre class="code"><code>git push</code></pre>
+      <pre class="code"><code>   584e926..8500ced  main -&gt; main</code></pre>
+      <p>On your own repo you can push the revert straight to <code class="inline">main</code>. On the team's <code class="inline">git-learning</code> repo, <code class="inline">main</code> is protected, so you make the revert on a new branch and open a pull request like any other change.</p>
+      <p>You can revert <em>any</em> earlier commit this way, not only the latest. Git undoes just that commit's changes and leaves the commits after it alone.</p>
+      <h2>Moving a Branch Back: Reset</h2>
+      <p><code class="inline">git reset</code> moves your current branch back to an earlier commit, so the commits after it disappear from the branch. It is for commits that <strong>only exist on your laptop</strong>, never pushed. Say you made two experimental commits:</p>
+      <pre class="code"><code>git log --oneline -3</code></pre>
+      <pre class="code"><code>565f3f0 Try a faster shooter
+cf2f0eb Try a faster intake
+134f076 Add Claw class</code></pre>
+      <p>The three kinds of reset differ in what happens to the changes inside the commits you are removing:</p>
+      <ul>
+        <li><code class="inline">git reset --soft HEAD~1</code> removes the last commit but keeps its changes <strong>staged</strong>. This is the "I committed too early" undo.</li>
+        <li><code class="inline">git reset HEAD~1</code> (no flag, called a mixed reset) removes the commit and keeps its changes in your files, <strong>unstaged</strong>.</li>
+        <li><code class="inline">git reset --hard HEAD~1</code> removes the commit <strong>and throws its changes away</strong>.</li>
+      </ul>
+      <p><code class="inline">HEAD~1</code> means one commit before where you are now. After a soft reset:</p>
+      <pre class="code"><code>git reset --soft HEAD~1
+git log --oneline -3
+git status</code></pre>
+      <pre class="code"><code>cf2f0eb Try a faster intake
+134f076 Add Claw class
+fbc6519 Add Constants class
+On branch main
+Your branch is ahead of 'origin/main' by 1 commit.
+  (use "git push" to publish your local commits)
+
+Changes to be committed:
+  (use "git restore --staged &lt;file&gt;..." to unstage)
+	modified:   Constants.java</code></pre>
+      <p>The "faster shooter" commit is gone from the log, and its change is waiting in the staging area, ready to be committed again or fixed first. <code class="inline">--hard</code> is the dangerous one, since it also overwrites your files. Starting again from the same two experimental commits:</p>
+      <pre class="code"><code>git reset --hard HEAD~1</code></pre>
+      <pre class="code"><code>HEAD is now at cf2f0eb Try a faster intake</code></pre>
+      <p><strong>Never reset commits you have already pushed.</strong> Like amend and rebase, reset rewrites history; GitHub would reject your push, and the only way around that is a force push that can destroy teammates' work. For a pushed mistake, use <code class="inline">git revert</code>.</p>
+      <h3>The Safety Net: reflog</h3>
+      <p>If you reset too far, Git still remembers where <code class="inline">HEAD</code> has been for a while. <code class="inline">git reflog</code> lists those moves, newest first:</p>
+      <pre class="code"><code>git reflog | head -4</code></pre>
+      <pre class="code"><code>cf2f0eb HEAD@{0}: reset: moving to HEAD~1
+565f3f0 HEAD@{1}: commit: Try a faster shooter
+cf2f0eb HEAD@{2}: commit: Try a faster intake
+134f076 HEAD@{3}: commit: Add Claw class</code></pre>
+      <p>The commit you lost is <code class="inline">565f3f0</code>. <code class="inline">git reset --hard 565f3f0</code> puts the branch back where it was. This only works for work that was <em>committed</em>: edits that were never committed (such as what <code class="inline">git restore</code> throws away) are not in the reflog.</p>
+      <h2>Setting Work Aside: Stash</h2>
+      <p>Your mentor asks you to switch to another branch right now, but your edits are half done and not ready to commit. Git may even refuse to switch:</p>
+      <pre class="code"><code>git switch main</code></pre>
+      <pre class="code"><code>error: Your local changes to the following files would be overwritten by checkout:
+	Constants.java
+Please commit your changes or stash them before you switch branches.
+Aborting</code></pre>
+      <p><code class="inline">git stash</code> saves your uncommitted changes on a shelf and gives you a clean working tree:</p>
+      <pre class="code"><code>git stash</code></pre>
+      <pre class="code"><code>Saved working directory and index state WIP on claw-work: 134f076 Add Claw class</code></pre>
+      <p>Now <code class="inline">git status</code> says <code class="inline">nothing to commit, working tree clean</code>, and you can switch branches, pull, or fix something else. When you are back on your branch, <code class="inline">git stash pop</code> takes the newest stash off the shelf and reapplies it:</p>
+      <pre class="code"><code>git stash pop</code></pre>
+      <pre class="code"><code>On branch claw-work
+Changes not staged for commit:
+  (use "git add &lt;file&gt;..." to update what will be committed)
+  (use "git restore &lt;file&gt;..." to discard changes in working directory)
+	modified:   Claw.java
+	modified:   Constants.java
+
+Dropped refs/stash@{0} (e47ddf2a5b070b6b884fe3963a0d702730834317)</code></pre>
+      <p>Useful extras:</p>
+      <ul>
+        <li><code class="inline">git stash list</code> shows everything on the shelf, such as <code class="inline">stash@{0}: WIP on claw-work: 134f076 Add Claw class</code>.</li>
+        <li><code class="inline">git stash push -m "intake experiment"</code> gives a stash a name you will recognize later.</li>
+        <li>By default a stash holds only changes to files Git already tracks. Add <code class="inline">-u</code> to include brand-new, untracked files.</li>
+      </ul>
+      <h2>Common "Oops" Fixes</h2>
+      <ul>
+        <li><strong>Typo in the last commit message, not pushed:</strong> <code class="inline">git commit --amend -m "Correct message"</code>.</li>
+        <li><strong>Forgot a file in the last commit, not pushed:</strong> <code class="inline">git add &lt;file&gt;</code> then <code class="inline">git commit --amend --no-edit</code>.</li>
+        <li><strong>Edited the wrong file:</strong> <code class="inline">git restore &lt;file&gt;</code> (the edits are lost).</li>
+        <li><strong>Staged the wrong file:</strong> <code class="inline">git restore --staged &lt;file&gt;</code>.</li>
+        <li>**Committed on <code class="inline">main</code> instead of a branch, not pushed:** make a branch where you are, then move <code class="inline">main</code> back (commands below).</li>
+        <li><strong>Pushed a bad commit:</strong> <code class="inline">git revert &lt;hash&gt;</code>, then <code class="inline">git push</code>.</li>
+        <li><strong>Need to switch branches mid-edit:</strong> <code class="inline">git stash</code>, switch, do the other thing, switch back, <code class="inline">git stash pop</code>.</li>
+      </ul>
+      <p>The wrong-branch fix is three commands:</p>
+      <pre class="code"><code>git switch -c faster-intake
+git switch main
+git reset --hard origin/main</code></pre>
+      <p>In the wrong-branch fix, the first command creates a new branch pointing at the commit you just made, so the commit is safe. <code class="inline">git reset --hard origin/main</code> then moves <code class="inline">main</code> back to match GitHub. (On this team <code class="inline">main</code> is protected, so GitHub would reject the push anyway; this fixes it before it gets that far.)</p>
+      <h2>Doing This in VS Code</h2>
+      <p>In the <strong>Source Control</strong> panel, hover over a changed file: the <strong>Discard Changes</strong> button (an arrow curving left) is <code class="inline">git restore &lt;file&gt;</code>, and the <strong>Unstage Changes</strong> button (a minus sign) is <code class="inline">git restore --staged &lt;file&gt;</code>. VS Code asks you to confirm before it discards. The <code class="inline">...</code> menu has a <strong>Commit</strong> submenu with <strong>Undo Last Commit</strong> (the same as <code class="inline">git reset --soft HEAD~1</code>) and an amend option, and a <strong>Stash</strong> submenu with options to stash and to pop the latest stash. The exact menu names change a little between VS Code versions, but the terminal commands above always work.</p>
+      <h2>Try It Yourself</h2>
+      <p>Do these in your own repo (not <code class="inline">git-learning</code>), so nothing you break affects the team. Make sure <code class="inline">git status</code> is clean first.</p>
+      <ol>
+        <li><strong>Discard an edit.</strong> Change a number in any file and save it. Run <code class="inline">git status</code>, then <code class="inline">git diff</code>, then <code class="inline">git restore &lt;file&gt;</code>. You should see the file go back to its old value, and <code class="inline">git status</code> say <code class="inline">nothing to commit, working tree clean</code>.</li>
+        <li><strong>Unstage a file.</strong> Change a file again and run <code class="inline">git add &lt;file&gt;</code>. Run <code class="inline">git restore --staged &lt;file&gt;</code>, then <code class="inline">git status</code>. You should see the file under <code class="inline">Changes not staged for commit</code>, with your edit still in it. Run <code class="inline">git restore &lt;file&gt;</code> to clean up.</li>
+        <li><strong>Amend a commit.</strong> Make a small edit, <code class="inline">git commit -am "Chnage a number"</code> (a typo on purpose), then run <code class="inline">git commit --amend -m "Change a number"</code>. Run <code class="inline">git log --oneline -2</code>. You should see one commit with the fixed message (and a new ID), not two.</li>
+        <li><strong>Revert a commit.</strong> Make another small commit, push it with <code class="inline">git push</code>, then run <code class="inline">git revert HEAD</code> (save and close the editor) and <code class="inline">git push</code>. Run <code class="inline">git log --oneline -3</code>. You should see the original commit and, above it, <code class="inline">Revert "..."</code>.</li>
+        <li><strong>Reset a local commit.</strong> Make a small commit but do not push it. Run <code class="inline">git reset --soft HEAD~1</code> and <code class="inline">git status</code>: your change should be staged. Run <code class="inline">git restore --staged &lt;file&gt;</code>, then <code class="inline">git restore &lt;file&gt;</code> to clean up.</li>
+        <li><strong>Rescue with the reflog.</strong> Make a commit, run <code class="inline">git reset --hard HEAD~1</code>, then <code class="inline">git reflog | head -3</code>. Find the lost commit's ID and run <code class="inline">git reset --hard &lt;id&gt;</code>. You should see <code class="inline">git log --oneline -1</code> show your commit again.</li>
+        <li><strong>Stash and pop.</strong> Edit a file without committing, run <code class="inline">git stash</code>, and check that <code class="inline">git status</code> is clean. Run <code class="inline">git stash list</code> (you should see one stash), then <code class="inline">git stash pop</code>. You should see your edit back and an empty <code class="inline">git stash list</code>.</li>
+        <li><strong>Find the buttons in VS Code.</strong> Edit a file and open the <strong>Source Control</strong> panel. Hover over the file to find the Discard Changes and Stage Changes buttons, and open the <code class="inline">...</code> menu to find the Commit and Stash submenus.</li>
+      </ol>
+    `,
+    pitfalls: [
+      `**Running <code class="inline">git restore &lt;file&gt;</code> without looking first.** It permanently deletes your uncommitted edits. Run <code class="inline">git diff</code> first if you are not sure.`,
+      `**Using <code class="inline">git reset --hard</code> or <code class="inline">git commit --amend</code> on a commit that is already pushed.** Both rewrite history; GitHub rejects the push, and forcing it can erase teammates' work. For pushed mistakes, use <code class="inline">git revert</code>.`,
+      `**Using <code class="inline">git reset --hard</code> when you only wanted to un-commit.** <code class="inline">--soft</code> keeps your changes staged and the default (mixed) keeps them in the files; <code class="inline">--hard</code> deletes them.`,
+      `**Expecting <code class="inline">git stash</code> to hide a new file.** By default it only stashes tracked files, so a brand-new file stays in your folder. Use <code class="inline">git stash -u</code>.`,
+      `<strong>Forgetting about a stash.</strong> <code class="inline">git stash pop</code> only runs when you run it; check <code class="inline">git stash list</code> after switching back so the work does not sit on the shelf forever.`,
+      `<strong>Reverting and being surprised by the extra commit.</strong> <code class="inline">git revert</code> adds a commit; that is the point, because the history stays honest and safe to push.`
+    ],
+    takeaways: [
+      `Pick the undo by where the mistake is: unstaged edit (<code class="inline">git restore</code>), staged (<code class="inline">git restore --staged</code>), last unpushed commit (<code class="inline">git commit --amend</code> or <code class="inline">git reset</code>), pushed commit (<code class="inline">git revert</code>), half-done work to set aside (<code class="inline">git stash</code>).`,
+      `<code class="inline">git restore &lt;file&gt;</code> permanently throws away uncommitted edits; there is no way back.`,
+      `<code class="inline">git revert &lt;hash&gt;</code> adds a new commit that undoes an old one, so it is the safe way to fix something that is already pushed.`,
+      `<code class="inline">git reset</code> moves the branch back: <code class="inline">--soft</code> keeps changes staged, the default keeps them in your files, <code class="inline">--hard</code> discards them. Use it only on commits that are not pushed. <code class="inline">git reflog</code> can find a commit you reset away.`,
+      `<code class="inline">git stash</code> shelves uncommitted changes and <code class="inline">git stash pop</code> brings them back; add <code class="inline">-u</code> to include new files.`,
+      `Rewriting history (amend, reset, rebase) is only for commits that nobody else has.`
+    ],
+    prov: `<strong>Derived from</strong> <code class="inline">pro-git</code>: <code class="inline">06-undoing.asc</code> (GIT 60.6), <code class="inline">12-stashing-cleaning.asc</code> (GIT 60.12); <code class="inline">git revert</code> and <code class="inline">git reset</code> behavior checked against <code class="inline">git help revert</code> and <code class="inline">git help reset</code> (Git 2.53)<br>Deck context: <code class="inline">mechacoder-test/src/lessons/repo-2.js</code> ("Cleaning Up History", "Revert vs Reset" and "Common Oops Scenarios" slides)`
+  }
+};
+let currentItem = "30.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  const tiyAt = it.body.indexOf('<h2>Try It Yourself</h2>');
+  const mainBody = tiyAt === -1 ? it.body : it.body.slice(0, tiyAt);
+  const tiyBody = tiyAt === -1 ? '' : it.body.slice(tiyAt);
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${mainBody}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      ${tiyBody}
+      <div class="prov">${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
