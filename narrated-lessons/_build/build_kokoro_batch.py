@@ -39,6 +39,7 @@ CHAPTER_SLUGS = {
     28: 'ch28-algorithms-searching-sorting-recursion',
     29: 'ch29-git-and-github-basics', 30: 'ch30-git-history-and-merging',
     31: 'ch31-dev-environment-and-tooling',
+    32: 'ch32-unit-testing', 33: 'ch33-wpilib-geometry',
 }
 
 CHAPTER_NAMES = {
@@ -56,6 +57,7 @@ CHAPTER_NAMES = {
     26: 'Architecture Takeaways', 27: 'Program Design & Abstraction',
     28: 'Algorithms: Searching, Sorting & Recursion',
     29: 'Git & GitHub Basics', 30: 'Git: History & Merging', 31: 'Dev Environment & Tooling',
+    32: 'Unit Testing', 33: 'WPILib Geometry',
 }
 
 # One voice per chapter -- see docs/kokoro-tts-process.md for the full table/rationale.
@@ -68,6 +70,7 @@ CHAPTER_VOICES = {
     22: 'af_heart', 23: 'am_puck', 24: 'bf_emma', 25: 'am_echo',
     26: 'af_jessica', 27: 'bm_fable', 28: 'af_heart',
     29: 'am_puck', 30: 'bf_emma', 31: 'am_echo',  # Joe, 11-30-2026
+    32: 'af_jessica', 33: 'bm_fable',
 }
 
 

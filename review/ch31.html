@@ -251,7 +251,7 @@ branch 'main' set up to track 'origin/main'.</code></pre>
       <p>Deploy builds the code first only if it has not been built since your last change. If it was already built, deploy skips the build step and sends the existing result. You can force a fresh build by choosing <strong>Build Robot Code</strong> before you deploy. The two commands also differ in two ways that matter:</p>
       <ul>
         <li><strong>Build Robot Code downloads dependencies from the internet; Deploy Robot Code does not.</strong> If you have never built the project (a new project, a repository you just cloned, or a vendor library you just added or changed), run <strong>Build Robot Code</strong> while your laptop has internet before you try to deploy. At a competition, where the internet may be missing, do this before you leave.</li>
-        <li><strong>Build Robot Code runs your unit tests if the project has any; Deploy Robot Code does not.</strong></li>
+        <li><strong>Both run your unit tests, if the project has any.</strong> Deploy runs them before it sends anything, and a failing test stops the deploy. (A setting, <strong>WPILib: Change Skip Tests On Deploy Setting</strong>, can turn that off; leave it on unless a mentor says otherwise.)</li>
       </ul>
       <h2>Clean</h2>
       <p>If you want to force a complete rebuild, choose <strong>Run Gradle Clean</strong> from the WPILib menu. It deletes the build's output files, so the next build or deploy starts from scratch. It is a good first move when a build behaves strangely and nothing in your code explains it.</p>
@@ -294,13 +294,13 @@ build.gradle  gradlew  notes  src  vendordeps</code></pre>
       "<strong>Turning the robot off during a deploy.</strong> An interrupted deploy can corrupt the Systemcore's filesystem, and it then needs re-imaging before your code will work.",
       "<strong>Deploying a project you never built.</strong> After cloning a repository or changing a vendor library, deploy cannot download the dependencies. Run <strong>Build Robot Code</strong> with internet first.",
       "<strong>Using the debug view's run button to run robot code.</strong> It runs on your laptop, not the robot. Use <strong>Deploy Robot Code</strong>.",
-      "<strong>Assuming deploy runs your tests.</strong> Only <strong>Build Robot Code</strong> runs unit tests, so build before you deploy if your project has tests.",
+      "<strong>Being surprised when a failing test blocks a deploy.</strong> Deploy runs your unit tests first, so a broken test stops it. Fix the test or the code; don't just switch tests off.",
       "<strong>Reading old guides.</strong> The <code class=\"inline\">./gradlew build</code> and <code class=\"inline\">./gradlew deploy</code> terminal lines you may see online and in the 2026 deck are not documented in the 2027 pages this course uses. Use the WPILib commands."
     ],
     takeaways: [
       "Your laptop builds the code and sends the finished program to the Systemcore; this is called cross-compilation.",
       "<strong>Build Robot Code</strong> and <strong>Deploy Robot Code</strong> can be started from the WPILib logo menu, the three-dot menu, or by right-clicking <code class=\"inline\">build.gradle</code>; Shift+F5 deploys.",
-      "Build downloads dependencies and runs unit tests; deploy does neither, so build once with internet before the first deploy of a cloned or changed project.",
+      "Build downloads dependencies and deploy does not, so build once with internet before the first deploy of a cloned or changed project. Both run your unit tests, and a failing test stops a deploy.",
       "<strong>Run Gradle Clean</strong> deletes build output so the next build starts fresh, and RioLog shows what the robot program prints.",
       "<code class=\"inline\">pwd</code>, <code class=\"inline\">ls</code>, <code class=\"inline\">cd</code>, and <code class=\"inline\">mkdir</code> are the terminal commands you need to move around a project."
     ],

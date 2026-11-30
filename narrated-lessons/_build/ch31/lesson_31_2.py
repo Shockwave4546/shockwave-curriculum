@@ -56,10 +56,10 @@ BEATS = [
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Build vs Deploy</h2><ul>
       <li><span class="num">1</span><span>Deploy builds only if the code changed since the last build</span></li>
       <li><span class="num">2</span><span>Build downloads dependencies from the internet; Deploy does not</span></li>
-      <li><span class="num">3</span><span>Build runs your unit tests; Deploy does not</span></li>
+      <li><span class="num">3</span><span>Both run your unit tests; a failing test stops a deploy</span></li>
       <li><span class="num">4</span><span>Build once with internet after cloning or changing a vendor library</span></li>
     </ul></div>''',
-        "speak": "Deploy builds first only if the code hasn't been built since your last change. You can force a fresh build by choosing Build before you deploy. Two differences matter. Build downloads dependencies from the internet. Deploy does not. So after cloning a repository, or adding a vendor library, build with internet before you deploy, and at a competition, do that before you leave. And build runs your unit tests, while deploy doesn't.",
+        "speak": "Deploy builds first only if the code hasn't been built since your last change. You can force a fresh build by choosing Build before you deploy. Two differences matter. Build downloads dependencies from the internet. Deploy does not. So after cloning a repository, or adding a vendor library, build with internet before you deploy, and at a competition, do that before you leave. And both of them run your unit tests. A failing test stops a deploy.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Clean</h2><ul>
@@ -124,20 +124,20 @@ build.gradle  gradlew  notes  src  vendordeps</code></pre>''',
       <li><span class="check">!</span>Turning the robot off during a deploy: it can corrupt the Systemcore's filesystem.</li>
       <li><span class="check">!</span>Deploying a project you never built: deploy cannot download dependencies.</li>
       <li><span class="check">!</span>Using the debug view's run button: it runs on your laptop, not the robot.</li>
-      <li><span class="check">!</span>Assuming deploy runs your tests: only Build Robot Code does.</li>
+      <li><span class="check">!</span>Being surprised when a failing test blocks a deploy: fix the test or the code.</li>
       <li><span class="check">!</span>Reading old guides: the ./gradlew terminal lines are not documented in 2027.</li>
     </ul></div>''',
-        "speak": "Five pitfalls. Turning the robot off during a deploy. Deploying a project you never built, since deploy can't download dependencies. Using the debug view's run button, which runs on your laptop. Assuming deploy runs your tests, when only build does. And reading old guides, whose Gradle W terminal lines aren't documented for twenty twenty-seven.",
+        "speak": "Five pitfalls. Turning the robot off during a deploy. Deploying a project you never built, since deploy can't download dependencies. Using the debug view's run button, which runs on your laptop. Being surprised when a failing test blocks a deploy: fix the test or the code, don't switch tests off. And reading old guides, whose Gradle W terminal lines aren't documented for twenty twenty-seven.",
     },
     {
         "screen": '''<div class="scr-recap"><h2 class="scr-h2">Key Takeaways</h2><ul>
       <li><span class="check">&#10003;</span>Your laptop builds the code and sends it to the Systemcore: cross-compilation.</li>
       <li><span class="check">&#10003;</span>Build and Deploy start from the WPILib logo, the three-dot menu, or right-clicking build.gradle; Shift+F5 deploys.</li>
-      <li><span class="check">&#10003;</span>Build downloads dependencies and runs tests; deploy does neither, so build once with internet first.</li>
+      <li><span class="check">&#10003;</span>Build downloads dependencies and deploy does not, so build once with internet first; both run your tests.</li>
       <li><span class="check">&#10003;</span>Run Gradle Clean forces a fresh build; RioLog shows what the robot prints.</li>
       <li><span class="check">&#10003;</span>pwd, ls, cd, and mkdir are the terminal commands you need.</li>
     </ul></div>''',
-        "speak": "To recap. Your laptop builds the code and sends the finished program to the Systemcore. Build and Deploy can start from the logo menu, the three-dot menu, or a right-click, and shift F five deploys. Build downloads dependencies and runs tests, but deploy does neither. Clean forces a fresh build, and Rio Log shows what the robot prints. And four terminal commands, P W D, L S, C D, and M K dir, get you around a project.",
+        "speak": "To recap. Your laptop builds the code and sends the finished program to the Systemcore. Build and Deploy can start from the logo menu, the three-dot menu, or a right-click, and shift F five deploys. Build downloads dependencies, and deploy does not. Both run your unit tests. Clean forces a fresh build, and Rio Log shows what the robot prints. And four terminal commands, P W D, L S, C D, and M K dir, get you around a project.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Try It Yourself</h2><ul>

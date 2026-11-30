@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.33 — WPILib Geometry (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.33 — WPILib Geometry</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in a scratch Java file in your WPILib robot project).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "33.1": {
+    title: "The Field Coordinate System and Rotation2d",
+    ref: "33.1 — The Field Coordinate System and Rotation2d (WPILIB 23.1)",
+    body: `
+      <p>A robot on the field is, for most of our programming, a flat object on a flat floor. It is somewhere, and it is pointing somewhere. Every part of robot code that cares about <em>where</em> (autonomous paths, vision, pose estimation, aiming a shooter) has to agree on how to write that down. This chapter teaches WPILib's geometry classes, which give the whole team one shared way to do it. This first lesson covers the coordinate system itself and the class that holds an angle, <code class="inline">Rotation2d</code>.</p>
+      <p>The geometry classes live in the package <code class="inline">org.wpilib.math.geometry</code>. You saw <code class="inline">Pose2d</code> and <code class="inline">Rotation2d</code> as examples of constructors in Lesson 4.5; here you learn what they mean and how to use them.</p>
+      <h2>WPILib's Coordinate System</h2>
+      <p>When you look down at the robot from above, WPILib's axes are:</p>
+      <ul>
+  <li><strong>+X points forward</strong>, in the direction the robot drives.</li>
+  <li><strong>+Y points left.</strong></li>
+  <li><strong>Counter-clockwise (CCW) rotation is positive.</strong> Turning left is a positive turn; turning right is negative.</li>
+</ul>
+      <pre class="code"><code>                 +X  (forward, 0 degrees)
+                  ^
+                  |
+                  |
+ +Y  &lt;------------+
+ (left, +90 degrees)</code></pre>
+      <p>This is called the NWU convention (North, West, Up): if "north" is straight ahead, then west is to the left and up is toward the ceiling. The same axes are used for the <strong>field</strong>. The field coordinate system is an absolute one: a fixed point on the field is the origin, and the robot's position is written as how far it is from that point along X and Y. Distances are always in <strong>meters</strong>.</p>
+      <p>Many teams naturally think "Y is forward", the way a graph on a math worksheet or a video game map is often drawn. WPILib does not. Mixing the two conventions is one of the most common ways to produce bugs that take weeks to track down, so settle it now: <strong>X forward, Y left, CCW positive.</strong></p>
+      <h2>Angles</h2>
+      <p>An angle in this system is measured from the +X axis, and it grows counter-clockwise:</p>
+      <ul>
+  <li><strong>0 degrees</strong> points along +X (straight ahead).</li>
+  <li><strong>90 degrees</strong> points along +Y (to the left).</li>
+  <li><strong>180 degrees</strong> points along -X (backward).</li>
+  <li><strong>-90 degrees</strong> points along -Y (to the right).</li>
+</ul>
+      <p>A full circle is the range from -180 to 180 degrees (that is -pi to pi radians). Turning right of straight ahead gives a negative angle, and 180 and -180 are the same direction.</p>
+      <h2>Where the Field Origin Goes</h2>
+      <p>Teams choose where the field's origin is, and WPILib's guide describes two common choices. In the first, the origin stays on the blue alliance side no matter which alliance you are on, with +X pointing away from the blue alliance wall. Many of the tools teams use (PathPlanner, Choreo, and the field widget in dashboards such as Glass) follow this "always blue origin" style. In the second, the origin follows your alliance, so +X always points away from your own alliance wall.</p>
+      <p>Your team will pick one (a mentor will tell you which). One warning from the WPILib guide applies either way: your alliance can change after the robot code starts, for example when you set the alliance station in the Driver Station away from a match. Anything that depends on the alliance has to be checked again, not read once at startup.</p>
+      <h2>Joysticks and Sensors Disagree</h2>
+      <p>Not everything in the robot uses these axes, and the mismatches are a classic source of backward robots:</p>
+      <ul>
+  <li><strong>Joysticks</strong> use a different convention. Pushing a stick <strong>forward</strong> gives a <strong>negative</strong> Y value, because the stick's Y axis points toward you. Code that turns joystick values into robot motion has to flip signs, which is why you see minus signs in front of <code class="inline">getY()</code> in drive code.</li>
+  <li><strong>Some gyros and IMUs</strong> report <strong>clockwise</strong> as positive, for example the NavX. A rotation you hand to WPILib has to be counter-clockwise positive, so such a sensor's reading must be negated first. Read the sensor's documentation, then test by turning the robot left and checking the number goes up.</li>
+  <li><strong>Sensors that spin continuously</strong>, such as encoders and many IMUs, keep counting past 180 degrees (they read 181, not -179). Make sure your code and the sensor agree on how to wrap.</li>
+</ul>
+      <h2>Rotation2d: An Angle You Can Trust</h2>
+      <p><code class="inline">Rotation2d</code> is WPILib's class for an angle. You could pass angles around as plain <code class="inline">double</code>s, but then every method has to guess whether the number is degrees or radians, and whether 370 means 370 or 10. A <code class="inline">Rotation2d</code> removes the guessing: it knows what angle it is, in any unit you ask for, and it always keeps the angle in the -180 to 180 range.</p>
+      <p>Create one with a static factory (Chapter 21 covered why factories can be more readable than constructors), and read it back in whichever unit you need:</p>
+      <pre class="code"><code>Rotation2d facingForward = Rotation2d.ZERO;
+Rotation2d left = Rotation2d.fromDegrees(90.0);
+Rotation2d alsoLeft = Rotation2d.fromRadians(Math.PI / 2.0);
+Rotation2d quarterTurn = Rotation2d.fromRotations(0.25);
+
+double degrees = left.getDegrees();
+double radians = left.getRadians();
+double rotations = quarterTurn.getRotations();</code></pre>
+      <p><code class="inline">left</code>, <code class="inline">alsoLeft</code> and <code class="inline">quarterTurn</code> are all the same angle. Printing a <code class="inline">Rotation2d</code> shows both units, rounded to two decimals:</p>
+      <pre class="code"><code>System.out.println(quarterTurn);</code></pre>
+      <pre class="code"><code>Rotation2d(Rads: 1.57, Deg: 90.00)</code></pre>
+      <p>The class also offers constants for the common angles: <code class="inline">Rotation2d.ZERO</code>, <code class="inline">Rotation2d.CCW_90DEG</code>, <code class="inline">Rotation2d.CW_90DEG</code> and <code class="inline">Rotation2d.PI</code> (180 degrees). Older code, and the team deck this course draws on, call the first one <code class="inline">Rotation2d.kZero</code>; WPILib 2027 renamed it, and you may see both while you read old programs.</p>
+      <p><strong>Careful with the plain constructor.</strong> <code class="inline">new Rotation2d(90)</code> takes <strong>radians</strong>, so it is 90 radians (about 116.6 degrees), not 90 degrees. Use <code class="inline">fromDegrees</code> when you mean degrees, and the unit is spelled right in the code.</p>
+      <h2>Rotations Are Immutable</h2>
+      <p>A <code class="inline">Rotation2d</code> never changes after it is created, just like a <code class="inline">String</code>. Its methods return a <strong>new</strong> <code class="inline">Rotation2d</code> and leave the original alone:</p>
+      <pre class="code"><code>Rotation2d heading = Rotation2d.fromDegrees(40.0);
+heading.plus(Rotation2d.fromDegrees(10.0));
+System.out.println(heading);</code></pre>
+      <pre class="code"><code>Rotation2d(Rads: 0.70, Deg: 40.00)</code></pre>
+      <p>The <code class="inline">plus</code> call computed 50 degrees and threw it away, because nothing caught the result. To keep it, assign it: <code class="inline">heading = heading.plus(...)</code>, or store it in a new variable.</p>
+      <h2>Adding and Subtracting Angles</h2>
+      <p><code class="inline">plus</code> and <code class="inline">minus</code> combine two rotations, and the result is wrapped back into -180 to 180 degrees:</p>
+      <pre class="code"><code>Rotation2d heading = Rotation2d.fromDegrees(170.0);
+Rotation2d turned = heading.plus(Rotation2d.fromDegrees(20.0));
+System.out.println(turned);</code></pre>
+      <pre class="code"><code>Rotation2d(Rads: -2.97, Deg: -170.00)</code></pre>
+      <p>Turning 20 degrees left from 170 degrees does not give 190. It gives -170, which is the same direction. The same wrapping applies when you create an angle: <code class="inline">Rotation2d.fromDegrees(400.0)</code> is about 40 degrees.</p>
+      <p>Wrapping is what makes <code class="inline">minus</code> useful for finding the <strong>shortest turn</strong>. Suppose the robot faces 350 degrees (that is -10) and should face 10 degrees:</p>
+      <pre class="code"><code>Rotation2d current = Rotation2d.fromDegrees(350.0);
+Rotation2d target = Rotation2d.fromDegrees(10.0);
+Rotation2d error = target.minus(current);
+System.out.println(error);</code></pre>
+      <pre class="code"><code>Rotation2d(Rads: 0.35, Deg: 20.00)</code></pre>
+      <p>The answer is a 20-degree left turn. Plain subtraction of the numbers, <code class="inline">10.0 - 350.0</code>, would say -340, which sends the robot nearly all the way around the wrong way. Two more operations to know: <code class="inline">unaryMinus()</code> reverses the direction of an angle, and <code class="inline">times(2.0)</code> scales it, so <code class="inline">Rotation2d.fromDegrees(30.0).times(2.0)</code> is 60 degrees.</p>
+      <h2>Comparing Rotations</h2>
+      <p>Do not compare angles with <code class="inline">==</code>. That checks whether two variables hold the <em>same object</em>, not whether the angles match. Use <code class="inline">equals</code>, which treats two rotations as equal when they point the same way (within a tiny tolerance):</p>
+      <pre class="code"><code>Rotation2d a = Rotation2d.fromDegrees(90.0);
+System.out.println(a == Rotation2d.CCW_90DEG);
+System.out.println(a.equals(Rotation2d.CCW_90DEG));</code></pre>
+      <pre class="code"><code>false
+true</code></pre>
+      <p>If you compare the <code class="inline">double</code>s from <code class="inline">getDegrees()</code> instead, expect tiny rounding differences (for example <code class="inline">fromDegrees(400.0).getDegrees()</code> is <code class="inline">39.99999999999999</code>), so use a tolerance, the same idea as the <code class="inline">delta</code> of a JUnit <code class="inline">assertEquals</code> in Chapter 32.</p>
+      <h2>Try It Yourself</h2>
+      <p>You will use a scratch Java file in a WPILib robot project for the whole chapter. If you do not have a project yet, create one as in Lesson 31.1.</p>
+      <ol>
+  <li>Open your robot project in VS Code. In <code class="inline">src/main/java</code>, find the folder that contains <code class="inline">Main.java</code> and create a new file there named <code class="inline">GeometryPlay.java</code>. Copy the <code class="inline">package</code> line from the top of <code class="inline">Main.java</code> into it, add <code class="inline">import org.wpilib.math.geometry.Rotation2d;</code>, and write a class named <code class="inline">GeometryPlay</code> with a <code class="inline">public static void main(String[] args)</code> method. VS Code should show a <strong>Run</strong> link above <code class="inline">main</code>. Do not commit this file; delete it when you finish the chapter.</li>
+  <li>In <code class="inline">main</code>, add <code class="inline">System.out.println(Rotation2d.fromDegrees(90.0));</code> and click <strong>Run</strong>. The terminal should print <code class="inline">Rotation2d(Rads: 1.57, Deg: 90.00)</code>.</li>
+  <li>Print <code class="inline">new Rotation2d(90)</code> and then <code class="inline">Rotation2d.fromDegrees(90.0)</code>. The first should show <code class="inline">Deg: 116.62</code>, which is the plain-constructor pitfall.</li>
+  <li>Print <code class="inline">Rotation2d.fromDegrees(170.0).plus(Rotation2d.fromDegrees(20.0))</code>. You should see <code class="inline">Deg: -170.00</code>.</li>
+  <li>Print <code class="inline">Rotation2d.fromDegrees(10.0).minus(Rotation2d.fromDegrees(350.0))</code>. You should see <code class="inline">Deg: 20.00</code>, the shortest turn.</li>
+  <li>Write <code class="inline">Rotation2d heading = Rotation2d.fromDegrees(40.0);</code> then <code class="inline">heading.plus(Rotation2d.fromDegrees(10.0));</code> on its own line, and print <code class="inline">heading</code>. It should still say <code class="inline">Deg: 40.00</code>. Change the second line to <code class="inline">heading = heading.plus(...)</code> and run again to see <code class="inline">Deg: 50.00</code>.</li>
+  <li>Print <code class="inline">Rotation2d.fromDegrees(90.0) == Rotation2d.CCW_90DEG</code> and then the same with <code class="inline">.equals(...)</code>. You should see <code class="inline">false</code> and then <code class="inline">true</code>.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Thinking +Y is forward.</strong> In WPILib, +X is forward and +Y is left. Check any drawing, library or tool against this before trusting it.",
+      "<strong>Passing degrees to the plain constructor.</strong> <code class=\"inline\">new Rotation2d(90)</code> is 90 radians. Use <code class=\"inline\">Rotation2d.fromDegrees(90.0)</code>.",
+      "<strong>Ignoring the result of <code class=\"inline\">plus</code> or <code class=\"inline\">minus</code>.</strong> A <code class=\"inline\">Rotation2d</code> is immutable, so <code class=\"inline\">heading.plus(turn);</code> on its own line does nothing. Assign the result.",
+      "<strong>Subtracting angles as plain numbers.</strong> <code class=\"inline\">target - current</code> ignores wrapping, so 10 minus 350 gives -340 instead of a 20-degree turn. Use <code class=\"inline\">Rotation2d.minus</code>.",
+      "<strong>Feeding a clockwise-positive gyro straight into WPILib.</strong> Negate it first, then check that turning the robot left makes the number grow.",
+      "<strong>Using <code class=\"inline\">==</code> to compare rotations.</strong> Use <code class=\"inline\">equals</code>, or compare the <code class=\"inline\">double</code> values with a tolerance."
+    ],
+    takeaways: [
+      "WPILib uses +X forward, +Y left, counter-clockwise positive, with distances in meters; angle 0 points along +X and 90 degrees points left.",
+      "The field coordinate system is an absolute set of axes with a fixed origin; your team decides where the origin goes and how the alliance affects it.",
+      "Joysticks (forward is negative Y) and some gyros (clockwise positive) use different conventions, so their values must be flipped before they enter WPILib's system.",
+      "<code class=\"inline\">Rotation2d</code> holds an angle in any unit (<code class=\"inline\">fromDegrees</code>, <code class=\"inline\">fromRadians</code>, <code class=\"inline\">fromRotations</code>, read back with <code class=\"inline\">getDegrees</code> and friends) and always wraps it into -180 to 180 degrees.",
+      "<code class=\"inline\">Rotation2d</code> is immutable: <code class=\"inline\">plus</code>, <code class=\"inline\">minus</code>, <code class=\"inline\">unaryMinus</code> and <code class=\"inline\">times</code> return new objects, and <code class=\"inline\">target.minus(current)</code> gives the shortest turn."
+    ],
+    prov: "other-reference-repo: wpilib/geometry/01-coordinate-system.rst (WPILIB 23.1), wpilib/geometry/02-geometry-index.rst (WPILIB 23.2); constants and method signatures checked against org.wpilib.math.geometry.Rotation2d in allwpilib v2027.0.0-alpha-8 · Deck context: mechacoder-test/src/lessons/wpilib-geo.js, slides 3, 4 and 9 (\"The Standard Coordinate System\", \"Looking Forwards = 0\", \"Rotation2d\")"
+  },
+  "33.2": {
+    title: "Translation2d",
+    ref: "33.2 — Translation2d (WPILIB 23.2-23.4)",
+    body: `
+      <p>Lesson 33.1 gave you the axes and the angle class. This lesson adds the other half of "where is it": <code class="inline">Translation2d</code>, WPILib's class for a point or an arrow on the floor, measured in meters. Distance to a scoring target, the offset of a camera from the robot's center, the displacement between two waypoints: all of them are <code class="inline">Translation2d</code> objects.</p>
+      <h2>One Class, Two Ways to Read It</h2>
+      <p>A <code class="inline">Translation2d</code> holds an X value and a Y value. You can read the same two numbers in two ways:</p>
+      <ul>
+  <li>as a <strong>point</strong>: where something is, measured from the origin;</li>
+  <li>as a <strong>vector</strong> (an arrow): how far to move, and in which direction.</li>
+</ul>
+      <p>The point <code class="inline">(3.0, 4.0)</code> is also the arrow that starts at the origin and ends there. Which reading is correct depends on what your code is doing, and a good variable name tells the reader (more on names below). Remember the axes: X is forward and Y is left, both in meters.</p>
+      <h2>Creating and Reading One</h2>
+      <pre class="code"><code>Translation2d point = new Translation2d(3.0, 4.0);
+
+double x = point.getX();
+double y = point.getY();
+double length = point.getNorm();</code></pre>
+      <p><code class="inline">getNorm()</code> is the length of the arrow, its straight-line distance from the origin (the Pythagorean theorem, which WPILib does for you). Here it is <code class="inline">5.0</code>. Printing the object shows it with two decimals:</p>
+      <pre class="code"><code>System.out.println(point);</code></pre>
+      <pre class="code"><code>Translation2d(X: 3.00, Y: 4.00)</code></pre>
+      <p>You can also build one from a distance and an angle, which is handy for "2 meters in this direction":</p>
+      <pre class="code"><code>Translation2d ahead = new Translation2d(2.0, Rotation2d.fromDegrees(90.0));</code></pre>
+      <p>That is 2 meters toward +Y, printed as <code class="inline">Translation2d(X: 0.00, Y: 2.00)</code>. The constant <code class="inline">Translation2d.ZERO</code> is the origin.</p>
+      <h2>Distance and Direction</h2>
+      <p>To find the distance between two points, ask one of them:</p>
+      <pre class="code"><code>Translation2d robot = new Translation2d(1.0, 1.0);
+Translation2d target = new Translation2d(4.0, 5.0);
+
+double distance = robot.getDistance(target);</code></pre>
+      <p>The answer is <code class="inline">5.0</code>. The direction of an arrow comes from <code class="inline">getAngle()</code>, which measures from the +X axis, counter-clockwise (the same angles as Lesson 33.1). It returns an <code class="inline">Optional&lt;Rotation2d&gt;</code>, not a plain <code class="inline">Rotation2d</code>, because an arrow of length zero points nowhere. This is the Optional from Chapter 24 in a real WPILib method:</p>
+      <pre class="code"><code>Translation2d arrow = new Translation2d(3.0, 4.0);
+
+Optional&lt;Rotation2d&gt; angle = arrow.getAngle();
+System.out.println(angle);
+System.out.println(Translation2d.ZERO.getAngle());</code></pre>
+      <pre class="code"><code>Optional[Rotation2d(Rads: 0.93, Deg: 53.13)]
+Optional.empty</code></pre>
+      <p>Handle the empty case the way Chapter 24 taught, for example with <code class="inline">orElse</code>:</p>
+      <pre class="code"><code>Rotation2d direction = arrow.getAngle().orElse(Rotation2d.ZERO);</code></pre>
+      <p>(<code class="inline">Optional</code> is in <code class="inline">java.util</code>, so add <code class="inline">import java.util.Optional;</code> when you write the type out.)</p>
+      <h2>Arithmetic on Translations</h2>
+      <p>All of these return a <strong>new</strong> <code class="inline">Translation2d</code>; the originals never change (the same immutability as <code class="inline">Rotation2d</code>).</p>
+      <pre class="code"><code>Translation2d a = new Translation2d(1.0, 2.0);
+Translation2d b = new Translation2d(3.0, 1.0);
+
+Translation2d sum = a.plus(b);
+Translation2d difference = new Translation2d(5.0, 4.0).minus(a);
+Translation2d doubled = new Translation2d(2.0, 2.5).times(2.0);
+Translation2d halved = new Translation2d(2.0, 2.5).div(2.0);
+Translation2d flipped = a.unaryMinus();</code></pre>
+      <p>Printing the five variables, with a label added to each line here, shows:</p>
+      <pre class="code"><code>sum:        Translation2d(X: 4.00, Y: 3.00)
+difference: Translation2d(X: 4.00, Y: 2.00)
+doubled:    Translation2d(X: 4.00, Y: 5.00)
+halved:     Translation2d(X: 1.00, Y: 1.25)
+flipped:    Translation2d(X: -1.00, Y: -2.00)</code></pre>
+      <ul>
+  <li><code class="inline">plus</code> adds the arrows tip to tail, and the order does not matter.</li>
+  <li><code class="inline">minus</code> is the arrow <strong>from the second one to the first</strong>: <code class="inline">target.minus(robot)</code> is the arrow that starts at the robot and ends at the target.</li>
+  <li><code class="inline">times</code> and <code class="inline">div</code> scale the arrow by a plain number; the direction stays the same (a negative factor flips it).</li>
+  <li><code class="inline">unaryMinus</code> flips both signs, so the arrow points the opposite way.</li>
+</ul>
+      <p>A common pattern combines them: to move one quarter of the way from a start point to a goal, take the arrow between them, scale it, and add it to the start:</p>
+      <pre class="code"><code>Translation2d start = new Translation2d(0.0, 0.0);
+Translation2d goal = new Translation2d(8.0, 4.0);
+
+Translation2d quarterWay = start.plus(goal.minus(start).times(0.25));</code></pre>
+      <p>This gives <code class="inline">Translation2d(X: 2.00, Y: 1.00)</code>.</p>
+      <h2>Rotating a Translation</h2>
+      <p><code class="inline">rotateBy</code> turns the arrow counter-clockwise about the origin by a <code class="inline">Rotation2d</code>. It is the key to moving between the robot's point of view and the field's:</p>
+      <pre class="code"><code>Translation2d shooterOffset = new Translation2d(0.5, 0.0);
+Rotation2d heading = Rotation2d.fromDegrees(90.0);
+
+Translation2d offsetOnField = shooterOffset.rotateBy(heading);</code></pre>
+      <p>A shooter mounted 0.5 meters <strong>ahead</strong> of the robot's center is <code class="inline">(0.5, 0.0)</code> in the robot's own terms, no matter where the robot is. If the robot is facing 90 degrees (toward field +Y), ahead means toward +Y, and <code class="inline">offsetOnField</code> is <code class="inline">Translation2d(X: 0.00, Y: 0.50)</code>. Lessons 33.3 and 33.4 build on exactly this idea.</p>
+      <h2>Name Your Arrows: aToB</h2>
+      <p>Geometry bugs usually come from adding the wrong arrows. A habit that prevents most of them is to name every <code class="inline">Translation2d</code> for what it connects, as <code class="inline">[start]To[end]</code>:</p>
+      <pre class="code"><code>Translation2d robotToCamera = new Translation2d(0.3, 0.2);
+Translation2d cameraToTarget = new Translation2d(2.7, 3.8);
+
+Translation2d robotToTarget = robotToCamera.plus(cameraToTarget);</code></pre>
+      <p>The inner names cancel when you add: <code class="inline">robotToCamera</code> plus <code class="inline">cameraToTarget</code> is <code class="inline">robotToTarget</code>. The result is <code class="inline">Translation2d(X: 3.00, Y: 4.00)</code>, and <code class="inline">robotToTarget.getNorm()</code> is <code class="inline">5.0</code>. If the inner names do not match, such as adding <code class="inline">robotToCamera</code> to <code class="inline">robotToTarget</code>, you are adding the wrong arrows and the names tell you so. Going backwards works the same way: <code class="inline">robotToTarget.minus(robotToCamera)</code> gives <code class="inline">cameraToTarget</code> again.</p>
+      <p>One condition hides in that example: plain addition only works when both arrows are written along the <strong>same axes</strong>. Here the camera points the same way as the robot. When it does not, one arrow must be rotated first, which Lesson 33.4 handles.</p>
+      <h2>Comparing Translations</h2>
+      <p><code class="inline">equals</code> on two translations is true when both X and Y match within a tiny tolerance, so <code class="inline">new Translation2d(0.1 + 0.2, 0.0).equals(new Translation2d(0.3, 0.0))</code> is <code class="inline">true</code>, even though <code class="inline">0.1 + 0.2</code> is not exactly <code class="inline">0.3</code> in a <code class="inline">double</code>. The <code class="inline">==</code> operator, as always, only asks whether two variables hold the same object.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use the <code class="inline">GeometryPlay.java</code> scratch file from Lesson 33.1, and add <code class="inline">import org.wpilib.math.geometry.Translation2d;</code> at the top.</p>
+      <ol>
+  <li>In <code class="inline">main</code>, create <code class="inline">Translation2d point = new Translation2d(3.0, 4.0);</code> and print <code class="inline">point</code> and <code class="inline">point.getNorm()</code>. You should see <code class="inline">Translation2d(X: 3.00, Y: 4.00)</code> and <code class="inline">5.0</code>.</li>
+  <li>Print <code class="inline">point.getAngle()</code>. You should see <code class="inline">Optional[Rotation2d(Rads: 0.93, Deg: 53.13)]</code>. Then print <code class="inline">Translation2d.ZERO.getAngle()</code>: it should say <code class="inline">Optional.empty</code>.</li>
+  <li>Create <code class="inline">robot</code> at <code class="inline">(1.0, 1.0)</code> and <code class="inline">target</code> at <code class="inline">(4.0, 5.0)</code>. Print <code class="inline">robot.getDistance(target)</code> and <code class="inline">target.minus(robot).getNorm()</code>. Both should be <code class="inline">5.0</code>.</li>
+  <li>Print <code class="inline">new Translation2d(0.5, 0.0).rotateBy(Rotation2d.fromDegrees(90.0))</code>. You should see <code class="inline">Translation2d(X: 0.00, Y: 0.50)</code>. Change the angle to 180 degrees and predict the answer before you run it (it should be <code class="inline">X: -0.50, Y: 0.00</code>).</li>
+  <li>Build <code class="inline">robotToCamera</code> as <code class="inline">(0.3, 0.2)</code> and <code class="inline">cameraToTarget</code> as <code class="inline">(2.7, 3.8)</code>, and print <code class="inline">robotToCamera.plus(cameraToTarget)</code>. You should see <code class="inline">Translation2d(X: 3.00, Y: 4.00)</code>.</li>
+  <li>Swap the order in <code class="inline">target.minus(robot)</code> to <code class="inline">robot.minus(target)</code> and read the result. It should have the opposite signs: that is the arrow from the target back to the robot.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Using inches or feet.</strong> A <code class=\"inline\">Translation2d</code> is in meters, and other WPILib classes expect meters too. Convert before you build one.",
+      "<strong>Subtracting in the wrong order.</strong> <code class=\"inline\">a.minus(b)</code> is the arrow from <code class=\"inline\">b</code> to <code class=\"inline\">a</code>. For the arrow from the robot to the target, write <code class=\"inline\">target.minus(robot)</code>.",
+      "<strong>Ignoring the result.</strong> <code class=\"inline\">Translation2d</code> is immutable, so <code class=\"inline\">offset.rotateBy(heading);</code> on its own line does nothing. Assign the result.",
+      "<strong>Calling <code class=\"inline\">get()</code> on an empty <code class=\"inline\">getAngle()</code>.</strong> A zero-length arrow has no angle, and <code class=\"inline\">get()</code> on an empty <code class=\"inline\">Optional</code> throws <code class=\"inline\">NoSuchElementException</code>. Use <code class=\"inline\">orElse</code> or check <code class=\"inline\">isPresent()</code>.",
+      "<strong>Adding arrows written in different frames.</strong> A camera offset measured on the robot cannot be added to a field position until it is rotated by the robot's heading.",
+      "<strong>Forgetting that <code class=\"inline\">rotateBy</code> turns around the origin.</strong> Rotating a position moves it along a circle around <code class=\"inline\">(0, 0)</code>; it does not spin an object in place."
+    ],
+    takeaways: [
+      "A <code class=\"inline\">Translation2d</code> is a point or an arrow in meters, with X forward and Y left; <code class=\"inline\">getX</code>, <code class=\"inline\">getY</code> and <code class=\"inline\">getNorm</code> read it.",
+      "<code class=\"inline\">getDistance</code> measures between two translations, and <code class=\"inline\">getAngle</code> gives the direction as an <code class=\"inline\">Optional&lt;Rotation2d&gt;</code> that is empty for a zero-length arrow.",
+      "<code class=\"inline\">plus</code>, <code class=\"inline\">minus</code>, <code class=\"inline\">times</code>, <code class=\"inline\">div</code> and <code class=\"inline\">unaryMinus</code> each return a new <code class=\"inline\">Translation2d</code>, and <code class=\"inline\">a.minus(b)</code> is the arrow from <code class=\"inline\">b</code> to <code class=\"inline\">a</code>.",
+      "<code class=\"inline\">rotateBy(rotation)</code> turns an arrow counter-clockwise about the origin, which is how a robot-relative offset becomes a field-relative one.",
+      "Name arrows <code class=\"inline\">[start]To[end]</code> so a chain like <code class=\"inline\">robotToCamera.plus(cameraToTarget)</code> can be checked by reading the names."
+    ],
+    prov: "other-reference-repo: wpilib/geometry/03-pose.rst (WPILIB 23.3, Translation section), wpilib/geometry/04-transformations.rst (WPILIB 23.4, Translation2d operations), wpilib/geometry/01-coordinate-system.rst (WPILIB 23.1); method signatures checked against org.wpilib.math.geometry.Translation2d in allwpilib v2027.0.0-alpha-8 · Deck context: mechacoder-test/src/lessons/wpilib-geo.js, slides 5-8 (\"Translation2d\", \"Adding Translations\", \"Kinematic Chaining\", \"Translation Inverses\")"
+  },
+  "33.3": {
+    title: "Pose2d",
+    ref: "33.3 — Pose2d (WPILIB 23.3)",
+    body: `
+      <p>A <code class="inline">Translation2d</code> says where something is. A <code class="inline">Rotation2d</code> says which way it points. A robot needs both at once: "I am here, facing that way." WPILib calls that combination a <strong>pose</strong>, and the class is <code class="inline">Pose2d</code>. This lesson introduces it and the idea that makes it powerful: every pose carries its own set of axes, so the same spot on the floor can be described from the field's point of view or from the robot's.</p>
+      <h2>Position Plus Heading</h2>
+      <p>A <code class="inline">Pose2d</code> is a <code class="inline">Translation2d</code> (the position, in meters) together with a <code class="inline">Rotation2d</code> (the heading). You can build one from a translation and a rotation, or from the X and Y values directly:</p>
+      <pre class="code"><code>Translation2d where = new Translation2d(2.0, 1.0);
+Pose2d robot = new Pose2d(where, Rotation2d.fromDegrees(90.0));
+
+Pose2d samePose = new Pose2d(2.0, 1.0, Rotation2d.fromDegrees(90.0));</code></pre>
+      <p>The heading must be a <code class="inline">Rotation2d</code>, not a plain number, so <code class="inline">new Pose2d(2.0, 1.0, 90.0)</code> does not compile. That is the class protecting you from the degrees-or-radians question from Lesson 33.1. The constant <code class="inline">Pose2d.ZERO</code> is the origin facing along +X.</p>
+      <p>Read the parts back with <code class="inline">getX()</code>, <code class="inline">getY()</code>, <code class="inline">getTranslation()</code> and <code class="inline">getRotation()</code>. Printing a pose shows both parts:</p>
+      <pre class="code"><code>System.out.println(robot);</code></pre>
+      <pre class="code"><code>Pose2d(Translation2d(X: 2.00, Y: 1.00), Rotation2d(Rads: 1.57, Deg: 90.00))</code></pre>
+      <p>A <code class="inline">Pose2d</code>, like the other geometry classes, is immutable. There is no <code class="inline">setX</code>; to change a pose you make a new one.</p>
+      <h2>Every Pose Is Its Own Frame</h2>
+      <p>Here is the idea to hold on to. A pose is not only a place to stand; it defines a <strong>coordinate frame</strong>:</p>
+      <ul>
+  <li>the frame's origin is the pose's position;</li>
+  <li>its +X axis points the way the pose is <strong>heading</strong>;</li>
+  <li>its +Y axis points to the pose's <strong>left</strong>.</li>
+</ul>
+      <p>On the field you describe the robot's pose in the <strong>field frame</strong>: the origin is the field's fixed point, and +X points away from the alliance wall. But the robot has its own frame too. In the <strong>robot frame</strong> the origin is the middle of the robot, +X is straight ahead and +Y is to its left, and it moves and turns with the robot.</p>
+      <p>Things on the robot are naturally written in the robot frame, because they do not change as the robot drives. A camera mounted 0.3 meters ahead of center and 0.2 meters left is <code class="inline">(0.3, 0.2)</code> in the robot frame whether the robot is parked in a corner or racing downfield. A target the camera sees comes out in the camera's frame. Something on the field, such as a game piece, is naturally written in the field frame. Real robot code has to translate between these views, and <code class="inline">Pose2d</code> is built for that.</p>
+      <h2>relativeTo: Seeing Things from the Robot</h2>
+      <p><code class="inline">target.relativeTo(robot)</code> re-describes <code class="inline">target</code> as seen from the robot's frame. In other words: the robot becomes the new origin, and the robot's heading becomes the new +X.</p>
+      <pre class="code"><code>Pose2d robot = new Pose2d(2.0, 1.0, Rotation2d.fromDegrees(90.0));
+Pose2d target = new Pose2d(2.0, 4.0, Rotation2d.ZERO);
+
+Pose2d targetFromRobot = target.relativeTo(robot);
+System.out.println(targetFromRobot);</code></pre>
+      <pre class="code"><code>Pose2d(Translation2d(X: 3.00, Y: 0.00), Rotation2d(Rads: -1.57, Deg: -90.00))</code></pre>
+      <p>On the field the robot is at <code class="inline">(2, 1)</code> facing +Y, and the target is at <code class="inline">(2, 4)</code>, straight along the direction the robot faces. In the robot's frame that reads <code class="inline">X: 3.00, Y: 0.00</code>: three meters straight ahead. The rotation says the target's own heading (field +X) is 90 degrees clockwise from the robot's heading, which is the robot's right.</p>
+      <p>Move the target to <code class="inline">(5, 1)</code> instead and <code class="inline">relativeTo</code> gives <code class="inline">X: 0.00, Y: -3.00</code>. Facing field +Y, the field's +X direction is the robot's right, so three meters toward +X is three meters to the right, a negative Y in the robot frame.</p>
+      <p>Notice that <code class="inline">relativeTo</code> answers the question a driver asks: "how far ahead is it, and how far to the side?" Field numbers alone cannot answer that without knowing which way the robot faces.</p>
+      <h2>Distance and Turn Error</h2>
+      <p>Combining Lesson 33.2 and 33.3 gives the numbers an aiming command needs. Suppose the robot above should face the point <code class="inline">(0.0, 5.0)</code> on the field. First, the arrow from the robot to the point, then its angle on the field, then how far that is from the robot's current heading:</p>
+      <pre class="code"><code>Translation2d point = new Translation2d(0.0, 5.0);
+
+Translation2d robotToPoint = point.minus(robot.getTranslation());
+Rotation2d fieldAngle = robotToPoint.getAngle().orElse(robot.getRotation());
+Rotation2d turnError = fieldAngle.minus(robot.getRotation());</code></pre>
+      <p><code class="inline">robotToPoint</code> is <code class="inline">X: -2.00, Y: 4.00</code>, <code class="inline">fieldAngle</code> is about 116.57 degrees, and <code class="inline">turnError</code> prints as <code class="inline">Rotation2d(Rads: 0.46, Deg: 26.57)</code>. The robot must turn about 26.57 degrees to the left. The <code class="inline">orElse</code> keeps the robot's current heading if the point is exactly where the robot is, so there is nothing to turn toward (Lesson 33.2). The distance is <code class="inline">robotToPoint.getNorm()</code>, about 4.47 meters.</p>
+      <p>You can get the same turn error from the robot's point of view. In the robot frame, "straight ahead" is the +X axis, so the angle of the point's position there <em>is</em> the turn error:</p>
+      <pre class="code"><code>Pose2d pointPose = new Pose2d(point, Rotation2d.ZERO);
+
+Rotation2d sameError = pointPose.relativeTo(robot).getTranslation().getAngle().orElse(Rotation2d.ZERO);</code></pre>
+      <p>This also gives about 26.57 degrees. (A <code class="inline">Pose2d</code> needs some rotation, so we gave the point a rotation of zero; it does not affect the position.)</p>
+      <h2>What You Cannot Do with Two Poses</h2>
+      <p>A pose is a <em>state</em>, not an <em>arrow</em>: you can add two arrows, but "robot pose plus target pose" has no meaning, and <code class="inline">Pose2d</code> has no method that takes another <code class="inline">Pose2d</code> to add. To move a pose, WPILib uses a different class, <code class="inline">Transform2d</code>, which is next in Lesson 33.4.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use <code class="inline">GeometryPlay.java</code> from Lesson 33.1, and add <code class="inline">import org.wpilib.math.geometry.Pose2d;</code>.</p>
+      <ol>
+  <li>Create <code class="inline">Pose2d robot = new Pose2d(2.0, 1.0, Rotation2d.fromDegrees(90.0));</code> and print it. You should see <code class="inline">Pose2d(Translation2d(X: 2.00, Y: 1.00), Rotation2d(Rads: 1.57, Deg: 90.00))</code>.</li>
+  <li>Create <code class="inline">Pose2d target = new Pose2d(2.0, 4.0, Rotation2d.ZERO);</code> and print <code class="inline">target.relativeTo(robot)</code>. You should see <code class="inline">X: 3.00, Y: 0.00</code> and <code class="inline">Deg: -90.00</code>: three meters straight ahead.</li>
+  <li>Change the target to <code class="inline">new Pose2d(5.0, 1.0, Rotation2d.ZERO)</code> and run again. You should see about <code class="inline">X: 0.00, Y: -3.00</code>: three meters to the robot's right.</li>
+  <li>Change the robot's heading to <code class="inline">Rotation2d.ZERO</code> and run again with the target at <code class="inline">(5.0, 1.0)</code>. You should see <code class="inline">X: 3.00, Y: 0.00</code>: the field and robot frames now line up.</li>
+  <li>With the robot at <code class="inline">(2.0, 1.0)</code> facing 90 degrees again, compute <code class="inline">turnError</code> for the point <code class="inline">(0.0, 5.0)</code> using the three lines from the lesson. You should see <code class="inline">Deg: 26.57</code>.</li>
+  <li>Print <code class="inline">robot.relativeTo(target)</code> and compare it with step 2. It should not be the same: swapping the two poses changes the answer.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Mixing frames.</strong> A pose from the field frame and a pose from the robot frame look the same in code, because both are just a <code class=\"inline\">Pose2d</code>. Put the frame in the variable name (<code class=\"inline\">fieldToRobot</code>, <code class=\"inline\">robotToCamera</code>) and never add numbers from two frames.",
+      "<strong>Treating robot-frame X and Y as field X and Y.</strong> \"0.3 meters ahead\" is only field +X when the robot faces 0 degrees. Rotate by the heading or use <code class=\"inline\">relativeTo</code>.",
+      "<strong>Reading <code class=\"inline\">relativeTo</code> backwards.</strong> <code class=\"inline\">a.relativeTo(b)</code> is <code class=\"inline\">a</code> as seen from <code class=\"inline\">b</code>, with <code class=\"inline\">b</code> as the new origin. Swapping them gives the opposite answer.",
+      "<strong>Passing a number where a <code class=\"inline\">Rotation2d</code> is required.</strong> <code class=\"inline\">new Pose2d(2.0, 1.0, 90.0)</code> does not compile. Use <code class=\"inline\">Rotation2d.fromDegrees(90.0)</code>.",
+      "<strong>Trying to add two poses.</strong> There is no <code class=\"inline\">Pose2d.plus(Pose2d)</code>. Use a <code class=\"inline\">Transform2d</code> (Lesson 33.4).",
+      "<strong>Expecting a pose to change in place.</strong> There are no setters. Build a new <code class=\"inline\">Pose2d</code> and keep it."
+    ],
+    takeaways: [
+      "A <code class=\"inline\">Pose2d</code> is a position (<code class=\"inline\">Translation2d</code>) plus a heading (<code class=\"inline\">Rotation2d</code>), and it is immutable.",
+      "Every pose defines a coordinate frame: its position is the origin, its heading is +X, and its left is +Y.",
+      "The field frame is fixed to the field; the robot frame moves with the robot, and the same spot has different coordinates in each.",
+      "<code class=\"inline\">target.relativeTo(robot)</code> re-expresses the target in the robot's frame, answering \"how far ahead and how far to the side is it?\"",
+      "A turn error toward a point is the angle of the arrow <code class=\"inline\">point.minus(robotPosition)</code> minus the robot's heading, found with <code class=\"inline\">Rotation2d.minus</code>."
+    ],
+    prov: "other-reference-repo: wpilib/geometry/03-pose.rst (WPILIB 23.3), wpilib/geometry/01-coordinate-system.rst (WPILIB 23.1, field and robot frames); method signatures checked against org.wpilib.math.geometry.Pose2d in allwpilib v2027.0.0-alpha-8 · Deck context: mechacoder-test/src/lessons/wpilib-geo.js, slides 10-11 (\"Pose2d: Position + Heading\", \"Global and Local Frames\")"
+  },
+  "33.4": {
+    title: "Transform2d and Moving Between Frames",
+    ref: "33.4 — Transform2d and Moving Between Frames (WPILIB 23.4)",
+    body: `
+      <p>Lesson 33.3 ended with a problem: you cannot add two poses. This lesson solves it with <code class="inline">Transform2d</code>, WPILib's class for a <em>relative move</em>. A transform answers questions like "where is the camera on the field, if it sits 0.3 meters ahead of the robot?" and "where is the target on the field, if the camera sees it 2 meters in front?" By chaining transforms you can walk from the field to the robot to the camera to the target, which is how real robot code turns what a sensor sees into a position on the field.</p>
+      <h2>What a Transform2d Is</h2>
+      <p>A <code class="inline">Transform2d</code> has a translation and a rotation, just like a pose. The difference is how you read it: a pose says <strong>where something is</strong>; a transform says <strong>how to get from one pose to another</strong>, measured <strong>in the starting pose's own frame</strong>. "Forward 1 meter and turn left 90 degrees" is a transform. It does not mention the field at all, so it means the same thing wherever the robot is.</p>
+      <pre class="code"><code>Transform2d forwardOne = new Transform2d(1.0, 0.0, Rotation2d.ZERO);
+Transform2d fromTranslation = new Transform2d(new Translation2d(1.0, 0.0), Rotation2d.ZERO);</code></pre>
+      <p>Both build the same transform. <code class="inline">Transform2d.ZERO</code> is the move that goes nowhere, and a transform is immutable like the other geometry classes.</p>
+      <h2>Applying a Transform to a Pose</h2>
+      <p>To move a pose by a transform, use <code class="inline">plus</code> (or its twin <code class="inline">transformBy</code>; they are the same):</p>
+      <pre class="code"><code>Pose2d robot = new Pose2d(2.0, 1.0, Rotation2d.fromDegrees(90.0));
+Transform2d forwardOne = new Transform2d(1.0, 0.0, Rotation2d.ZERO);
+
+Pose2d moved = robot.plus(forwardOne);
+System.out.println(moved);</code></pre>
+      <pre class="code"><code>Pose2d(Translation2d(X: 2.00, Y: 2.00), Rotation2d(Rads: 1.57, Deg: 90.00))</code></pre>
+      <p>The robot faces field +Y, so "forward 1 meter" moves it from <code class="inline">(2, 1)</code> to <code class="inline">(2, 2)</code>. The transform said <code class="inline">(1.0, 0.0)</code>, but the field result moved along Y. That is the point: <strong>the transform is applied in the robot's frame</strong>. WPILib does it by rotating the transform's translation by the pose's heading (the <code class="inline">rotateBy</code> from Lesson 33.2), adding it to the pose's position, and adding the two rotations.</p>
+      <p>Apply the same transform to a robot that faces 45 degrees and "forward" is diagonal:</p>
+      <pre class="code"><code>Pose2d diagonal = new Pose2d(2.0, 1.0, Rotation2d.fromDegrees(45.0));
+Pose2d moved = diagonal.plus(new Transform2d(2.0, 0.0, Rotation2d.ZERO));</code></pre>
+      <p>This gives <code class="inline">Pose2d(Translation2d(X: 3.41, Y: 2.41), Rotation2d(Rads: 0.79, Deg: 45.00))</code>. A move in the Y direction of the transform is a move to the robot's left: on the 90-degree robot above, <code class="inline">new Transform2d(0.0, 0.5, Rotation2d.ZERO)</code> takes it from <code class="inline">(2, 1)</code> to <code class="inline">(1.5, 1)</code>, which is half a meter toward field -X.</p>
+      <h2>The Transform Between Two Poses</h2>
+      <p>You can also build a transform from two poses. <code class="inline">b.minus(a)</code> is the transform that takes you from pose <code class="inline">a</code> to pose <code class="inline">b</code>, expressed in <code class="inline">a</code>'s frame. The constructor <code class="inline">new Transform2d(a, b)</code> does the same thing.</p>
+      <pre class="code"><code>Pose2d a = new Pose2d(1.0, 1.0, Rotation2d.fromDegrees(90.0));
+Pose2d b = new Pose2d(1.0, 3.0, Rotation2d.fromDegrees(180.0));
+
+Transform2d aToB = b.minus(a);
+System.out.println(aToB);
+System.out.println(a.plus(aToB).equals(b));</code></pre>
+      <pre class="code"><code>Transform2d(Translation2d(X: 2.00, Y: 0.00), Rotation2d(Rads: 1.57, Deg: 90.00))
+true</code></pre>
+      <p>From <code class="inline">a</code>, which faces +Y, the pose <code class="inline">b</code> is 2 meters straight ahead, and it is turned 90 degrees to the left of <code class="inline">a</code>. Adding the transform to <code class="inline">a</code> gets back exactly <code class="inline">b</code>. Compare this with <code class="inline">relativeTo</code> from Lesson 33.3: <code class="inline">b.relativeTo(a)</code> gives the same numbers, as a <code class="inline">Pose2d</code> instead of a <code class="inline">Transform2d</code>.</p>
+      <h2>Order Matters</h2>
+      <p>Transforms do not commute, and the reason is the frame. A transform is applied in the frame left by the one before it:</p>
+      <pre class="code"><code>Transform2d forward = new Transform2d(1.0, 0.0, Rotation2d.ZERO);
+Transform2d turn = new Transform2d(0.0, 0.0, Rotation2d.CCW_90DEG);
+
+Pose2d forwardThenTurn = Pose2d.ZERO.plus(forward).plus(turn);
+Pose2d turnThenForward = Pose2d.ZERO.plus(turn).plus(forward);</code></pre>
+      <pre class="code"><code>forwardThenTurn: Pose2d(Translation2d(X: 1.00, Y: 0.00), Rotation2d(Rads: 1.57, Deg: 90.00))
+turnThenForward: Pose2d(Translation2d(X: 0.00, Y: 1.00), Rotation2d(Rads: 1.57, Deg: 90.00))</code></pre>
+      <p>Driving one meter and then turning left leaves you at <code class="inline">(1, 0)</code>. Turning left and then driving one meter leaves you at <code class="inline">(0, 1)</code>. Both end up facing 90 degrees, in different places. Transforms can be added together too (<code class="inline">forward.plus(turn)</code> is a <code class="inline">Transform2d</code>) with the same ordering rule.</p>
+      <h2>Chaining Frames: From the Field to the Target</h2>
+      <p>Now the payoff. A camera is bolted to the robot, so <code class="inline">robotToCamera</code> is a constant you measure once. Vision gives you the target as seen from the camera, <code class="inline">cameraToTarget</code>. The robot's pose on the field, <code class="inline">fieldToRobot</code>, comes from the robot's position tracking. Naming each one <code class="inline">[start]To[end]</code> (as in Lesson 33.2), the chain is:</p>
+      <pre class="code"><code>Pose2d fieldToRobot = new Pose2d(2.0, 1.0, Rotation2d.fromDegrees(90.0));
+Transform2d robotToCamera = new Transform2d(0.3, 0.2, Rotation2d.ZERO);
+Transform2d cameraToTarget = new Transform2d(2.0, -0.5, Rotation2d.fromDegrees(180.0));
+
+Pose2d fieldToCamera = fieldToRobot.plus(robotToCamera);
+Pose2d fieldToTarget = fieldToCamera.plus(cameraToTarget);</code></pre>
+      <pre class="code"><code>fieldToCamera: Pose2d(Translation2d(X: 1.80, Y: 1.30), Rotation2d(Rads: 1.57, Deg: 90.00))
+fieldToTarget: Pose2d(Translation2d(X: 2.30, Y: 3.30), Rotation2d(Rads: -1.57, Deg: -90.00))</code></pre>
+      <p>The camera is 0.3 meters ahead and 0.2 meters left of the robot's center; the robot faces +Y, so on the field the camera ends up at <code class="inline">(1.8, 1.3)</code>. The target is 2 meters ahead of the camera and 0.5 meters to its right. Its rotation of 180 degrees means it faces back toward the camera, the way a wall-mounted vision tag does. Read the names: <code class="inline">field</code> to <code class="inline">robot</code> to <code class="inline">camera</code> to <code class="inline">target</code>; the inner names cancel and you are left with <code class="inline">fieldToTarget</code>.</p>
+      <p>You can also combine the two transforms first. <code class="inline">robotToCamera.plus(cameraToTarget)</code> is <code class="inline">robotToTarget</code>, and <code class="inline">fieldToRobot.plus(robotToTarget)</code> gives the same <code class="inline">fieldToTarget</code>. That is handy when the camera mount never changes: compute <code class="inline">robotToTarget</code> once per reading.</p>
+      <h2>inverse(): Going the Other Way</h2>
+      <p>Sometimes a tool gives you a transform in the opposite direction from the one you need: the camera as seen from the target, when you wanted the target as seen from the camera. <code class="inline">inverse()</code> flips a transform so it goes backward:</p>
+      <pre class="code"><code>Transform2d aToB = new Transform2d(2.0, 1.0, Rotation2d.fromDegrees(90.0));
+Transform2d bToA = aToB.inverse();
+System.out.println(bToA);</code></pre>
+      <pre class="code"><code>Transform2d(Translation2d(X: -1.00, Y: 2.00), Rotation2d(Rads: -1.57, Deg: -90.00))</code></pre>
+      <p>If <code class="inline">b</code> is 2 meters ahead of <code class="inline">a</code>, 1 meter to its left, and turned left 90 degrees, then from <code class="inline">b</code>'s point of view <code class="inline">a</code> is 1 meter <em>behind</em> (X is -1), 2 meters to the left (Y is 2), and turned 90 degrees to the right. The inverse is not simply negating each number: the translation has to be re-expressed in the other pose's frame, which <code class="inline">inverse()</code> does for you. Applying a transform and then its inverse takes you back to the pose you started from (up to tiny rounding), so <code class="inline">pose.plus(t).plus(t.inverse())</code> equals <code class="inline">pose</code>.</p>
+      <p>A vision tool might hand you <code class="inline">targetToCamera</code>. Turn it around, then chain as before:</p>
+      <pre class="code"><code>Transform2d cameraToTarget = targetToCamera.inverse();</code></pre>
+      <p>WPILib also has a <code class="inline">Twist2d</code>, a movement along an arc that odometry classes use to update a robot's pose from wheel movement; it is not needed for the chain above.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use <code class="inline">GeometryPlay.java</code> from Lesson 33.1, and add <code class="inline">import org.wpilib.math.geometry.Transform2d;</code> and the other geometry imports you still need.</p>
+      <ol>
+  <li>Create <code class="inline">Pose2d robot = new Pose2d(2.0, 1.0, Rotation2d.fromDegrees(90.0));</code> and <code class="inline">Transform2d forwardOne = new Transform2d(1.0, 0.0, Rotation2d.ZERO);</code>. Print <code class="inline">robot.plus(forwardOne)</code>. You should see <code class="inline">X: 2.00, Y: 2.00</code>, still facing <code class="inline">Deg: 90.00</code>.</li>
+  <li>Change the robot's heading to <code class="inline">Rotation2d.ZERO</code> and run again. You should see <code class="inline">X: 3.00, Y: 1.00</code>: the same transform now moves along field +X.</li>
+  <li>Create <code class="inline">forward</code> and <code class="inline">turn</code> as in the lesson and print <code class="inline">Pose2d.ZERO.plus(forward).plus(turn)</code> and then <code class="inline">Pose2d.ZERO.plus(turn).plus(forward)</code>. You should see <code class="inline">X: 1.00, Y: 0.00</code> and then <code class="inline">X: 0.00, Y: 1.00</code>.</li>
+  <li>Build the camera chain from the lesson (<code class="inline">fieldToRobot</code>, <code class="inline">robotToCamera</code>, <code class="inline">cameraToTarget</code>) and print <code class="inline">fieldToTarget</code>. You should see <code class="inline">X: 2.30, Y: 3.30</code> and <code class="inline">Deg: -90.00</code>.</li>
+  <li>Swap the last two steps of the chain so that <code class="inline">cameraToTarget</code> is applied before <code class="inline">robotToCamera</code>, and run again. The target should land somewhere different: that is the ordering pitfall.</li>
+  <li>Print <code class="inline">new Transform2d(2.0, 1.0, Rotation2d.fromDegrees(90.0)).inverse()</code>. You should see <code class="inline">X: -1.00, Y: 2.00</code> and <code class="inline">Deg: -90.00</code>. Then print <code class="inline">robot.plus(t).plus(t.inverse())</code> for any transform <code class="inline">t</code> and confirm you get the robot's own pose back.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Adding in the wrong order.</strong> <code class=\"inline\">fieldToRobot.plus(cameraToTarget).plus(robotToCamera)</code> is not the same as the right chain, because each transform is applied in the frame left by the one before. Write the chain in the same order as the names: field, robot, camera, target.",
+      "<strong>Reading a transform as a field move.</strong> A transform is in the <em>pose's own</em> frame. <code class=\"inline\">Transform2d(1.0, 0.0, ...)</code> means \"forward\", not \"toward field +X\".",
+      "<strong>Mixing up <code class=\"inline\">plus</code> and <code class=\"inline\">minus</code> between poses.</strong> <code class=\"inline\">pose.plus(transform)</code> moves a pose; <code class=\"inline\">b.minus(a)</code> builds the transform from <code class=\"inline\">a</code> to <code class=\"inline\">b</code>, not from <code class=\"inline\">b</code> to <code class=\"inline\">a</code>.",
+      "<strong>Negating instead of inverting.</strong> To reverse a transform use <code class=\"inline\">inverse()</code>. Negating the translation without re-expressing it in the other frame gives wrong results whenever the transform includes a turn.",
+      "<strong>Ignoring the result.</strong> <code class=\"inline\">Transform2d</code> and <code class=\"inline\">Pose2d</code> are immutable, so <code class=\"inline\">fieldToRobot.plus(robotToCamera);</code> on its own line does nothing. Assign the result.",
+      "<strong>Chains whose names do not cancel.</strong> If the inner names of a chain do not match (<code class=\"inline\">robotToCamera</code> followed by <code class=\"inline\">targetToCamera</code>), something is backwards. That is when <code class=\"inline\">inverse()</code> is needed."
+    ],
+    takeaways: [
+      "A <code class=\"inline\">Transform2d</code> is a relative move (a translation plus a rotation) expressed in the frame of the pose it is applied to, not in field terms.",
+      "<code class=\"inline\">pose.plus(transform)</code> and <code class=\"inline\">pose.transformBy(transform)</code> apply it, so a forward move follows whichever way the pose is facing.",
+      "<code class=\"inline\">b.minus(a)</code> is the transform from <code class=\"inline\">a</code> to <code class=\"inline\">b</code>, and <code class=\"inline\">a.plus(b.minus(a))</code> gets back to <code class=\"inline\">b</code>.",
+      "Transforms do not commute; chain them in the order of the names, such as <code class=\"inline\">fieldToRobot</code>, <code class=\"inline\">robotToCamera</code>, <code class=\"inline\">cameraToTarget</code>.",
+      "<code class=\"inline\">inverse()</code> reverses a transform (<code class=\"inline\">aToB</code> becomes <code class=\"inline\">bToA</code>), re-expressing it in the other frame rather than just negating its numbers."
+    ],
+    prov: "other-reference-repo: wpilib/geometry/04-transformations.rst (WPILIB 23.4), wpilib/geometry/03-pose.rst (WPILIB 23.3); method signatures checked against org.wpilib.math.geometry.Transform2d and Pose2d in allwpilib v2027.0.0-alpha-8 · Deck context: mechacoder-test/src/lessons/wpilib-geo.js, slides 12-13 (\"Transform2d: Moving Frames\", \"Transforming Vision Targets\")"
+  }
+};
+
+let currentItem = "33.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

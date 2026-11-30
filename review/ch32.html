@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.32 — Unit Testing (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.32 — Unit Testing</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in a WPILib project on your own laptop).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "32.1": {
+    title: "Why Test?",
+    ref: "32.1 — Why Test? (WPILIB 22.1, JUNIT 62.1)",
+    body: `
+      <p>A robot is the scarcest thing your team owns. It is in pieces half the week, it is being wired or painted, and when it is finally ready, everybody wants it at once. This chapter is about proving that your code works <strong>without</strong> the robot, by writing small programs that check your code automatically. These are called unit tests, and they are how a team changes code in January and knows by lunch whether the October code still works.</p>
+      <h2>What a Unit Test Is</h2>
+      <p>A <strong>unit</strong> is one small piece of your program: a method, or a small class. A <strong>unit test</strong> is a small program that calls that piece with an input you chose, and checks that the result is the one you expected. The test either <strong>passes</strong> or <strong>fails</strong>, and it does so by itself, in a fraction of a second.</p>
+      <p>You write tests once and run them as often as you like. A group of tests that you run together is called a <strong>test suite</strong>. Nobody has to wire a robot, enable it, or watch it, so a suite can run on your laptop at home, on the bus, or at 11 pm.</p>
+      <h2>Why Robot Teams Test</h2>
+      <ul>
+        <li><strong>You find breakage fast.</strong> Chapter 29 asked "it worked on Tuesday, who changed it?" A test that passed on Tuesday and fails on Thursday tells you the same thing the moment you run it, before the robot is involved.</li>
+        <li><strong>No hardware needed.</strong> Tests run on your laptop, so anyone on the team can check their work while the robot is busy.</li>
+        <li><strong>You can clean up code with confidence.</strong> If the tests passed before you tidied a class and pass after, you did not change what it does.</li>
+        <li><strong>Pull requests can be checked automatically.</strong> Lesson 32.4 comes back to this.</li>
+      </ul>
+      <p>Tests have a limit: they prove that your logic does what you meant. They cannot tell you whether a gearbox is too weak or a wheel slips, so the robot still needs real testing too.</p>
+      <h2>JUnit 5</h2>
+      <p>Java robot projects come with a test library already available: <strong>JUnit 5</strong>. JUnit is the program that finds the tests in your project, runs them, and reports which ones passed. You do not install anything. (The project's <code class="inline">build.gradle</code> already lists it. The 2027 WPILib template uses JUnit 5.10.1.)</p>
+      <h2>Where Tests Live</h2>
+      <p>Tests do not go next to your robot code. They go in their own folder in the project, <code class="inline">src/test/java</code>, which mirrors <code class="inline">src/main/java</code>. A test for the class <code class="inline">Deadband</code> in <code class="inline">src/main/java/frc/robot/Deadband.java</code> goes in <code class="inline">src/test/java/frc/robot/DeadbandTest.java</code>, in the same package. By convention a test class is named after the class it tests, with <code class="inline">Test</code> on the end.</p>
+      <p>This matters: code outside <code class="inline">src/test/java</code> cannot use the test library, and fails to compile with errors about things it cannot find. The code in this chapter leaves off the <code class="inline">package</code> line to stay short; yours must match the folder, as every Java file does.</p>
+      <h2>Anatomy of a Test</h2>
+      <p>Here is a tiny class to test. A joystick that is not touched still reports a small number like 0.03; a <strong>deadband</strong> turns values that small into exactly zero so the robot does not creep:</p>
+      <pre class="code"><code>public class Deadband
+{
+    public static double apply(double value, double threshold)
+    {
+        if (Math.abs(value) &lt; threshold)
+        {
+            return 0.0;
+        }
+        return value;
+    }
+}</code></pre>
+      <p>And its test class:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class DeadbandTest
+{
+    @Test
+    void smallStickNoiseBecomesZero()
+    {
+        double result = Deadband.apply(0.03, 0.05);
+        assertEquals(0.0, result);
+    }
+
+    @Test
+    void largeValuePassesThrough()
+    {
+        assertEquals(0.8, Deadband.apply(0.8, 0.05));
+    }
+}</code></pre>
+      <p>Read it from the top:</p>
+      <ul>
+        <li><code class="inline">import org.junit.jupiter.api.Test;</code> brings in the <code class="inline">@Test</code> annotation. An <strong>annotation</strong> is a label starting with <code class="inline">@</code> that tells a tool something about the code under it.</li>
+        <li><code class="inline">import static org.junit.jupiter.api.Assertions.assertEquals;</code> brings in the check method, so you can write <code class="inline">assertEquals(...)</code> without typing <code class="inline">Assertions.</code> first. (You will often see <code class="inline">Assertions.*</code> imported instead, which brings in all the checks.)</li>
+        <li><code class="inline">@Test</code> marks a method as a test. JUnit runs every method with this label. A test method takes no parameters and returns nothing. It does not have to be <code class="inline">public</code>; JUnit's guide recommends leaving <code class="inline">public</code> off, but it must not be <code class="inline">private</code>.</li>
+        <li>The method name says what the test proves. <code class="inline">smallStickNoiseBecomesZero</code> tells you what broke when it fails.</li>
+        <li>Each test follows three steps: <strong>arrange</strong> (get the inputs ready), <strong>act</strong> (call the code you are testing), and <strong>assert</strong> (check the result). Test one behavior per method.</li>
+      </ul>
+      <h2>Assertions: expected First, actual Second</h2>
+      <p>An <strong>assertion</strong> is a check that fails the test when it is not true. The most common is:</p>
+      <pre class="code"><code>assertEquals(expected, actual);</code></pre>
+      <p><code class="inline">expected</code> is the answer you know is right, typed in by you; <code class="inline">actual</code> is what your code gave back. Put them in that order, because JUnit uses it in the failure message. If someone breaks <code class="inline">Deadband</code> (say, they write <code class="inline">&gt;</code> where <code class="inline">&lt;</code> belongs), <code class="inline">smallStickNoiseBecomesZero</code> fails with this message:</p>
+      <pre class="code"><code>expected: &lt;0.0&gt; but was: &lt;0.03&gt;</code></pre>
+      <p>That reads exactly right: the test expected 0.0 and the code gave 0.03. If you swap the two arguments, the message says <code class="inline">expected: &lt;0.03&gt; but was: &lt;0.0&gt;</code>, which sends you looking at the wrong value.</p>
+      <p>A test passes if it finishes with no failed assertion. If a test has several assertions, the first failure stops it, and the later ones never run.</p>
+      <h2>Comparing Doubles: the delta</h2>
+      <p>Numbers like 0.1 cannot be stored exactly in a <code class="inline">double</code>, so results are often a hair off. This line fails:</p>
+      <pre class="code"><code>assertEquals(0.3, 0.1 + 0.2);</code></pre>
+      <pre class="code"><code>expected: &lt;0.3&gt; but was: &lt;0.30000000000000004&gt;</code></pre>
+      <p>For a <code class="inline">double</code> comparison, pass a third argument, the <strong>delta</strong>: how far apart the two numbers may be and still count as equal. Here is a class that turns wheel rotations into meters. One turn of a wheel rolls pi times its diameter:</p>
+      <pre class="code"><code>public class DriveMath
+{
+    public static double rotationsToMeters(double rotations, double wheelDiameterMeters)
+    {
+        return rotations * Math.PI * wheelDiameterMeters;
+    }
+}</code></pre>
+      <p>And a test for a 4-inch wheel (0.1016 meters across), where one turn is about 0.3192 meters:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class DriveMathTest
+{
+    @Test
+    void oneRotationOfFourInchWheel()
+    {
+        double meters = DriveMath.rotationsToMeters(1.0, 0.1016);
+        assertEquals(0.3192, meters, 0.001);
+    }
+}</code></pre>
+      <p>The test passes if the answer is within 0.001 of 0.3192. Choose a delta small enough to catch a real mistake and big enough to ignore rounding. Without the delta, this same test fails with <code class="inline">expected: &lt;0.3192&gt; but was: &lt;0.319185813604723&gt;</code>.</p>
+      <h2>Try It Yourself</h2>
+      <p>Do this after Chapter 31's setup, with a WPILib project open in VS Code (any project from Lesson 31.1 will do).</p>
+      <ol>
+        <li>In <code class="inline">src/main/java</code>, in your project's package, create <code class="inline">Deadband.java</code> with the code above. Add the package line that matches its folder, as your other files have.</li>
+        <li>In <code class="inline">src/test/java</code>, in the same package, create <code class="inline">DeadbandTest.java</code> with the test class above. VS Code should not underline <code class="inline">@Test</code> or <code class="inline">assertEquals</code> in red. If it does, check that the file is under <code class="inline">src/test/java</code>.</li>
+        <li>Press Ctrl+Shift+P (Cmd+Shift+P on macOS), type <code class="inline">WPILib</code>, and choose <strong>WPILib: Test Robot Code</strong>. (Lesson 32.2 explains this command.) The terminal output should show both tests as <code class="inline">PASSED</code>.</li>
+        <li>Break the code on purpose: in <code class="inline">Deadband.java</code>, change <code class="inline">&lt;</code> to <code class="inline">&gt;</code>, and run <strong>WPILib: Test Robot Code</strong> again. Both tests should show <code class="inline">FAILED</code>. For <code class="inline">smallStickNoiseBecomesZero</code> the message should read <code class="inline">expected: &lt;0.0&gt; but was: &lt;0.03&gt;</code>.</li>
+        <li>Put the <code class="inline">&lt;</code> back and run the tests again. Both should pass.</li>
+        <li>Add a third test with a negative input, <code class="inline">Deadband.apply(-0.03, 0.05)</code>, expecting <code class="inline">0.0</code>. Run the tests. It should pass, and now you know the deadband works on both sides of zero.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Swapping expected and actual.</strong> <code class=\"inline\">assertEquals(actual, expected)</code> still passes and fails correctly, but its message names the wrong value as \"expected\", which wastes time. Always put the known-good answer first.",
+      "<strong>Comparing <code class=\"inline\">double</code> values without a delta.</strong> <code class=\"inline\">assertEquals(0.3, 0.1 + 0.2)</code> fails even though the two are equal for every practical purpose. Pass a delta as the third argument.",
+      "<strong>Putting tests in <code class=\"inline\">src/main/java</code>.</strong> Only <code class=\"inline\">src/test/java</code> has access to JUnit. A test in the wrong folder fails to compile.",
+      "<strong>Writing a test with no assertion.</strong> A test that calls your code but checks nothing passes whatever the code does. Every test needs at least one assertion.",
+      "<strong>Testing several behaviors in one method.</strong> When it fails, you cannot tell which behavior broke, and the first failed assertion hides the rest. Write one small test per behavior and name each one for what it proves."
+    ],
+    takeaways: [
+      "A unit test is a small program that calls one piece of your code with a known input and checks the result, so you can prove your logic works without the robot.",
+      "Java robot projects come with JUnit 5; tests live in <code class=\"inline\">src/test/java</code>, mirror your packages, and are named after the class they test.",
+      "A test is a method marked <code class=\"inline\">@Test</code>; it arranges inputs, acts by calling your code, and asserts the result.",
+      "<code class=\"inline\">assertEquals(expected, actual)</code> takes the known-good answer first; for <code class=\"inline\">double</code> values add a third argument, the delta.",
+      "Tests prove your logic, not your mechanism; the robot still needs real testing too."
+    ],
+    prov: "other-reference-repo: wpilib/unit-testing/01-unit-testing.rst (WPILIB 22.1); junit/01-writing-tests.adoc (JUNIT 62.1) · Deck context: mechacoder-test/src/lessons/general-2.js, slides 2-3 (\"Why Test?\", \"Anatomy of a Test\") · Failure messages and the passing code in this lesson were run against JUnit 5.10.1 (the version in the 2027 WPILib template) on 11-30-2026."
+  },
+  "32.2": {
+    title: "Running Tests",
+    ref: "32.2 — Running Tests (WPILIB 22.1, JUNIT 62.1-62.2)",
+    body: `
+      <p>A test that nobody runs protects nothing. This lesson shows how to run your tests in VS Code and from a terminal, how to read what comes back, and then fills out your toolbox of checks beyond <code class="inline">assertEquals</code>.</p>
+      <h2>Run Tests from VS Code</h2>
+      <p>The WPILib extension from Lesson 31.1 has a command for this. Press Ctrl+Shift+P (Cmd+Shift+P on macOS), type <code class="inline">WPILib</code>, and choose <strong>WPILib: Test Robot Code</strong>. (The WPILib logo menu from Lesson 31.2 has it too.) VS Code runs every test in <code class="inline">src/test/java</code>, and the results appear in the terminal output.</p>
+      <p>The tests run on your laptop, never on the robot, and you do not need a robot connected. WPILib's documentation says tests always run in simulation on your desktop; Lesson 31.3 covers simulation, and Lesson 32.4 shows tests that use it.</p>
+      <h2>Run Tests from a Terminal</h2>
+      <p>The command does one thing behind the scenes: it runs Gradle's <code class="inline">test</code> task. You can run the same task yourself from a terminal opened in your project's folder:</p>
+      <pre class="code"><code>./gradlew test</code></pre>
+      <p>On Windows, in PowerShell, type <code class="inline">.\\gradlew test</code>. To run only one test class while you work on it, add a filter:</p>
+      <pre class="code"><code>./gradlew test --tests "*DeadbandTest"</code></pre>
+      <p>The <code class="inline">*</code> matches any package name in front of the class name.</p>
+      <h2>Reading the Results</h2>
+      <p>WPILib's Gradle setup prints a line for every test as it finishes, with the class, the method, and a label:</p>
+      <pre class="code"><code>DeadbandTest &gt; smallStickNoiseBecomesZero() PASSED
+DeadbandTest &gt; largeValuePassesThrough() PASSED</code></pre>
+      <p>When a test fails, its line says <code class="inline">FAILED</code>, and under it Gradle prints the failure message and where in your test file the assertion failed:</p>
+      <pre class="code"><code>DeadbandTest &gt; smallStickNoiseBecomesZero() FAILED
+    org.opentest4j.AssertionFailedError: expected: &lt;0.0&gt; but was: &lt;0.03&gt;</code></pre>
+      <p>To read a failure, find the test name (it says which behavior broke), read the <code class="inline">expected</code> and <code class="inline">but was</code> values, then open the test and the code it calls. A failed test is information: it tells you exactly which promise your code broke.</p>
+      <p>Gradle remembers its last run. If nothing in your project has changed since the tests last ran, it skips them and prints <code class="inline">UP-TO-DATE</code> for the test task instead of the test lines. To force a fresh run, type <code class="inline">./gradlew cleanTest test</code>.</p>
+      <p>JUnit also writes an HTML report for every run, at <code class="inline">build/reports/tests/test/index.html</code> inside your project. It gives a more detailed overview of the results than the terminal, and when any test fails, the terminal prints a link that opens the report in your browser.</p>
+      <h2>Tests Run When You Build</h2>
+      <p>By default Gradle runs your tests whenever the robot code is built, including deploys. That makes deploys take longer, and a failing test makes the build and the deploy fail. If you need to deploy anyway, the Command Palette has <strong>WPILib: Change Skip Tests On Deploy Setting</strong>, which lets you choose whether tests run on deploy. Ask a mentor before turning tests off for the team's robot code.</p>
+      <h2>The Assertion Toolbox</h2>
+      <p><code class="inline">assertEquals</code> is not the only check. All of them are static methods in JUnit's <code class="inline">Assertions</code> class, so one import line brings them in:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.*;</code></pre>
+      <ul>
+        <li><code class="inline">assertEquals(expected, actual)</code> checks that two values are equal; for <code class="inline">double</code> values add a delta as a third argument, as in Lesson 32.1. <code class="inline">assertNotEquals(a, b)</code> checks that they are different.</li>
+        <li><code class="inline">assertTrue(condition)</code> and <code class="inline">assertFalse(condition)</code> check a <code class="inline">boolean</code>. Use them for questions with a yes or no answer, like "is the hopper full?"</li>
+        <li><code class="inline">assertNull(value)</code> and <code class="inline">assertNotNull(value)</code> check whether a reference is <code class="inline">null</code>.</li>
+        <li><code class="inline">assertThrows(SomeException.class, () -&gt; code)</code> checks that the code throws that kind of exception. It returns the exception, so you can check its message too. Use it to prove that your guard checks really fire on bad input.</li>
+        <li><code class="inline">assertAll(...)</code> runs several checks and reports every one that failed, instead of stopping at the first.</li>
+      </ul>
+      <p>Every one of these accepts a text message as the <strong>last</strong> argument, which JUnit puts at the start of the failure message. For example <code class="inline">assertTrue(hopper.isFull(), "hopper should be full after two pieces")</code> fails with <code class="inline">hopper should be full after two pieces ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;</code>.</p>
+      <p>Here is a small class to practice on. A hopper holds game pieces up to a limit, and refuses a piece when it is full:</p>
+      <pre class="code"><code>public class Hopper
+{
+    private final int capacity;
+    private int count = 0;
+
+    public Hopper(int capacity)
+    {
+        if (capacity &lt; 1)
+        {
+            throw new IllegalArgumentException("capacity must be at least 1");
+        }
+        this.capacity = capacity;
+    }
+
+    public boolean add()
+    {
+        if (count &gt;= capacity)
+        {
+            return false;
+        }
+        count++;
+        return true;
+    }
+
+    public int getCount()
+    {
+        return count;
+    }
+
+    public boolean isFull()
+    {
+        return count &gt;= capacity;
+    }
+}</code></pre>
+      <p>And tests that use most of the toolbox:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class HopperTest
+{
+    @Test
+    void newHopperIsEmpty()
+    {
+        Hopper hopper = new Hopper(2);
+        assertEquals(0, hopper.getCount());
+        assertFalse(hopper.isFull());
+    }
+
+    @Test
+    void secondPieceFillsATwoPieceHopper()
+    {
+        Hopper hopper = new Hopper(2);
+        assertTrue(hopper.add());
+        assertTrue(hopper.add());
+        assertTrue(hopper.isFull());
+    }
+
+    @Test
+    void fullHopperRejectsAnotherPiece()
+    {
+        Hopper hopper = new Hopper(1);
+        hopper.add();
+        assertFalse(hopper.add());
+        assertEquals(1, hopper.getCount());
+    }
+
+    @Test
+    void zeroCapacityIsRejected()
+    {
+        IllegalArgumentException error =
+            assertThrows(IllegalArgumentException.class, () -&gt; new Hopper(0));
+        assertEquals("capacity must be at least 1", error.getMessage());
+    }
+
+    @Test
+    void fullHopperReportsEverything()
+    {
+        Hopper hopper = new Hopper(1);
+        hopper.add();
+        assertAll(
+            () -&gt; assertEquals(1, hopper.getCount()),
+            () -&gt; assertTrue(hopper.isFull()));
+    }
+}</code></pre>
+      <p>Notice how each test reads like a sentence about the hopper. <code class="inline">fullHopperRejectsAnotherPiece</code> checks two things, the return value and the count, because both are part of the same promise: a rejected piece changes nothing.</p>
+      <p>When one of these fails, JUnit's messages are short and specific. <code class="inline">assertTrue(hopper.isFull())</code> on an empty hopper fails with <code class="inline">expected: &lt;true&gt; but was: &lt;false&gt;</code>. <code class="inline">assertThrows</code> on code that does not throw fails with <code class="inline">Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.</code> And <code class="inline">assertAll</code> with two failing checks reports <code class="inline">Multiple Failures (2 failures)</code> followed by both messages.</p>
+      <h2>Try It Yourself</h2>
+      <p>Continue in the project from Lesson 32.1.</p>
+      <ol>
+        <li>In a terminal opened in your project folder (VS Code: <strong>Terminal &gt; New Terminal</strong>), run <code class="inline">./gradlew cleanTest test</code> (on Windows PowerShell, <code class="inline">.\\gradlew cleanTest test</code>). You should see a line per test ending in <code class="inline">PASSED</code>.</li>
+        <li>Open <code class="inline">build/reports/tests/test/index.html</code> from your project's folder in a web browser. You should see your test classes and a count of the tests that passed.</li>
+        <li>Add <code class="inline">Hopper.java</code> and <code class="inline">HopperTest.java</code> from this lesson to your project (main and test folders, same package). Run <strong>WPILib: Test Robot Code</strong>. All five hopper tests should pass.</li>
+        <li>Break <code class="inline">Hopper</code> on purpose: change <code class="inline">count &gt;= capacity</code> to <code class="inline">count &gt; capacity</code> in <code class="inline">add()</code>, and run the tests. At least one test should fail, with a message like <code class="inline">expected: &lt;false&gt; but was: &lt;true&gt;</code>. Read which test names failed, then put the code back.</li>
+        <li>Add one more test of your own, for example that a hopper with capacity 3 is not full after two <code class="inline">add()</code> calls. Run it with the filter: <code class="inline">./gradlew test --tests "*HopperTest"</code>. Only the hopper tests should run.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Only running the tests when something looks wrong.</strong> Run them after every change you make to code that has tests, before you commit.",
+      "<strong>Thinking nothing ran because there are no test lines.</strong> If your code has not changed, Gradle skips the tests and says <code class=\"inline\">UP-TO-DATE</code>. Use <code class=\"inline\">./gradlew cleanTest test</code> to run them anyway.",
+      "<strong>Ignoring a failed test or turning tests off to get a deploy through.</strong> A failing test is a real warning. Fix the code, or fix the test if the test is wrong, and ask a mentor before changing the skip-tests setting.",
+      "<strong>Using <code class=\"inline\">assertTrue</code> for everything.</strong> <code class=\"inline\">assertTrue(a == b)</code> tells you only <code class=\"inline\">expected: &lt;true&gt; but was: &lt;false&gt;</code>. <code class=\"inline\">assertEquals(a, b)</code> tells you both values, so use the most specific check available.",
+      "<strong>Not checking that errors happen.</strong> If a method is supposed to reject bad input, test it with <code class=\"inline\">assertThrows</code>; a test that only tries good input never notices when the guard check disappears.",
+      "<strong>Several <code class=\"inline\">assertEquals</code> in a row hiding later failures.</strong> The first failed assertion stops the test. Use <code class=\"inline\">assertAll</code>, or split the behaviors into separate tests."
+    ],
+    takeaways: [
+      "<strong>WPILib: Test Robot Code</strong> (or <code class=\"inline\">./gradlew test</code> in a terminal) runs every test in <code class=\"inline\">src/test/java</code> on your laptop; Gradle skips tests when nothing has changed, and <code class=\"inline\">./gradlew cleanTest test</code> forces a fresh run.",
+      "Each test prints <code class=\"inline\">PASSED</code> or <code class=\"inline\">FAILED</code>; read the test name and the <code class=\"inline\">expected</code> and <code class=\"inline\">but was</code> values first.",
+      "JUnit writes a detailed HTML report to <code class=\"inline\">build/reports/tests/test/index.html</code>.",
+      "By default, Gradle runs tests whenever you build or deploy, and failing tests fail the build; ask a mentor before changing that.",
+      "The toolbox: <code class=\"inline\">assertEquals</code>, <code class=\"inline\">assertNotEquals</code>, <code class=\"inline\">assertTrue</code>, <code class=\"inline\">assertFalse</code>, <code class=\"inline\">assertNull</code>, <code class=\"inline\">assertNotNull</code>, <code class=\"inline\">assertThrows</code>, and <code class=\"inline\">assertAll</code>, each with an optional message as the last argument."
+    ],
+    prov: "other-reference-repo: wpilib/unit-testing/01-unit-testing.rst (WPILIB 22.1); junit/01-writing-tests.adoc, junit/02-running-tests.adoc (JUNIT 62.1-62.2) · Deck context: mechacoder-test/src/lessons/general-2.js, slides 4-5 (\"Running the Suite\", \"The Assertion Toolbox\") · Checked 11-30-2026: **WPILib: Test Robot Code** runs Gradle's test task (vscode-wpilib src/java/buildtest.ts, tag v2027.0.0-alpha-8); the PASSED/FAILED/SKIPPED lines come from configureTestTasks in GradleRIO's WPIJavaExtension.java (alpha 8). The assertion messages shown were produced by running the code on JUnit 5.10.1."
+  },
+  "32.3": {
+    title: "Testing Pure Logic",
+    ref: "32.3 — Testing Pure Logic (WPILIB 22.1, JUNIT 62.1)",
+    body: `
+      <p>The easiest code to test is code that takes values in and gives values out, with nothing else involved: no motor, no sensor, no scheduler. That kind of code is called <strong>pure logic</strong>, and a surprising amount of a robot program is made of it. Start here. These tests are short, they run in a blink, and they catch the mistakes that hide best.</p>
+      <h2>What Counts as Pure Logic</h2>
+      <p>The answer depends only on what you pass in. On a robot that includes:</p>
+      <ul>
+        <li><strong>Unit conversions:</strong> wheel rotations to meters, degrees to radians, RPM to radians per second.</li>
+        <li><strong>Input shaping:</strong> deadbands, squaring a joystick value, limiting how fast a value may change.</li>
+        <li><strong>Geometry math:</strong> the distance to a target, wrapping an angle.</li>
+        <li><strong>State logic:</strong> given the current state and an input, what is the next state? (The enum state machine of Lesson 25.4 is exactly this.)</li>
+        <li><strong>Small bookkeeping classes:</strong> a counter, a timer, a hopper that remembers how many pieces it holds.</li>
+      </ul>
+      <p>If a method needs a real motor to give an answer, it is not pure; Lesson 32.4 shows how to test those.</p>
+      <h2>Choose Inputs That Catch Mistakes</h2>
+      <p>One test with one friendly input proves little. Good tests probe the places where code goes wrong:</p>
+      <ul>
+        <li>a typical value,</li>
+        <li>zero,</li>
+        <li>a negative value,</li>
+        <li><strong>the boundary</strong>, the exact value where behavior changes.</li>
+      </ul>
+      <p>The boundary is where <code class="inline">&lt;</code> and <code class="inline">&lt;=</code> get mixed up. Look at <code class="inline">Deadband</code> from Lesson 32.1. A value exactly equal to the threshold is not smaller than it, so the code lets it through. Writing a test for that makes the decision official, so nobody changes it by accident:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class DeadbandTest
+{
+    @Test
+    void smallStickNoiseBecomesZero()
+    {
+        double result = Deadband.apply(0.03, 0.05);
+        assertEquals(0.0, result);
+    }
+
+    @Test
+    void smallNegativeNoiseBecomesZero()
+    {
+        assertEquals(0.0, Deadband.apply(-0.03, 0.05));
+    }
+
+    @Test
+    void valueExactlyAtThresholdPassesThrough()
+    {
+        assertEquals(0.05, Deadband.apply(0.05, 0.05));
+    }
+
+    @Test
+    void largeValuePassesThrough()
+    {
+        assertEquals(0.8, Deadband.apply(0.8, 0.05));
+    }
+}</code></pre>
+      <p>Each test has a name that states one rule. When a teammate later changes the deadband and <code class="inline">valueExactlyAtThresholdPassesThrough</code> fails, they know right away which rule they changed, and can decide whether the rule or the test is the thing to update.</p>
+      <h2>Many Inputs, One Test</h2>
+      <p>Unit conversions need many cases, and copying a test ten times is tedious. JUnit's <strong>parameterized test</strong> runs one test method once for each row of a table. It uses <code class="inline">@ParameterizedTest</code> instead of <code class="inline">@Test</code>, and a source of rows. The simplest source is <code class="inline">@CsvSource</code>, where each string is one row of comma-separated values that become the method's parameters:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+class DriveMathTest
+{
+    @Test
+    void oneRotationOfFourInchWheel()
+    {
+        double meters = DriveMath.rotationsToMeters(1.0, 0.1016);
+        assertEquals(0.3192, meters, 0.001);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0.0, 0.0", "1.0, 0.3192", "2.0, 0.6384"})
+    void rotationsToMetersMatchesHandMath(double rotations, double expectedMeters)
+    {
+        assertEquals(expectedMeters, DriveMath.rotationsToMeters(rotations, 0.1016), 0.001);
+    }
+}</code></pre>
+      <p>JUnit converts the text in each row to the parameter types (here <code class="inline">double</code>) and reports each row as its own result, so one bad row does not hide the others. The expected values come from working the math by hand or from a trusted source, never from running the code under test and copying its answer. The parameterized-test support comes with the <code class="inline">junit-jupiter</code> library that the WPILib template already uses, so there is nothing to add.</p>
+      <h2>A Clean Slate for Every Test</h2>
+      <p>Tests must not affect each other. If <code class="inline">secondPieceFillsIt</code> leaves a hopper half full, and the next test assumes an empty one, you get failures that depend on which test happened to run first. (JUnit runs tests in an order that is the same every time but deliberately not obvious, so you cannot rely on it.)</p>
+      <p>JUnit helps in two ways. First, it creates a <strong>new instance of your test class for every test method</strong>, so instance fields start fresh each time. Second, it gives you methods that run around every test:</p>
+      <ul>
+        <li><code class="inline">@BeforeEach</code> marks a method that runs <strong>before each</strong> test. Use it to build the objects the tests need.</li>
+        <li><code class="inline">@AfterEach</code> marks a method that runs <strong>after each</strong> test. Use it to clean up.</li>
+      </ul>
+      <p>Here is the hopper from Lesson 32.2 tested with a fresh hopper every time:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class HopperTest
+{
+    private Hopper hopper;
+
+    @BeforeEach
+    void setUp()
+    {
+        hopper = new Hopper(2);
+    }
+
+    @Test
+    void startsEmpty()
+    {
+        assertEquals(0, hopper.getCount());
+        assertFalse(hopper.isFull());
+    }
+
+    @Test
+    void secondPieceFillsIt()
+    {
+        hopper.add();
+        hopper.add();
+        assertTrue(hopper.isFull());
+    }
+
+    @Test
+    void thirdPieceIsRejected()
+    {
+        hopper.add();
+        hopper.add();
+        assertFalse(hopper.add());
+        assertEquals(2, hopper.getCount());
+    }
+}</code></pre>
+      <p>The setup lives in one place, and each test begins with an empty two-piece hopper. If a test needs something different, such as a hopper with capacity 1, it can build its own.</p>
+      <p>Fields are fresh for each test, but <code class="inline">static</code> state belongs to the class, not to a test object, and it is <strong>not</strong> reset. <code class="inline">@AfterEach</code> is for that. Here is a class that counts the pieces scored in a match using a <code class="inline">static</code> counter:</p>
+      <pre class="code"><code>public class MatchStats
+{
+    private static int piecesScored = 0;
+
+    public static void addPiece()
+    {
+        piecesScored++;
+    }
+
+    public static int getPiecesScored()
+    {
+        return piecesScored;
+    }
+
+    public static void reset()
+    {
+        piecesScored = 0;
+    }
+}</code></pre>
+      <p>Its tests reset the counter after each test, so a test that counts a piece cannot leak into the next one:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+class MatchStatsTest
+{
+    @AfterEach
+    void tearDown()
+    {
+        MatchStats.reset();
+    }
+
+    @Test
+    void countsOnePiece()
+    {
+        MatchStats.addPiece();
+        assertEquals(1, MatchStats.getPiecesScored());
+    }
+
+    @Test
+    void startsAtZero()
+    {
+        assertEquals(0, MatchStats.getPiecesScored());
+    }
+}</code></pre>
+      <p><code class="inline">@AfterEach</code> is also where you close anything you opened, such as simulated hardware; Lesson 32.4 does that. Often the best fix is to avoid <code class="inline">static</code> state in the code you write, so there is nothing to reset.</p>
+      <h2>Try It Yourself</h2>
+      <p>Continue in the project from Lesson 32.2.</p>
+      <ol>
+        <li>Replace the contents of <code class="inline">DeadbandTest.java</code> with the four-test class above. Run <strong>WPILib: Test Robot Code</strong>. All four tests should pass.</li>
+        <li>Change <code class="inline">&lt;</code> to <code class="inline">&lt;=</code> in <code class="inline">Deadband.java</code> and run the tests. <code class="inline">valueExactlyAtThresholdPassesThrough</code> should fail with <code class="inline">expected: &lt;0.05&gt; but was: &lt;0.0&gt;</code>. Put <code class="inline">&lt;</code> back.</li>
+        <li>Add <code class="inline">DriveMath.java</code> from Lesson 32.1 (if you do not have it yet) and <code class="inline">DriveMathTest.java</code> from this lesson. Run the tests. You should see three extra results for the three rows, named like <code class="inline">[1] 0.0, 0.0</code>.</li>
+        <li>Add a fourth row to the <code class="inline">@CsvSource</code> for 10 rotations, and work out the expected meters by hand first (10 times pi times 0.1016). Run the tests; it should pass.</li>
+        <li>Change <code class="inline">HopperTest.java</code> to use <code class="inline">@BeforeEach</code> as above. Run the tests: all three should pass. Then delete the <code class="inline">setUp</code> method's body line and see what happens (a <code class="inline">NullPointerException</code> is expected, because <code class="inline">hopper</code> is never built). Put it back.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Testing only the friendly case.</strong> A test with one ordinary input passes even when the boundary, zero, or negative case is wrong. Add those cases.",
+      "<strong>Computing the expected value with the code under test.</strong> <code class=\"inline\">assertEquals(DriveMath.rotationsToMeters(1.0, 0.1016), DriveMath.rotationsToMeters(1.0, 0.1016))</code> always passes. Work out the expected value by hand, or from a trusted source.",
+      "<strong>Tests that depend on each other.</strong> A test that only passes after another test ran first will fail at a bad moment. Build what each test needs in <code class=\"inline\">@BeforeEach</code>.",
+      "<strong>Leaving <code class=\"inline\">static</code> state behind.</strong> Fields start fresh for every test, but <code class=\"inline\">static</code> fields do not. Reset them in <code class=\"inline\">@AfterEach</code>, or avoid <code class=\"inline\">static</code> state in the code you write.",
+      "<strong>Building one object and reusing it in every test.</strong> A shared hopper keeps whatever the last test did to it. Build a fresh one in <code class=\"inline\">@BeforeEach</code>, so every test starts the same way."
+    ],
+    takeaways: [
+      "Pure logic (conversions, input shaping, geometry math, state logic) takes values in and gives values out, so it is the easiest and fastest code to test.",
+      "Test the typical value, zero, a negative value, and the boundary where behavior changes.",
+      "<code class=\"inline\">@ParameterizedTest</code> with <code class=\"inline\">@CsvSource</code> runs one test method once for each row of a table of cases.",
+      "JUnit makes a new test-class object for every test; <code class=\"inline\">@BeforeEach</code> runs before each test to build fresh objects, and <code class=\"inline\">@AfterEach</code> runs after each test to clean up.",
+      "<code class=\"inline\">static</code> state is shared by all tests and is not reset for you, so reset it in <code class=\"inline\">@AfterEach</code>."
+    ],
+    prov: "other-reference-repo: wpilib/unit-testing/01-unit-testing.rst (WPILIB 22.1); junit/01-writing-tests.adoc (JUNIT 62.1) · Deck context: mechacoder-test/src/lessons/general-2.js, slides 5-6 and 8 (\"The Assertion Toolbox\", \"Start with Pure Logic\", \"Clean Slate Every Test\") · Checked 11-30-2026: every class and test in this lesson was compiled and run on JUnit 5.10.1 (the version in the 2027 WPILib template), and the messages quoted were produced by the run."
+  },
+  "32.4": {
+    title: "Testing Subsystems",
+    ref: "32.4 — Testing Subsystems (WPILIB 22.1, JUNIT 62.1, GITHUB 61.13)",
+    body: `
+      <p>Pure logic is easy to test because nothing else is involved. A subsystem, such as an intake, is harder: it normally owns real hardware, like a motor controller and a sensor, and a laptop has neither. This lesson shows two ways to test a subsystem anyway. The first uses the IO layer from Chapter 20 and plain Java. The second is the approach WPILib's own documentation shows, which uses WPILib's simulated hardware.</p>
+      <h2>Approach 1: Give the Subsystem a Fake IO</h2>
+      <p>Chapter 20 split every subsystem into its logic and an IO interface that touches the hardware. On the robot, the subsystem gets the real implementation, <code class="inline">IntakeIOReal</code>. In a test, it gets a <strong>fake</strong>: a small class you write that stands in for the hardware and does nothing except remember what it was told and hand back values the test chose. The subsystem cannot tell the difference, which is the point of an interface.</p>
+      <p>Here is the contract from Chapter 20, plus the inputs class that goes with it:</p>
+      <pre class="code"><code>public interface IntakeIO
+{
+    void updateInputs(IntakeInputs inputs);
+
+    void setVoltage(double volts);
+}</code></pre>
+      <pre class="code"><code>public class IntakeInputs
+{
+    public boolean hasPiece = false;
+}</code></pre>
+      <p>And a subsystem with real logic in it: the intake rolls while it has been asked to and is not holding a piece. Something has to call <code class="inline">periodic()</code> every loop on the robot; in a test, the test calls it.</p>
+      <pre class="code"><code>public class Intake
+{
+    private static final double RUN_VOLTS = 8.0;
+
+    private final IntakeIO io;
+    private final IntakeInputs inputs = new IntakeInputs();
+    private boolean wantsToRun = false;
+
+    public Intake(IntakeIO io)
+    {
+        this.io = io;
+    }
+
+    public void start()
+    {
+        wantsToRun = true;
+    }
+
+    public void stop()
+    {
+        wantsToRun = false;
+    }
+
+    public void periodic()
+    {
+        io.updateInputs(inputs);
+        if (wantsToRun &amp;&amp; !inputs.hasPiece)
+        {
+            io.setVoltage(RUN_VOLTS);
+        }
+        else
+        {
+            io.setVoltage(0.0);
+        }
+    }
+}</code></pre>
+      <p>The fake lives in <code class="inline">src/test/java</code>, because only tests use it. It has two public fields: one the test sets (is a piece inside?) and one the test reads (what voltage did the subsystem ask for?):</p>
+      <pre class="code"><code>public class IntakeIOFake implements IntakeIO
+{
+    public boolean pieceInside = false; // the test sets this
+    public double lastVolts = 0.0; // the test reads this
+
+    @Override
+    public void updateInputs(IntakeInputs inputs)
+    {
+        inputs.hasPiece = pieceInside;
+    }
+
+    @Override
+    public void setVoltage(double volts)
+    {
+        lastVolts = volts;
+    }
+}</code></pre>
+      <p>Now the tests. Each one builds a fresh fake and a fresh intake in <code class="inline">@BeforeEach</code>, plays the part of the robot, and checks what the intake asked the hardware to do:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class IntakeTest
+{
+    private static final double DELTA = 1e-9;
+
+    private IntakeIOFake io;
+    private Intake intake;
+
+    @BeforeEach
+    void setUp()
+    {
+        io = new IntakeIOFake();
+        intake = new Intake(io);
+    }
+
+    @Test
+    void staysOffUntilStarted()
+    {
+        intake.periodic();
+        assertEquals(0.0, io.lastVolts, DELTA);
+    }
+
+    @Test
+    void runsWhenStartedAndEmpty()
+    {
+        intake.start();
+        intake.periodic();
+        assertEquals(8.0, io.lastVolts, DELTA);
+    }
+
+    @Test
+    void stopsWhenPieceDetected()
+    {
+        intake.start();
+        intake.periodic();
+        io.pieceInside = true;
+        intake.periodic();
+        assertEquals(0.0, io.lastVolts, DELTA);
+    }
+
+    @Test
+    void stopsWhenAskedToStop()
+    {
+        intake.start();
+        intake.periodic();
+        intake.stop();
+        intake.periodic();
+        assertEquals(0.0, io.lastVolts, DELTA);
+    }
+}</code></pre>
+      <p>Read <code class="inline">stopsWhenPieceDetected</code> as a story: the driver starts the intake, one loop passes and the rollers run, a game piece arrives (<code class="inline">io.pieceInside = true</code>), the next loop passes, and the rollers must be off. A real robot would need a game piece and a working sensor to check this. The test needs neither, and it runs in milliseconds. It is plain Java, with no WPILib classes involved at all.</p>
+      <h2>Approach 2: WPILib's Simulation</h2>
+      <p>Sometimes the subsystem creates WPILib hardware objects directly (a motor controller, a solenoid) with no IO layer. WPILib's documentation tests such a subsystem with <strong>simulation objects</strong>: stand-ins from WPILib that attach to the same simulated port as the real object and let the test read or set what the hardware would see.</p>
+      <p>WPILib's own example is an intake with a piston and a motor. The piston deploys and retracts the intake, and the motor pulls game pieces in. Its rule, worth testing, is that the motor must not run if the intake is not deployed. Here is the heart of its test, trimmed to one test. (<code class="inline">Intake</code> is the example's own class, and <code class="inline">IntakeConstants</code> is its constants class.)</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.wpilib.hardware.hal.HAL;
+import org.wpilib.simulation.PWMMotorControllerSim;
+
+class IntakeTest
+{
+    static final double DELTA = 1e-2; // acceptable deviation range
+    Intake intake;
+    PWMMotorControllerSim simMotor;
+
+    @BeforeEach // this method will run before each test
+    void setup()
+    {
+        assert HAL.initialize(); // initialize the HAL, crash if failed
+        intake = new Intake(); // create our intake
+        simMotor = new PWMMotorControllerSim(IntakeConstants.MOTOR_PORT); // create our simulation PWM motor controller
+    }
+
+    @AfterEach // this method will run after each test
+    void shutdown() throws Exception
+    {
+        intake.close(); // destroy our intake object
+    }
+
+    @Test // marks this method as a test
+    void worksWhenOpen()
+    {
+        intake.deploy();
+        intake.activate(0.5);
+        assertEquals(0.5, simMotor.getThrottle(), DELTA);
+    }
+}</code></pre>
+      <p>What is new compared with Approach 1:</p>
+      <ul>
+        <li><strong><code class="inline">HAL.initialize()</code></strong> starts WPILib's hardware layer in simulation, so hardware objects can be created on a laptop. The example calls it inside an <code class="inline">assert</code> so the test crashes if it fails.</li>
+        <li><strong>Sim objects</strong> (<code class="inline">PWMMotorControllerSim</code>, and <code class="inline">DoubleSolenoidSim</code> in the full example) watch the same port the subsystem uses. <code class="inline">simMotor.getThrottle()</code> reads what the subsystem told the motor controller to do.</li>
+        <li><strong>Closing.</strong> Hardware objects hold on to their port. To give every test a clean slate, the subsystem implements <code class="inline">AutoCloseable</code> and its <code class="inline">close()</code> method closes each hardware object it created, and <code class="inline">@AfterEach</code> calls it. Without it, the second test fails when it tries to create hardware on a port that is still taken. Vendor libraries may not support closing the same way, so check the vendor's documentation.</li>
+      </ul>
+      <p>Tests like this are also run in simulation on your desktop (Lesson 32.2). They are slower to write than Approach 1, and they need WPILib's simulation to work on your laptop. In return, they exercise the real hardware-facing code too. A good team uses Approach 1 for the subsystem's decisions and keeps Approach 2 for the few places that need it.</p>
+      <h2>What to Test and What to Skip</h2>
+      <p>You cannot test everything, and you should not try. A useful rule: test the code that <strong>you</strong> wrote and that can be wrong.</p>
+      <ul>
+        <li><strong>Do test:</strong> your math and unit conversions, your state machines, your guard conditions (the intake does not roll while retracted), and the order in which a sequence of steps happens.</li>
+        <li><strong>Do not test:</strong> WPILib's or a vendor's own code (trust the libraries; test how you use them), getters and setters that do nothing else, and physics (a test cannot tell you whether the arm is strong enough).</li>
+      </ul>
+      <p>Aim for confidence, not a coverage number. A handful of tests on your autonomous logic are worth more than fifty tests on getters.</p>
+      <h2>Tests on Every Pull Request</h2>
+      <p>Your tests are most useful when they run without anyone remembering to run them. GitHub can run a project's tests automatically every time someone opens or updates a pull request, and show the pull request a green check when they pass or a red X when they fail. A team can also set up its protected branch to require that check before a merge (GitHub's branch protection has a <strong>Require status checks before merging</strong> rule; see Lesson 29.4 for the pull request process). Then a change that breaks a test cannot be merged, and the mentor who reviews and merges sees the result before reading a line of code.</p>
+      <p>Setting that up is a job for the team's mentors, and this lesson does not cover it. Until it exists, the habit is simple: run <strong>WPILib: Test Robot Code</strong> before you push, and do not open a pull request while a test is failing.</p>
+      <h2>Try It Yourself</h2>
+      <p>Continue in the project from Lesson 32.3.</p>
+      <ol>
+        <li>In <code class="inline">src/main/java</code> add <code class="inline">IntakeIO.java</code>, <code class="inline">IntakeInputs.java</code>, and <code class="inline">Intake.java</code> from this lesson (same package as your other classes). In <code class="inline">src/test/java</code> add <code class="inline">IntakeIOFake.java</code> and <code class="inline">IntakeTest.java</code>. Run <strong>WPILib: Test Robot Code</strong>. All four intake tests should pass.</li>
+        <li>Break the code on purpose: in <code class="inline">Intake.java</code>, change <code class="inline">!inputs.hasPiece</code> to <code class="inline">inputs.hasPiece</code>, and run the tests. <code class="inline">runsWhenStartedAndEmpty</code> and <code class="inline">stopsWhenPieceDetected</code> should fail, with <code class="inline">expected: &lt;8.0&gt; but was: &lt;0.0&gt;</code> for the first. Put the code back.</li>
+        <li>Add a test, <code class="inline">doesNotRunWhenPieceAlreadyInside</code>: set <code class="inline">io.pieceInside = true</code> first, call <code class="inline">intake.start()</code> and <code class="inline">intake.periodic()</code>, and expect 0.0 volts. Run the tests. It should pass.</li>
+        <li>Change <code class="inline">RUN_VOLTS</code> to 6.0 and run the tests. <code class="inline">runsWhenStartedAndEmpty</code> should fail, because it expects 8.0. Decide what is right (the new number, or the test) and make them agree.</li>
+        <li>Read WPILib's own version of this example. Open the Command Palette, choose <strong>WPILib: Create a new project</strong>, pick one of WPILib's example projects (Lesson 31.1), and look for the one named <strong>UnitTesting</strong> (its description says it tests a robot project with basic unit tests in simulation). Create it in a throwaway folder, open it, and compare <code class="inline">src/test/java/.../IntakeTest.java</code> with the excerpt above. You do not need to run it.</li>
+      </ol>
+    `,
+    pitfalls: [
+      "<strong>Forgetting that nobody calls <code class=\"inline\">periodic()</code> in a test.</strong> Outside a running robot there is no loop. If your test never calls <code class=\"inline\">periodic()</code> (or whatever the subsystem uses), nothing happens, and the check sees the starting values.",
+      "<strong>Putting logic in the fake.</strong> A fake that decides things on its own can have its own bugs. Keep it to remembering what it was told and returning what the test set.",
+      "<strong>Testing the fake.</strong> Asserting that <code class=\"inline\">io.lastVolts</code> equals a value you just assigned to it proves nothing. Every test should go through the subsystem's own method.",
+      "<strong>Not closing simulated hardware between tests.</strong> With WPILib's simulation approach, a hardware object you never close still owns its port, and the next test cannot create its own. Close in <code class=\"inline\">@AfterEach</code>.",
+      "<strong>Letting the subsystem create its hardware directly when you can avoid it.</strong> Without an IO layer, a test needs the simulation approach. Pass the IO in through the constructor, as in Chapter 20.",
+      "<strong>Chasing coverage.</strong> Tests on getters raise a coverage number and catch no mistakes. Spend the effort on logic that can go wrong."
+    ],
+    takeaways: [
+      "A subsystem with an IO layer can be tested in plain Java: give it a fake IO that records what it is told and returns values the test sets.",
+      "Call the subsystem's <code class=\"inline\">periodic()</code> yourself in a test, since no robot loop is running.",
+      "WPILib's own approach uses simulation: <code class=\"inline\">HAL.initialize()</code>, sim objects on the same ports (like <code class=\"inline\">PWMMotorControllerSim</code>), and <code class=\"inline\">close()</code> in <code class=\"inline\">@AfterEach</code> to give each test a clean slate.",
+      "Test your own logic, guard conditions, and sequences; skip library code, plain getters, and physics.",
+      "A team can run the tests automatically on every pull request, and a protected branch can require them to pass before a merge."
+    ],
+    prov: "other-reference-repo: wpilib/unit-testing/01-unit-testing.rst (WPILIB 22.1); junit/01-writing-tests.adoc (JUNIT 62.1); github-docs/13-about-protected-branches.md (GITHUB 61.13) · Deck context: mechacoder-test/src/lessons/general-2.js, slides 7-10 (\"Testing Subsystems\", \"Clean Slate Every Test\", \"Tests on Every PR\", \"What to Test\") · Checked 11-30-2026: the sim-object test excerpt is trimmed from WPILib's IntakeTest.java and its Intake.java in allwpilib tag v2027.0.0-alpha-8 (wpilibjExamples, unittest/subsystems); HAL.initialize(), PWMMotorControllerSim, getThrottle(), DoubleSolenoidSim and close() are as used there. The IO-layer tests were compiled and run on JUnit 5.10.1."
+  }
+};
+
+let currentItem = "32.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
