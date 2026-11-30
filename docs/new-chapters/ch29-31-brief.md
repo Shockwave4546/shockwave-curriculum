@@ -54,7 +54,13 @@ steps** without checking them against the 2027 docs.
 
 ---
 
-## Part A — capture the sources (one agent)
+## Part A — capture the sources (one agent) — DONE 11-30-2026
+
+Captured: `../other-reference-repo/pro-git/` (GIT 60.1–60.12), `github-docs/` (GITHUB 61.1–61.13),
+`wpilib/zero-to-robot/` (WPILIB 21.1–21.18); each folder's README has the page table. Notes: GitHub Docs raw
+files contain `{% data reusables… %}` tags (snippets not captured, some sentences incomplete); WPILib RST keeps
+directives, no images; there is no GitHub page for *accepting* an org invitation (describe it generically).
+
 
 Save **verbatim** copies into `../other-reference-repo/` (private repo), following its `README.md`
 (provenance lines at the end of every file: `**Captured from:**` / `**Captured on:** 2026-11-30`) and the
@@ -65,7 +71,7 @@ files** (they're verbatim by definition) over scraping HTML:
 |---|---|---|---|
 | **GIT Unit 60** | `pro-git/` | Pro Git 2nd ed., `github.com/progit/progit2` (AsciiDoc in `book/`) | CC BY-NC-SA 3.0 |
 | **GITHUB Unit 61** | `github-docs/` | GitHub Docs, `github.com/github/docs` (Markdown in `content/`) | CC BY 4.0 (docs text) |
-| **WPILIB Unit 21** | `wpilib/zero-to-robot/` (+ add Unit 21 to `wpilib/README.md`) | frc-docs, `github.com/wpilibsuite/frc-docs` (reStructuredText in `source/docs/`), **the branch that builds `docs.wpilib.org/en/latest/` (2027)** — confirm which branch | same as the existing `wpilib/` note |
+| **WPILIB Unit 21** | `wpilib/zero-to-robot/` (+ add Unit 21 to `wpilib/README.md`) | **`github.com/wpilibsuite/wpilib-docs`** `main` (= `docs.wpilib.org/en/latest/`, `version = "2027"`). (frc-docs now holds only hardware/team pages.) | same as the existing `wpilib/` note |
 
 Pages to capture (find the exact files; skip any that don't exist, and say so):
 
