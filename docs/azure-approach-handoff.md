@@ -93,6 +93,10 @@ Prices API, 2026-10-07) and should be re-checked before a purchase.
 > rebooted** onto kernel 7.0.0-1020 (scheduled 2am run 11-30, all checks passed; scripts: shockwave-openproject
 > `ops/upgrade-openproject.sh`, academy `ops/reboot-vm.sh`). Laptop Node → 22.23.5 from nodejs.org (verified). Still
 > waiting for Joe: Java in Piston, `opentelemetry-api` 1.45.2, MariaDB container, better-sqlite3, and the held site deploy.
+> **11-30-2026 (later): all five done.** Site deployed; Piston's `25.0.1` package (really Temurin 25.0.4.1) got
+> Temurin 25.0.5.1 swapped in place (label kept; 60/60 coding exercises pass; steps in academy
+> `docs/deploy-azure-academy.md` 5.2); `opentelemetry-api` 1.45.2 live; laptop MariaDB 11.8.10; better-sqlite3 13.2.0
+> (local, build-time). Details: academy `docs/security-updates.md` log.
 
 ## 0. Decision (2026-10-08 session): three separate Azure VMs
 
