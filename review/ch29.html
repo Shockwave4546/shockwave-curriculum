@@ -462,8 +462,8 @@ c0d44aa Add shooter flywheel section to notes</code></pre>
         <li><strong>Commit.</strong> Make small commits on your branch.</li>
         <li><strong>Push.</strong> Push your branch to GitHub.</li>
         <li><strong>Open a pull request.</strong> On GitHub, propose merging your branch into <code class="inline">main</code>.</li>
-        <li><strong>Review.</strong> A mentor or lead reads your changes, comments, and approves.</li>
-        <li><strong>Squash and merge.</strong> The pull request is merged into <code class="inline">main</code>, and your branch has done its job.</li>
+        <li><strong>Review.</strong> A mentor reads your changes, comments, and approves.</li>
+        <li><strong>Squash and merge.</strong> A mentor merges the pull request into <code class="inline">main</code>, and your branch has done its job.</li>
       </ol>
       <p>The <code class="inline">main</code> branch is <strong>protected</strong>: GitHub will not let anyone push to it directly. Protected-branch rules can require, among other things, that changes arrive through a reviewed pull request. If you try to push to <code class="inline">main</code> anyway, GitHub refuses the push with a message that starts like this:</p>
       <pre class="code"><code>remote: error: GH006: Protected branch update failed for refs/heads/main.</code></pre>
@@ -505,7 +505,7 @@ branch 'add-maya-to-roster' set up to track 'origin/add-maya-to-roster'.</code><
         <li>The <strong>merge box</strong> at the bottom — it shows what still has to happen (such as an approval) before the PR can be merged.</li>
       </ul>
       <h2>Review</h2>
-      <p>A mentor or lead reviews your pull request. A reviewer opens <strong>Files changed</strong>, reads each file, and can leave comments on specific lines. They can mark each file <strong>Viewed</strong> to keep track of their progress. When they are done, they submit the review as one of three types:</p>
+      <p>A mentor reviews your pull request. (Teammates can read and comment on each other's pull requests too; that is good practice for reviewing.) A reviewer opens <strong>Files changed</strong>, reads each file, and can leave comments on specific lines. They can mark each file <strong>Viewed</strong> to keep track of their progress. When they are done, they submit the review as one of three types:</p>
       <ul>
         <li><strong>Comment</strong> — general feedback, with no approval or rejection.</li>
         <li><strong>Approve</strong> — the changes are good to merge.</li>
@@ -529,7 +529,7 @@ git push</code></pre>
         <li><strong>Approve good-enough work, and praise good ideas out loud.</strong> Perfect is the enemy of merged.</li>
       </ul>
       <h2>Squash and Merge</h2>
-      <p>When the review is approved, the pull request is merged into <code class="inline">main</code>. The team merges with <strong>Squash and merge</strong>: it combines <em>all</em> the commits on your branch into <strong>one</strong> commit on <code class="inline">main</code>. Your branch may have had commits like "start roster", "fix typo", "alphabetize"; <code class="inline">main</code> gets a single clean commit that carries the pull request's title.</p>
+      <p>When the review is approved, the pull request is merged into <code class="inline">main</code>. <strong>For now, only mentors approve and merge pull requests.</strong> As students get comfortable with GitHub, the team will give merge rights to students one at a time, so this section is also what you will do once you have them. The team merges with <strong>Squash and merge</strong>: it combines <em>all</em> the commits on your branch into <strong>one</strong> commit on <code class="inline">main</code>. Your branch may have had commits like "start roster", "fix typo", "alphabetize"; <code class="inline">main</code> gets a single clean commit that carries the pull request's title.</p>
       <p>On the merge box, GitHub offers three merge methods in a dropdown: <strong>Create a merge commit</strong>, <strong>Squash and merge</strong>, and <strong>Rebase and merge</strong>. Pick <strong>Squash and merge</strong>, edit the commit message if prompted (by default it uses the PR title, plus a list of the branch's commits when there are two or more), and click <strong>Confirm squash and merge</strong>. After the merge, GitHub offers a <strong>Delete branch</strong> button. Use it: the work is safely in <code class="inline">main</code>, and a tidy branch list is easier to read.</p>
       <p>One cost of squashing: <code class="inline">main</code> no longer has your individual commits (they stay visible on the closed pull request). Also, after a squash merge your old branch is finished, so <strong>start the next task on a new branch</strong> rather than reusing it. Reusing a squash-merged branch can make GitHub list the old commits again and cause repeated conflicts.</p>
       <h2>After the Merge: Clean Up</h2>
@@ -561,8 +561,8 @@ hint: If you are sure you want to delete it, run 'git branch -D add-maya-to-rost
       <p>Never use <code class="inline">-D</code> on a branch whose pull request is still open or unmerged: it throws away commits that exist nowhere else.</p>
       <h2>Try It Yourself</h2>
       <ol>
-        <li>Check your email for the GitHub invitation from your mentor and accept it. When you open the link your mentor sends, you should see the team's <code class="inline">git-learning</code> repo on GitHub.</li>
-        <li>Clone it with <code class="inline">git clone</code> and the link, then <code class="inline">cd git-learning</code>. <code class="inline">git status</code> should show <code class="inline">On branch main</code> and a clean working tree.</li>
+        <li>Check your email for the GitHub invitation from your mentor and accept it. Then open <code class="inline">https://github.com/Shockwave4546/git-learning</code>: you should see the team's <code class="inline">git-learning</code> repo.</li>
+        <li>Clone it with <code class="inline">git clone</code> and its HTTPS address, then <code class="inline">cd git-learning</code>. <code class="inline">git status</code> should show <code class="inline">On branch main</code> and a clean working tree.</li>
         <li>Run <code class="inline">git switch main</code>, <code class="inline">git pull</code>, and then <code class="inline">git switch -c</code> with a branch name for your task (your mentor will tell you the practice task; this lesson's example uses <code class="inline">add-maya-to-roster</code>).</li>
         <li>Make the practice change, then <code class="inline">git add</code>, <code class="inline">git commit -m</code> with a clear message, and <code class="inline">git push -u origin &lt;your-branch&gt;</code>. Git should print <code class="inline">[new branch]</code> and <code class="inline">set up to track</code>.</li>
         <li>On GitHub, click <strong>Compare &amp; pull request</strong>. Confirm base is <code class="inline">main</code> and compare is your branch, write a title and a description of what and why, and click <strong>Create pull request</strong>. You should land on the pull request page with Conversation, Commits, Checks, and Files changed.</li>
@@ -582,7 +582,7 @@ hint: If you are sure you want to delete it, run 'git branch -D add-maya-to-rost
     ],
     takeaways: [
       "Join the team by accepting your mentor's GitHub invitation, then clone the team's <code class=\"inline\">git-learning</code> repo from the link your mentor sends.",
-      "The team's path is branch, commit, push, pull request, review, Squash and merge; <code class=\"inline\">main</code> is protected and cannot be pushed to directly.",
+      "The team's path is branch, commit, push, pull request, review, Squash and merge; <code class=\"inline\">main</code> is protected and cannot be pushed to directly. For now, a mentor approves and merges every pull request.",
       "A pull request proposes merging one branch into another, with the discussion in the Conversation tab and the diff in Files changed; reviewers Comment, Approve, or Request changes.",
       "Respond to review by pushing more commits to the same branch, and keep pull requests small, kind, and clear about why.",
       "Squash and merge turns all of a branch's commits into one commit on <code class=\"inline\">main</code>; afterward, <code class=\"inline\">git switch main</code>, <code class=\"inline\">git pull</code>, and delete the finished branch (<code class=\"inline\">-D</code>, because after a squash merge the safe <code class=\"inline\">-d</code> refuses or warns)."

@@ -9,6 +9,7 @@ Agents: read this whole file first. It has two parts: **Part A** (capture source
 - **Git is taught on the command line, plus where each action lives in VS Code's Source Control panel.**
 - **Team workflow:** work on a branch → open a pull request on GitHub → a mentor/lead reviews → merged
   into `main` with **Squash and merge**. `main` is protected.
+  **For now only mentors approve and merge** (Joe, 11-30-2026); students get merge rights one at a time later.
 - **Catching up with main:** `git merge main` into your branch (or GitHub's "Update branch" button). Rebase
   is taught as *what it is* plus its golden rule (never rebase commits others have), not as the team's way.
 - **Learning path:** students first practice alone on **their own personal GitHub repo**; then a mentor
