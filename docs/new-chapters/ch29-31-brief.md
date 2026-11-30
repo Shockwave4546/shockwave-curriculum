@@ -1,0 +1,136 @@
+# Ch.29–31 authoring brief (Version Control + Dev Environment)
+
+Written 11-30-2026 for the first batch of the Ch.29–58 FRC topics (order: `OUTLINE.md`, "Ch.29-58").
+Agents: read this whole file first. It has two parts: **Part A** (capture sources, one agent) and
+**Part B** (write a chapter, one agent per chapter).
+
+## Decisions (Joe, 11-30-2026) — binding
+
+- **Git is taught on the command line, plus where each action lives in VS Code's Source Control panel.**
+- **Team workflow:** work on a branch → open a pull request on GitHub → a mentor/lead reviews → merged
+  into `main` with **Squash and merge**. `main` is protected.
+- **Catching up with main:** `git merge main` into your branch (or GitHub's "Update branch" button). Rebase
+  is taught as *what it is* plus its golden rule (never rebase commits others have), not as the team's way.
+- **Learning path:** students first practice alone on **their own personal GitHub repo**; then a mentor
+  adds them to the team on GitHub, and they practice together on **the team's shared `git-learning` repo**.
+  Name it exactly like that, generically: "the team's `git-learning` repo (your mentor will send you the
+  link)". **Never** write a real GitHub organization or repo address.
+- **Students use their own laptops, any OS:** install/setup steps cover Windows, macOS and Linux (WPILib's
+  supported systems: 64-bit Windows 11, macOS 15+, Ubuntu 26.04). Driver Station steps refer to the team's
+  driver laptop.
+- **WPILib 2027, alpha 8** (released 10-30-2026; needs SystemCore image 14+ and FIRST Driver Station
+  alpha 7+). 2027 docs: `https://docs.wpilib.org/en/latest/` (confirm on the page that it says 2027).
+  Don't teach 2026-only steps (old roboRIO imaging, the 2026 NI Driver Station) except as a clearly
+  labelled "if you see older guides" note.
+- **Exercises:** multiple choice (MC). Where a lesson has a real sequence of commands/steps, also add a
+  Micro-Parsons "put these in order" puzzle (fragments are shell commands; fence the Answer as ```bash).
+  No Coding sections (nothing here runs in Piston).
+- **New lesson section, "Try It Yourself":** every Ch.29–31 lesson ends (after Key Takeaways) with
+  `## Try It Yourself`: a short numbered checklist of real steps on their own repo / `git-learning` /
+  their laptop, each with what they should see when it worked. Ungraded.
+- **No narration now** (Joe reviews the text first). Don't create `narrated-lessons/` files.
+- **Team number is 4546** (e.g. robot IP `10.45.46.2`), if a number is needed at all.
+
+## The lessons (items)
+
+| Item | Title | Practice on |
+|---|---|---|
+| 29.1 | Why Version Control? (repo, commit, the staging area, working tree) | concepts |
+| 29.2 | Your First Repo (GitHub account, create a personal repo, clone, first commit + push) | own repo |
+| 29.3 | Branches (branch, switch, commit, push a branch; good commit messages and small commits) | own repo |
+| 29.4 | Working as a Team (joining the team on GitHub, cloning `git-learning`, pull requests, code review etiquette, Squash and merge) | `git-learning` |
+| 30.1 | Reading History (log, diff, show, blame) | own repo |
+| 30.2 | Catching Up with Main (fetch/pull, merge main into your branch, "Update branch"; what rebase is and its golden rule) | `git-learning` |
+| 30.3 | Merge Conflicts (why they happen, reading conflict markers, resolving in VS Code, committing the fix) | `git-learning`, with a partner |
+| 30.4 | Undoing Things (restore, amend, revert vs. reset, stash; common "oops" fixes) | own repo |
+| 31.1 | The Toolbox (WPILib installer, VS Code + WPILib extension, JDK, Gradle, a robot project's layout) | own laptop |
+| 31.2 | Build and Deploy (the WPILib commands, Gradle build/deploy, terminal basics you need) | own laptop |
+| 31.3 | Desktop Simulation (run the robot code on the laptop, the Simulation GUI) | own laptop |
+| 31.4 | Driver Station, Dashboards and the Robot Network (FIRST DS 2027, a dashboard, team IP scheme, where logs go; ends with a first-day checklist) | driver laptop |
+
+Deck source for each chapter (Team 6328, frozen, read only): `../mechacoder-test/src/lessons/repo-1.js`
+(Ch.29), `repo-2.js` (Ch.30), `general-1.js` (Ch.31). Use it for scope/ideas; **don't copy 2026-specific
+steps** without checking them against the 2027 docs.
+
+---
+
+## Part A — capture the sources (one agent)
+
+Save **verbatim** copies into `../other-reference-repo/` (private repo), following its `README.md`
+(provenance lines at the end of every file: `**Captured from:**` / `**Captured on:** 2026-11-30`) and the
+style of `wpilib/README.md` (a folder README with a numbering table). Prefer each project's **raw source
+files** (they're verbatim by definition) over scraping HTML:
+
+| New ref | Folder | Source (raw files) | License to note in the README |
+|---|---|---|---|
+| **GIT Unit 60** | `pro-git/` | Pro Git 2nd ed., `github.com/progit/progit2` (AsciiDoc in `book/`) | CC BY-NC-SA 3.0 |
+| **GITHUB Unit 61** | `github-docs/` | GitHub Docs, `github.com/github/docs` (Markdown in `content/`) | CC BY 4.0 (docs text) |
+| **WPILIB Unit 21** | `wpilib/zero-to-robot/` (+ add Unit 21 to `wpilib/README.md`) | frc-docs, `github.com/wpilibsuite/frc-docs` (reStructuredText in `source/docs/`), **the branch that builds `docs.wpilib.org/en/latest/` (2027)** — confirm which branch | same as the existing `wpilib/` note |
+
+Pages to capture (find the exact files; skip any that don't exist, and say so):
+
+- **Pro Git:** 1.1 About Version Control; 1.3 What is Git?; 2.1 Getting a Git Repository; 2.2 Recording
+  Changes; 2.3 Viewing the Commit History; 2.4 Undoing Things; 2.5 Working with Remotes; 3.1 Branches in a
+  Nutshell; 3.2 Basic Branching and Merging; 3.5 Remote Branches; 3.6 Rebasing; 7.3 Stashing and Cleaning.
+- **GitHub Docs:** creating an account; creating a new repository; cloning a repository; about pull
+  requests; creating a pull request; reviewing proposed changes in a pull request; about pull request
+  merges (squash); keeping your pull request in sync / updating a PR branch; resolving a merge conflict
+  on GitHub; about protected branches; accepting an organization invitation.
+- **WPILib (2027):** WPILib installation guide; VS Code basics + the WPILib commands; creating a robot
+  program; building and deploying robot code; introduction to robot simulation + the Simulation GUI;
+  the FIRST Driver Station (2027); IP configurations / networking basics; SystemCore introduction
+  (whatever the 2027 Zero-to-Robot section has).
+
+Rules: fetch with `curl`/`git` only (shallow, sparse checkout is fine) into a temporary folder **outside**
+the repos, then copy the files you keep. No new tools or packages. Convert nothing you don't have to
+(raw AsciiDoc/Markdown/RST is fine as the "verbatim" copy; name files `NN-short-name.<ext>`). Don't commit.
+Final reply: the table of what was captured (ref, file, source URL), anything missing, and the branch used
+for frc-docs and why.
+
+---
+
+## Part B — write one chapter (one agent per chapter)
+
+Read first: `docs/exercise-authoring-conventions.md` (all of it; the "2026-09 content audit — conventions now
+in force" section binds), `docs/lesson-review-consistency.md`, and one finished chapter as a model for
+format: `lessons/ch27-*/`, `examples/ch27-*/`, `exercises/ch27-*/`, `review/ch27.html`. Then the captured
+sources for your chapter in `../other-reference-repo/` (Part A) and the deck file named above.
+
+For each item in your chapter, write:
+
+1. `lessons/chNN-<slug>/N.N-<item-slug>.md` — frontmatter `outlineRef` (e.g. `"29.2 — Your First Repo (GIT 60.x, GITHUB 61.x)"`)
+   and `status: "new — authored lesson"`; `#` title; `##` sections; `## Common Pitfalls`; `## Key Takeaways`;
+   `## Try It Yourself`. End with the provenance lines from `OUTLINE.md` ("Provenance convention"), citing
+   the captured files and the deck file.
+2. `examples/chNN-<slug>/N.N-<item-slug>.md` — a worked example on a **fresh** scenario (e.g. a student
+   walking through a real situation step by step, with the commands and what Git prints).
+3. `exercises/chNN-<slug>/N.N-<item-slug>.md` — one MC question (Options A–D, Answer, Why + why each wrong
+   option is wrong), plus a Micro-Parsons only where there's a real order (see Decisions). Use **Also
+   accepted** for any other valid order.
+4. `review/chNN.html` — the chapter's review page, built like `review/ch27.html`, matching the lessons
+   verbatim (headings, code blocks, pitfalls, takeaways). Include Try It Yourself if the page structure
+   allows it; if the checker can't handle it, say so.
+5. **Delete** the placeholder `lessons/chNN-<slug>/NN.1-coming-soon.md`.
+
+Content rules:
+
+- Every command, flag, menu name and output you show must be real: check it against the captured sources
+  (or `git help <cmd>` / `git --version` locally; Git on this laptop is real). Show realistic Git output.
+- Use the item list above exactly (numbers, titles, scope). Don't teach things from later items or later
+  chapters; earlier chapters (Java I/II, Ch.25 command-based) may be referenced.
+- Repo names in examples: the student's own repo (e.g. `my-first-repo`) or the team's `git-learning` repo.
+  Robot code shown in examples should be tiny and use the course's invented names (`DriveMotor`, etc.).
+- Dates in team-facing text: MM-DD-YYYY.
+- FRC framing: why this matters on a robot team (build season, "it worked yesterday", two students on one
+  file), not generic office examples.
+
+Verify before you finish:
+
+- `python3 tools/check_lesson_review_consistency.py NN` → `TOTAL ISSUES: 0`.
+- Every command example you invented: run it in a scratch repo under the session scratchpad or `/tmp`
+  (`git init` there; never touch this repo's history) and paste real output.
+- Do **not** run `npm`, builds or dev servers (the lead does that, memory-capped). Don't commit. Edit only
+  your chapter's files (+ `review/chNN.html`).
+
+Final reply: per item, the files written, the MC answer letter, whether it has a Micro-Parsons, anything
+you were unsure of (say it, don't guess), and the checker result.
