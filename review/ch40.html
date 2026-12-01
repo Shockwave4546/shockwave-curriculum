@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.40 — Robot Alerts (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.40 — Robot Alerts</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "40.1": {
+    title: "Alerts and Severity Levels",
+    ref: "40.1 — Alerts and Severity Levels (WPILIB 28.1, Alert.java alpha-8 source)",
+    body: `
+      <p>Chapter 35 taught the robot to watch the clock. This chapter is about how the robot <strong>tells people that something is wrong</strong>: an encoder unplugged itself, a motor is overheating, the autonomous file failed to load. The obvious tool is <code class="inline">System.out.println("encoder disconnected")</code>. It prints once, into a console that scrolls, and in a match nobody is reading the console. WPILib's own documentation says the Driver Station console is for instantaneous messages, and that the risk of missing important ones makes it a poor way to report a fault that <strong>persists</strong>. For that, WPILib has the <code class="inline">Alert</code> class.</p>
+      <h2>What an Alert Is</h2>
+      <p>An <code class="inline">Alert</code> is a message with two states: <strong>active</strong> (the problem exists, show it) and <strong>inactive</strong> (nothing to show). Your code decides which, and an active alert <strong>stays on screen until your code deactivates it</strong>. Active alerts can be displayed on the FIRST Driver Station, so the drive team and the programmers can tell at a glance whether the robot is match-ready, and in simulation they show up in the Simulation GUI.</p>
+      <p>The class lives in <code class="inline">org.wpilib.util</code>, so add <code class="inline">import org.wpilib.util.Alert;</code>. (In 2026 code the class was <code class="inline">edu.wpi.first.wpilibj.Alert</code> and its levels were <code class="inline">AlertType.kError</code>, <code class="inline">kWarning</code> and <code class="inline">kInfo</code>. Team 6328's deck still uses those. They do not exist in 2027, which is what this lesson uses.)</p>
+      <h2>Creating an Alert</h2>
+      <pre class="code"><code>Alert encoderAlert = new Alert("armEncoder", "Arm encoder disconnected", Alert.Level.HIGH);</code></pre>
+      <p>The three arguments, in this order:</p>
+      <ul>
+  <li><strong><code class="inline">id</code></strong>: a short name that identifies this alert (<code class="inline">"armEncoder"</code>). It is for the code, not for people, and it should be unique.</li>
+  <li><strong><code class="inline">text</code></strong>: the message people read when the alert is active (<code class="inline">"Arm encoder disconnected"</code>).</li>
+  <li><strong><code class="inline">level</code></strong>: how urgent the problem is, one of three values described next.</li>
+</ul>
+      <p>Both <code class="inline">id</code> and <code class="inline">text</code> are <code class="inline">String</code>s, so swapping them <strong>compiles fine</strong> and puts the short id on the Driver Station where the sentence should be. Check the order every time.</p>
+      <p>A new alert starts <strong>inactive</strong>. Creating it shows nothing, and the alert appears only when your code calls <code class="inline">set(true)</code>.</p>
+      <h2>The Three Levels</h2>
+      <p><code class="inline">Alert.Level</code> has three values. WPILib's documentation gives each a symbol and a suggested use:</p>
+      <ul>
+  <li><strong><code class="inline">Alert.Level.HIGH</code></strong> shows a <strong>red "X"</strong> and is displayed first. Use it for problems that will <strong>seriously affect the robot's functionality</strong> and need attention right away. Example: a drive motor controller has disappeared from the CAN bus.</li>
+  <li><strong><code class="inline">Alert.Level.MEDIUM</code></strong> shows a <strong>yellow "!"</strong> and is displayed second. Use it for problems that <strong>could affect</strong> the robot's functionality but do not necessarily need attention immediately. Example: the battery is low.</li>
+  <li><strong><code class="inline">Alert.Level.LOW</code></strong> shows a <strong>blue "i"</strong> and is displayed last. Use it for problems that are <strong>unlikely to affect</strong> the robot, and for any other message that does not fit the first two. Example: the practice autonomous is selected.</li>
+</ul>
+      <p>(The examples are ours, to show the idea. The suggested use in the quote above is WPILib's.) These three correspond to what older guides call error, warning and info.</p>
+      <p>The level is not decoration. It controls the order of the list and how loudly the alert asks for attention, so a team that marks everything <code class="inline">HIGH</code> has taught its drivers to ignore <code class="inline">HIGH</code>.</p>
+      <h2>Turning an Alert On and Off</h2>
+      <p><code class="inline">set(boolean)</code> activates or deactivates an alert, and <code class="inline">get()</code> tells you whether it is active:</p>
+      <pre class="code"><code>encoderAlert.set(true);      // now active: people can see it
+boolean on = encoderAlert.get();   // true
+encoderAlert.set(false);     // now inactive: it disappears</code></pre>
+      <p>You almost never call <code class="inline">set(true)</code> and <code class="inline">set(false)</code> in separate places. Instead you state the <strong>condition</strong> and hand it to <code class="inline">set</code> once per loop. Here is a subsystem that raises a <code class="inline">HIGH</code> alert whenever its encoder is unplugged (<code class="inline">ArmEncoder</code> and its <code class="inline">isConnected()</code> method are invented for this lesson):</p>
+      <pre class="code"><code>public class Arm
+{
+    private final ArmEncoder encoder = new ArmEncoder(2);
+    private final Alert encoderAlert =
+        new Alert("armEncoder", "Arm encoder disconnected", Alert.Level.HIGH);
+
+    // Called once every loop
+    public void periodic()
+    {
+        encoderAlert.set(!encoder.isConnected());
+    }
+}</code></pre>
+      <p>The <code class="inline">Alert</code> is created <strong>once</strong>, as a field, when the subsystem is created. After that, <code class="inline">periodic()</code> only asks the question: is the encoder missing? While the encoder is unplugged, the alert is on, and a loop after it is plugged back in, the alert is off. There is no <code class="inline">if</code> and no bookkeeping, because <code class="inline">set</code> already handles repeats: WPILib's documentation says calling <code class="inline">set</code> many times with the same value is safe and does not affect the order in which alerts are displayed.</p>
+      <h2>What the Drive Team Sees</h2>
+      <p>Only <strong>active</strong> alerts are listed. They are ordered by <strong>level first</strong> (<code class="inline">HIGH</code>, then <code class="inline">MEDIUM</code>, then <code class="inline">LOW</code>), and within a level the <strong>most recently activated alert comes first</strong>. WPILib's documentation puts it this way: newer and more critical alerts are at the top.</p>
+      <p>Suppose that while the robot sits in the pit, three alerts become active one after another:</p>
+      <ol>
+  <li>At 10 seconds, a <code class="inline">LOW</code> alert "Practice autonomous selected".</li>
+  <li>At 20 seconds, a <code class="inline">MEDIUM</code> alert "Battery below 12 V".</li>
+  <li>At 30 seconds, a <code class="inline">HIGH</code> alert "Arm encoder disconnected".</li>
+</ol>
+      <p>The list, top to bottom, is: the <code class="inline">HIGH</code> encoder alert, then the <code class="inline">MEDIUM</code> battery alert, then the <code class="inline">LOW</code> practice message. Level decides the order here, not time. If a second <code class="inline">MEDIUM</code> alert switched on at 40 seconds, it would sit <strong>above</strong> the battery alert (same level, newer) and still <strong>below</strong> the <code class="inline">HIGH</code> alert.</p>
+      <p>The Simulation GUI has the same idea. Its <strong>Alerts</strong> window, which is under the <strong>DS</strong> menu and hidden until you open it, groups the active alerts under <strong>High</strong>, <strong>Medium</strong> and <strong>Low</strong> headings and says "No active alerts" when the list is empty.</p>
+      <h2>Alerts Versus println</h2>
+      <p>Keep <code class="inline">println</code> for debugging while you work. Use an alert when the answer to "is this still a problem?" matters to someone who is not watching the console:</p>
+      <ul>
+  <li>A <code class="inline">println</code> happens <strong>once</strong>, at one moment. An alert describes the <strong>current state</strong>: it is on exactly as long as the condition is true.</li>
+  <li>A printed line has no urgency. An alert has a level.</li>
+  <li>A printed line never clears. An alert clears itself the loop after the condition ends.</li>
+</ul>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project's <code class="inline">Robot.java</code> in simulation (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.util.Alert;</code> and <code class="inline">import org.wpilib.system.Timer;</code>, these fields in the <code class="inline">Robot</code> class:</p>
+      <pre class="code"><code>private final Timer demoTimer = Timer.createStarted();
+private final Alert demoLow = new Alert("demoLow", "Demo: low alert", Alert.Level.LOW);
+private final Alert demoMedium = new Alert("demoMedium", "Demo: medium alert", Alert.Level.MEDIUM);
+private final Alert demoHigh = new Alert("demoHigh", "Demo: high alert", Alert.Level.HIGH);</code></pre>
+      <p>and these lines at the top of <code class="inline">robotPeriodic()</code>:</p>
+      <pre class="code"><code>demoLow.set(true);
+demoMedium.set(demoTimer.hasElapsed(5.0));
+demoHigh.set(demoTimer.hasElapsed(10.0));</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. In the Simulation GUI, open the <strong>DS</strong> menu and choose <strong>Alerts</strong>. At once the window should show a <strong>Low</strong> heading with "Demo: low alert".</li>
+  <li>After about 5 seconds a <strong>Medium</strong> heading with "Demo: medium alert" should appear <strong>above</strong> the Low one.</li>
+  <li>After about 10 seconds a <strong>High</strong> heading with "Demo: high alert" should appear above both: the highest level is always on top, whatever the order of activation.</li>
+  <li>Stop the simulation and change <code class="inline">demoHigh.set(demoTimer.hasElapsed(10.0));</code> to <code class="inline">if (demoTimer.hasElapsed(10.0)) { demoHigh.set(true); }</code>. You cannot see the difference in this run, since the condition never turns false. Write down in one sentence what would go wrong on a real robot if the condition turned off again (the pitfall "Only ever calling <code class="inline">set(true)</code>").</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Swapping <code class=\"inline\">id</code> and <code class=\"inline\">text</code>.</strong> Both are <code class=\"inline\">String</code>s, so it compiles. The constructor order is <code class=\"inline\">id</code>, <code class=\"inline\">text</code>, <code class=\"inline\">level</code>.",
+      "<strong>Using the 2026 names.</strong> <code class=\"inline\">AlertType.kError</code>, <code class=\"inline\">kWarning</code>, <code class=\"inline\">kInfo</code> and the <code class=\"inline\">edu.wpi.first.wpilibj</code> package do not exist in 2027. Use <code class=\"inline\">Alert.Level.HIGH</code>, <code class=\"inline\">MEDIUM</code>, <code class=\"inline\">LOW</code> and <code class=\"inline\">org.wpilib.util.Alert</code>.",
+      "<strong>Expecting a new alert to show.</strong> A new alert is inactive until your code calls <code class=\"inline\">set(true)</code>.",
+      "<strong>Only ever calling <code class=\"inline\">set(true)</code>.</strong> An alert written as <code class=\"inline\">if (fault) { alert.set(true); }</code> turns on and never turns off. Pass the condition itself, <code class=\"inline\">alert.set(fault)</code>, so the same line turns it off.",
+      "<strong>Marking everything <code class=\"inline\">HIGH</code>.</strong> When every problem is red, none of them stands out. Save <code class=\"inline\">HIGH</code> for faults that seriously affect the robot.",
+      "<strong>Using <code class=\"inline\">println</code> for a fault that lasts.</strong> The message scrolls away. Use an alert so it stays visible while the fault does."
+    ],
+    takeaways: [
+      "An <code class=\"inline\">Alert</code> is a persistent message that is either active or inactive. It stays visible until your code sets it inactive, which is why it replaces <code class=\"inline\">println</code> for faults that last.",
+      "The 2027 constructor is <code class=\"inline\">new Alert(id, text, level)</code>: a unique id, the message people read, and an <code class=\"inline\">Alert.Level</code> of <code class=\"inline\">HIGH</code> (red \"X\"), <code class=\"inline\">MEDIUM</code> (yellow \"!\") or <code class=\"inline\">LOW</code> (blue \"i\").",
+      "A new alert starts inactive. <code class=\"inline\">set(true)</code> shows it, <code class=\"inline\">set(false)</code> hides it, and <code class=\"inline\">get()</code> reads the state.",
+      "Create the alert once as a field, then pass the <strong>condition</strong> to <code class=\"inline\">set</code> every loop, for example <code class=\"inline\">alert.set(!encoder.isConnected())</code>. Repeating the same value is safe.",
+      "Active alerts are ordered by level first, then newest first within a level.",
+      "2026 code and Team 6328's deck use <code class=\"inline\">AlertType.kError</code>, <code class=\"inline\">kWarning</code> and <code class=\"inline\">kInfo</code>; 2027 uses <code class=\"inline\">Alert.Level</code>."
+    ],
+    prov: "other-reference-repo: wpilib/alerts/01-persistent-alerts.rst (WPILIB 28.1); class, constructor, Level values, symbols and behavior checked against org.wpilib.util.Alert and AlertDataJNI in allwpilib v2027.0.0-alpha-8 (the Java API is identical in alpha 7), and the Alerts window against AlertSimGui.cpp and glass/.../other/Alerts.cpp (alpha-8) · Deck context: mechacoder-test/src/lessons/wpilib-alert.js, slides 2 and 4 (\"Beyond the Console\", \"Severity Levels\"; its AlertType names are 2026)"
+  },
+  "40.2": {
+    title: "Alert Lifecycle, Changing Text, Groups and Best Practices",
+    ref: "40.2 — Alert Lifecycle, Changing Text, Groups and Best Practices (WPILIB 28.1, Alert.java and AlertSim.java alpha-8 source)",
+    body: `
+      <p>Lesson 40.1 created an alert and switched it with <code class="inline">set</code>. This lesson covers the rest of an alert's life: when it is created and when it ends, how to change its message, how to sort alerts into groups, and the habits that make alerts useful instead of noisy.</p>
+      <h2>Create Once, Set Many Times</h2>
+      <p>An alert has a life in three parts. You <strong>create</strong> it once, when the object that owns it is created. Then you <strong>set</strong> it, active or inactive, as often as you like. In practice it simply lasts as long as the robot program does.</p>
+      <pre class="code"><code>public class Shooter
+{
+    private final ShooterMotor motor = new ShooterMotor(6);
+    private final Alert hotAlert = new Alert("shooterHot", "Shooter motor hot", Alert.Level.MEDIUM);
+
+    // Called once every loop
+    public void periodic()
+    {
+        hotAlert.set(motor.getTemperatureCelsius() &gt; 80.0);
+    }
+}</code></pre>
+      <p>(<code class="inline">ShooterMotor</code> and <code class="inline">getTemperatureCelsius()</code> are invented for this lesson.) The constructor runs once, so the alert is created once. <code class="inline">periodic()</code> runs every loop and only calls <code class="inline">set</code>.</p>
+      <p>Why not create the alert inside <code class="inline">periodic()</code>? An alert is <strong>registered</strong> with WPILib when it is constructed, under its group, id and level. A second alert with the same group, id and level is an <strong>error</strong>: the constructor throws an <code class="inline">AlertException</code> with the message "Alert already allocated" (WPILib's own tests check this). So the version that creates the alert inside <code class="inline">periodic()</code> works on the first loop and <strong>crashes on the second</strong>.</p>
+      <pre class="code"><code>public void periodic()
+{
+    // WRONG: a new alert on every loop
+    Alert hotAlert = new Alert("shooterHot", "Shooter motor hot", Alert.Level.MEDIUM);
+    hotAlert.set(motor.getTemperatureCelsius() &gt; 80.0);
+}</code></pre>
+      <p>An id only has to be unique among alerts of the same group and level. In a small robot program, simply give each alert its own id.</p>
+      <p>### Set Repeats Are Free, and Reactivating Counts as New</p>
+      <p>Because <code class="inline">set</code> is called every loop, WPILib remembers <strong>when</strong> an alert became active. Calling <code class="inline">set(true)</code> on an alert that is already active changes nothing: it keeps its original activation time, so it keeps its place in the list. Calling <code class="inline">set(false)</code> clears the alert. If the fault comes back later, <code class="inline">set(true)</code> makes it <strong>newly activated</strong>, and newly activated alerts go to the top of their level.</p>
+      <p>### Alerts That Only Happen Once</p>
+      <p>Some problems are noticed once, at startup, and never change, such as a failed file load. WPILib's documentation for the class shows creating and activating such an alert in one line in the robot's constructor:</p>
+      <pre class="code"><code>new Alert("autoPathsFailed", "Failed to load auto paths", Alert.Level.HIGH).set(true);</code></pre>
+      <p>You do not even need to keep the object, because the alert stays registered with WPILib.</p>
+      <p>### Closing an Alert</p>
+      <p><code class="inline">Alert</code> implements <code class="inline">AutoCloseable</code>. Calling <code class="inline">close()</code> removes the alert from the list, and in a test it lets you use try-with-resources (Chapter 12) so the alert is gone when the test ends. A robot program almost never closes its alerts, since they live as long as the program does.</p>
+      <h2>Changing the Text</h2>
+      <p>The message does not have to be fixed. <code class="inline">setText</code> changes it at any time, so the alert can carry the detail that helps the person reading it, and <code class="inline">getText</code> reads the current text:</p>
+      <pre class="code"><code>public void periodic()
+{
+    double temp = motor.getTemperatureCelsius();
+    boolean hot = temp &gt; 80.0;
+    if (hot)
+    {
+        hotAlert.setText("Shooter motor hot: " + Math.round(temp) + " C");
+    }
+    hotAlert.set(hot);
+}</code></pre>
+      <p>While the motor is hot, the text is refreshed each loop with the latest temperature, so the pit crew sees "Shooter motor hot: 84 C" and then "Shooter motor hot: 86 C" instead of a vague warning. Changing the text does not change the alert's active state or its place in the list. When the motor cools down, <code class="inline">set(false)</code> hides the alert and the last text stays stored until the next time it is needed.</p>
+      <h2>Groups</h2>
+      <p>So far every alert has been in the default group, named <code class="inline">"Alerts"</code>. The four-argument constructor takes a <strong>group</strong> name first:</p>
+      <pre class="code"><code>public class Shooter
+{
+    private static final String GROUP = "Shooter";
+
+    private final Alert hotAlert =
+        new Alert(GROUP, "shooterHot", "Shooter motor hot", Alert.Level.MEDIUM);
+    private final Alert jamAlert =
+        new Alert(GROUP, "shooterJam", "Shooter is jammed", Alert.Level.HIGH);
+}</code></pre>
+      <p>The order of the four arguments is <code class="inline">group</code>, <code class="inline">id</code>, <code class="inline">text</code>, <code class="inline">level</code>. Putting each subsystem's alerts in a group keeps the list organized, and in the Simulation GUI's Alerts window the alerts under each level are listed under their group's name. WPILib's documentation also describes groups as the way to display separate sets of alerts, such as an "Auto" set and a "Teleop" set, on separate dashboard widgets. A group is just a string, so <code class="inline">"Shooter"</code> and <code class="inline">"shooter"</code> are <strong>two different groups</strong>. Put the name in one constant, as above.</p>
+      <p>(WPILib's documentation says groups are published to NetworkTables. We found that statement only in the documentation. In the 2027 alpha-8 source, <code class="inline">Alert</code> hands alerts to WPILib's alert system, which the Driver Station and the Simulation GUI read. Check where your own dashboard shows them rather than assuming.)</p>
+      <h2>Best Practices</h2>
+      <p><strong>Latch faults that flicker.</strong> A loose connector can drop out for a few loops and come back. An alert that follows the condition exactly would blink on and off, and nobody would see it. Use a <code class="inline">Timer</code> (Lesson 35.2) to <strong>hold</strong> the alert on for a few seconds after the last time the fault was seen:</p>
+      <pre class="code"><code>private final Timer sinceFault = new Timer();
+
+public void periodic()
+{
+    boolean faulty = !encoder.isConnected();
+    if (faulty)
+    {
+        sinceFault.restart();
+    }
+    encoderAlert.set(faulty || (sinceFault.isRunning() &amp;&amp; !sinceFault.hasElapsed(3.0)));
+}</code></pre>
+      <p>Every loop that sees the fault restarts the timer. The alert stays on while the fault is present and for 3 seconds after the last bad loop. <code class="inline">isRunning()</code> is <code class="inline">false</code> until the first fault, so a healthy encoder never turns the alert on.</p>
+      <p><strong>Write messages a person can act on.</strong> "Error 12" tells the pit crew nothing. "Arm encoder disconnected (check the cable on port 2)" says what failed and where to look. Put the current number in the text when it helps, as the temperature above does.</p>
+      <p><strong>Match the level to the consequence.</strong> Only <code class="inline">HIGH</code> for problems that seriously affect the robot. When everything is red, the drive team cannot tell which red matters.</p>
+      <p><strong>Make the alert describe a condition, not an event.</strong> Alerts show what is wrong <strong>right now</strong>. A fault that has been fixed should be gone from the list the next loop (or after its latch time), without anybody pressing a reset button.</p>
+      <p><strong>Agree on a pre-match rule.</strong> A common team habit is to check the alert list before the robot goes on the field and fix any <code class="inline">HIGH</code> alert first. Decide yours as a team, so the alert list is part of the routine.</p>
+      <p><strong>Test them.</strong> WPILib's <code class="inline">AlertSim</code> class (in <code class="inline">org.wpilib.simulation</code>) lets a unit test (Chapter 32) look at the alerts: <code class="inline">AlertSim.getActive()</code> returns the active ones, each with its <code class="inline">group</code>, <code class="inline">id</code>, <code class="inline">text</code> and <code class="inline">level</code>, and <code class="inline">AlertSim.resetData()</code> removes all of them.</p>
+      <pre class="code"><code>@AfterEach
+void clearAlerts()
+{
+    AlertSim.resetData();
+}
+
+@Test
+void unpluggedEncoderRaisesHighAlert()
+{
+    Arm arm = new Arm(new FakeArmIO(false));
+    arm.periodic();
+
+    AlertSim.AlertInfo[] active = AlertSim.getActive();
+    assertEquals(1, active.length);
+    assertEquals(Alert.Level.HIGH, active[0].level);
+}</code></pre>
+      <p>(<code class="inline">Arm</code> taking a fake IO object is the pattern from Lesson 32.4, and <code class="inline">FakeArmIO(false)</code> is an invented fake whose encoder reports "not connected".) Reset after <strong>each</strong> test, so one test's alerts do not leak into the next. Alerts that existed before the reset can no longer be used, which is why the reset belongs in <code class="inline">@AfterEach</code> and each test creates a fresh <code class="inline">Arm</code>.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project's <code class="inline">Robot.java</code> in simulation (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.util.Alert;</code> and <code class="inline">import org.wpilib.system.Timer;</code>, these fields in the <code class="inline">Robot</code> class:</p>
+      <pre class="code"><code>private final Timer demoTimer = Timer.createStarted();
+private final Alert demoAlert = new Alert("Demo", "demoCount", "Demo alert", Alert.Level.MEDIUM);</code></pre>
+      <p>and these lines at the top of <code class="inline">robotPeriodic()</code>:</p>
+      <pre class="code"><code>int seconds = (int) demoTimer.get();
+demoAlert.setText("Demo alert, running for " + seconds + " s");
+demoAlert.set(seconds % 10 &lt; 5);</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and open <strong>DS</strong>, then <strong>Alerts</strong>, in the Simulation GUI. You should see a <strong>Medium</strong> heading, with a <strong>Demo</strong> group under it, and the alert text counting up each second: "Demo alert, running for 0 s", "1 s", and so on.</li>
+  <li>After about 5 seconds the alert should disappear and the window should say "No active alerts". After about 10 seconds it should come back as <strong>new</strong>, with the text counting from 10.</li>
+  <li>Stop the simulation. Delete the <code class="inline">demoAlert</code> field and add its <code class="inline">new Alert(...)</code> line as the first line inside <code class="inline">robotPeriodic()</code> instead (<code class="inline">Alert demoAlert = new Alert(...);</code>). Run again. The program should stop with an error that includes <code class="inline">AlertException</code> and "Alert already allocated", because the second loop tried to create the same alert again.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Creating the alert inside <code class=\"inline\">periodic()</code>.</strong> The second loop throws <code class=\"inline\">AlertException</code> (\"Alert already allocated\"). Create it once, as a field.",
+      "<strong>Reusing a group, id and level.</strong> Two alerts with the same group, id and level cannot both exist. Give each alert its own id.",
+      "<strong>A flickering alert.</strong> If the condition flips on and off every few loops, the alert is on and off too and gets missed. Hold it with a <code class=\"inline\">Timer</code>.",
+      "<strong>A message with no detail.</strong> \"Fault\" or \"Error 12\" gives nobody anything to do. Say what failed and where to look.",
+      "<strong>Typing the group name differently in two places.</strong> <code class=\"inline\">\"Shooter\"</code> and <code class=\"inline\">\"shooter\"</code> are different groups. Use one constant.",
+      "<strong>Updating text but forgetting <code class=\"inline\">set</code>.</strong> <code class=\"inline\">setText</code> changes the message only. The alert is shown only while <code class=\"inline\">set(true)</code> is in effect.",
+      "<strong>Resetting with <code class=\"inline\">AlertSim.resetData()</code> while an alert is still in use.</strong> The existing <code class=\"inline\">Alert</code> objects stop working, so reset in <code class=\"inline\">@AfterEach</code> and create new objects in the next test."
+    ],
+    takeaways: [
+      "Create each alert <strong>once</strong> (a field, or a constructor for a one-time alert), then call <code class=\"inline\">set</code> every loop. Creating the same group, id and level twice throws an <code class=\"inline\">AlertException</code>.",
+      "<code class=\"inline\">set(true)</code> on an alert that is already active keeps its place. <code class=\"inline\">set(false)</code> clears it, and the next <code class=\"inline\">set(true)</code> makes it newly activated, so it moves to the top of its level.",
+      "<code class=\"inline\">setText</code> changes the message at any time, so an alert can show live detail such as a temperature, without changing the alert's state.",
+      "<code class=\"inline\">new Alert(group, id, text, level)</code> puts an alert in a named group. The default group is <code class=\"inline\">\"Alerts\"</code>, and group names are plain strings, so spell them the same way everywhere.",
+      "Latch flickering faults with a <code class=\"inline\">Timer</code>, write messages that say what failed and where to look, and use <code class=\"inline\">HIGH</code> sparingly.",
+      "<code class=\"inline\">AlertSim.getActive()</code> and <code class=\"inline\">AlertSim.resetData()</code> let unit tests check alerts."
+    ],
+    prov: "other-reference-repo: wpilib/alerts/01-persistent-alerts.rst (WPILIB 28.1); Alert (constructors, set, get, setText, getText, close) and AlertSim checked against allwpilib v2027.0.0-alpha-8 (identical in alpha 7), duplicate-alert behavior and the exception message against its AlertTest.java, activation-time behavior against the native Alert.cpp · Deck context: mechacoder-test/src/lessons/wpilib-alert.js, slides 5-8 (\"Alert Lifecycle\", \"Dynamic Alert Text\", \"Grouping\", \"Best Practices\"; its code is 2026)"
+  }
+};
+
+let currentItem = "40.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
