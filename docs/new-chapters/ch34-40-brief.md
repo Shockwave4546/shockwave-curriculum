@@ -21,6 +21,12 @@ Finished models: Ch.33 (`lessons/ch33-wpilib-geometry/` … `review/ch33.html`, 
 - Vendor libraries (CTRE Phoenix 6, REVLib) are **not** in Piston and not approved there: show vendor code as text only.
 - Try It Yourself, 90-word narration beats, one code block per screen box, no backslash/backtick/`${` in screens: as before.
 - Mentors approve and merge pull requests.
+- **Found while writing Ch.34–36 (binding for the rest):** WPILib's captured docs and 6328's deck are often stale for 2027 —
+  always trust the alpha-8 source. 2027 has **no `SmartDashboard`, `Sendable` or `SendableChooser`**: dashboard inputs are
+  `org.wpilib.tunable.Tunables` / `Selectable` (under `/Tunables`), robot outputs `org.wpilib.telemetry.Telemetry` (under
+  `/Telemetry`); autonomous is chosen with opmodes. `Timer.getFPGATimestamp()` is now `Timer.getTimestamp()`. The Commands v3
+  template extends `OpModeRobot` (v2 template: `TimedRobot`). `Timer` runs on Piston only after
+  `RobotController.setTimeSource(...)`; NetworkTables (ntcore JNI) and the tunables/telemetry modules don't run on Piston.
 
 ## The lessons
 

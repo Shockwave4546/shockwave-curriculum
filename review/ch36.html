@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.36 — NetworkTables (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.36 — NetworkTables</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project in desktop simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "36.1": {
+    title: "What NetworkTables Is",
+    ref: "36.1 — What NetworkTables Is (WPILIB 26.1, 26.2)",
+    body: `
+      <p># What NetworkTables Is</p>
+      <p>A robot is more than one computer. The Systemcore runs your robot program, the driver laptop runs a dashboard, and a small coprocessor on the robot might run a camera program. They all need to share numbers: the shooter's speed, the camera's angle to a target, which autonomous setting the drive team picked. <strong>NetworkTables</strong> is WPILib's way of sharing those values. Lesson 31.4 said that dashboards get their data from NetworkTables; this chapter shows how your code uses it directly.</p>
+      <h2>The Idea: Publish and Subscribe</h2>
+      <p>NetworkTables is a <strong>publish-subscribe</strong> system. Nobody calls anybody else. One program <strong>publishes</strong> a value to a named place, and any program that is interested <strong>subscribes</strong> to that place and receives the value. A camera program might publish its measurements to places named <code class="inline">yaw</code> and <code class="inline">distance</code>. The robot program subscribes to them and reads them every loop. The camera program does not need to know the robot exists.</p>
+      <p>Four words to keep apart:</p>
+      <ul>
+  <li>A <strong>topic</strong> is a named data channel, such as <code class="inline">/Shooter/rpm</code>. A topic has one data type (a number, say) for as long as it exists.</li>
+  <li>A <strong>publisher</strong> creates a topic and sends timestamped values to it.</li>
+  <li>A <strong>subscriber</strong> receives the values sent to a topic.</li>
+  <li>An <strong>entry</strong> is a publisher and a subscriber for the same topic in one object. It is convenient when one program both writes and reads a value.</li>
+</ul>
+      <p>A subscriber can subscribe to a topic that nobody has published yet. It simply gets nothing until a publisher appears.</p>
+      <h2>One Server, Many Clients</h2>
+      <p>NetworkTables is not a free-for-all between computers. It has one <strong>server</strong> and any number of <strong>clients</strong>, and clients only talk to the server. On a robot, your robot program <strong>is</strong> the server. A dashboard or a camera coprocessor is a client that connects to it.</p>
+      <p>So when a coprocessor publishes a value, the value goes first to the robot program, and the robot program passes it on to everyone subscribed, including your own code and the dashboard. The server also keeps the <strong>last value</strong> of every topic. A dashboard that connects late gets the most recent value immediately, instead of waiting for the next update.</p>
+      <p>In desktop simulation (Lesson 31.3) the robot program runs on your laptop, so the server runs on your laptop too. That is why a dashboard pointed at <code class="inline">localhost</code> can see your simulated robot.</p>
+      <h2>Tables, Topics and Paths</h2>
+      <p>Topic names look like the paths of files on a computer. A topic is like a file, and a <strong>table</strong> is like a folder that groups topics:</p>
+      <pre class="code"><code>/Shooter/rpm
+/Shooter/atSpeed
+/Intake/rollerSpeed
+/Intake/Left/current</code></pre>
+      <p>A name that starts at the top with a slash is the topic's <strong>absolute name</strong>. In Java, the top of everything is the <code class="inline">NetworkTableInstance</code>, and robot code uses the one that already exists, the <strong>default instance</strong>:</p>
+      <pre class="code"><code>NetworkTableInstance inst = NetworkTableInstance.getDefault();
+NetworkTable shooter = inst.getTable("Shooter");
+
+DoubleTopic rpmTopic = shooter.getDoubleTopic("rpm");
+DoubleTopic sameTopic = inst.getDoubleTopic("/Shooter/rpm");</code></pre>
+      <p>The two topics at the bottom are the same topic. <code class="inline">getTable("Shooter")</code> just remembers the prefix <code class="inline">/Shooter</code>, so names you give the table are relative to it. A table can contain other tables: <code class="inline">shooter.getSubTable("Left")</code> is <code class="inline">/Shooter/Left</code>. There is no way to publish an empty table. A table appears on a dashboard only while there are topics inside it.</p>
+      <p>NetworkTables cleans up names that have doubled slashes or no leading slash. You can see this with its static helper:</p>
+      <pre class="code"><code>System.out.println(NetworkTable.normalizeKey("Shooter//rpm"));
+System.out.println(NetworkTable.getHierarchy("/vision/yawDegrees"));</code></pre>
+      <pre class="code"><code>/Shooter/rpm
+[/, /vision, /vision/yawDegrees]</code></pre>
+      <p>The second call lists every table and topic name along a path, from the root down.</p>
+      <h2>Types of Values</h2>
+      <p>A topic holds one type of data, chosen by whoever publishes it first. The types are boolean, integer, float, double, string, and arrays of those, plus a raw array of bytes. Every Java topic class has the type in its name: <code class="inline">BooleanTopic</code>, <code class="inline">IntegerTopic</code>, <code class="inline">DoubleTopic</code>, <code class="inline">StringTopic</code>, <code class="inline">DoubleArrayTopic</code>, and so on, and the table has a matching getter such as <code class="inline">getDoubleTopic</code>.</p>
+      <p>If two publishers try to use the same topic name with different types, the first one wins. This is a common cause of "my value never shows up": one piece of code published an integer, and another expects a double. Lesson 36.3 adds <strong>struct</strong> topics, which carry whole objects such as a <code class="inline">Pose2d</code>.</p>
+      <h2>Timestamps</h2>
+      <p>Every value is stamped with the time it was published, and NetworkTables keeps the clocks of the server and its clients in sync. A robot program can therefore tell roughly when a coprocessor's measurement was taken. In the 2027 library the timestamps are in nanoseconds; older guides say microseconds.</p>
+      <h2>Topics Come and Go</h2>
+      <p>By default a topic exists only while someone is publishing it. When the last publisher goes away, the topic disappears. If a camera program reboots, the topics it published vanish until it comes back.</p>
+      <p>Two settings change that. A <strong>retained</strong> topic stays, with its last value, as long as the server runs. A <strong>persistent</strong> topic also saves its value to a file on the server, so it survives a restart of the robot program. Retained and persistent topics are meant for settings, such as a choice the drive team made.</p>
+      <h2>WPILib's Own Tables</h2>
+      <p>Your robot program already publishes some topics before you write any code. In the 2027 library, the framework uses these tables:</p>
+      <ul>
+  <li><code class="inline">/DriverStation</code> holds match information from the Driver Station, such as <code class="inline">GameData</code>, <code class="inline">EventName</code>, <code class="inline">MatchNumber</code> and <code class="inline">IsRedAlliance</code>.</li>
+  <li><code class="inline">/Telemetry</code> holds values your code sends to dashboards with WPILib's <code class="inline">Telemetry</code> class (Lesson 36.3).</li>
+  <li><code class="inline">/Tunables</code> holds values a dashboard can change, such as gains you are tuning (Lesson 36.3).</li>
+</ul>
+      <p>Older guides, and Team 6328's deck, mention <code class="inline">/SmartDashboard</code>, <code class="inline">/LiveWindow</code> and <code class="inline">/FMSInfo</code>. Those are from 2026 and earlier. Keep your own tables, such as <code class="inline">/Shooter</code>, separate from WPILib's.</p>
+      <h2>Seeing NetworkTables</h2>
+      <p>You can look at what is published without writing any code. The <strong>NetworkTables</strong> window of the Simulation GUI (Lesson 31.3) shows the whole tree. WPILib's tool <strong>OutlineViewer</strong> and the dashboards <strong>Glass</strong>, <strong>AdvantageScope</strong> and <strong>Elastic</strong> (Lesson 31.4) all read the same data, because they are all NetworkTables clients. When a value looks wrong on the robot, a dashboard shows you the other side of the conversation: what was actually published.</p>
+      <h2>Keep Your Publishers Alive</h2>
+      <p>Publishers, subscribers and entries only work while the Java object exists. If you create one inside a method and let it go out of scope, it can be cleaned up and the topic stops. The fix is simple: store them in fields that live as long as the robot program. Lesson 36.2 shows how.</p>
+      <h2>Try It Yourself</h2>
+      <p>You will use your robot project from Chapter 31 in desktop simulation. You do not need to write any code for this lesson.</p>
+      <ol>
+  <li>Open your robot project in VS Code and run <strong>WPILib: Simulate Robot Code</strong> (Lesson 31.3). Choose the Simulation GUI.</li>
+  <li>In the Simulation GUI, open the <strong>NetworkTables</strong> window. You should see a tree of tables.</li>
+  <li>Expand the table called <code class="inline">DriverStation</code>. You should see topics such as <code class="inline">GameData</code>, <code class="inline">EventName</code>, <code class="inline">MatchNumber</code> and <code class="inline">IsRedAlliance</code>. These were published by WPILib itself, and the server is your own robot program.</li>
+  <li>Look for <code class="inline">Telemetry</code> and <code class="inline">Tunables</code> too. They may be empty or missing until your code uses them in Lesson 36.3.</li>
+  <li>Pick one topic and write down its name as a path (for example <code class="inline">/DriverStation/MatchNumber</code>), then work out which table it is in and which name a <code class="inline">NetworkTable</code> object for that table would use to get it.</li>
+  <li>Optional: open Glass from the WPILib tools, open <strong>NetworkTables Settings</strong> in its <strong>NetworkTables</strong> menu, and type <code class="inline">localhost</code> in the <strong>Team/IP</strong> field. You should see the same tree.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Thinking clients talk to each other.</strong> A coprocessor and a dashboard never connect directly. Everything goes through the server, which is the robot program.",
+      "<strong>Mixing up relative and absolute names.</strong> <code class=\"inline\">table.getDoubleTopic(\"rpm\")</code> on the <code class=\"inline\">Shooter</code> table and <code class=\"inline\">inst.getDoubleTopic(\"/Shooter/rpm\")</code> name the same topic. A name without a leading slash is relative to a table, never to the root.",
+      "<strong>Publishing the same name with two types.</strong> The server accepts only the type the first publisher chose.",
+      "<strong>Expecting a value to stay after its publisher stops.</strong> An ordinary topic disappears with its last publisher unless it is retained or persistent.",
+      "<strong>Copying old table names.</strong> Guides written for 2026 use <code class=\"inline\">/SmartDashboard</code>. In 2027, look at what your own robot publishes before you assume.",
+      "<strong>Using a table as storage.</strong> NetworkTables is for sharing the current value. It is not a log, and old values are gone. The data logs from Lesson 31.4 are the tool for history."
+],
+    takeaways: [
+      "NetworkTables shares values between the robot program, dashboards and coprocessors with <strong>publish-subscribe</strong>: publishers write to named topics and subscribers read them.",
+      "The robot program is the <strong>server</strong>; dashboards and coprocessors are <strong>clients</strong> that talk only to it. The server remembers the last value of each topic.",
+      "Topic names are paths like <code class=\"inline\">/Shooter/rpm</code>; a <code class=\"inline\">NetworkTable</code> is a folder that supplies a prefix, and <code class=\"inline\">NetworkTableInstance.getDefault()</code> is the top.",
+      "A topic has one type, set by its first publisher. Values are timestamped, and ordinary topics disappear when their last publisher stops.",
+      "Your robot already publishes <code class=\"inline\">/DriverStation</code>, <code class=\"inline\">/Telemetry</code> and <code class=\"inline\">/Tunables</code>; the Simulation GUI, Glass, AdvantageScope and Elastic let you look at them."
+],
+    prov: "other-reference-repo: wpilib/networktables/01-networktables-intro.rst (WPILIB 26.1), wpilib/networktables/02-tables-and-topics.rst (WPILIB 26.2); the /DriverStation, /Telemetry and /Tunables tables, the normalizeKey and getHierarchy output (run on WPILib 2027.0.0-alpha-7) and the nanosecond timestamps checked against allwpilib v2027.0.0-alpha-8 (ntcore, wpilibj/.../RobotBase.java, DriverStationBackend.java); the captured guide's default-table list and microsecond timestamps are from 2026 · Deck context: mechacoder-test/src/lessons/wpilib-nt.js, slides 2-4 (\"Cross-Device Communication\", \"Hierarchical Paths\"); the deck's AdvantageKit advice is not part of this course"
+  },
+  "36.2": {
+    title: "Publishers and Subscribers",
+    ref: "36.2 — Publishers and Subscribers (WPILIB 26.3, 26.4, 26.5)",
+    body: `
+      <p># Publishers and Subscribers</p>
+      <p>Lesson 36.1 explained the idea: publishers write to topics, subscribers read them. This lesson shows the Java code, in the shape it takes in a robot program: create the objects once, keep them in fields, and use them every loop.</p>
+      <h2>Publishing a Value</h2>
+      <p>A publisher comes from a topic, and a topic comes from a table. The chain is always the same: instance, table, topic, publisher. Here is a small class that publishes a shooter's speed and whether it is ready to shoot:</p>
+      <pre class="code"><code>import org.wpilib.networktables.BooleanPublisher;
+import org.wpilib.networktables.DoublePublisher;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+
+public class ShooterTelemetry
+{
+    private final DoublePublisher rpmPub;
+    private final BooleanPublisher atSpeedPub;
+
+    public ShooterTelemetry()
+    {
+        NetworkTable table = NetworkTableInstance.getDefault().getTable("Shooter");
+        rpmPub = table.getDoubleTopic("rpm").publish();
+        atSpeedPub = table.getBooleanTopic("atSpeed").publish();
+    }
+
+    public void update(double rpm, boolean atSpeed)
+    {
+        rpmPub.set(rpm);
+        atSpeedPub.set(atSpeed);
+    }
+}</code></pre>
+      <p>The constructor runs once, when the robot program starts. It creates the two publishers and stores them in fields. <code class="inline">publish()</code> is what creates the topic on the server, so <code class="inline">/Shooter/rpm</code> and <code class="inline">/Shooter/atSpeed</code> exist from that moment. Then <code class="inline">update</code> is called every loop from <code class="inline">robotPeriodic()</code> and calls <code class="inline">set</code>, which sends the new value.</p>
+      <p>The publisher's class name tells you its type: <code class="inline">DoublePublisher</code> for <code class="inline">getDoubleTopic</code>, <code class="inline">BooleanPublisher</code> for <code class="inline">getBooleanTopic</code>, <code class="inline">IntegerPublisher</code> for <code class="inline">getIntegerTopic</code>, <code class="inline">StringPublisher</code> for <code class="inline">getStringTopic</code>, <code class="inline">DoubleArrayPublisher</code> for <code class="inline">getDoubleArrayTopic</code>, and so on. Because the type is in the class, passing a <code class="inline">boolean</code> to a <code class="inline">DoublePublisher</code> does not compile.</p>
+      <p>Two more calls are useful. <code class="inline">setDefault(value)</code> publishes a starting value that stays until something else is set, and <code class="inline">close()</code> stops publishing. A publisher you keep for the whole program never needs <code class="inline">close()</code>.</p>
+      <p>Units are not part of a NetworkTables value, so a number is just a number. Put the unit in the topic name, such as <code class="inline">heightMeters</code>, and convert a measure from Chapter 34 yourself, for example <code class="inline">height.in(Meters)</code>.</p>
+      <h2>Subscribing to a Value</h2>
+      <p>A subscriber is created the same way, with <code class="inline">subscribe</code> and a <strong>default value</strong>:</p>
+      <pre class="code"><code>import org.wpilib.networktables.BooleanSubscriber;
+import org.wpilib.networktables.DoubleSubscriber;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+
+public class VisionInput
+{
+    private final BooleanSubscriber hasTargetSub;
+    private final DoubleSubscriber yawSub;
+
+    public VisionInput()
+    {
+        NetworkTable table = NetworkTableInstance.getDefault().getTable("vision");
+        hasTargetSub = table.getBooleanTopic("hasTarget").subscribe(false);
+        yawSub = table.getDoubleTopic("yawDegrees").subscribe(0.0);
+    }
+
+    public boolean hasTarget()
+    {
+        return hasTargetSub.get();
+    }
+
+    public double getYawDegrees()
+    {
+        return yawSub.get();
+    }
+}</code></pre>
+      <p><code class="inline">get()</code> returns the most recent value. If nothing has been published, it returns the default you gave. That is why the default matters: if the camera program is off, <code class="inline">hasTarget()</code> returns <code class="inline">false</code> and <code class="inline">getYawDegrees()</code> returns <code class="inline">0.0</code>. A yaw of 0.0 looks like "target straight ahead", so code that reads the yaw without checking <code class="inline">hasTarget()</code> first would aim at nothing. Choose defaults that mean "no data" (<code class="inline">false</code>, or a value your code treats as invalid), and check the flag.</p>
+      <p>A subscriber also has <code class="inline">exists()</code>, which says whether the topic currently exists, meaning someone is publishing it. It is <code class="inline">false</code> while the camera program is not connected. It does not tell you the data is fresh, because a publisher that is connected but stuck leaves its last value on the topic.</p>
+      <h2>Noticing a Change</h2>
+      <p><code class="inline">get()</code> always returns the latest value, not whether it is new. The simplest way to notice a change is to compare with the previous value in your loop:</p>
+      <pre class="code"><code>double value = yawSub.get();
+if (value != previousYaw)
+{
+    previousYaw = value;
+    System.out.println("yaw is now " + value);
+}</code></pre>
+      <p>A subscriber can also hand you everything that changed since you last asked. <code class="inline">readQueueValues()</code> returns the new values in order, so a fast update cannot slip between two of your loops, and <code class="inline">readQueue()</code> returns each value together with its timestamp:</p>
+      <pre class="code"><code>for (double yaw : yawSub.readQueueValues())
+{
+    System.out.println("new yaw " + yaw);
+}</code></pre>
+      <p>By default a subscriber stores only a few updates, and the network sends only the newest value in each batch. Ask for more with options when you create the subscriber, for example <code class="inline">subscribe(0.0, PubSubOption.SEND_ALL, PubSubOption.pollStorage(20))</code>. <code class="inline">getAtomic()</code> returns the latest value together with its timestamp. Most robot code just needs <code class="inline">get()</code>.</p>
+      <h2>Entries: Reading and Writing One Topic</h2>
+      <p>An <strong>entry</strong> is a subscriber and a publisher on one topic. Use it when your program both sets and reads a value:</p>
+      <pre class="code"><code>DoubleEntry targetRpm = table.getDoubleTopic("targetRpm").getEntry(3000.0);
+
+targetRpm.set(3200.0);
+double rpm = targetRpm.get();</code></pre>
+      <p>The subscriber half is active from the start. The publisher half is created the first time you call <code class="inline">set</code> or <code class="inline">setDefault</code>, and <code class="inline">unpublish()</code> stops publishing while keeping the subscriber. <code class="inline">getEntry</code> takes a default value, like <code class="inline">subscribe</code>.</p>
+      <h2>Options</h2>
+      <p>Publishers and subscribers take options when they are created. Two are worth knowing now:</p>
+      <ul>
+  <li>By default NetworkTables sends only <strong>changes</strong>. Setting the same value 50 times a second sends it once. <code class="inline">PubSubOption.KEEP_DUPLICATES</code> sends every <code class="inline">set</code>, which you need only if a repeated value has meaning.</li>
+  <li>Updates are batched and sent about every 0.1 seconds by default. A value you set at 50 Hz reaches a dashboard roughly 10 times a second. That is plenty for a human, and it saves bandwidth. <code class="inline">PubSubOption.periodic(seconds)</code> changes it.</li>
+</ul>
+      <h2>Where the Code Goes</h2>
+      <p>In a robot project, create publishers and subscribers once, in a constructor or a field initializer, and use them from the loop. With the <code class="inline">OpModeRobot</code> template from Lesson 25.7, that looks like this:</p>
+      <pre class="code"><code>public class Robot extends OpModeRobot
+{
+    final ShooterTelemetry shooterTelemetry = new ShooterTelemetry();
+    final VisionInput vision = new VisionInput();
+
+    @Override
+    public void robotPeriodic()
+    {
+        Scheduler.getDefault().run();
+        shooterTelemetry.update(shooterRpm(), shooterAtSpeed());
+    }
+}</code></pre>
+      <p>The <code class="inline">Robot</code> class is built once at startup, so the publishers exist for the whole program. <code class="inline">shooterRpm()</code> and <code class="inline">shooterAtSpeed()</code> stand for however your code reads the shooter. The robot program already runs the NetworkTables server, so there is no setup beyond getting the default instance.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in desktop simulation. You will publish a counter and read it back in the same program.</p>
+      <ol>
+  <li>Open <code class="inline">Robot.java</code>. Add these imports: <code class="inline">org.wpilib.networktables.IntegerPublisher</code>, <code class="inline">org.wpilib.networktables.IntegerSubscriber</code>, <code class="inline">org.wpilib.networktables.NetworkTable</code> and <code class="inline">org.wpilib.networktables.NetworkTableInstance</code>.</li>
+  <li>Add three fields to <code class="inline">Robot</code>: <code class="inline">IntegerPublisher counterPub;</code>, <code class="inline">IntegerSubscriber counterSub;</code> and <code class="inline">int loops = 0;</code>.</li>
+  <li>In the <code class="inline">Robot</code> constructor, add <code class="inline">NetworkTable table = NetworkTableInstance.getDefault().getTable("Practice");</code>, then <code class="inline">counterPub = table.getIntegerTopic("loops").publish();</code> and <code class="inline">counterSub = table.getIntegerTopic("loops").subscribe(-1);</code>.</li>
+  <li>In <code class="inline">robotPeriodic()</code>, add <code class="inline">counterPub.set(loops);</code>, then <code class="inline">if (loops % 50 == 0) { System.out.println("loops: " + counterSub.get()); }</code>, then <code class="inline">loops++;</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. In the console you should see <code class="inline">loops: 0</code>, then <code class="inline">loops: 50</code>, then <code class="inline">loops: 100</code>, about one line per second.</li>
+  <li>In the Simulation GUI's <strong>NetworkTables</strong> window, find <code class="inline">Practice</code> and its topic <code class="inline">loops</code>. Its value should count upward.</li>
+  <li>Move the <code class="inline">publish()</code> call into <code class="inline">robotPeriodic()</code> on purpose and run again to see the pitfall: the code still runs, but a new publisher is created every loop. Put it back in the constructor when you are done.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Creating a publisher every loop.</strong> <code class=\"inline\">table.getDoubleTopic(\"rpm\").publish().set(rpm)</code> inside <code class=\"inline\">robotPeriodic()</code> makes a new publisher on every pass. Create it once in a field.",
+      "<strong>Letting the object go out of scope.</strong> A publisher or subscriber that is only a local variable can be cleaned up, and the topic stops. Keep it in a field.",
+      "<strong>Trusting the default value.</strong> <code class=\"inline\">get()</code> returns the default when nothing is published, and it cannot tell you that. Pick a default that means \"no data\" and check a flag like <code class=\"inline\">hasTarget</code>.",
+      "<strong>Using the wrong type.</strong> A topic published as an integer is not read by a <code class=\"inline\">DoubleSubscriber</code>. Match the type to the publisher, or check what it publishes in a dashboard.",
+      "<strong>Expecting every <code class=\"inline\">set</code> to be sent.</strong> Repeated identical values are dropped unless you use <code class=\"inline\">KEEP_DUPLICATES</code>, and values set faster than the send period are batched.",
+      "<strong>Ignoring the unit.</strong> A bare number has no unit. Put it in the name (<code class=\"inline\">distanceMeters</code>) and convert measures yourself."
+],
+    takeaways: [
+      "Build the chain instance, table, topic, publisher or subscriber once, store the result in a field, and call <code class=\"inline\">set</code> or <code class=\"inline\">get</code> from the loop.",
+      "Publisher and subscriber classes are typed (<code class=\"inline\">DoublePublisher</code>, <code class=\"inline\">BooleanSubscriber</code>, <code class=\"inline\">StringPublisher</code>), so a wrong type is a compile error.",
+      "<code class=\"inline\">subscribe(default)</code> returns the default when nothing is published, so choose a default that means \"no data\"; <code class=\"inline\">exists()</code> tells you whether a publisher is there.",
+      "Detect changes by comparing with the previous value, or read every change with <code class=\"inline\">readQueueValues()</code>; <code class=\"inline\">getAtomic()</code> adds a timestamp.",
+      "An entry is a publisher and subscriber together; options such as <code class=\"inline\">KEEP_DUPLICATES</code> and <code class=\"inline\">periodic</code> change how values are sent."
+],
+    prov: "other-reference-repo: wpilib/networktables/03-publish-and-subscribe.rst (WPILIB 26.3), 04-robot-program.rst (WPILIB 26.4), 05-listening-for-change.rst (WPILIB 26.5, the polling part); class and method names, option names and the getAtomic, readQueue and exists behavior checked against allwpilib v2027.0.0-alpha-8 (ntcore); the captured guide's code still uses old edu.wpi.first imports and the old PubSubOption.keepDuplicates(true) call, which the 2027 library replaces with KEEP_DUPLICATES; the sample classes were compiled on WPILib 2027.0.0-alpha-7 but could not be run, because Piston has no NetworkTables native library · Deck context: mechacoder-test/src/lessons/wpilib-nt.js, slide 5 (\"Publishers & Subscribers\")"
+  },
+  "36.3": {
+    title: "Dashboard Inputs, Choosers and Struct Topics",
+    ref: "36.3 — Dashboard Inputs, Choosers and Struct Topics (WPILIB 26.3; allwpilib tunables, telemetry)",
+    body: `
+      <p># Dashboard Inputs, Choosers and Struct Topics</p>
+      <p>Lesson 36.2 published numbers and read them back. Two more jobs come up on every team. The drive team or a programmer wants to <strong>send a choice to the robot</strong> from a dashboard: a speed limit, a gain to tune, a drive style. And the robot wants to <strong>show richer things</strong> than a single number, such as its whole position on the field. This lesson covers both, and it starts with something you will find confusing in older code.</p>
+      <p>Alpha note: the two classes this lesson relies on, <code class="inline">Tunables</code> and <code class="inline">Telemetry</code>, are part of the 2027 alpha library, so details may still shift before the season.</p>
+      <h2>What Changed in 2027</h2>
+      <p>In 2026 and earlier, teams used <code class="inline">SmartDashboard.putNumber(...)</code> to show a value, <code class="inline">SmartDashboard.getNumber(...)</code> to read one back, and <code class="inline">SendableChooser</code> for a drop-down such as an autonomous choice. Most guides, and Team 6328's deck, still teach that. In the 2027 alpha 8 library, those classes are gone. WPILib replaced them with two small, separate tools, both built on NetworkTables:</p>
+      <ul>
+  <li><strong>Tunables</strong> are values a dashboard can change. Information goes <strong>in</strong> to the robot.</li>
+  <li><strong>Telemetry</strong> is data your code sends out. It is <strong>output only</strong>.</li>
+</ul>
+      <p>You never have to set up the connection to NetworkTables. When the robot program starts, WPILib connects both tools to the default NetworkTables instance for you.</p>
+      <h2>Tunables: Values a Dashboard Can Change</h2>
+      <p>A tunable is a value that lives in your code and can also be changed from a dashboard while the robot runs. The classic use is tuning: you change a gain, watch what the mechanism does, and change it again, without rebuilding and redeploying the code each time.</p>
+      <pre class="code"><code>import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
+
+public class Shooter
+{
+    private final TunableDouble targetRpm = Tunables.addDouble("Shooter/targetRpm", 3000.0);
+    private final TunableDouble kP = Tunables.addDouble("Shooter/kP", 0.0004);
+
+    public double getOutput(double measuredRpm)
+    {
+        double error = targetRpm.get() - measuredRpm;
+        return kP.get() * error;
+    }
+}</code></pre>
+      <p><code class="inline">Tunables.addDouble(name, initialValue)</code> creates the tunable, publishes it, and returns an object you keep in a field. The name becomes a topic under <code class="inline">/Tunables</code>, so these two live at <code class="inline">/Tunables/Shooter/targetRpm</code> and <code class="inline">/Tunables/Shooter/kP</code>. Your code reads the current value with <code class="inline">get()</code>. When someone changes the topic from a dashboard, <code class="inline">get()</code> returns the new value from then on. The robot framework applies the dashboard's changes once per loop, and you do not have to call anything for that.</p>
+      <p>There is one factory for each common type: <code class="inline">addBoolean</code>, <code class="inline">addInt</code>, <code class="inline">addLong</code>, <code class="inline">addFloat</code> and <code class="inline">addDouble</code>, plus <code class="inline">addValue</code> for other types such as a <code class="inline">String</code>. Your own code can change a tunable too, with <code class="inline">set(value)</code>.</p>
+      <p>A tunable keeps its value only while the program runs. When the robot program restarts, it starts again from the initial value in your code. When you find the number you like, write it back into your code.</p>
+      <h2>Choosers with Selectable</h2>
+      <p>A <strong>chooser</strong> is a tunable that offers a list of named options and remembers which one is selected. WPILib's class for it is <code class="inline">Selectable</code>, and the options can be any type of object. An <code class="inline">enum</code> is a good fit:</p>
+      <pre class="code"><code>import org.wpilib.tunable.Selectable;
+import org.wpilib.tunable.Tunables;
+
+public class DriveSettings
+{
+    public enum DriveMode { ARCADE, CURVATURE }
+
+    private final Selectable&lt;DriveMode&gt; driveMode = new Selectable&lt;&gt;();
+
+    public DriveSettings()
+    {
+        driveMode.addDefault("Arcade", DriveMode.ARCADE);
+        driveMode.add("Curvature", DriveMode.CURVATURE);
+        Tunables.publish("DriveMode", driveMode);
+    }
+
+    public DriveMode getMode()
+    {
+        return driveMode.getSelected();
+    }
+}</code></pre>
+      <p><code class="inline">addDefault</code> adds an option and marks it as the default, and <code class="inline">add</code> adds another. <code class="inline">Tunables.publish</code> puts the chooser on NetworkTables under <code class="inline">/Tunables/DriveMode</code>, with topics for the default, the list of options and the selected one. A dashboard shows a drop-down, and when the drive team picks "Curvature", <code class="inline">getSelected()</code> returns <code class="inline">DriveMode.CURVATURE</code>. If nothing has been chosen, <code class="inline">getSelected()</code> returns the default. If there is no default either, it returns <code class="inline">null</code>, so always call <code class="inline">addDefault</code> for at least one option.</p>
+      <p>You can also react to a choice as it happens: <code class="inline">driveMode.onChange(mode -&gt; System.out.println("now " + mode))</code> calls your function when the selection changes (one listener at a time).</p>
+      <p>You may notice that the most common chooser in 2026 code, the autonomous routine chooser, is missing. In 2027 the drive team picks the autonomous routine from the Driver Station's list of opmodes (Lessons 25.7 and 31.4), so a chooser is no longer needed for that. <code class="inline">Selectable</code> is for other choices, such as a drive style or which practice routine to run.</p>
+      <h2>Telemetry: Sending Data Out</h2>
+      <p>For values that only flow out of the robot, use <code class="inline">Telemetry</code>. You do not create or keep any objects. You give it a name and a value:</p>
+      <pre class="code"><code>Telemetry.log("Shooter/rpm", measuredRpm);
+Telemetry.log("Shooter/atSpeed", atSpeed);
+Telemetry.log("Arm/height", Meters.of(0.5));</code></pre>
+      <p>Call it from your loop. The values appear under <code class="inline">/Telemetry</code>, so the first one is <code class="inline">/Telemetry/Shooter/rpm</code>. <code class="inline">Telemetry</code> has a <code class="inline">log</code> method for booleans, the number types, strings, arrays of these, and whole objects. It also understands the measures from Chapter 34: it logs a measure in its base unit, so <code class="inline">Meters.of(0.5)</code> arrives as <code class="inline">0.5</code>, with the unit stored alongside it so a dashboard can label it. Like a publisher, it only sends a value when it changes.</p>
+      <p>If the value goes <strong>to the dashboard</strong>, use <code class="inline">Telemetry</code>. If it can be <strong>changed from the dashboard</strong>, use a tunable.</p>
+      <h2>Struct Topics</h2>
+      <p>Lesson 36.1 listed the basic types: numbers, booleans, strings and arrays. A robot position has three numbers. The old way to publish one was a <code class="inline">double[]</code> holding x, y and degrees, and every reader had to remember the order and the unit. NetworkTables has a better way: <strong>struct topics</strong>.</p>
+      <p>A <strong>struct</strong> is a fixed binary layout for an object. WPILib's geometry classes know how to turn themselves into one, and the layout is called <code class="inline">struct</code> on each class: <code class="inline">Pose2d.struct</code>, <code class="inline">Translation2d.struct</code>, <code class="inline">Rotation2d.struct</code> and <code class="inline">Transform2d.struct</code>. You pass it when you get the topic:</p>
+      <pre class="code"><code>import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StructPublisher;
+import org.wpilib.networktables.StructSubscriber;
+
+NetworkTable table = NetworkTableInstance.getDefault().getTable("Vision");
+
+StructPublisher&lt;Pose2d&gt; posePub = table.getStructTopic("robotPose", Pose2d.struct).publish();
+posePub.set(new Pose2d(2.5, 4.0, Rotation2d.fromDegrees(90.0)));
+
+StructSubscriber&lt;Pose2d&gt; poseSub = table.getStructTopic("robotPose", Pose2d.struct).subscribe(new Pose2d());
+Pose2d latest = poseSub.get();</code></pre>
+      <p>The publisher takes and the subscriber returns a real <code class="inline">Pose2d</code>, not an array. NetworkTables announces the struct's layout to every client, so a dashboard such as AdvantageScope can decode the topic and draw the robot on a field. A list of poses uses a struct <strong>array</strong> topic, <code class="inline">getStructArrayTopic("targets", Pose2d.struct)</code>, with a <code class="inline">StructArrayPublisher&lt;Pose2d&gt;</code> that takes a <code class="inline">Pose2d[]</code>.</p>
+      <p><code class="inline">Telemetry</code> does the same for you: because <code class="inline">Pose2d</code> is a struct, <code class="inline">Telemetry.log("Odometry/pose", pose)</code> publishes a struct topic with no setup. WPILib itself uses a struct topic for the <code class="inline">ControlWord</code> in the <code class="inline">/DriverStation</code> table from Lesson 36.1.</p>
+      <h2>Which Tool for Which Job</h2>
+      <ul>
+  <li>To show a value on a dashboard, call <code class="inline">Telemetry.log(name, value)</code>.</li>
+  <li>To let a dashboard change a value, create a <code class="inline">Tunables.add...</code> tunable and read it with <code class="inline">get()</code>.</li>
+  <li>To offer a list of choices, build a <code class="inline">Selectable</code> and publish it with <code class="inline">Tunables.publish</code>.</li>
+  <li>To talk to a coprocessor, or when the topic name has to be exact, use the publishers and subscribers from Lesson 36.2, with struct topics for geometry objects.</li>
+</ul>
+      <h2>Try It Yourself</h2>
+      <p>Use <code class="inline">Robot.java</code> from Lesson 36.2 in desktop simulation. Put these new lines next to the ones from last time.</p>
+      <ol>
+  <li>Add the imports <code class="inline">org.wpilib.tunable.TunableDouble</code>, <code class="inline">org.wpilib.tunable.Tunables</code>, <code class="inline">org.wpilib.tunable.Selectable</code> and <code class="inline">org.wpilib.telemetry.Telemetry</code>, and two fields: <code class="inline">TunableDouble speedLimit = Tunables.addDouble("Practice/speedLimit", 0.5);</code> and <code class="inline">Selectable&lt;String&gt; mode = new Selectable&lt;&gt;();</code>.</li>
+  <li>In the constructor add <code class="inline">mode.addDefault("Slow", "slow");</code>, <code class="inline">mode.add("Fast", "fast");</code> and <code class="inline">Tunables.publish("Practice/mode", mode);</code>.</li>
+  <li>In <code class="inline">robotPeriodic()</code>, inside your <code class="inline">if (loops % 50 == 0)</code> block, add <code class="inline">System.out.println("limit " + speedLimit.get() + ", mode " + mode.getSelected());</code> and, outside it, <code class="inline">Telemetry.log("Practice/loops", loops);</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. The console should print <code class="inline">limit 0.5, mode slow</code> about once a second.</li>
+  <li>In the Simulation GUI's <strong>NetworkTables</strong> window, find <code class="inline">Tunables</code>, then <code class="inline">Practice</code>, then <code class="inline">speedLimit</code>. Change its value to <code class="inline">0.8</code>. The console should now print <code class="inline">limit 0.8</code>.</li>
+  <li>Look at <code class="inline">Tunables</code>, <code class="inline">Practice</code>, <code class="inline">mode</code>. You should see topics for the default, the options and the selected choice. Change the selection to <code class="inline">Fast</code> and the console should print <code class="inline">mode fast</code>.</li>
+  <li>Find <code class="inline">Telemetry</code>, then <code class="inline">Practice</code>, then <code class="inline">loops</code>. It should count upward.</li>
+  <li>Add <code class="inline">Telemetry.log("Practice/pose", new Pose2d(1.0, 2.0, Rotation2d.fromDegrees(90.0)));</code> with the geometry imports from Chapter 33. In the NetworkTables window, find <code class="inline">Practice/pose</code>. It should appear as a struct topic rather than three separate numbers.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Copying <code class=\"inline\">SmartDashboard</code> code from a 2026 guide.</strong> The class is not in the 2027 alpha 8 library. Use <code class=\"inline\">Telemetry</code> for output and <code class=\"inline\">Tunables</code> for input.",
+      "<strong>Forgetting to keep the tunable.</strong> Store the object <code class=\"inline\">Tunables.addDouble</code> returns in a field and call <code class=\"inline\">get()</code> every loop. Reading it once in a constructor never sees a dashboard change.",
+      "<strong>Expecting a tuned value to survive a restart.</strong> It goes back to the initial value in your code. Write the final number into your code.",
+      "<strong>A chooser with no default.</strong> <code class=\"inline\">getSelected()</code> returns <code class=\"inline\">null</code> until something is selected. Add at least one option with <code class=\"inline\">addDefault</code>.",
+      "<strong>Using a <code class=\"inline\">double[]</code> for a pose.</strong> The reader has to guess the order and the unit. Use a struct topic, or <code class=\"inline\">Telemetry.log</code>.",
+      "<strong>Letting any client change anything.</strong> A tunable is an ordinary NetworkTables topic, so any dashboard connected to the robot can change it. Keep match-critical settings in code."
+],
+    takeaways: [
+      "In 2027, <code class=\"inline\">SmartDashboard</code> and <code class=\"inline\">SendableChooser</code> are replaced by <code class=\"inline\">Tunables</code> (dashboard to robot) and <code class=\"inline\">Telemetry</code> (robot to dashboard), which WPILib connects to NetworkTables for you.",
+      "<code class=\"inline\">Tunables.addDouble(name, initial)</code> returns a <code class=\"inline\">TunableDouble</code> to keep in a field; <code class=\"inline\">get()</code> returns the current value, including dashboard changes.",
+      "A <code class=\"inline\">Selectable</code> is a chooser: <code class=\"inline\">addDefault</code>, <code class=\"inline\">add</code>, <code class=\"inline\">Tunables.publish</code>, then <code class=\"inline\">getSelected()</code>; autonomous routines are chosen by opmodes instead.",
+      "<code class=\"inline\">Telemetry.log(name, value)</code> sends values out under <code class=\"inline\">/Telemetry</code> and understands measures, arrays and structs.",
+      "A struct topic carries a whole object, such as <code class=\"inline\">Pose2d.struct</code>, so readers get a <code class=\"inline\">Pose2d</code> instead of a <code class=\"inline\">double[]</code> they must decode."
+],
+    prov: "other-reference-repo: wpilib/networktables/03-publish-and-subscribe.rst (WPILIB 26.3, the generic entry and struct topic types); Tunables, Selectable, Telemetry, the NetworkTables backends and the framework wiring are from allwpilib v2027.0.0-alpha-8 (tunables/, telemetry/, wpilibj/.../RobotBase.java, NetworkTablesTunableBackend.java), because the captured 2027 guide still describes SmartDashboard and Sendable; the struct and struct-array topic code was compiled on WPILib 2027.0.0-alpha-7, but the Tunables, Selectable and Telemetry code could not be compiled or run, because those classes are not in Piston's jars · Deck context: mechacoder-test/src/lessons/wpilib-nt.js, slides 6-7 (\"Dashboard Inputs & Choosers\", \"Modern Struct Topics\"); the deck uses NetworkTables string topics and SmartDashboard-era names"
+  },
+  "36.4": {
+    title: "NetworkTables on the Network, and Best Practices",
+    ref: "36.4 — NetworkTables on the Network, and Best Practices (WPILIB 26.5, 26.6, 26.7)",
+    body: `
+      <p># NetworkTables on the Network, and Best Practices</p>
+      <p>The first three lessons worked inside one robot program. But NetworkTables exists to connect computers, so this lesson looks at the network side: who is the server, how a client finds it, and how to see who is connected. It ends with the habits that keep NetworkTables code fast and trustworthy on a real robot.</p>
+      <h2>The Robot Program Is the Server</h2>
+      <p>When your robot program starts, WPILib starts a NetworkTables server on the default instance for you. That is why the code in Lesson 36.2 needed no setup. You never call <code class="inline">startServer()</code> in robot code, and calling it again would be a mistake: the framework has already done it.</p>
+      <p>The server listens on one port, which the library names <code class="inline">NetworkTableInstance.DEFAULT_PORT</code>. It is 5810. You will almost never type it, because clients use it by default.</p>
+      <p>Because the robot program is the server, it is also at a known address. On team 4546's network (Lesson 31.4) the Systemcore is <code class="inline">10.45.46.2</code>. That is why dashboards and coprocessors only need your team number to find it. In desktop simulation, the server runs on your laptop, so clients connect to <code class="inline">localhost</code>.</p>
+      <h2>Clients: Dashboards and Coprocessors</h2>
+      <p>A <strong>client</strong> connects to the server. Dashboards do this for you: you type the team number, or <code class="inline">localhost</code> in simulation, and the dashboard does the rest. A coprocessor program, such as a camera program on a small computer mounted on the robot, does it in code:</p>
+      <pre class="code"><code>NetworkTableInstance inst = NetworkTableInstance.getDefault();
+
+DoubleSubscriber yawSub = inst.getTable("vision").getDoubleTopic("yawDegrees").subscribe(0.0);
+
+inst.startClient("vision-pi");
+inst.setServerTeam("4546");</code></pre>
+      <p><code class="inline">startClient</code> starts the client and gives it a name, which the server shows in its list of connections. <code class="inline">setServerTeam</code> tells it where the server is. It tries the robot's <code class="inline">10.TE.AM.2</code> address (here <code class="inline">10.45.46.2</code>) together with the addresses used over USB and over Wi-Fi, so it can connect over Ethernet, USB or Wi-Fi. If you know the server's address, <code class="inline">setServer("hostname")</code> connects to it directly. A program on the Driver Station laptop can call <code class="inline">startDSClient()</code>, which asks the Driver Station for the robot's address.</p>
+      <p>Two things changed from older guides. The 2026 call was <code class="inline">startClient4</code>; in 2027 it is <code class="inline">startClient</code>. And the team number is passed as a <strong>String</strong>, as in <code class="inline">"4546"</code>, not an <code class="inline">int</code>.</p>
+      <p>The server needs no extra setup for a client, and the client needs no knowledge of the other clients. Everything you learned in Lessons 36.1 to 36.3 works the same on both sides, because a client publishes and subscribes with the same classes. A program that is only a client, running outside a robot project, also needs WPILib's native libraries available on that computer. That setup is a project of its own, and most teams use a camera program that already publishes its results.</p>
+      <h2>Who Is Connected?</h2>
+      <p>The instance can tell you whether anyone is connected, and who:</p>
+      <pre class="code"><code>boolean connected = inst.isConnected();
+
+for (ConnectionInfo connection : inst.getConnections())
+{
+    System.out.println(connection.remoteId + " at " + connection.remoteIp);
+}</code></pre>
+      <p><code class="inline">getConnections()</code> returns one <code class="inline">ConnectionInfo</code> for each connected client; on the robot it lists your dashboard and any coprocessor. To be told when a client connects or disconnects, add a <strong>connection listener</strong>:</p>
+      <pre class="code"><code>inst.addConnectionListener(true, event -&gt;
+{
+    if (event.is(NetworkTableEvent.Kind.CONNECTED))
+    {
+        System.out.println("Connected: " + event.connInfo.remoteId);
+    }
+    else if (event.is(NetworkTableEvent.Kind.DISCONNECTED))
+    {
+        System.out.println("Disconnected: " + event.connInfo.remoteId);
+    }
+});</code></pre>
+      <p>The <code class="inline">true</code> asks to be told about connections that already exist. Your function is called <strong>on a background thread</strong>, not in your robot loop. That is fine for printing, but if the function changes a variable that your loop also uses, the two threads can interfere. Use thread-safe tools such as <code class="inline">AtomicBoolean</code>, or avoid listeners and poll with <code class="inline">get()</code> and <code class="inline">readQueueValues()</code> in your loop as in Lesson 36.2. Polling is the simplest and the safest. The same background-thread rule applies to listeners on values and topics.</p>
+      <h2>Best Practices</h2>
+      <p>These habits come from how NetworkTables works. They keep a robot fast, and a dashboard honest.</p>
+      <ul>
+  <li><strong>Create once, use many times.</strong> Build publishers, subscribers and tunables in a constructor or field. Creating them again every loop wastes work, and a publisher made inside a loop is a bug (Lesson 36.2).</li>
+  <li><strong>Keep the objects alive.</strong> Store them in fields that last as long as the program (Lesson 36.2).</li>
+  <li><strong>Pick safe defaults and check for data.</strong> A subscriber returns its default when nothing is published. If a camera program reboots, your code should see "no target", not "target at zero degrees". Use a flag such as <code class="inline">hasTarget</code>, or <code class="inline">exists()</code>.</li>
+  <li><strong>Do not wait for a connection.</strong> Never loop in the robot code until a client appears. The robot must run whether or not a dashboard is there.</li>
+  <li><strong>Publish what someone will use.</strong> NetworkTables sends changes in batches, so a few dozen values are cheap. Publishing hundreds of values every loop, or large arrays, uses the shared radio link that the robot needs for driving. Send small values and leave bulk data to data logs.</li>
+  <li><strong>Name things consistently.</strong> One table per mechanism (<code class="inline">/Shooter</code>, <code class="inline">/Intake</code>), the unit in the name (<code class="inline">distanceMeters</code>), and no clashes with WPILib's own <code class="inline">/DriverStation</code>, <code class="inline">/Telemetry</code> and <code class="inline">/Tunables</code>.</li>
+  <li><strong>Use the right tool.</strong> <code class="inline">Telemetry</code> for output, <code class="inline">Tunables</code> for dashboard-adjusted values, and plain publishers and subscribers for coprocessors and any topic whose name must be exact (Lesson 36.3).</li>
+  <li><strong>Match types.</strong> A topic has one type, so publisher and subscriber must agree.</li>
+  <li><strong>Close what you create.</strong> <code class="inline">NetworkTableInstance.create()</code> makes a separate instance with its own topics. Keep a reference to it and call <code class="inline">close()</code> when you are done. Robot code should use the default instance.</li>
+</ul>
+      <h2>Try It Yourself</h2>
+      <p>Use <code class="inline">Robot.java</code> from Lesson 36.3 in desktop simulation, with Glass or AdvantageScope.</p>
+      <ol>
+  <li>Add the imports <code class="inline">org.wpilib.networktables.NetworkTableEvent</code> and <code class="inline">org.wpilib.networktables.NetworkTableInstance</code> if they are not there yet.</li>
+  <li>In the <code class="inline">Robot</code> constructor, add the connection listener from this lesson, using <code class="inline">NetworkTableInstance.getDefault().addConnectionListener(true, event -&gt; { ... });</code>. Print the text <code class="inline">Connected: </code> or <code class="inline">Disconnected: </code> followed by <code class="inline">event.connInfo.remoteId</code>.</li>
+  <li>Add <code class="inline">System.out.println("port " + NetworkTableInstance.DEFAULT_PORT);</code> to the constructor. When the simulation starts, you should see <code class="inline">port 5810</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. Open <strong>Glass</strong> from the WPILib tools, open <strong>NetworkTables Settings</strong> in its <strong>NetworkTables</strong> menu, and type <code class="inline">localhost</code> in the <strong>Team/IP</strong> field. The console should print a <code class="inline">Connected:</code> line that names the client.</li>
+  <li>Close Glass. The console should print a <code class="inline">Disconnected:</code> line.</li>
+  <li>Work out where a coprocessor would find your robot: for team 4546, write down the Systemcore's address, <code class="inline">10.TE.AM.2</code>. You should get <code class="inline">10.45.46.2</code>.</li>
+  <li>Look back at your topics from Lessons 36.2 and 36.3 and rename one so that the unit is part of the name, such as <code class="inline">Practice/speedLimit</code> to <code class="inline">Practice/speedLimitFraction</code>. Check in Glass that the new name appears.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Starting a second server.</strong> The robot program already runs one. Calling <code class=\"inline\">startServer()</code> in robot code duplicates work the framework has done.",
+      "<strong>A client that never finds the server.</strong> <code class=\"inline\">startClient</code> alone does not say where the server is. Call <code class=\"inline\">setServerTeam(\"4546\")</code> (or <code class=\"inline\">setServer</code>) too.",
+      "<strong>Passing the team number as an int.</strong> In 2027, <code class=\"inline\">setServerTeam</code> takes a String. An old guide's <code class=\"inline\">setServerTeam(4546)</code> does not compile.",
+      "<strong>Copying <code class=\"inline\">startClient4</code>.</strong> That name is from 2026 guides. Use <code class=\"inline\">startClient</code>.",
+      "<strong>Sharing data from a listener without protection.</strong> Connection and value listeners run on a different thread. Use an atomic or poll in the loop instead.",
+      "<strong>Trusting a value because it is there.</strong> A topic keeps its last value while its publisher is still connected, even if the program that publishes it has frozen. Treat a coprocessor's data as possibly stale and have the robot behave safely without it.",
+      "<strong>Checking the wrong place.</strong> If your code reads nothing, look at the topic in a dashboard. Is it published, with the type and name you expect?"
+],
+    takeaways: [
+      "The robot program is the NetworkTables server on port 5810, started by WPILib; robot code never starts a server.",
+      "Dashboards and coprocessors are clients; in code a client calls <code class=\"inline\">startClient(name)</code> and <code class=\"inline\">setServerTeam(\"4546\")</code>, and in simulation clients connect to <code class=\"inline\">localhost</code>.",
+      "<code class=\"inline\">isConnected()</code>, <code class=\"inline\">getConnections()</code> and <code class=\"inline\">addConnectionListener</code> show who is connected; listeners run on another thread, so polling in your loop is safer.",
+      "Create publishers and subscribers once, keep them in fields, and give subscribers defaults that mean \"no data\".",
+      "Send small, useful values with consistent names and the unit in the name, and use <code class=\"inline\">Telemetry</code> and <code class=\"inline\">Tunables</code> for dashboard traffic."
+],
+    prov: "other-reference-repo: wpilib/networktables/06-networktables-networking.rst (WPILIB 26.6), 07-client-side-program.rst (WPILIB 26.7), 05-listening-for-change.rst (WPILIB 26.5, the listener part), 01-networktables-intro.rst (WPILIB 26.1, lifetime); method names checked against allwpilib v2027.0.0-alpha-8 (NetworkTableInstance, NetworkTableEvent, ConnectionInfo, RobotBase.java): the captured guide still uses startClient4, an integer team number, kDefaultPort4, kConnected and remote_id, which 2027 replaces with startClient, a String team number, DEFAULT_PORT, CONNECTED and remoteId; the code was compiled on WPILib 2027.0.0-alpha-7 but could not be run, because Piston has no NetworkTables native library · Deck context: mechacoder-test/src/lessons/wpilib-nt.js, slides 2, 3 and 8 (\"Cross-Device Communication\", \"Telemetry vs Direct NT\", \"NetworkTables Best Practices\"); the deck's AdvantageKit advice and bandwidth figure are not used"
+  }
+};
+
+let currentItem = "36.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
