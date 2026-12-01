@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.39 — WPILib Triggers (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.39 — WPILib Triggers</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "39.1": {
+    title: "",
+    ref: "39.1 — Triggers from Sensors and Suppliers (WPILIB 27.8, 25.2, Commands v3 alpha-8 source)",
+    body: `
+      <p># Triggers from Sensors and Suppliers</p>
+      <p>Lesson 25.6 showed what a <code class="inline">Trigger</code> is for and how to bind commands to one with <code class="inline">onTrue</code>, <code class="inline">whileTrue</code> and friends, mostly using controller buttons. This lesson is about the other half: <strong>where the true or false comes from</strong>, and <strong>when it is read</strong>. A robot is full of conditions that are not buttons: a limit switch, a beam-break, an elevator height, "the Driver Station is connected". Each one can become a trigger, and a few facts about how triggers are polled explain most of the strange behavior students meet.</p>
+      <h2>A Trigger Is a Cached Signal</h2>
+      <p>A trigger does not read its condition whenever you ask. The scheduler <strong>polls</strong> every trigger once at the start of each <code class="inline">Scheduler.run()</code> (the trigger step of Lesson 25.3's loop), reads the condition, and <strong>caches</strong> the answer. Everything else uses that cached value:</p>
+      <ul>
+  <li><code class="inline">trigger.getAsBoolean()</code> returns the value from the <strong>most recent poll</strong>, not the live sensor reading.</li>
+  <li>Before the first poll it returns <code class="inline">false</code>.</li>
+  <li>The edge bindings compare the new cached value with the previous one. That is how <code class="inline">onTrue</code> knows the signal just changed.</li>
+</ul>
+      <p>Because of the cache, a trigger gives every part of the robot the same answer for the whole loop, even if a sensor changes in the middle of it.</p>
+      <p>Triggers made from other triggers read the <strong>cached value of their parents</strong>. <code class="inline">a.and(b)</code>, <code class="inline">a.or(b)</code> and <code class="inline">a.negate()</code> each create a new trigger whose condition is "ask the cached values of <code class="inline">a</code> and <code class="inline">b</code>". The scheduler polls triggers in the order they were created, and a combined trigger always exists after its parents, so the parents are already fresh when it is polled:</p>
+      <pre class="code"><code>Trigger button = new Trigger(() -&gt; intakeButtonHeld());    // polled first
+Trigger pieceIn = new Trigger(() -&gt; beamBroken());         // polled second
+Trigger canIntake = button.and(pieceIn.negate());          // polled last: reads both caches</code></pre>
+      <p>You do not have to manage the order, as long as you build a combined trigger from trigger objects you already made. Worked Example 39.1 prints the cached value before and after a run so you can see it.</p>
+      <h2>The First Poll Has No Past</h2>
+      <p>An edge needs a previous value, and on the very first poll there is none. The trigger treats the first poll as a change:</p>
+      <table>
+<thead><tr><th>Condition on the first poll</th><th>What fires</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">true</code></td><td><code class="inline">onTrue</code> and <code class="inline">whileTrue</code> bindings start their commands</td></tr>
+<tr><td><code class="inline">false</code></td><td><code class="inline">onFalse</code> and <code class="inline">whileFalse</code> bindings start their commands</td></tr>
+</tbody>
+</table>
+      <p>So <code class="inline">onFalse(command)</code> on a sensor that happens to read <code class="inline">false</code> when the robot boots runs <code class="inline">command</code> once, in the very first loop, even though nothing changed. This is real behavior of the Commands v3 alpha (and the reason the Ch.25 exercises run one idle loop before they start feeding inputs). Two habits keep it from surprising you:</p>
+      <ul>
+  <li>Bind <code class="inline">onFalse</code> and <code class="inline">whileFalse</code> only where "false at startup" is a fine reason to run the command, or where the command is harmless.</li>
+  <li>Think about what each binding does at boot <strong>before</strong> the first match, not during it. Trigger bindings made in the <code class="inline">Robot</code> constructor are global, so they are polled from the first loop on; Lesson 38.3 covers the other binding lifetimes.</li>
+</ul>
+      <h2>Triggers from Sensors</h2>
+      <p>A trigger needs only a <code class="inline">BooleanSupplier</code> (Lesson 19.1): any lambda or method reference that returns a <code class="inline">boolean</code>. Four sources cover almost everything on a robot.</p>
+      <p><strong>Digital sensors.</strong> A limit switch, a beam-break or a magnetic sensor is read with <code class="inline">DigitalInput.get()</code>. Whether <code class="inline">true</code> means "triggered" or "not triggered" depends on how the sensor is <strong>wired</strong>; many switches are wired so that pressed reads <code class="inline">false</code>. Find out by printing the value with the switch pressed and released, and then put the inversion in exactly one place, where the trigger is made:</p>
+      <pre class="code"><code>private final DigitalInput topSwitch = new DigitalInput(0);
+public final Trigger atTop = new Trigger(() -&gt; !topSwitch.get()); // this switch reads false when pressed</code></pre>
+      <p><strong>Number sensors.</strong> An encoder, a distance sensor or a potentiometer gives a number. Compare it to a limit, in the unit its getter returns (Lesson 34.1):</p>
+      <pre class="code"><code>public final Trigger tooHigh = new Trigger(() -&gt; heightMeters() &gt; 1.2);</code></pre>
+      <p><strong>Robot state.</strong> <code class="inline">RobotModeTriggers</code> (in <code class="inline">org.wpilib.command3.button</code>) has ready-made triggers <code class="inline">autonomous()</code>, <code class="inline">teleop()</code> and <code class="inline">disabled()</code>, each true while the robot is in that mode. For other facts, <code class="inline">RobotState</code> (in <code class="inline">org.wpilib.driverstation</code>) has simple checks you can wrap yourself:</p>
+      <pre class="code"><code>RobotModeTriggers.disabled().onTrue(leds.idleCommand());
+new Trigger(RobotState::isDSAttached).whileFalse(leds.commsWarningCommand());</code></pre>
+      <p><strong>Your own state.</strong> Any method of your own code that answers a yes-or-no question works, such as <code class="inline">intake::hasPiece</code> or <code class="inline">() -&gt; arm.angleDegrees() &lt; 5.0</code>.</p>
+      <h2>Let the Mechanism Own Its Triggers</h2>
+      <p>Lesson 37.1 recommended keeping hardware private and exposing commands. Reading a sensor is safe, so a mechanism may <strong>publish triggers</strong> as public final fields. The rest of the robot then asks a question in plain words and never sees a <code class="inline">DigitalInput</code>:</p>
+      <pre class="code"><code>public class Elevator implements Mechanism
+{
+    private final DigitalInput topSwitch = new DigitalInput(0);
+    private final DriveMotor motor = new DriveMotor(2);
+
+    public final Trigger atTop = new Trigger(() -&gt; !topSwitch.get());
+    public final Trigger tooHigh = new Trigger(() -&gt; heightMeters() &gt; 1.2);
+    public final Trigger unsafe = tooHigh.and(atTop.negate());
+
+    private double heightMeters()
+    {
+        return 0.0; // read the encoder here
+    }
+}</code></pre>
+      <pre class="code"><code>// In Robot, during setup
+elevator.atTop.onTrue(elevator.stopCommand());
+elevator.unsafe.whileTrue(leds.warningCommand());</code></pre>
+      <p>The inversion for the switch lives in one line, the field order guarantees the parents are polled first, and every binding in the robot reuses the same three trigger objects.</p>
+      <p>Build triggers <strong>once</strong>, during setup. A trigger made inside a method that runs every loop is a new trigger every loop, and every one of them is another condition for the scheduler to poll. The controller methods in Lesson 39.2 hand back a stored trigger for the same input, so calling <code class="inline">driver.a()</code> twice is fine.</p>
+      <h2>Triggers Are Built on the Event Loop</h2>
+      <p>Under the hood, a trigger is registered with an <code class="inline">EventLoop</code> (in <code class="inline">org.wpilib.event</code>), a container of conditions that run when the loop is <strong>polled</strong>. The scheduler owns a default event loop and polls it in <code class="inline">Scheduler.run()</code>, which is why you never call <code class="inline">poll()</code> yourself in command-based code.</p>
+      <p>WPILib also offers the same idea for code that is not command-based. A <code class="inline">BooleanEvent</code> wraps a condition and a loop, and has <code class="inline">rising()</code>, <code class="inline">falling()</code>, <code class="inline">debounce(...)</code>, <code class="inline">and</code>, <code class="inline">or</code> and <code class="inline">negate</code>; <code class="inline">ifHigh(...)</code> attaches a plain <code class="inline">Runnable</code>:</p>
+      <pre class="code"><code>EventLoop loop = new EventLoop();
+new BooleanEvent(loop, () -&gt; sensor.get()).rising().ifHigh(() -&gt; System.out.println("rose"));
+
+// somewhere that runs every loop
+loop.poll();</code></pre>
+      <p>If you ever need triggers on a loop of your own (for example one polled at a different rate), <code class="inline">new Trigger(scheduler, loop, condition)</code> puts a trigger on it. Then <strong>you</strong> are responsible for polling that loop every cycle: a loop nobody polls never fires anything. WPILib's own warning applies to <code class="inline">BooleanEvent</code> edges too: <code class="inline">rising()</code> and <code class="inline">falling()</code> remember the previous value, so do not share one instance between several places.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in simulation (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.command3.Command;</code> and <code class="inline">import org.wpilib.command3.Trigger;</code> to <code class="inline">Robot.java</code>, and put this at the end of the <code class="inline">Robot</code> constructor:</p>
+      <pre class="code"><code>int[] polls = {0};
+Trigger window = new Trigger(() -&gt; ++polls[0] &gt;= 4 &amp;&amp; polls[0] &lt; 9);
+window.onTrue(Command.noRequirements(coroutine -&gt; System.out.println("rose at poll " + polls[0])).named("Rose"));
+window.onFalse(Command.noRequirements(coroutine -&gt; System.out.println("fell at poll " + polls[0])).named("Fell"));</code></pre>
+      <p>(The counter inside the condition is only for this demo; real conditions should not change anything.)</p>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">fell at poll 1</code> right away (the condition is <code class="inline">false</code> on the first poll, so <code class="inline">onFalse</code> fires), then <code class="inline">rose at poll 4</code>, then <code class="inline">fell at poll 9</code>. Each poll is one scheduler loop, about 20 ms apart.</li>
+  <li>Stop the simulation. Change <code class="inline">polls[0] &gt;= 4</code> to <code class="inline">polls[0] &gt;= 1</code>. Run again. The condition is now <code class="inline">true</code> at the first poll, so you should see <code class="inline">rose at poll 1</code> and no <code class="inline">fell at poll 1</code>.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Reading <code class=\"inline\">getAsBoolean()</code> and expecting a live sensor value.</strong> It is the value from the last poll. If the sensor changed since, and the scheduler has not run, the trigger still shows the old answer.",
+      "<strong>Calling <code class=\"inline\">getAsBoolean()</code> on a trigger that was never polled.</strong> Before the first <code class=\"inline\">Scheduler.run()</code> it is <code class=\"inline\">false</code>.",
+      "<strong>Forgetting the first poll.</strong> <code class=\"inline\">onFalse</code> and <code class=\"inline\">whileFalse</code> run their command at boot if the condition starts <code class=\"inline\">false</code>.",
+      "<strong>Getting the polarity wrong.</strong> A switch wired to read <code class=\"inline\">false</code> when pressed makes every binding backwards. Print the raw value once, and put the <code class=\"inline\">!</code> in one place.",
+      "<strong>Creating triggers inside periodic code.</strong> Each call makes another trigger for the scheduler to poll. Make them once in the constructor or a <code class=\"inline\">configureBindings()</code> method.",
+      "<strong>Putting side effects in a condition.</strong> A trigger calls its condition once per poll, but other code may call a method you also use elsewhere. Keep conditions read-only, with one deliberate exception: a filter that only that one trigger calls, such as the hysteresis in Lesson 39.3.",
+      "<strong>Putting a trigger on a custom <code class=\"inline\">EventLoop</code> and never polling it.</strong> Nothing on that loop will ever fire."
+],
+    takeaways: [
+      "The scheduler polls each trigger once per <code class=\"inline\">Scheduler.run()</code> and caches the result; <code class=\"inline\">getAsBoolean()</code> returns that cached value, and <code class=\"inline\">false</code> before the first poll.",
+      "Combined triggers (<code class=\"inline\">and</code>, <code class=\"inline\">or</code>, <code class=\"inline\">negate</code>) read their parents' cached values, and triggers are polled in creation order, so parents are always fresh.",
+      "The first poll counts as a change: a trigger that starts <code class=\"inline\">true</code> fires <code class=\"inline\">onTrue</code>, and one that starts <code class=\"inline\">false</code> fires <code class=\"inline\">onFalse</code>.",
+      "Any <code class=\"inline\">BooleanSupplier</code> can feed a trigger: a digital sensor (watch the polarity), a number compared to a limit, <code class=\"inline\">RobotModeTriggers</code> or <code class=\"inline\">RobotState</code>, or your own method.",
+      "A mechanism can publish read-only triggers (<code class=\"inline\">atTop</code>, <code class=\"inline\">tooHigh</code>) as public fields, so the rest of the robot never touches the hardware.",
+      "Triggers sit on an <code class=\"inline\">EventLoop</code>; <code class=\"inline\">BooleanEvent</code> is the same idea without commands, and a custom loop must be polled by you."
+],
+    prov: "other-reference-repo: wpilib/commands-v3/08-triggers.rst (WPILIB 27.8, creating triggers and the polling note) and wpilib/timing/02-event-based.rst (WPILIB 25.2, EventLoop and BooleanEvent); Trigger, RobotModeTriggers, RobotState, EventLoop and BooleanEvent read in allwpilib v2027.0.0-alpha-8 (the parts used here behave the same in alpha 7), and the cached values, the polling order and the first-poll behavior run on the real scheduler (alpha 7) with the course's fake clock · Deck context: mechacoder-test/src/lessons/wpilib-trig.js (Team 6328, Commands v2; not opened for this draft)"
+  },
+  "39.2": {
+    title: "",
+    ref: "39.2 — Joystick Axes as Triggers and the Xbox-Controller Helpers (WPILIB 27.8, Commands v3 alpha-8 source)",
+    body: `
+      <p># Joystick Axes as Triggers and the Xbox-Controller Helpers</p>
+      <p>Lesson 25.6 used a handful of buttons (<code class="inline">a()</code>, <code class="inline">b()</code>, <code class="inline">rightBumper()</code>). A gamepad has more than that: two sticks, two analog triggers, a d-pad, and a menu button or two. Buttons are already on or off, but a stick or an analog trigger reports a <strong>number</strong>, so turning one into a trigger means choosing a threshold. This lesson covers the full set of controller helpers, how axis triggers work, and one trap that catches almost every team: the deadband.</p>
+      <h2>Two Kinds of Input: On/Off and Continuous</h2>
+      <p>A controller gives the robot two different kinds of information, and they go to different places:</p>
+      <ul>
+  <li><strong>On or off</strong> (a button, a d-pad direction, a trigger pulled past a threshold) is a <code class="inline">Trigger</code>, bound to a command.</li>
+  <li><strong>A continuous value</strong> (how far a stick is pushed) is <strong>not</strong> a trigger. It is passed straight into a command as a <code class="inline">DoubleSupplier</code>, and the command reads it every loop.</li>
+</ul>
+      <pre class="code"><code>drive.setDefaultCommand(drive.arcadeCommand(() -&gt; -driver.getLeftY(), () -&gt; -driver.getRightX()));</code></pre>
+      <p>(<code class="inline">Drive</code> and <code class="inline">arcadeCommand</code> are the course's made-up names; Lesson 37.1 showed the shape.) On WPILib's controllers a stick pushed <strong>forward</strong> or <strong>left</strong> reads <strong>negative</strong> (the <code class="inline">Gamepad</code> class's own documentation says "Back is positive" for the Y axes), so drive code usually negates the readings, because WPILib's robot frame has forward and left as positive (Lesson 33.1). The rest of this lesson is about the first kind: using a number to decide yes or no.</p>
+      <h2>The <code class="inline">CommandXboxController</code> Helpers</h2>
+      <p>Each controller class comes in a "command" version in <code class="inline">org.wpilib.command3.button</code> whose methods return <code class="inline">Trigger</code>s. For an Xbox-layout controller it is <code class="inline">CommandXboxController</code>, built from the Driver Station port number:</p>
+      <pre class="code"><code>private final CommandXboxController driver = new CommandXboxController(0);</code></pre>
+      <table>
+<thead><tr><th>Kind</th><th>Methods</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Face buttons</td><td><code class="inline">a()</code>, <code class="inline">b()</code>, <code class="inline">x()</code>, <code class="inline">y()</code></td><td></td></tr>
+<tr><td>Bumpers</td><td><code class="inline">leftBumper()</code>, <code class="inline">rightBumper()</code></td><td></td></tr>
+<tr><td>Center buttons</td><td><code class="inline">view()</code>, <code class="inline">menu()</code>, <code class="inline">xbox()</code></td><td><code class="inline">view</code> and <code class="inline">menu</code> are the two small buttons (older code and 2026 guides call them <code class="inline">back()</code> and <code class="inline">start()</code>); <code class="inline">xbox()</code> is the logo button</td></tr>
+<tr><td>Stick presses</td><td><code class="inline">leftStick()</code>, <code class="inline">rightStick()</code></td><td>pushing the stick down like a button</td></tr>
+<tr><td>D-pad</td><td><code class="inline">dpadUp()</code>, <code class="inline">dpadDown()</code>, <code class="inline">dpadLeft()</code>, <code class="inline">dpadRight()</code></td><td></td></tr>
+<tr><td>Analog triggers</td><td><code class="inline">leftTrigger()</code>, <code class="inline">rightTrigger()</code>, or with a threshold: <code class="inline">leftTrigger(0.3)</code></td><td>true when the pull is <strong>greater than</strong> the threshold; the default is 0.5</td></tr>
+<tr><td>Axis values</td><td><code class="inline">getLeftX()</code>, <code class="inline">getLeftY()</code>, <code class="inline">getRightX()</code>, <code class="inline">getRightY()</code>, <code class="inline">getLeftTrigger()</code>, <code class="inline">getRightTrigger()</code></td><td>numbers, not triggers</td></tr>
+</tbody>
+</table>
+      <p>Prefer these named methods over raw button numbers: <code class="inline">driver.rightBumper()</code> can be read and checked at a glance on the day of a match, and <code class="inline">button(7)</code> cannot.</p>
+      <p>Other controllers have their own classes with the same pattern: <code class="inline">CommandDualSenseController</code> (PS5), <code class="inline">CommandDualShock4Controller</code> (PS4), <code class="inline">CommandLogitechF310Controller</code>, <code class="inline">CommandJoystick</code> for a flight stick, and a few more. Use the class that matches the device in the Driver Station slot, and ask a mentor if you are not sure. WPILib 2027 also has the generic <code class="inline">CommandGamepad</code>, which names the face buttons by <strong>position</strong> (<code class="inline">faceDown()</code>, <code class="inline">faceRight()</code>, <code class="inline">faceLeft()</code>, <code class="inline">faceUp()</code>) so the same code fits any gamepad layout. Its analog triggers work the same way as the Xbox ones.</p>
+      <p>Mapping ideas on one page is a good habit. Keep every binding in one method, and write the button next to the idea:</p>
+      <pre class="code"><code>private void configureBindings()
+{
+    driver.rightTrigger().whileTrue(shooter.shootCommand());      // pull to shoot
+    driver.leftBumper().whileTrue(intake.runCommand());           // hold to intake
+    driver.y().onTrue(arm.raiseCommand());                        // tap to raise
+    driver.dpadDown().onTrue(arm.lowerCommand());
+}</code></pre>
+      <h2>Axis Triggers</h2>
+      <p>To make a trigger from a <strong>stick</strong> axis, ask the controller's underlying <code class="inline">CommandGenericHID</code> (from <code class="inline">getHID()</code>) for one of three kinds, giving the axis number and a threshold. The axis numbers are listed in the controller's <code class="inline">Axis</code> enum, such as <code class="inline">XboxController.Axis.LEFT_Y.value</code>:</p>
+      <pre class="code"><code>int leftY = XboxController.Axis.LEFT_Y.value;
+
+Trigger pushedForward = driver.getHID().axisLessThan(leftY, -0.5);          // reading below -0.5
+Trigger pushedBack = driver.getHID().axisGreaterThan(leftY, 0.5);           // reading above 0.5
+Trigger pushedEitherWay = driver.getHID().axisMagnitudeGreaterThan(leftY, 0.5); // |reading| above 0.5
+
+pushedForward.whileTrue(intake.runCommand());</code></pre>
+      <p>(<code class="inline">XboxController</code> is in <code class="inline">org.wpilib.driverstation</code>.) Three details matter:</p>
+      <ol>
+  <li><strong>The sign.</strong> "Pushed forward" is a <strong>negative</strong> reading on the Y axes. <code class="inline">axisGreaterThan(leftY, 0.5)</code> fires when the stick is pulled <strong>back</strong>, which is the opposite of what a beginner expects. When in doubt, print the axis and push the stick.</li>
+  <li><strong><code class="inline">axisMagnitudeGreaterThan</code> ignores the sign.</strong> It is true when the stick is far from the middle in either direction.</li>
+  <li><strong>The same trigger comes back each time.</strong> Asking twice for the same axis and threshold returns the same <code class="inline">Trigger</code> object, so two bindings on it share one signal.</li>
+</ol>
+      <p>The analog triggers are axes too, but with a range of 0 (released) to 1 (fully pulled), so they use the plain <code class="inline">leftTrigger(threshold)</code> and <code class="inline">rightTrigger(threshold)</code> helpers instead of the stick ones.</p>
+      <p>You can also skip the helper and build the trigger yourself, which is sometimes clearer and gives you a place to add logic (Lesson 39.3):</p>
+      <pre class="code"><code>Trigger pushedForward = new Trigger(() -&gt; driver.getLeftY() &lt; -0.5);</code></pre>
+      <h2>The Deadband Trap</h2>
+      <p>A stick that nobody is touching does not read exactly 0.0. It drifts, by a few percent, in whatever direction the springs settled. So WPILib's controller classes apply a <strong>deadband</strong> to the number getters: <code class="inline">getLeftY()</code>, <code class="inline">getRightX()</code> and the others return 0.0 whenever the raw reading is within 0.1 of zero (the analog triggers use a smaller 0.01), and then <strong>rescale</strong> what is left so the output still reaches 1.0 at full push. The calculation is <code class="inline">MathUtil.applyDeadband(value, deadband)</code>, and the controller has setters such as <code class="inline">setLeftYDeadband(...)</code> to change it.</p>
+      <p>The trap: the <strong>axis triggers</strong> (<code class="inline">axisLessThan</code> and friends) read the <strong>raw</strong> axis. No deadband is applied. The two disagree for small movements, and the trigger fires on drift that <code class="inline">getLeftY()</code> hides. Worked Example 39.2 runs this scenario; the numbers are:</p>
+      <table>
+<thead><tr><th>Raw stick</th><th><code class="inline">getLeftY()</code> (deadbanded)</th><th><code class="inline">axisMagnitudeGreaterThan(Y, 0.05)</code></th></tr></thead>
+<tbody>
+<tr><td>0.07 (drift)</td><td>0.0</td><td><strong>true</strong></td></tr>
+<tr><td>0.15</td><td>about 0.056</td><td>true</td></tr>
+<tr><td>-0.6</td><td>about -0.556</td><td>true</td></tr>
+</tbody>
+</table>
+      <p>Note the third row too: the deadband rescaling means a raw -0.6 reads as about -0.556, so a threshold on <code class="inline">getLeftY()</code> and the same threshold on the raw axis are <strong>not</strong> the same stick position. Two rules keep this under control:</p>
+      <ul>
+  <li><strong>Pick thresholds well above the noise.</strong> Anything below about 0.15 on a raw axis will fire by accident on some stick. For "was the stick pushed at all?", 0.5 or more is safe.</li>
+  <li><strong>Be consistent.</strong> If you want the same behavior as the numbers the drive code sees, build the trigger from <code class="inline">getLeftY()</code> (as in the last code block above) instead of from the raw axis.</li>
+</ul>
+      <h2>D-pad, Flight Sticks and a Disconnected Controller</h2>
+      <p>The d-pad buttons are triggers like any other. A flight stick, <code class="inline">CommandJoystick</code>, has <code class="inline">trigger()</code> and <code class="inline">top()</code> for its two main buttons and getters such as <code class="inline">getX()</code>, <code class="inline">getY()</code>, <code class="inline">getTwist()</code> and <code class="inline">getThrottle()</code>; a generic device (<code class="inline">CommandGenericHID</code>) offers <code class="inline">button(int)</code>, the eight <code class="inline">pov</code> directions and the three axis triggers above.</p>
+      <p><code class="inline">CommandGenericHID</code> can also tell you whether the Driver Station has the device at all, with <code class="inline">isConnected()</code>. That makes a handy trigger for a warning light, because a loose USB cable at an event is a common problem:</p>
+      <pre class="code"><code>new Trigger(() -&gt; !driver.getHID().isConnected()).whileTrue(leds.controllerWarningCommand());</code></pre>
+      <p>Buttons can be pressed while the robot is <strong>disabled</strong>; the Driver Station keeps sending them. Commands on mechanisms still cannot run then (Lesson 37.4 explains what alpha 8 does when a command is scheduled while disabled), so a binding that "does nothing" in the pit usually just needs the robot enabled.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in simulation (Lesson 31.3) with a gamepad plugged into your laptop, or a keyboard entry from <strong>System Joysticks</strong> (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.command3.Command;</code>, <code class="inline">import org.wpilib.command3.button.CommandXboxController;</code> and <code class="inline">import org.wpilib.driverstation.XboxController;</code> to <code class="inline">Robot.java</code>, and put this at the end of the <code class="inline">Robot</code> constructor:</p>
+      <pre class="code"><code>CommandXboxController driver = new CommandXboxController(0);
+int leftY = XboxController.Axis.LEFT_Y.value;
+driver.getHID().axisLessThan(leftY, -0.5).onTrue(Command.noRequirements(coroutine -&gt; System.out.println("forward")).named("Forward"));
+driver.getHID().axisGreaterThan(leftY, 0.5).onTrue(Command.noRequirements(coroutine -&gt; System.out.println("back")).named("Back"));
+driver.rightTrigger(0.3).onTrue(Command.noRequirements(coroutine -&gt; System.out.println("trigger")).named("Trigger"));</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and drag your gamepad or <strong>Keyboard 0</strong> from <strong>System Joysticks</strong> into slot 0 under <strong>Joysticks</strong>. Push the left stick forward past halfway: you should see <code class="inline">forward</code> once. Pull it all the way back: you should see <code class="inline">back</code>. Pull the right trigger a little (past about 30%): you should see <code class="inline">trigger</code>. (With a keyboard, use the keys from <strong>Keyboard 0 Settings</strong> in the <strong>DS</strong> menu; if no key is set for the right trigger, skip that one.)</li>
+  <li>Move the left stick <strong>slowly</strong> and watch the Y-axis number in the GUI. The <code class="inline">forward</code> line should print at the moment the number passes -0.5, not earlier.</li>
+  <li>Stop the simulation. Change <code class="inline">axisLessThan(leftY, -0.5)</code> to <code class="inline">axisGreaterThan(leftY, -0.5)</code>. Run again and release the stick. You should see <code class="inline">forward</code> printed even though you pushed nothing: a stick at rest reads about 0, which is greater than -0.5. That is why the direction matters.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Binding the wrong direction on a Y axis.</strong> Forward is negative. If an <code class=\"inline\">axisGreaterThan</code> binding fires when you pull back, that is why.",
+      "<strong>Using a tiny threshold on a raw axis.</strong> Stick drift will fire it. Keep thresholds above 0.15 or build the trigger from the deadbanded getter.",
+      "<strong>Comparing a trigger on the raw axis to a number from <code class=\"inline\">getLeftY()</code>.</strong> The deadband rescales, so the same stick position reads two different numbers.",
+      "<strong>Using an axis trigger for driving.</strong> A trigger is on or off. Driving needs the continuous value, passed to the drive command as a <code class=\"inline\">DoubleSupplier</code>.",
+      "<strong>Using 2026 names in 2027 code.</strong> <code class=\"inline\">back()</code> and <code class=\"inline\">start()</code> became <code class=\"inline\">view()</code> and <code class=\"inline\">menu()</code> on the Xbox class, and the generic gamepad names buttons by position.",
+      "<strong>Putting the wrong controller class on a port.</strong> A class that does not match the device maps buttons to the wrong triggers. Check it against the Driver Station's USB list.",
+      "<strong>Expecting a mechanism command to run while disabled.</strong> The trigger fires, but the command cannot start until the robot is enabled."
+],
+    takeaways: [
+      "Buttons, d-pad directions and analog-trigger pulls become <code class=\"inline\">Trigger</code>s; stick positions are continuous values that go to a command as a <code class=\"inline\">DoubleSupplier</code>.",
+      "<code class=\"inline\">CommandXboxController</code> has <code class=\"inline\">a()</code>, <code class=\"inline\">b()</code>, <code class=\"inline\">x()</code>, <code class=\"inline\">y()</code>, the bumpers, <code class=\"inline\">view()</code>, <code class=\"inline\">menu()</code>, <code class=\"inline\">xbox()</code>, stick presses, the d-pad, and <code class=\"inline\">leftTrigger(threshold)</code> and <code class=\"inline\">rightTrigger(threshold)</code> (default threshold 0.5).",
+      "A stick-axis trigger comes from <code class=\"inline\">getHID().axisLessThan</code>, <code class=\"inline\">axisGreaterThan</code> or <code class=\"inline\">axisMagnitudeGreaterThan(axis, threshold)</code>; forward on a Y axis is <strong>negative</strong>.",
+      "The number getters (<code class=\"inline\">getLeftY()</code> and the rest) apply a 0.1 deadband, but the axis triggers read the <strong>raw</strong> axis, so keep thresholds well above stick drift or build the trigger from the getter.",
+      "Other controllers have matching <code class=\"inline\">Command...Controller</code> classes, and <code class=\"inline\">CommandGamepad</code> names the face buttons by position (<code class=\"inline\">faceDown()</code> and so on).",
+      "<code class=\"inline\">getHID().isConnected()</code> makes a good trigger for a \"controller unplugged\" warning."
+],
+    prov: "other-reference-repo: wpilib/commands-v3/08-triggers.rst (WPILIB 27.8, the game controller and axis sections); CommandXboxController (a generated class), CommandGamepad, CommandGenericHID, CommandJoystick, XboxController and MathUtil.applyDeadband read in allwpilib v2027.0.0-alpha-8 (identical in alpha 7), and the threshold, sign and deadband behavior run on the real scheduler (alpha 7) with the controller's numbers fed in by hand, because the controller classes need WPILib's native libraries · Deck context: mechacoder-test/src/lessons/wpilib-trig.js (Team 6328, Commands v2; not opened for this draft)"
+  },
+  "39.3": {
+    title: "",
+    ref: "39.3 — Debouncing, Hysteresis and Combining Triggers (WPILIB 27.8, 25.2, Commands v3 alpha-8 source)",
+    body: `
+      <p># Debouncing, Hysteresis and Combining Triggers</p>
+      <p>Real sensors are noisy. A limit switch bounces for a few milliseconds when it closes, a flywheel speed hovers around its target, a stick drifts. A trigger built straight on such a signal fires at the wrong moments. Lesson 25.6 introduced <code class="inline">debounce(...)</code> in a few lines; this lesson explains exactly what it does, what it costs, and adds the second tool for noisy numbers, <strong>hysteresis</strong>. It ends with the rules for combining triggers into bigger conditions.</p>
+      <h2>What Debounce Does, Exactly</h2>
+      <p>A debounce filter keeps a <strong>baseline</strong>, the value it currently reports. The input has to <strong>differ from the baseline continuously for the whole window</strong> before the output changes. Every sample where the input equals the baseline restarts the clock. That is all there is to it, and there are three types (<code class="inline">Debouncer.DebounceType</code>):</p>
+      <table>
+<thead><tr><th>Type</th><th>Baseline starts as</th><th>Filters</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">RISING</code> (the default)</td><td><code class="inline">false</code></td><td>only the change to <code class="inline">true</code>; a change to <code class="inline">false</code> passes through at once</td></tr>
+<tr><td><code class="inline">FALLING</code></td><td><code class="inline">true</code></td><td>only the change to <code class="inline">false</code>; a change to <code class="inline">true</code> passes through at once</td></tr>
+<tr><td><code class="inline">BOTH</code></td><td>follows the output</td><td>both directions</td></tr>
+</tbody>
+</table>
+      <p>Here is one noisy input run through all three, one sample every 0.25 s with a 0.5 s window (the program is in Worked Example 39.3; <code class="inline">1</code> is true):</p>
+      <pre class="code"><code>raw     0011101111100111111000
+RISING  0001100111100011111000
+FALLING 1111111111110111111100
+BOTH    0001111111110011111100</code></pre>
+      <p>Read it column by column:</p>
+      <ul>
+  <li><code class="inline">RISING</code> waits before turning on (the first <code class="inline">1</code> in <code class="inline">raw</code> is at sample 2, and the output turns on at sample 3, after the input has been true for the 0.5 s measured from the last false sample). But when <code class="inline">raw</code> drops for a single sample at index 5, <code class="inline">RISING</code> drops at once. A one-sample dropout while a switch is really pressed still gets through.</li>
+  <li><code class="inline">FALLING</code> <strong>starts true</strong>, even though the input began false; it never reports a drop until the input has stayed false for the full window. It is the right type for "is something still there?" signals, and a surprise if you did not expect it.</li>
+  <li><code class="inline">BOTH</code> ignores the one-sample dropout at index 5 completely, and turns off only after two false samples in a row at the end.</li>
+</ul>
+      <p>The time is counted from the <strong>last sample where the input still equaled the baseline</strong>, which is why the output can turn on one sample after the first changed sample here. Do not rely on that exact timing; rely on the rule: <em>steady for the whole window, or no change</em>.</p>
+      <h2>Two Ways to Debounce</h2>
+      <p>On a trigger, use the method from Lesson 25.6 (the time is a <code class="inline">Time</code> value):</p>
+      <pre class="code"><code>Trigger steadyPressed = pressed.debounce(Seconds.of(0.05), DebounceType.BOTH);</code></pre>
+      <p>For a plain boolean that is not a trigger (a value you log, or use inside a subsystem), use the filter class itself, <code class="inline">Debouncer</code> in <code class="inline">org.wpilib.math.filter</code>. Here the time is a plain <code class="inline">double</code> in <strong>seconds</strong>:</p>
+      <pre class="code"><code>private final Debouncer jamFilter = new Debouncer(0.25, DebounceType.RISING);
+
+public boolean isJammed()
+{
+    return jamFilter.calculate(motorCurrent() &gt; 40.0); // call this once per loop
+}</code></pre>
+      <p>A <code class="inline">Debouncer</code> is a filter with memory. <code class="inline">calculate</code> must be called <strong>every loop</strong>, because the window is measured between calls; skipping loops, or calling it twice per loop from two places, breaks the timing.</p>
+      <h2>Debounce Has a Price</h2>
+      <p>Debouncing buys a clean signal with <strong>delay</strong>. A <code class="inline">RISING</code> debounce of 0.25 s means the robot learns that a switch closed a quarter second late, at least. Keep these rules:</p>
+      <ul>
+  <li>Choose the <strong>shortest window that removes the noise</strong>. A bouncing switch settles in milliseconds; 0.05 s is often plenty. Half a second makes a robot feel broken.</li>
+  <li>Debounce the <strong>noisy source</strong> and publish the clean trigger from the mechanism (Lesson 39.1), so every user of the signal sees the same filtered value.</li>
+  <li>Never put a debounce on a <strong>safety stop</strong>. A limit switch that must stop a motor should stop it in the mechanism's own code, at once; use the debounced trigger only for the nice-to-have reaction (a light, a "game piece loaded" message).</li>
+</ul>
+      <h2>Hysteresis: Two Thresholds</h2>
+      <p>Debounce fixes brief glitches. It does not fix a signal that <strong>hovers</strong> around a threshold for a long time, such as a flywheel at 4,800 rpm that keeps reading 4,790, 4,810, 4,790. With a single threshold of 4,800 the trigger flips on every wobble, and every flip schedules or cancels a command.</p>
+      <p><strong>Hysteresis</strong> uses two thresholds. The condition turns <strong>on</strong> when the value reaches the upper one, and turns <strong>off</strong> only when it falls below the lower one. Between them it keeps whatever it was:</p>
+      <pre class="code"><code>value        4400   4700   4850   4790   4810   4790   4690   4810
+single&gt;=4800 false  false  true   false  true   false  false  true
+hysteresis   false  false  true   true   true   true   false  true</code></pre>
+      <p>(With a lower threshold of 4,700 and an upper one of 4,800.) The single threshold flickers on the hover; hysteresis stays on until the speed really drops. WPILib 2027 has no hysteresis class (checked in the alpha 8 source), so it is a short class you write:</p>
+      <pre class="code"><code>public class Hysteresis
+{
+    private final double lower;
+    private final double upper;
+    private boolean state = false;
+
+    public Hysteresis(double lower, double upper)
+    {
+        this.lower = lower;
+        this.upper = upper;
+    }
+
+    public boolean update(double value)
+    {
+        if (value &gt;= upper)
+        {
+            state = true;
+        }
+        else if (value &lt; lower)
+        {
+            state = false;
+        }
+        return state;
+    }
+}</code></pre>
+      <p>Use it inside a trigger. <code class="inline">update</code> changes the object's state, so only <strong>one</strong> trigger should call it, which a trigger does exactly once per poll (Lesson 39.1):</p>
+      <pre class="code"><code>private final Hysteresis speedCheck = new Hysteresis(4700, 4800);
+public final Trigger atSpeed = new Trigger(() -&gt; speedCheck.update(rpm()));</code></pre>
+      <p>Debounce and hysteresis work well together, in this order: hysteresis first, to stop the hover, then a short <code class="inline">RISING</code> debounce so a command only starts after the signal has been steadily true:</p>
+      <pre class="code"><code>public final Trigger readyToFeed = atSpeed.debounce(Seconds.of(0.5));</code></pre>
+      <h2>Combining Triggers</h2>
+      <p><code class="inline">and</code>, <code class="inline">or</code> and <code class="inline">negate</code> (Lesson 25.6) each build a <strong>new</strong> trigger from cached parent values and leave the originals unchanged. A few habits make larger conditions readable:</p>
+      <ul>
+  <li><strong>Name the pieces.</strong> Build each idea as its own named trigger, then combine the names.</li>
+  <li><strong>Mixing <code class="inline">and</code> and <code class="inline">or</code> has no precedence.</strong> A chain is read left to right: <code class="inline">a.or(b).and(c)</code> means <code class="inline">(a or b) and c</code>. For anything more complicated, build the parts as named triggers first.</li>
+  <li><strong><code class="inline">and</code> and <code class="inline">or</code> accept any <code class="inline">BooleanSupplier</code></strong>, so you can mix a trigger with a plain lambda: <code class="inline">atSpeed.and(() -&gt; driver.getLeftTrigger() &gt; 0.3)</code>.</li>
+</ul>
+      <pre class="code"><code>Trigger anyStop = driverStop.or(operatorStop);
+Trigger safeToFire = atSpeed.and(aimed).and(anyStop.negate());</code></pre>
+      <h2>Pulses and Counting Presses</h2>
+      <p>Two more tools shape a signal in time. Both exist on <code class="inline">Trigger</code>, and both were shown briefly in Lesson 25.6:</p>
+      <ul>
+  <li><code class="inline">risingEdge()</code> and <code class="inline">fallingEdge()</code> make a trigger that is true for <strong>one loop</strong> at the change. Bind them with <code class="inline">onTrue</code>, never <code class="inline">whileTrue</code> (the command would be canceled on the next loop). To turn a noisy switch into a clean one-loop pulse, filter first and take the edge after: <code class="inline">pressed.debounce(Seconds.of(0.05), DebounceType.BOTH).risingEdge().onTrue(...)</code>.</li>
+  <li><code class="inline">multiPress(count, time)</code> is true while at least <code class="inline">count</code> rising edges happened within the window, even after the button is released, so a double-tap stays true for the rest of its window. WPILib's separate <code class="inline">EdgeCounterFilter</code> (in <code class="inline">org.wpilib.math.filter</code>) counts the same way for plain booleans, but is true only while the input is <strong>also</strong> high.</li>
+</ul>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in simulation (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.command3.Command;</code> and <code class="inline">import org.wpilib.command3.Trigger;</code> to <code class="inline">Robot.java</code>. Add this method to the <code class="inline">Robot</code> class. It is a fake flywheel speed that alternates between 4,820 and 4,780 on every loop, hovering around 4,800:</p>
+      <pre class="code"><code>private static double fakeRpm(int poll)
+{
+    return poll % 2 == 0 ? 4820 : 4780;
+}</code></pre>
+      <p>Then put this at the end of the <code class="inline">Robot</code> constructor:</p>
+      <pre class="code"><code>int[] polls = {0};
+int[] singleRises = {0};
+int[] hysteresisRises = {0};
+boolean[] on = {false};
+Trigger single = new Trigger(() -&gt; {
+    polls[0]++;
+    if (polls[0] == 50)
+    {
+        System.out.println("single rose " + singleRises[0] + " times, hysteresis rose " + hysteresisRises[0] + " time(s)");
+    }
+    return fakeRpm(polls[0]) &gt;= 4800;
+});
+Trigger hysteresis = new Trigger(() -&gt; {
+    double rpm = fakeRpm(polls[0]);
+    if (rpm &gt;= 4800) { on[0] = true; } else if (rpm &lt; 4700) { on[0] = false; }
+    return on[0];
+});
+single.onTrue(Command.noRequirements(coroutine -&gt; singleRises[0]++).named("Single"));
+hysteresis.onTrue(Command.noRequirements(coroutine -&gt; hysteresisRises[0]++).named("Hysteresis"));</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. After about one second (50 loops) you should see <code class="inline">single rose 24 times, hysteresis rose 1 time(s)</code>: the single threshold flipped on every wobble, and hysteresis stayed on.</li>
+  <li>Stop the simulation. Change <code class="inline">4700</code> to <code class="inline">4850</code> in the <code class="inline">hysteresis</code> condition. Now the lower threshold is above the upper one, which breaks the idea. Run again: the second number should jump to about 24, because 4,780 is now below the lower threshold, so the trigger follows the wobble too.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Debouncing a safety stop.</strong> The delay is real. Stop hardware directly, and debounce only the reaction.",
+      "<strong>Using the default <code class=\"inline\">RISING</code> debounce and expecting dropouts to be filtered.</strong> A one-sample drop passes through and restarts the command. Use <code class=\"inline\">DebounceType.BOTH</code> when a quick drop must be ignored.",
+      "<strong>Forgetting that <code class=\"inline\">FALLING</code> starts true.</strong> Its first output is <code class=\"inline\">true</code> even when the input has never been true.",
+      "<strong>A debounce window longer than the real signal.</strong> If the condition is only true for 0.2 s and the window is 0.5 s, it never fires.",
+      "<strong>Calling a <code class=\"inline\">Debouncer</code> or a hysteresis object from two places, or not every loop.</strong> Both keep state between calls. One caller, once per loop.",
+      "<strong>A single threshold on a hovering value.</strong> The trigger flips constantly and keeps restarting its command. Use two thresholds.",
+      "<strong>Putting the lower threshold above the upper one.</strong> The two conditions fight. The lower must be less than the upper.",
+      "<strong>Using <code class=\"inline\">whileTrue</code> on <code class=\"inline\">risingEdge()</code>.</strong> The command starts and is canceled one loop later.",
+      "<strong>Long <code class=\"inline\">and</code>/<code class=\"inline\">or</code> chains with no names.</strong> Nobody can read them in the pit."
+],
+    takeaways: [
+      "A debounce filter changes its output only after the input has differed from the current baseline for the whole window. <code class=\"inline\">RISING</code> filters the change to true, <code class=\"inline\">FALLING</code> (which starts true) filters the change to false, and <code class=\"inline\">BOTH</code> filters both.",
+      "Use <code class=\"inline\">trigger.debounce(Seconds.of(...), type)</code> for triggers and <code class=\"inline\">new Debouncer(seconds, type).calculate(value)</code>, once per loop, for plain booleans.",
+      "Debounce adds delay equal to its window: keep it short, put it on the noisy source, and never on a safety stop.",
+      "Hysteresis uses an upper threshold to turn on and a lower one to turn off, which stops a hovering value from flickering. WPILib has no class for it, so you write one, and only one trigger should call it.",
+      "Combine named triggers with <code class=\"inline\">and</code>, <code class=\"inline\">or</code> and <code class=\"inline\">negate</code>; chains are read left to right with no precedence.",
+      "<code class=\"inline\">risingEdge()</code> and <code class=\"inline\">fallingEdge()</code> are one-loop pulses for <code class=\"inline\">onTrue</code>; <code class=\"inline\">multiPress</code> stays true for its whole window."
+],
+    prov: "other-reference-repo: wpilib/commands-v3/08-triggers.rst (WPILIB 27.8, combining and modifying triggers) and wpilib/timing/02-event-based.rst (WPILIB 25.2, debounce, rising, falling); Trigger.debounce, risingEdge, fallingEdge, multiPress, Debouncer and EdgeCounterFilter read in allwpilib v2027.0.0-alpha-8 (identical in alpha 7), and the debounce traces, the hysteresis counts and the edge behavior run on the real scheduler (alpha 7) with the course's fake clock · Deck context: mechacoder-test/src/lessons/wpilib-trig.js (Team 6328, Commands v2; not opened for this draft)"
+  }
+};
+
+let currentItem = "39.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
