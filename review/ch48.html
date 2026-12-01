@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.48 — Log Replay (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc blockquote{margin:0 0 16px;padding:2px 16px;border-left:3px solid var(--accent-line);color:var(--ink-soft);}
+.doc blockquote p{margin:8px 0;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.48 — Log Replay</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps on your own laptop with AdvantageKit; the course's code checker cannot run AdvantageKit, so those steps are not tested).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "48.1": {
+    title: "The Promise of Replay and the Three Modes",
+    ref: "48.1 — The Promise of Replay and the Three Modes (ADVKIT v27-alpha-7 docs, AdvantageKit 27.0.0-alpha-7 source, Lessons 43.4 and 47.1-47.4)",
+    body: `
+      <p>Chapter 47 made the elevator record <strong>every input</strong> it receives, every loop, into a log file. This chapter is about what that buys you. The short version: after a match, you can run your robot code on a laptop, feed it the logged inputs, and watch it make the same decisions it made on the field, with any extra logging you wish you had added. This lesson explains the promise, the three modes that make it possible (real, simulation and replay) and how the code chooses what to run in each.</p>
+      <p>AdvantageKit is <strong>text only</strong> in this course: its library needs WPILib's native files, so the course's code checker cannot run it. Everything in this chapter is checked against AdvantageKit's source (version <code class="inline">27.0.0-alpha-7</code>, built for WPILib's alpha 7; the course targets alpha 8), and the last section of every lesson is a <strong>Try It Yourself</strong> for your own laptop. The programs in the worked examples and exercises use small plain-Java stand-ins for the logging classes, so that the idea itself runs on the checker.</p>
+      <h2>The Promise</h2>
+      <p>Chapter 47 pictured a robot program as a box with <strong>inputs</strong> going in (sensors, joysticks, the clock) and <strong>outputs</strong> coming out (motor voltages, calculated values). Most logging tools save a chosen few numbers. AdvantageKit saves <em>everything that flows in</em>, and that changes what you can do afterwards:</p>
+      <ol>
+  <li><strong>Add logging after the fact.</strong> Suppose you wish you had logged the elevator's goal during a match. If every input was recorded, the code can be run again on those inputs with a new <code class="inline">Logger.recordOutput</code> line added, and the value is recalculated as if it had been logged live.</li>
+  <li><strong>Try code changes on real data.</strong> A new version of the code can be run on the old inputs, and you can look at what it <em>would have decided</em>.</li>
+  <li><strong>Never "fail to reproduce".</strong> A bug that happened once, in a match, is now a file you can run as many times as you like.</li>
+</ol>
+      <p>All three rest on one idea:</p>
+      <blockquote><p>If the robot code is a <strong>pure function of its inputs</strong> (the same inputs always give the same outputs), then the same inputs replayed through the same code must give the same outputs.</p></blockquote>
+      <p>That is the <strong>promise of replay</strong>. It is a promise about the <em>code</em>, not about AdvantageKit: AdvantageKit's job is to record the inputs and feed them back in. Your job (Lesson 48.3) is to make sure nothing else flows into the code. The "be deterministic" rule in Lesson 43.4's golden rules, which pointed forward to this chapter, is exactly the condition under which the promise holds, and the subsystem you built in Chapter 44 follows it.</p>
+      <p>Two honest limits, which Lesson 48.4 comes back to. Replay shows what the code <em>computes</em> from the logged inputs; it does <strong>not</strong> simulate the robot's reaction, because the inputs are fixed. And it only works for code that is deterministic.</p>
+      <h2>The Three Modes</h2>
+      <p>AdvantageKit's templates describe three ways to run the same robot program. They differ in <strong>where the inputs come from</strong> and <strong>where the outputs go</strong>:</p>
+      <table>
+<thead><tr><th></th><th><strong>Real</strong></th><th><strong>Simulation</strong></th><th><strong>Replay</strong></th></tr></thead>
+<tbody>
+<tr><td>Runs on</td><td>The robot</td><td>A laptop</td><td>A laptop</td></tr>
+<tr><td>Where inputs come from</td><td>The hardware, read by the real IO (<code class="inline">ElevatorIOSparkMax</code>)</td><td>A physics model, in the simulation IO (<code class="inline">ElevatorIOSim</code>)</td><td><strong>The log file</strong></td></tr>
+<tr><td>Which IO class is used</td><td>The real IO</td><td>The simulation IO</td><td>A do-nothing replay IO</td></tr>
+<tr><td>What <code class="inline">Logger.processInputs</code> does</td><td>Writes the inputs into the log</td><td>Writes the inputs into the log</td><td><strong>Overwrites the inputs with the logged ones</strong></td></tr>
+<tr><td>Log data receivers (Lesson 47.4)</td><td>A log file and NetworkTables</td><td>NetworkTables</td><td>A new log file, with the replayed outputs</td></tr>
+<tr><td>Does the robot react to outputs?</td><td>Yes, it is real</td><td>Yes, the model reacts</td><td><strong>No</strong>: the inputs come from the old match</td></tr>
+<tr><td>Speed</td><td>Real time, 20 ms per loop</td><td>Real time</td><td>As fast as the computer can go</td></tr>
+</tbody>
+</table>
+      <p>Look at the "what <code class="inline">processInputs</code> does" row, because it is the whole mechanism. In Lesson 47.2 the elevator's loop did two things: the IO filled the inputs object, and <code class="inline">Logger.processInputs("Elevator", inputs)</code> recorded it. In replay the first step does nothing, and the second step turns around: instead of copying the inputs <em>into</em> the log, it copies the logged values <em>back into</em> the inputs object. The <code class="inline">@AutoLog</code> class's <code class="inline">fromLog</code> method does that copying (the generated class has both <code class="inline">toLog</code> and <code class="inline">fromLog</code>, as Lesson 47.2 showed). Everything the subsystem does after that line reads the same numbers it read at the match.</p>
+      <p>The logic that sits <strong>above</strong> the IO does not change at all. It cannot tell whether its inputs came from a SPARK MAX, a simulated carriage or a file. This is the reason Chapter 43 separated the IO from the logic, and why the course built that structure before introducing AdvantageKit.</p>
+      <h2>Choosing the Mode</h2>
+      <p>Lesson 43.4 chose between two implementations with <code class="inline">RobotBase.isReal()</code>. Replay needs a third choice, and the simulator has to be told which of its two jobs it is doing. AdvantageKit's template projects keep the mode in a small <code class="inline">Constants</code> class, and so does this lesson (the names are shown in the course's style: ALL_CAPS constants, as in Lesson 45.3; the templates call them <code class="inline">simMode</code> and <code class="inline">currentMode</code>):</p>
+      <pre class="code"><code>import org.wpilib.framework.RobotBase;
+
+public final class Constants
+{
+    private Constants()
+    {
+    }
+
+    public enum Mode
+    {
+        REAL, SIM, REPLAY
+    }
+
+    // The one value to edit on a laptop: SIM for a physics simulation, REPLAY for a log
+    public static final Mode SIM_MODE = Mode.SIM;
+
+    // On the robot this is always REAL, whatever SIM_MODE says
+    public static final Mode CURRENT_MODE = RobotBase.isReal() ? Mode.REAL : SIM_MODE;
+}</code></pre>
+      <p>The last line is the safety. On a real robot <code class="inline">RobotBase.isReal()</code> is true, so <code class="inline">CURRENT_MODE</code> is <code class="inline">REAL</code> and the <code class="inline">SIM_MODE</code> line is never consulted. AdvantageKit adds a second lock in its own code: <code class="inline">Logger.setReplaySource(...)</code> only does anything when the program is running in simulation (checked in the alpha 7 source), so even a wrong mode could not make a robot replay a log. Replay is a <strong>laptop-only</strong> activity, and the robot is always in real mode.</p>
+      <h2>Choosing the IO for Each Mode</h2>
+      <p>The mode is read in one place, <code class="inline">Robot</code>, which already decides which IO to build (Lesson 43.4). The only change is a third case:</p>
+      <pre class="code"><code>public class Robot extends LoggedOpModeRobot
+{
+    final Elevator elevator;
+
+    public Robot()
+    {
+        // ... Lesson 47.4: metadata, data receivers and the replay source (Lesson 48.2),
+        // then Logger.start()
+
+        switch (Constants.CURRENT_MODE)
+        {
+            case REAL:
+                elevator = new Elevator(new ElevatorIOSparkMax(), kP, kG);
+                break;
+            case SIM:
+                elevator = new Elevator(new ElevatorIOSim(), kP, kG);
+                break;
+            default:
+                elevator = new Elevator(new ElevatorIOReplay(), kP, kG);
+                break;
+        }
+    }
+}</code></pre>
+      <p><code class="inline">kP</code> and <code class="inline">kG</code> are the <code class="inline">TunableNumber</code>s that Lesson 47.4's <code class="inline">Robot</code> creates just above this choice (a <code class="inline">TunableNumber</code> is a <code class="inline">DoubleSupplier</code>, Lesson 45.2). The elevator's own code is unchanged. Notice that the REPLAY case never constructs <code class="inline">ElevatorIOSparkMax</code>: constructing the real IO would call REVLib's native code, which does not exist on a laptop. AdvantageKit's template projects describe replay this way: the hardware IO is never built in replay.</p>
+      <p><code class="inline">Robot</code> extends <code class="inline">LoggedOpModeRobot</code>, AdvantageKit's version of WPILib's <code class="inline">OpModeRobot</code> (Lesson 47.4 explained the base classes). Subsystems are built <strong>after</strong> <code class="inline">Logger.start()</code>; Lesson 48.3 explains why.</p>
+      <h2>The Replay IO Does Nothing, on Purpose</h2>
+      <p>Here is the third implementation, in full:</p>
+      <pre class="code"><code>public class ElevatorIOReplay implements ElevatorIO
+{
+    @Override
+    public void updateInputs(ElevatorIOInputs inputs)
+    {
+        // Nothing to do: Logger.processInputs fills the inputs from the log
+    }
+
+    @Override
+    public void setVoltage(double volts)
+    {
+        // Nothing to do: there is no motor
+    }
+
+    @Override
+    public void zeroPosition()
+    {
+        // Nothing to do: there is no encoder
+    }
+}</code></pre>
+      <p>Why empty, and why not reset the inputs to zero "to be safe"? Because <code class="inline">processInputs</code> is about to overwrite the fields with the logged values, and an IO that writes something first is only creating a chance of a mistake. The generated <code class="inline">fromLog</code> method also uses whatever is in the field now as the default when the log does not contain that field (the generated code reads <code class="inline">positionMeters = table.get("PositionMeters", positionMeters)</code>; Lesson 48.3 uses this), so an IO that writes something can even change the result. An empty IO leaves the inputs object exactly as the inputs class defined it.</p>
+      <p>A note on style. AdvantageKit's own templates avoid writing a class like this: their IO interfaces give every method an empty <code class="inline">default</code> body, and <code class="inline">Robot</code> builds the do-nothing IO with an anonymous class, <code class="inline">new ElevatorIO() {}</code>. That works, but it is the shortcut Lesson 43.4 warned about (a method added to the interface and silently ignored by an implementation). This course keeps the interface methods abstract and writes the replay IO as a named class, so the compiler still tells you when a new IO method needs a replay version. Either way, the replay IO does nothing.</p>
+      <h2>Simulation or Replay?</h2>
+      <p>The simulator can run in either of the two laptop modes, and they answer different questions:</p>
+      <table>
+<thead><tr><th>Question</th><th>Use</th></tr></thead>
+<tbody>
+<tr><td>"I wrote new code. Does it behave sensibly?"</td><td><strong>Simulation</strong>: the model responds to your voltages, so a closed loop settles, overshoots or fails</td></tr>
+<tr><td>"Something odd happened at the match. What did the code see and decide?"</td><td><strong>Replay</strong>: the exact inputs from that match</td></tr>
+<tr><td>"I want to log a value I forgot to log."</td><td><strong>Replay</strong></td></tr>
+<tr><td>"I changed a gain. Does the elevator now reach its goal?"</td><td><strong>Simulation</strong> (or the robot), because the position has to respond. Replay cannot show this (Lesson 48.4)</td></tr>
+</tbody>
+</table>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lessons 47.1 to 47.4, with AdvantageKit installed and the elevator logging its inputs (do not commit these changes). <strong>This lesson's code could not be run on the course's code checker, so what you should see below is what the source says should happen: if your laptop disagrees, ask a mentor.</strong></p>
+      <ol>
+  <li>Add a <code class="inline">Mode</code> enum and the two constants <code class="inline">SIM_MODE</code> and <code class="inline">CURRENT_MODE</code> from this lesson to your <code class="inline">Constants</code> class (Lesson 45.3), with <code class="inline">SIM_MODE</code> set to <code class="inline">Mode.SIM</code>.</li>
+  <li>Create <code class="inline">ElevatorIOReplay.java</code> from this lesson, in the same package as <code class="inline">ElevatorIO</code>.</li>
+  <li>In <code class="inline">Robot.java</code>, replace the line that chooses the elevator's IO with the <code class="inline">switch</code> from this lesson. Keep the <code class="inline">kP</code> and <code class="inline">kG</code> tunable numbers from Lesson 47.4. Add the line <code class="inline">System.out.println("Mode: " + Constants.CURRENT_MODE);</code> before the <code class="inline">switch</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and press <strong>Ok</strong> with <strong>Sim GUI</strong> selected. The terminal should print <code class="inline">Mode: SIM</code> and the program should behave exactly as it did before this lesson. Adding a third mode changed nothing about the other two.</li>
+  <li>Stop the simulation. Change <code class="inline">SIM_MODE</code> to <code class="inline">Mode.REPLAY</code> and run again, with <strong>Sim GUI</strong> selected. You should see <code class="inline">Mode: REPLAY</code>. Nothing is set up to fill the inputs yet (the replay source comes in Lesson 48.2), so the elevator's inputs stay at their defaults: position 0.0 and not connected. That is exactly the situation the replay source solves. Stop the simulation.</li>
+  <li>Set <code class="inline">SIM_MODE</code> back to <code class="inline">Mode.SIM</code>, and undo your other changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "**Checking <code class=\"inline\">RobotBase.isReal()</code> or the mode inside a subsystem.** The mode is chosen once in <code class=\"inline\">Robot</code>, as in Lesson 43.4. A subsystem that asks which mode it is in can behave differently in replay than it did at the match.",
+      "<strong>Building the real IO in replay.</strong> It calls vendor code that needs the robot's native files. Only the replay IO is built.",
+      "<strong>Giving the replay IO \"helpful\" behavior.</strong> Resetting the inputs, returning fake readings or making decisions in the IO all change what the subsystem sees. The replay IO is empty.",
+      "<strong>Treating replay as a simulation.</strong> The position you see in replay is the position in the log. If a replayed voltage would have moved the elevator differently, the replay will not show it.",
+      "<strong>Expecting replay on the robot.</strong> On the robot the mode is always <code class=\"inline\">REAL</code>, and <code class=\"inline\">Logger.setReplaySource</code> does nothing outside simulation.",
+      "**Committing <code class=\"inline\">SIM_MODE = Mode.REPLAY</code>.** It is a local setting for one debugging session. A teammate who pulls it will find their simulation asking for a log file. Change it back before you commit.",
+      "<strong>Mixing up the two uses of \"log\".</strong> The real run writes a log of inputs and outputs. The replay run reads one and writes a <em>second</em> log containing the replayed outputs."
+    ],
+    takeaways: [
+      "AdvantageKit's promise is replay: because every input was logged, the same code run on the same inputs gives the same outputs, so you can add logging after the fact and test code changes on real data. It depends on the code being deterministic.",
+      "The three modes are <strong>real</strong> (hardware IO, writes a log), <strong>simulation</strong> (a physics IO, the model reacts) and <strong>replay</strong> (an empty IO, inputs come from the log file).",
+      "<code class=\"inline\">Logger.processInputs</code> is the switch: in real and simulation it records the inputs, in replay it copies the logged inputs back (<code class=\"inline\">fromLog</code>).",
+      "<code class=\"inline\">CURRENT_MODE</code> is <code class=\"inline\">REAL</code> on the robot. On a laptop it is <code class=\"inline\">SIM_MODE</code>, which you set to <code class=\"inline\">SIM</code> or <code class=\"inline\">REPLAY</code>.",
+      "<code class=\"inline\">Robot</code> picks the IO for the mode in one place. In replay it builds the do-nothing <code class=\"inline\">ElevatorIOReplay</code> and never the hardware IO. The subsystem's own code is unchanged.",
+      "Use simulation to see how new code behaves, and replay to find out what the code saw and decided at a past match."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagekit/v27-alpha-7/getting-started-what-is-advantagekit-index.md</code>, <code class=\"inline\">getting-started-traditional-replay.md</code>, <code class=\"inline\">data-flow-recording-inputs-io-interfaces.md</code>, <code class=\"inline\">data-flow-recording-inputs-annotation-logging.md</code> and <code class=\"inline\">theory-log-replay-comparison.md</code> (ADVKIT docs for 27.0.0-alpha-7, captured 12-01-2026), <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> (Lesson 43.4's construction choice and golden rules) and Lessons 44.3 and 47.1-47.4; read in AdvantageKit <code class=\"inline\">v27.0.0-alpha-7</code> source: <code class=\"inline\">Logger.setReplaySource</code>, <code class=\"inline\">Logger.processInputs</code> (<code class=\"inline\">toLog</code> when there is no replay source, <code class=\"inline\">fromLog</code> when there is one), <code class=\"inline\">Logger.start</code>, the <code class=\"inline\">AutoLogAnnotationProcessor</code> (generated <code class=\"inline\">toLog</code> and <code class=\"inline\">fromLog</code>, <code class=\"inline\">table.get(key, currentValue)</code>), <code class=\"inline\">LoggedOpModeRobot</code> and the template projects' <code class=\"inline\">Constants</code> (modes <code class=\"inline\">REAL</code>, <code class=\"inline\">SIM</code>, <code class=\"inline\">REPLAY</code>) and <code class=\"inline\">RobotContainer</code> (do-nothing IO in replay); <code class=\"inline\">RobotBase.isReal()</code> as in Lesson 43.4; the AdvantageKit calls here are text only and were not compiled or run (the plain-Java stand-in for the logger in the worked example was run on the course's code checker) · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advkit-2.js</code>, slides 2 and 3 (\"The Promise\", \"The Three Modes\"); the deck's \"bit-for-bit\" and \"zero unreproducible bugs\" are stronger than the AdvantageKit documentation, which promises matching outputs only for deterministic code, and its modes table says hardware IO is \"never constructed\", which agrees with the template projects"
+  },
+  "48.2": {
+    title: "Wiring Up Replay",
+    ref: "48.2 — Wiring Up Replay (ADVKIT v27-alpha-7 docs, AdvantageKit 27.0.0-alpha-7 source, Lessons 31.3, 47.4 and 48.1)",
+    body: `
+      <p>Lesson 48.1 chose the IO for the replay mode. This lesson fills in the rest of the <code class="inline">REPLAY</code> case in <code class="inline">Robot</code>'s setup block: where the inputs come from, where the replayed outputs go, how to run a replay, and how to make it rerun by itself every time you save a file (<strong>replay watch</strong>). As in the rest of the chapter, the AdvantageKit calls are text only. Two pieces of plain Java in the lesson, the function that names the new log file and the choice of which log path to use, can be written and run on the course's code checker (the worked example and the exercise do).</p>
+      <h2>What Replay Needs</h2>
+      <p>Replay needs three things in the logger's setup, plus one optional setting:</p>
+      <ol>
+  <li><strong>A log file</strong> to use as the source. It must be a log that AdvantageKit wrote (an ordinary WPILib log file from another tool is not accepted).</li>
+  <li>A <strong>replay source</strong>, an object that reads the file. AdvantageKit's is <code class="inline">WPILOGReader</code>.</li>
+  <li>A <strong>data receiver</strong> that records the new outputs. The same <code class="inline">WPILOGWriter</code> that writes logs on the robot is used, pointed at a <em>new</em> file.</li>
+  <li>Optionally, <strong>no timing</strong>: run as fast as possible instead of waiting 20 ms between loops.</li>
+</ol>
+      <p>Here is the whole setup block from Lesson 47.4, with all three modes. The <code class="inline">REPLAY</code> case is the new part:</p>
+      <pre class="code"><code>switch (Constants.CURRENT_MODE)
+{
+    case REAL:
+        // Running on a real robot: log to a USB drive and publish to NetworkTables
+        Logger.addDataReceiver(new WPILOGWriter());
+        Logger.addDataReceiver(new NT4Publisher());
+        break;
+
+    case SIM:
+        // Running a physics simulation: publish to NetworkTables
+        Logger.addDataReceiver(new NT4Publisher());
+        break;
+
+    case REPLAY:
+        // Replaying a log: set up the replay source
+        setUseTiming(false);
+        String logPath = LogFileUtil.findReplayLog();
+        Logger.setReplaySource(new WPILOGReader(logPath));
+        Logger.addDataReceiver(new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim")));
+        break;
+}
+
+Logger.start();</code></pre>
+      <p>The imports are <code class="inline">org.littletonrobotics.junction.LogFileUtil</code>, <code class="inline">Logger</code>, <code class="inline">networktables.NT4Publisher</code>, <code class="inline">wpilog.WPILOGReader</code> and <code class="inline">wpilog.WPILOGWriter</code>, plus <code class="inline">LoggedOpModeRobot</code>, the base class from Lesson 47.4. Everything before <code class="inline">Logger.start()</code> is setup: once the logger has started, <code class="inline">Logger.setReplaySource</code> and <code class="inline">Logger.addDataReceiver</code> are ignored (the alpha 7 source checks that the logger is not running yet).</p>
+      <h2>The Replay Block, Line by Line</h2>
+      <p>**<code class="inline">setUseTiming(false);</code>** Normally <code class="inline">LoggedOpModeRobot</code> waits for a timer so that each loop takes 20 ms. With timing off, the next loop starts the instant the last one ends. This does not make replay less accurate: the timestamp the code sees comes from the log, not from the computer's clock (Lesson 48.3). The documentation's own measurements for Team 6328's 2025 robot give about 50 times faster than real time, which turns a ten-minute match into roughly twelve seconds. Your own speed depends on your laptop and how much your code does.</p>
+      <p>**<code class="inline">LogFileUtil.findReplayLog()</code>** returns the path of the file, checking three places in this order, and the first one that has an answer wins:</p>
+      <table>
+<thead><tr><th>Order</th><th>Where it looks</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>The environment variable <code class="inline">AKIT_LOG_PATH</code>, if it is set</td></tr>
+<tr><td>2</td><td>The log file currently open in AdvantageScope, if there is one (Chapter 49)</td></tr>
+<tr><td>3</td><td>A question typed into the terminal: <code class="inline">Enter path to file:</code>. Quotation marks around the path are removed, so you can paste a path with quotes</td></tr>
+</tbody>
+</table>
+      <p>The first two print a line such as <code class="inline">[AdvantageKit] Replaying log from AKIT_LOG_PATH environment variable: "..."</code> so you can see which source was used; the third prints its question. You do not have to use this helper: the path can come from anywhere, but this is the convenient way.</p>
+      <p>**<code class="inline">new WPILOGReader(logPath)</code>** opens the file when the logger starts, and refuses it with an error if it is not a valid WPILOG file, or if it was not produced by AdvantageKit. A log from WPILib's own <code class="inline">DataLog</code> has no AdvantageKit marker, so it cannot be replayed.</p>
+      <p>**<code class="inline">new WPILOGWriter(LogFileUtil.addPathSuffix(logPath, "_sim"))</code>** writes a second log. <code class="inline">addPathSuffix</code> builds its name from the original so the two files never collide:</p>
+      <table>
+<thead><tr><th>Original</th><th>New log</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">q42.wpilog</code></td><td><code class="inline">q42_sim.wpilog</code></td><td>The suffix goes before the extension</td></tr>
+<tr><td><code class="inline">q42_sim.wpilog</code></td><td><code class="inline">q42_sim_2.wpilog</code></td><td>The name already ends with the suffix, so a number is added</td></tr>
+<tr><td><code class="inline">q42_sim_2.wpilog</code></td><td><code class="inline">q42_sim_3.wpilog</code></td><td>The number is increased</td></tr>
+<tr><td><code class="inline">practice_1.wpilog</code></td><td><code class="inline">practice_1_sim.wpilog</code></td><td>A trailing <code class="inline">_1</code> that does not follow the suffix is part of the name</td></tr>
+</tbody>
+</table>
+      <p>This matters because <code class="inline">WPILOGWriter</code> <strong>deletes a file that already has the name it was given</strong> before it starts writing (it does so in the alpha 7 source). Replaying <code class="inline">q42.wpilog</code> twice writes <code class="inline">q42_sim.wpilog</code> twice, replacing the first replay, and that is fine. What would not be fine is giving the writer the path of the original: it would delete your match log and write the replay's output in its place (and on a system that will not delete a file that is open, the writer could fail instead). Use <code class="inline">addPathSuffix</code>.</p>
+      <h2>What the Replayed Log Contains</h2>
+      <p>The replayed log is the original log plus the new run. The data sits in separate tables so you can compare them:</p>
+      <table>
+<thead><tr><th>Table</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td>Your input tables, such as <code class="inline">Elevator/...</code></td><td>The original inputs, copied through unchanged</td></tr>
+<tr><td><code class="inline">RealOutputs</code></td><td>The outputs the robot recorded at the match</td></tr>
+<tr><td><code class="inline">ReplayOutputs</code></td><td>The outputs the code recorded <strong>during this replay</strong> (everything passed to <code class="inline">Logger.recordOutput</code>)</td></tr>
+<tr><td><code class="inline">RealMetadata</code> and <code class="inline">ReplayMetadata</code></td><td>The metadata of the original run, and of this replay (Lesson 47.4)</td></tr>
+</tbody>
+</table>
+      <p>In replay, <code class="inline">Logger.recordOutput("Elevator/CommandedVolts", volts)</code> goes to <code class="inline">ReplayOutputs/Elevator/CommandedVolts</code>, and the same call at the match went to <code class="inline">RealOutputs/Elevator/CommandedVolts</code>. If the code is deterministic and unchanged, the two are identical. That comparison is the first thing to do with any replay (Lesson 48.4).</p>
+      <h2>Running a Replay</h2>
+      <p>On your laptop, with a log file saved from the robot or from an earlier run:</p>
+      <ol>
+  <li>In <code class="inline">Constants</code>, set <code class="inline">SIM_MODE</code> to <code class="inline">Mode.REPLAY</code>.</li>
+  <li>In VS Code, choose <strong>WPILib: Simulate Robot Code</strong> (Lesson 31.3). When the dialog lists the simulation extensions, <strong>uncheck all of them</strong>, including <strong>Sim GUI</strong>, and press <strong>Ok</strong>.</li>
+  <li>If the program has no log path, it asks for one in the terminal. Give it the path to the <code class="inline">.wpilog</code> file.</li>
+  <li>The program runs through the whole log as fast as it can and then <strong>exits by itself</strong>. The last line it prints names the new <code class="inline">_sim</code> log.</li>
+</ol>
+      <p>The extensions must be off. In replay the log provides every input, including the Driver Station data, so the simulation extensions (the GUI and the simulated Driver Station) must not be feeding in anything else. AdvantageKit enforces this: if it finds any extension loaded when a replay starts, it reports an error and exits.</p>
+      <p>Lesson 31.3 told you to keep <strong>Sim GUI</strong> selected, which is right for <strong>simulation</strong> mode. For <strong>replay</strong>, uncheck it. Mixing them up has predictable results: simulation with the extensions off has no Driver Station to enable the robot, and replay with the GUI on exits with an error.</p>
+      <p><strong>Choosing the mode from the command line (optional).</strong> AdvantageKit's documentation shows a small <code class="inline">build.gradle</code> change that lets you choose without editing <code class="inline">Constants</code>, and that also turns the GUI on in simulation and off in replay automatically. With it, <code class="inline">Constants</code> reads the mode from a property (<code class="inline">Mode.valueOf(System.getProperty("simMode", "SIM"))</code>) and you run from a terminal:</p>
+      <pre class="code"><code>./gradlew run                                      # Simulation, with the GUI enabled
+./gradlew run -Dakit.log.path=/path/to/log.wpilog  # Replay a specific log file
+./gradlew run -DsimMode=REPLAY                     # Replay the log open in AdvantageScope, or prompt for a path</code></pre>
+      <p>Ask a mentor to make the <code class="inline">build.gradle</code> change with you before using these (Lesson 31.2 advised the same about terminal commands). When a log path is given this way, replay needs no other input and exits when the log ends, which also allows it to run on a server, for instance to replay a reference log on every pull request.</p>
+      <h2>Replay Watch</h2>
+      <p>Some jobs need many quick re-runs: change a line, replay, look at the graph, change it again. <strong>Replay watch</strong> does the re-running for you. It replays the log once, and then replays again every time you save a file under <code class="inline">src</code>, updating the output log each time. AdvantageScope keeps your graphs and time range when the new data arrives (Chapter 49).</p>
+      <p>To use it:</p>
+      <ol>
+  <li>Set up replay as above (<code class="inline">SIM_MODE</code> set to <code class="inline">REPLAY</code>, and <code class="inline">setUseTiming(false)</code>). The writer should use the default open behavior, which opens the new log in AdvantageScope after a replay.</li>
+  <li>Make sure <code class="inline">build.gradle</code> has the <code class="inline">replayWatch</code> task. AdvantageKit's installation page for existing projects adds it:</li>
+</ol>
+      <pre class="code"><code>task(replayWatch, type: JavaExec) {
+    mainClass = "org.littletonrobotics.junction.ReplayWatch"
+    classpath = sourceSets.main.runtimeClasspath
+}</code></pre>
+      <ol start="3">
+  <li>Give it the log: open the original log in AdvantageScope, or set the <code class="inline">AKIT_LOG_PATH</code> environment variable.</li>
+  <li>In a terminal in the project folder, run <code class="inline">./gradlew replayWatch</code> on macOS or Linux, or <code class="inline">gradlew.bat replayWatch</code> on Windows.</li>
+  <li>The log replays once and the result opens in AdvantageScope. Edit and save a file, and the replay runs again; each run <strong>overwrites</strong> the previous replayed log and never touches the original.</li>
+</ol>
+      <p>The documentation's advice is that replay watch works best on <strong>short</strong> logs and on a computer with a fast single core, because each run replays the whole log.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lesson 48.1 (do not commit these changes). <strong>None of this could be run on the course's code checker. What you should see is what the AdvantageKit source and documentation say should happen. If it differs on your laptop, ask a mentor.</strong></p>
+      <ol>
+  <li>In <code class="inline">Robot.java</code>, add the imports listed above and replace the data-receiver code from Lesson 47.4 with the <code class="inline">switch</code> from this lesson. Keep your metadata lines before it and <code class="inline">Logger.start();</code> after it.</li>
+  <li>First you need a log. In the <code class="inline">SIM</code> case, add a line <code class="inline">Logger.addDataReceiver(new WPILOGWriter());</code> (in simulation it writes to a folder named <code class="inline">logs</code>). Set <code class="inline">SIM_MODE</code> to <code class="inline">Mode.SIM</code>, run <strong>WPILib: Simulate Robot Code</strong> with <strong>Sim GUI</strong> selected, click <strong>Teleoperated</strong> so the elevator moves, wait a few seconds and stop the simulation. The terminal should have printed a line <code class="inline">[AdvantageKit] Logging to "logs/..."</code>, and shortly after it a line <code class="inline">[AdvantageKit] Renaming log to "logs/..."</code> (the writer renames the file once it knows the date). The name in the last line is your log's final name, so note that path.</li>
+  <li>Change <code class="inline">SIM_MODE</code> to <code class="inline">Mode.REPLAY</code>. Run <strong>WPILib: Simulate Robot Code</strong> again, but this time <strong>uncheck every extension</strong> in the dialog before pressing <strong>Ok</strong>.</li>
+  <li>The program should print that no log was provided and ask <code class="inline">Enter path to file:</code>. Paste the path from step 2. (If the prompt does not accept typing, ask a mentor to start VS Code with the <code class="inline">AKIT_LOG_PATH</code> environment variable set.) The program should run, print a <code class="inline">Logging to</code> line that ends in <code class="inline">_sim.wpilog</code>, and exit by itself within a few seconds.</li>
+  <li>In the <code class="inline">logs</code> folder you should now see a second file with the same name plus <code class="inline">_sim</code>. Run the replay again: it replaces that second file, and the original stays untouched.</li>
+  <li>Add the line <code class="inline">Logger.recordOutput("Elevator/ErrorMeters", goalMeters - inputs.positionMeters);</code> (use the goal and inputs names from your elevator) after the line that sends the voltage in <code class="inline">Elevator.java</code>. Replay the same log again. The <code class="inline">_sim</code> file now holds a field that the original never recorded. You will graph it in Chapter 49.</li>
+  <li>Set <code class="inline">SIM_MODE</code> back to <code class="inline">Mode.SIM</code> and undo your other changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Leaving the Sim GUI on during replay.</strong> AdvantageKit exits with an error. Uncheck every extension in the dialog.",
+      "<strong>Replaying a log that AdvantageKit did not write.</strong> Only AdvantageKit logs carry the marker the reader looks for.",
+      "**Setting the replay source or a receiver after <code class=\"inline\">Logger.start()</code>.** Both calls are ignored once the logger is running. Do all setup first.",
+      "<strong>Giving the writer the original log's path.</strong> It deletes an existing file of that name before writing, so the match log would be replaced. Always build the new path with <code class=\"inline\">LogFileUtil.addPathSuffix</code>.",
+      "**Forgetting <code class=\"inline\">setUseTiming(false)</code>.** The replay still works, but at real speed: ten minutes of match takes ten minutes.",
+      "<strong>Replaying a different version of the code and expecting a perfect match.</strong> Replaying the code that made the log should reproduce its outputs; changed code gives different outputs wherever the changed logic matters. Lesson 47.4's metadata (<code class=\"inline\">GitSHA</code>, <code class=\"inline\">GitDirty</code>) tells you which version made a log.",
+      "**Rerunning replay and keeping the old <code class=\"inline\">_sim</code> file.** Replaying the same original overwrites its <code class=\"inline\">_sim</code> file. Copy the file first if you want to keep a version."
+    ],
+    takeaways: [
+      "Replay needs an AdvantageKit log, a replay source (<code class=\"inline\">WPILOGReader</code>), a data receiver for the new outputs (<code class=\"inline\">WPILOGWriter</code>) and, optionally, <code class=\"inline\">setUseTiming(false)</code> to run faster than real time. All of it is configured before <code class=\"inline\">Logger.start()</code>.",
+      "<code class=\"inline\">LogFileUtil.findReplayLog()</code> looks at the <code class=\"inline\">AKIT_LOG_PATH</code> environment variable, then the log open in AdvantageScope, then asks in the terminal.",
+      "<code class=\"inline\">LogFileUtil.addPathSuffix</code> names the new log (<code class=\"inline\">q42.wpilog</code> becomes <code class=\"inline\">q42_sim.wpilog</code>, a second pass <code class=\"inline\">q42_sim_2.wpilog</code>), and the writer deletes any existing file with that name, so never give it the original path.",
+      "The replayed log keeps the original inputs and <code class=\"inline\">RealOutputs</code>, and adds <code class=\"inline\">ReplayOutputs</code> for the outputs the code produced during replay.",
+      "Run replay with <strong>all simulation extensions unchecked</strong>. The program runs through the log and exits by itself.",
+      "Replay watch replays again every time you save a file under <code class=\"inline\">src</code>, so you can iterate quickly, best on short logs."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagekit/v27-alpha-7/getting-started-traditional-replay.md</code>, <code class=\"inline\">getting-started-replay-configuration.md</code>, <code class=\"inline\">getting-started-replay-watch.md</code>, <code class=\"inline\">getting-started-installation-existing-projects.md</code> and <code class=\"inline\">theory-log-replay-comparison.md</code> (ADVKIT for 27.0.0-alpha-7, captured 12-01-2026), <code class=\"inline\">lessons/ch31-dev-environment-and-tooling</code> (Lessons 31.2 and 31.3: the Command Palette and the simulation extensions dialog) and Lessons 47.4 and 48.1; read in AdvantageKit <code class=\"inline\">v27.0.0-alpha-7</code> source: <code class=\"inline\">LogFileUtil.findReplayLog</code> and <code class=\"inline\">addPathSuffix</code>, <code class=\"inline\">Logger.setReplaySource</code>, <code class=\"inline\">addDataReceiver</code>, <code class=\"inline\">start</code> (the HAL simulation extension check, the <code class=\"inline\">ReplayOutputs</code>, <code class=\"inline\">ReplayMetadata</code> tables) and <code class=\"inline\">periodicBeforeUser</code> (the program exits when the log ends), <code class=\"inline\">WPILOGReader.start</code> (the AdvantageKit marker check), <code class=\"inline\">WPILOGWriter</code> (default <code class=\"inline\">logs</code> folder in simulation, deleting an existing file, the <code class=\"inline\">AdvantageScopeOpenBehavior</code> values), <code class=\"inline\">ReplayWatch</code> (watching <code class=\"inline\">src</code>), <code class=\"inline\">LoggedOpModeRobot.setUseTiming</code>; the AdvantageKit calls were not compiled or run, and <code class=\"inline\">addPathSuffix</code> was rewritten in plain Java and run on the course's code checker (the table above comes from that run; the order in which <code class=\"inline\">findReplayLog</code> checks its three places is the logic of the exercise) · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advkit-2.js</code>, slides 4 and 5 (\"Wiring Up Replay\", \"The Replay Workflow\"); the deck's <code class=\"inline\">simulateJava</code> Gradle task no longer exists in 2027 (Lesson 31.3), and \"replay chews through an entire match in seconds\" is faster than the documentation promises for an ordinary laptop"
+  },
+  "48.3": {
+    title: "The Determinism Rules and Replay Gotchas",
+    ref: "48.3 — The Determinism Rules and Replay Gotchas (ADVKIT v27-alpha-7 common-issues and theory pages, AdvantageKit 27.0.0-alpha-7 source, Commands v3 alpha-8 source, Lessons 43.4, 44.3 and 45.2)",
+    body: `
+      <p>Replay works when the robot code is a <strong>pure function of its logged inputs</strong>: the same inputs in, the same outputs out. Lesson 43.4's golden rules already said "be deterministic" and promised that a replay would need it. This lesson says exactly what that means: which data AdvantageKit records for you, which data you must route through an IO, which habits quietly break replay, and how to notice when one has. It ends by checking the Chapter 44 elevator against the rules.</p>
+      <p>AdvantageKit's own documentation puts it plainly: it is easy to accidentally use data that is not properly logged, and its advice is to <strong>test replay regularly during development and confirm that the replayed outputs match the real ones</strong>, because finding the mistake early is the key to fixing it before an event. A replay whose outputs quietly differ from the original is worse than no replay, because you would trust it.</p>
+      <h2>What Is Recorded for You, and What Is Not</h2>
+      <table>
+<thead><tr><th>Data</th><th>Replay-safe?</th><th>How</th></tr></thead>
+<tbody>
+<tr><td><strong>Time</strong>: <code class="inline">Timer.getTimestamp()</code>, <code class="inline">RobotController.getTime()</code></td><td>Yes</td><td>AdvantageKit installs its own time source when the logger starts, reads the clock <strong>once at the start of each loop</strong>, and replays the logged value. Every call in one loop returns the same number</td></tr>
+<tr><td><strong>Driver Station and controller data</strong>: enabled state, match info, joysticks, buttons (through <code class="inline">DriverStation</code> and WPILib's controller classes)</td><td>Yes</td><td>Recorded and replayed automatically, under the <code class="inline">DriverStation</code> table</td></tr>
+<tr><td><strong>Dashboard values read through AdvantageKit's classes</strong> (<code class="inline">LoggedNetworkNumber</code>, <code class="inline">LoggedNetworkString</code>, <code class="inline">LoggedNetworkBoolean</code>, <code class="inline">LoggedNetworkChooser</code>)</td><td>Yes</td><td>Recorded every loop under <code class="inline">NetworkInputs</code> and replayed</td></tr>
+<tr><td><strong>Everything an IO reads</strong>: sensors, motor controllers, cameras, anything attached to the robot</td><td>Yes, <strong>if</strong> it goes through an IO's inputs and <code class="inline">Logger.processInputs</code></td><td>That is what the inputs class is for (Lessons 47.1 and 47.2)</td></tr>
+<tr><td><strong>Anything else</strong>: the computer's own clock, random numbers, other threads, files, plain NetworkTables reads</td><td><strong>No</strong></td><td>Nothing records it, so replay cannot reproduce it</td></tr>
+</tbody>
+</table>
+      <p>The first rows are free. The last row is where mistakes live.</p>
+      <h2>The Rules</h2>
+      <p><strong>1. Hardware data goes through an IO.</strong> Any value that comes from a device, including a vision coprocessor on NetworkTables, must be a field in an inputs class and pass through <code class="inline">Logger.processInputs</code>. A value read some other way, even once, is invisible to the log. Large vendor libraries that talk to hardware on their own (a complete swerve library, for instance) break this rule, which is why AdvantageKit supplies template projects that build such systems from IO layers.</p>
+      <p><strong>2. Read time only from WPILib's time source.</strong> <code class="inline">Timer.getTimestamp()</code> and <code class="inline">RobotController.getTime()</code> are replayed. These are <strong>not</strong>:</p>
+      <table>
+<thead><tr><th>Not replay-safe</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">System.nanoTime()</code> and <code class="inline">System.currentTimeMillis()</code></td><td>AdvantageKit changes WPILib's time source only. Java's own clocks are the computer's clock</td></tr>
+<tr><td><code class="inline">Timer.getMonotonicTimestamp()</code> and <code class="inline">RobotController.getMonotonicTime()</code></td><td>They return the real (monotonic) clock on purpose, for use <strong>inside IO implementations</strong> and for measuring how long code takes. In replay they are not replayed</td></tr>
+</tbody>
+</table>
+      <p>Commands v3 is already on the safe side. In the alpha 8 source, <code class="inline">coroutine.wait(...)</code> and the timeout in <code class="inline">waitUntil(condition, timeout)</code> compute their deadlines from <code class="inline">RobotController.getTime()</code>, and a <code class="inline">Timer</code> object reads <code class="inline">RobotController.getTime()</code> too. A command that waits 0.3 seconds waits 0.3 <em>log</em> seconds in replay, which is why the Chapter 44 elevator's <code class="inline">homeCommand</code> replays correctly even when replay runs many times faster than the match.</p>
+      <p><strong>3. No random numbers.</strong> A replay cannot make a random generator return what it returned at the match. If the code needs variety, use a value that comes from an input.</p>
+      <p><strong>4. Keep the logic on one thread.</strong> Replay cannot recreate how other threads were scheduled, and AdvantageKit's <code class="inline">Logger.recordOutput</code> and <code class="inline">Logger.processInputs</code> are <strong>not</strong> thread-safe: only call them from the main thread. If a thread is truly needed, it belongs inside an IO implementation, which records its results as inputs. Control loops run well at 50 Hz in the main thread, so start by asking whether the thread is needed at all.</p>
+      <p><strong>5. Dashboard and NetworkTables data are inputs.</strong> A call such as <code class="inline">SmartDashboard.getNumber(...)</code> or a raw <code class="inline">Tunables</code> read in subsystem logic will not replay. Use AdvantageKit's <code class="inline">LoggedNetwork...</code> classes for dashboard values (Lesson 47.2's <code class="inline">TunableNumber</code> does), or an IO layer for a coprocessor.</p>
+      <p><strong>6. Files are inputs.</strong> The robot's own files can be saved and read, but data that is read from them must be recorded as an input.</p>
+      <p><strong>7. Do not let unordered collections decide anything.</strong> Looping over a <code class="inline">HashMap</code> or <code class="inline">HashSet</code> can give a different order on another run (for example when the keys are objects that do not define their own <code class="inline">hashCode</code>), and identical code then does things in a different sequence. Use ordered collections (a <code class="inline">List</code>, a <code class="inline">LinkedHashMap</code>), or sort first.</p>
+      <p><strong>8. No logic in the IO.</strong> In replay the real IO is not even built (Lesson 48.1), and the replay IO is empty. Any decision hiding in an IO class, such as a limit that zeroes a voltage, silently disappears in replay. Lesson 43.4 gave a design reason for "no logic in the IO". This is the second one.</p>
+      <h2>Uninitialized Inputs: Two Traps</h2>
+      <p>**Before <code class="inline">Logger.start()</code>, nothing is recorded.<strong> Timestamps and Driver Station data read before the logger has started are not deterministic and should not be used. That includes anything done while a </strong>field initializer** runs, because field initializers run before the constructor body:</p>
+      <pre class="code"><code>public class Robot extends LoggedOpModeRobot
+{
+    // DANGER: this initializer runs before the constructor body, so before Logger.start()
+    final Elevator badElevator = new Elevator(new ElevatorIOSim(), kP, kG);
+
+    // Better: declare the field, and build the subsystem in the constructor after Logger.start()
+    final Elevator elevator;
+
+    public Robot()
+    {
+        // ... metadata, data receivers, replay source
+        Logger.start();
+
+        // The logger is running now, so subsystems may read time and Driver Station data
+        elevator = new Elevator(new ElevatorIOSim(), kP, kG);
+    }
+}</code></pre>
+      <p>Lesson 47.4 already told you to create subsystems after <code class="inline">Logger.start()</code>; this is the reason, and it is why Lesson 48.1 built the elevator in the constructor after the setup block. Button bindings should also be set up after <code class="inline">Logger.start()</code>.</p>
+      <p><strong>Inputs have only their defaults until the first update.</strong> The inputs object is filled when the IO is read and the inputs are processed, and in a Commands v3 subsystem that happens in the side job that runs inside <code class="inline">Scheduler.run()</code> (Lesson 43.1), so it has not happened yet while the constructor is running. A constructor that reads <code class="inline">inputs.positionMeters</code> sees <code class="inline">0.0</code>, in the real run and in replay alike. Keep inputs out of constructors. Chapter 44's <code class="inline">Elevator</code> follows this: its constructor only stores the IO, adds the side jobs and sets the default command.</p>
+      <p>The same idea explains a replay-only surprise. The generated <code class="inline">fromLog</code> method reads each field with its current value as the default (<code class="inline">positionMeters = table.get("PositionMeters", positionMeters)</code>, as Lesson 47.2 showed), and if the log has no such field it keeps that default. So if you <strong>add a new field</strong> to the inputs class after a match, replaying that old log gives the new field its default value for the whole replay. The elevator's logic then runs on a value that the real robot never had, so its outputs can differ from the match. Treat a log as belonging to the version of the inputs class that wrote it.</p>
+      <h2>The Tunables Trap</h2>
+      <p>Lesson 44.3 let the elevator read its gains from WPILib's <code class="inline">Tunables</code>. Those values come from NetworkTables, so a gain changed from a dashboard is a <strong>hidden input</strong>: someone changes it, the code uses it, and nothing records it. AdvantageKit's source records only its own <code class="inline">LoggedNetwork...</code> classes (the one place it mentions WPILib's tunables is its chooser, and its robot loop only calls the registry's <code class="inline">update()</code>). In replay nobody changes the gain, so it sits at its starting value, and the replayed outputs differ from the match wherever the changed gain mattered.</p>
+      <p>Lesson 47.2 already closed this gap for the team's <code class="inline">TunableNumber</code> (Lesson 45.2): with tuning mode on, it now holds a <code class="inline">LoggedNetworkNumber</code>, which reads NetworkTables once per loop, records the value under <code class="inline">NetworkInputs</code> and replays it from the log. Because a <code class="inline">LoggedNetworkNumber</code> is a <code class="inline">DoubleSupplier</code>, the elevator's constructor did not have to change:</p>
+      <pre class="code"><code>DoubleSupplier kP = new LoggedNetworkNumber("/Tuning/Elevator/kP", Constants.Elevator.KP_VOLTS_PER_METER);</code></pre>
+      <p>So with the course's <code class="inline">TunableNumber</code>, a tuning session replays, and with tuning mode off the gain is a constant in your code, which replays perfectly. What is still unsafe is any gain or setting read <strong>directly</strong> from <code class="inline">Tunables.addDouble(...)</code> (the form in Lesson 44.3's own example), or from <code class="inline">SmartDashboard</code> or a plain NetworkTables call. Route those through <code class="inline">TunableNumber</code> or a <code class="inline">LoggedNetwork...</code> class before you rely on a replay.</p>
+      <h2>Auditing the Chapter 44 Elevator</h2>
+      <p>Here is every place Lesson 44.5's <code class="inline">Elevator</code> takes in or uses a value, checked against the rules:</p>
+      <table>
+<thead><tr><th>In the elevator</th><th>Replay-safe?</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">io.updateInputs(inputs)</code>, then the inputs (<code class="inline">positionMeters</code>, <code class="inline">connected</code>, ...)</td><td>Yes</td><td>The IO fills them, <code class="inline">Logger.processInputs</code> records them, and in replay it overwrites them from the log (Lesson 47.2)</td></tr>
+<tr><td><code class="inline">kP.getAsDouble()</code>, <code class="inline">kG.getAsDouble()</code></td><td><strong>Depends</strong></td><td>A constant, or a <code class="inline">TunableNumber</code> (tuning on or off, since Lesson 47.2): yes. A raw WPILib <code class="inline">Tunables</code> value: <strong>no</strong> (above)</td></tr>
+<tr><td><code class="inline">PIDController.calculate(...)</code></td><td>Yes</td><td>It uses a fixed 0.02 s period in the alpha 8 source and no clock. Its stored error history starts fresh when the program starts, and the log starts when the program starts</td></tr>
+<tr><td><code class="inline">ElevatorFeedforward.calculate(...)</code></td><td>Yes</td><td>Pure arithmetic</td></tr>
+<tr><td><code class="inline">coroutine.wait(Seconds.of(0.3))</code> in <code class="inline">homeCommand</code></td><td>Yes</td><td>Uses <code class="inline">RobotController.getTime()</code></td></tr>
+<tr><td><code class="inline">io.setVoltage(limited)</code></td><td>Yes (an output)</td><td>The replay IO ignores it</td></tr>
+<tr><td>The state, the goal and <code class="inline">homing</code> fields</td><td>Yes</td><td>Set by commands, which are started by Driver Station data (replayed) and by the elevator's own logic</td></tr>
+<tr><td>The logging calls (<code class="inline">Telemetry.log</code> in Chapter 44, <code class="inline">Logger.recordOutput</code> in Chapter 47)</td><td>Yes (outputs)</td><td>They only read</td></tr>
+</tbody>
+</table>
+      <p>Only one line depends on how the robot is set up: where the gains come from. With <code class="inline">TunableNumber</code>, even that one is safe. Everything else is safe too, which is a result of the IO layer from Chapter 43. With every sensor behind an IO, checking a subsystem for replay is a table like this one, not an investigation.</p>
+      <h2>Finding a Leak</h2>
+      <p>If the replayed outputs differ from the real ones when the code has <strong>not</strong> changed, a hidden input has leaked in. That is not a failure of replay. It is a bug report about the code, and a valuable one. To find it:</p>
+      <ol>
+  <li>Compare one output, such as <code class="inline">Elevator/CommandedVolts</code>, between <code class="inline">RealOutputs</code> and <code class="inline">ReplayOutputs</code> (Lesson 48.4 does this in code), and find the <strong>first loop</strong> where they differ.</li>
+  <li>Ask what the code read in that loop that is not in the table of recorded data above: a clock, a gain, a collection, a thread.</li>
+  <li>Add <code class="inline">Logger.recordOutput</code> lines for the intermediate values, replay again, and look at where the real and replayed values first part. This is the superpower from Lesson 48.1: you can add the lines after the match.</li>
+  <li>Fix the cause (usually by routing the value through an IO or an AdvantageKit input class), and replay again until the outputs match.</li>
+</ol>
+      <h2>More Replay Gotchas</h2>
+      <table>
+<thead><tr><th>Gotcha</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td><strong>Different code version.</strong> Changed code gives different outputs where the changed logic matters</td><td>To check determinism, replay the same commit that made the log. Record <code class="inline">GitSHA</code> and <code class="inline">GitDirty</code> as metadata (Lesson 47.4) so you know which one</td></tr>
+<tr><td><strong>A log from another tool</strong></td><td>Only AdvantageKit logs replay (Lesson 48.2)</td></tr>
+<tr><td><strong>The Driver Station connection call</strong></td><td><code class="inline">DriverStation.waitForDsConnection</code> is not compatible with AdvantageKit's replay</td></tr>
+<tr><td><strong>A new input field</strong></td><td>Old logs give it its default (above)</td></tr>
+<tr><td><strong>Replay can't change inputs</strong></td><td>Replay shows what new code <em>computes</em>, not how the world would react (Lesson 48.4)</td></tr>
+</tbody>
+</table>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lesson 48.2, with a log that your simulation wrote (do not commit these changes). <strong>None of this could be run on the course's code checker. What you should see is what the AdvantageKit source and documentation say should happen. If it differs on your laptop, ask a mentor.</strong></p>
+      <ol>
+  <li>In <code class="inline">Robot.java</code>, add a counter field <code class="inline">int loops = 0;</code> and, in <code class="inline">robotPeriodic()</code>, these lines (add the import <code class="inline">org.wpilib.system.Timer</code>):</li>
+</ol>
+      <pre class="code"><code>loops++;
+if (loops % 50 == 0)
+{
+    System.out.println("loop " + loops + "  Timer " + Timer.getTimestamp() + "  nanoTime " + System.nanoTime() / 1.0e9);
+}</code></pre>
+      <ol start="2">
+  <li>Set <code class="inline">SIM_MODE</code> to <code class="inline">Mode.SIM</code> and run <strong>WPILib: Simulate Robot Code</strong> (Sim GUI selected). Click <strong>Teleoperated</strong>, wait for a few lines to print, and stop. Copy the first three printed lines into a text file. This run also wrote a new log file (Lesson 48.2): note its path.</li>
+  <li>Set <code class="inline">SIM_MODE</code> to <code class="inline">Mode.REPLAY</code>, run again with <strong>every extension unchecked</strong>, and give it the path of the log from step 2. It should print the same kind of lines.</li>
+  <li>Compare the lines. The <code class="inline">Timer</code> numbers should be <strong>identical</strong> to the first run's, loop for loop: the time came from the log. The <code class="inline">nanoTime</code> numbers should be completely different: nothing recorded them. You are watching the difference between a replayed clock and a real one.</li>
+  <li>Do a paper audit of your own elevator: list every value it reads (the inputs, the gains, any time, anything from a dashboard). Next to each, write which row of this lesson's tables it belongs to and whether it replays. Show your list to a mentor.</li>
+  <li>Remove the printing lines and set <code class="inline">SIM_MODE</code> back to <code class="inline">Mode.SIM</code>. Undo your other changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Trusting a replay you have not compared.</strong> A replay that runs without errors can still be wrong. Compare real and replayed outputs on unchanged code first.",
+      "**Using <code class=\"inline\">Timer.getMonotonicTimestamp()</code> or <code class=\"inline\">System.nanoTime()</code> \"because it is more accurate\".** It is the real clock, which replay does not reproduce. Use <code class=\"inline\">Timer.getTimestamp()</code>.",
+      "**Reading a gain straight from <code class=\"inline\">Tunables</code>.** The value the robot used is not in the log. Use <code class=\"inline\">TunableNumber</code> (Lesson 47.2) or a <code class=\"inline\">LoggedNetwork...</code> class.",
+      "<strong>Building a subsystem in a field initializer.</strong> It runs before <code class=\"inline\">Logger.start()</code>. Build it in the constructor after the logger starts.",
+      "<strong>Reading inputs in a constructor.</strong> They hold defaults until the first loop.",
+      "<strong>A thread in the subsystem for \"performance\".</strong> If it is needed, move it into an IO implementation and record what it produces as inputs.",
+      "<strong>Debugging a mismatch by changing the logic first.</strong> Add output logging and find the leak first, or you cannot tell which change did what.",
+      "<strong>Replaying an old log after adding input fields.</strong> The new fields hold defaults."
+    ],
+    takeaways: [
+      "Replay needs deterministic code. AdvantageKit records time (from WPILib's time source), Driver Station and controller data, and values read through its <code class=\"inline\">LoggedNetwork...</code> classes. Everything else must come in through an IO's inputs.",
+      "Use <code class=\"inline\">Timer.getTimestamp()</code> or <code class=\"inline\">RobotController.getTime()</code>. <code class=\"inline\">System.nanoTime()</code>, <code class=\"inline\">System.currentTimeMillis()</code> and the monotonic WPILib clocks are not replayed. Commands v3's <code class=\"inline\">wait</code> and <code class=\"inline\">waitUntil</code> timeouts use the replayed clock.",
+      "No random numbers, no logic across threads, no plain NetworkTables or file reads, no decisions based on unordered collections, and no logic in the IO.",
+      "Build subsystems in the constructor after <code class=\"inline\">Logger.start()</code>, and keep inputs out of constructors. A field added to the inputs class after a log was recorded holds its default when that log is replayed.",
+      "A gain read straight from WPILib's <code class=\"inline\">Tunables</code> is a hidden input. The team's <code class=\"inline\">TunableNumber</code> from Lesson 47.2 wraps <code class=\"inline\">LoggedNetworkNumber</code>, so it replays, with tuning on or off.",
+      "Test replay regularly. When outputs differ on unchanged code, a hidden input leaked in: find the first loop that differs, log more outputs, and fix the cause."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagekit/v27-alpha-7/getting-started-common-issues-non-deterministic-data-sources.md</code>, <code class=\"inline\">getting-started-common-issues-multithreading.md</code>, <code class=\"inline\">getting-started-common-issues-uninitialized-inputs.md</code>, <code class=\"inline\">theory-deterministic-timestamps.md</code>, <code class=\"inline\">data-flow-built-in-logging.md</code>, <code class=\"inline\">data-flow-recording-inputs-dashboard-inputs.md</code> and <code class=\"inline\">data-flow-recording-inputs-annotation-logging.md</code> (ADVKIT for 27.0.0-alpha-7, captured 12-01-2026), <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> (Lesson 43.4's golden rules), Lessons 44.3, 44.5, 45.2, 47.2 and 48.1; read in AdvantageKit <code class=\"inline\">v27.0.0-alpha-7</code> source: <code class=\"inline\">Logger.start</code> (<code class=\"inline\">RobotController.setTimeSource</code>), <code class=\"inline\">Logger.processInputs</code>, <code class=\"inline\">periodicBeforeUser</code>, <code class=\"inline\">LoggedNetworkNumber</code> (a <code class=\"inline\">DoubleSupplier</code> that records its value under <code class=\"inline\">NetworkInputs</code>), <code class=\"inline\">LoggedNetworkChooser</code> (the only use of WPILib's <code class=\"inline\">Tunable</code>), <code class=\"inline\">LoggedOpModeRobot</code> (<code class=\"inline\">TunableRegistry.update()</code>), and the autolog processor (<code class=\"inline\">table.get(key, currentValue)</code>); read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>: <code class=\"inline\">Timer.getTimestamp</code> and <code class=\"inline\">getMonotonicTimestamp</code>, <code class=\"inline\">RobotController.setTimeSource</code>, <code class=\"inline\">getTime</code> and <code class=\"inline\">getMonotonicTime</code>, <code class=\"inline\">Coroutine.wait</code> and <code class=\"inline\">waitUntil</code>, <code class=\"inline\">CoroutineState.ParkedUntil</code>, and <code class=\"inline\">PIDController</code>'s fixed period; the claim that WPILib's tunables are not recorded comes from AdvantageKit's source having no code for them, and was not tested in a running program (Lesson 47.2 makes the same point and changes <code class=\"inline\">TunableNumber</code>); the AdvantageKit calls were not compiled or run, and the stall-timeout class in the worked example was run on the course's code checker · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advkit-2.js</code>, slides 7 and 8 (\"The Determinism Rules\", \"Replay Gotchas\"); the deck's banned list (random numbers, wall-clock time, hardware reads outside IO, logic inside IO, direct NetworkTables reads) matches the documentation, but it omits the uninitialized-inputs and unordered-collection rules, and it tells you to use <code class=\"inline\">Logger.getTimestamp()</code> (which exists, in nanoseconds) where the documentation recommends <code class=\"inline\">Timer.getTimestamp()</code>"
+  },
+  "48.4": {
+    title: "The Replay Workflow and a Case Study",
+    ref: "48.4 — The Replay Workflow and a Case Study (ADVKIT v27-alpha-7 traditional-replay and replay-watch pages, Lessons 44.1-44.5 and 48.1-48.3)",
+    body: `
+      <p>The first three lessons built the machinery: three modes, the replay setup, and the rules that keep the code deterministic. This lesson is about <strong>using</strong> it. It gives the order of steps to follow whenever something odd happened at a match, then works through a case study on the elevator from Chapters 43 and 44, and ends with the one limit of replay that decides when to use it and when to use the simulator instead.</p>
+      <p>The numbers in the case study come from a plain-Java stand-in for the logger (the same kind used in Lessons 48.1 to 48.3) running the Chapter 44 elevator's control math on the course's code checker. The match is invented: it is a teaching example, not a Shockwave match, and every value is a labeled example.</p>
+      <h2>The Workflow</h2>
+      <table>
+<thead><tr><th>Step</th><th>What you do</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>1. <strong>Capture</strong></td><td>Make sure the run you care about wrote a log (every real run and any simulation run with a log writer does), and copy it to your laptop. Note which match or practice it was and which commit ran</td><td>A match is over in minutes. The log is the only thing you keep</td></tr>
+<tr><td>2. <strong>Reproduce</strong></td><td>Replay the log with <strong>unchanged</strong> code, and compare <code class="inline">RealOutputs</code> with <code class="inline">ReplayOutputs</code>. They should be identical</td><td>This proves the code is deterministic for this log, so everything you learn next can be trusted. If they differ, you found a hidden input (Lesson 48.3), and that comes first</td></tr>
+<tr><td>3. <strong>Ask</strong></td><td>Add <code class="inline">Logger.recordOutput</code> lines for the values you wish you had logged, and replay again</td><td>Replay regenerates them exactly, because they are calculated from the logged inputs</td></tr>
+<tr><td>4. <strong>Change</strong></td><td>Edit the logic you think is wrong (a tolerance, a state decision, a gain), then replay again, or leave replay watch running (Lesson 48.2)</td><td>You see what the new code would command on the same inputs</td></tr>
+<tr><td>5. <strong>Compare</strong></td><td>Put the original outputs and the new outputs side by side</td><td>The difference is the effect of your change on this match</td></tr>
+<tr><td>6. <strong>Verify where the world can respond</strong></td><td>Check the fix in the simulation, then on the robot</td><td>Replay cannot show how the robot would react (next section)</td></tr>
+<tr><td>7. <strong>Ship it the usual way</strong></td><td>A branch, a pull request, a mentor's review (Lesson 29.4)</td><td>A fix proven on one log still goes through review</td></tr>
+</tbody>
+</table>
+      <p>Steps 3 to 5 are the loop. Everything else is bookkeeping around it. The first step to run on any new log is always step 2.</p>
+      <h2>What Replay Can and Cannot Show: The Replay Bubble</h2>
+      <p>Replay feeds the code <strong>fixed inputs</strong>. The inputs were recorded at the match, so when your new code produces a different output, nothing happens to them: a different voltage does not change the logged position, because the position was already written down. AdvantageKit's documentation calls this the <strong>replay bubble</strong>: modified outputs cannot affect replayed inputs.</p>
+      <p>That gives three kinds of change, and a different level of trust for each:</p>
+      <table>
+<thead><tr><th>Change</th><th>What replay shows</th><th>Trust it?</th></tr></thead>
+<tbody>
+<tr><td><strong>Add logging</strong></td><td>The new values, calculated from the real inputs</td><td><strong>Yes</strong>, exactly</td></tr>
+<tr><td><strong>Change a decision that depends only on the inputs</strong>: a filter, a tolerance, a state transition, a calculation</td><td>What the new code computes from the same inputs</td><td><strong>Yes</strong>, as long as the inputs would not have been different if the code had decided differently</td></tr>
+<tr><td><strong>Change an output that moves the world</strong>: a gain, a setpoint, a voltage</td><td>The new <em>commanded</em> value, but not the new position</td><td><strong>Only the first step.</strong> The logged position does not respond, so replay cannot show whether the elevator would now arrive</td></tr>
+</tbody>
+</table>
+      <p>The second kind needs a caution. If the decision you change affects what the sensors would later report (for example, a different decision makes the mechanism move, and the encoder would then read differently), the inputs in the log came from the old decision. For anything that closes a loop with the physical world, use the simulation (Lesson 48.1) or the robot for the verification.</p>
+      <p>The 6328 deck ends its replay slides with "run the same log against the fixed logic and watch it take the shot. Proven before the next match". That is true for a pure decision. It is <strong>not</strong> true for a fix that changes how the mechanism moves, as the case study shows.</p>
+      <h2>Case Study: The Elevator That Stopped 3 cm Short</h2>
+      <p><strong>The report.</strong> In autonomous at match Q42 (an invented example), the elevator was told to go to 1.15 m. It rose, stopped, and the routine never moved on. After the match the pit crew checks the elevator by hand: it moves freely, nothing is loose, the encoder looks fine. "Could not reproduce." But there is a log.</p>
+      <p><strong>Step 1: capture and reproduce.</strong> The log goes onto a laptop. The code that ran at the match is checked out (Lesson 47.4's <code class="inline">GitSHA</code> says which commit), <code class="inline">SIM_MODE</code> is set to <code class="inline">REPLAY</code>, and the code is replayed unchanged. Comparing the commanded voltage, <code class="inline">RealOutputs/Elevator/CommandedVolts</code> against <code class="inline">ReplayOutputs/Elevator/CommandedVolts</code>, the stand-in run found <strong>0 of 300 loops that differ</strong>. The replay can be trusted.</p>
+      <p><strong>Step 2: ask.</strong> What the log holds is what the sensors saw: the position was stuck at about 1.12 m with the carriage standing still, and the voltage applied was about 1.2 V. It does not say what the <em>code</em> was thinking: its goal, its error, whether it considered itself at the goal, or how the voltage was divided between feedback and feedforward. These were never logged. They are all calculated from the inputs, so the code can be run again with five lines added to the end of <code class="inline">Elevator</code>'s control method (Lesson 47.3 showed <code class="inline">Logger.recordOutput</code>):</p>
+      <pre class="code"><code>Logger.recordOutput("Elevator/GoalMeters", goalMeters);
+Logger.recordOutput("Elevator/ErrorMeters", goalMeters - inputs.positionMeters);
+Logger.recordOutput("Elevator/AtGoal", atGoal());
+Logger.recordOutput("Elevator/FeedbackVolts", feedbackVolts);
+Logger.recordOutput("Elevator/FeedforwardVolts", feedforwardVolts);</code></pre>
+      <p>Replaying the same log, the outputs the stand-in run recorded for a few loops (one loop is 0.02 s):</p>
+      <table>
+<thead><tr><th>Loop</th><th>Position (log)</th><th>Applied volts (log)</th><th>Goal</th><th>Error</th><th>At goal?</th><th>Feedback V</th><th>Feedforward V</th><th>Commanded V</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>0.0000</td><td>0.0000</td><td>1.15</td><td>1.1500</td><td>false</td><td>27.6000</td><td>0.5000</td><td>12.0000</td></tr>
+<tr><td>50</td><td>0.8168</td><td>8.8563</td><td>1.15</td><td>0.3332</td><td>false</td><td>7.9980</td><td>0.5000</td><td>8.4980</td></tr>
+<tr><td>100</td><td>1.0978</td><td>1.7826</td><td>1.15</td><td>0.0522</td><td>false</td><td>1.2529</td><td>0.5000</td><td>1.7529</td></tr>
+<tr><td>200</td><td>1.1207</td><td>1.2031</td><td>1.15</td><td>0.0293</td><td>false</td><td>0.7030</td><td>0.5000</td><td>1.2030</td></tr>
+<tr><td>299</td><td>1.1208</td><td>1.2000</td><td>1.15</td><td>0.0292</td><td>false</td><td>0.7000</td><td>0.5000</td><td>1.2000</td></tr>
+</tbody>
+</table>
+      <p><strong>Step 3: read the table.</strong> The error settles at <strong>0.0292 m</strong>, but the elevator's tolerance is 0.02 m (Lesson 44.2), so <code class="inline">atGoal()</code> is never true, the move command (which ends when <code class="inline">atGoal()</code> is true) never ends, and the autonomous routine waits forever. Why does the error stop shrinking? At the end, the carriage is standing still and the applied voltage is 1.2 V: that is the voltage it takes to hold the carriage up. The code's feedforward supplies only 0.5 V (<code class="inline">kG</code>, Lesson 44.1), so feedback has to make up the rest: 0.7 V, which at 24 V per meter needs an error of 0.7 / 24 = 0.0292 m. The elevator stops exactly where the arithmetic says it must. Lesson 44.1's pitfall about gravity feedforward ("feedback alone settles short of the goal by about <code class="inline">kG / kP</code>") is this bug, and the log has found it without anyone going near the robot.</p>
+      <p>The inputs alone could not have told this story: they show a carriage that stopped. The goal, the error and the voltage split were in the code, and the replay brought them out.</p>
+      <p><strong>Step 4: change, and meet the bubble.</strong> The log tells you the right number. While the carriage stood still, the applied voltage was 1.2 V, so <code class="inline">kG</code> should be about 1.2, not 0.5 (perhaps the team added a heavier gripper since <code class="inline">kG</code> was set). Change it, replay the same log, and look at the commanded voltage at the same logged positions:</p>
+      <table>
+<thead><tr><th>Loop</th><th>Position (log)</th><th>Commanded V at the match</th><th>Commanded V with <code class="inline">kG = 1.2</code></th><th>At goal?</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>1.0978</td><td>1.7529</td><td>2.4529</td><td>false</td></tr>
+<tr><td>200</td><td>1.1207</td><td>1.2030</td><td>1.9030</td><td>false</td></tr>
+<tr><td>299</td><td>1.1208</td><td>1.2000</td><td>1.9000</td><td>false</td></tr>
+</tbody>
+</table>
+      <p>The new code asks for 0.7 V more at the same position, which is exactly the change that should lift the carriage the last 3 cm. But the position column has not moved, and <code class="inline">At goal?</code> is still false. <strong>This is the replay bubble.</strong> The position in the table is the old match's position, so replay cannot show whether the fix worked, and if you only looked at <code class="inline">At goal?</code> you would wrongly conclude that it did not. What replay proved is narrower and still valuable: with the same position, the code now commands 0.7 V more.</p>
+      <p><strong>Step 5: verify where the world can respond.</strong> In the simulation, make the model need the same 1.2 V to hold (the gravity constant in the simulation IO from Lesson 44.1), and run the old code. The stand-in run gave the same positions as the log: 1.0978 m, 1.1207 m, 1.1208 m at loops 100, 200 and 299, never at the goal. So the simulation <strong>reproduces the bug</strong>. Now run it with <code class="inline">kG = 1.2</code>:</p>
+      <table>
+<thead><tr><th>Loop</th><th>Position (simulation)</th><th>At goal?</th></tr></thead>
+<tbody>
+<tr><td>100</td><td>1.1249</td><td>false</td></tr>
+<tr><td>200</td><td>1.1499</td><td>true</td></tr>
+<tr><td>299</td><td>1.1500</td><td>true</td></tr>
+</tbody>
+</table>
+      <p>The fix works in the model: the elevator reaches its goal around loop 200 and the move command ends. The last step is the usual one: a branch, a pull request, a mentor's review, and a check on the real robot before the next match.</p>
+      <p><strong>Who did what.</strong> The log and replay found the cause, on a mechanism nobody could see failing. Replay confirmed the new code responds correctly to the same inputs. The simulation, where the position can respond, checked that the fix really lifts the carriage. The robot has the last word.</p>
+      <h2>Never Say "Couldn't Reproduce"</h2>
+      <p>Without a log, "we could not reproduce it" is a normal end to a bug report: the robot was at the field, the problem is gone, and all that is left is a guess. With AdvantageKit logs and deterministic code, the match <strong>is</strong> a file, and you can run it as many times as you like. Make it a habit: after every match and every practice session, copy the log off the robot and keep it with a note of the commit and the event. Two conditions keep the promise honest: the code must be deterministic (Lesson 48.3), and the log must come from the robot, with the metadata of the code that made it. When a replay's outputs do not match, that mismatch is itself the finding.</p>
+      <p>AdvantageKit's documentation also notes that replay with a log path needs no user input and exits at the end of the log, so a team can replay a reference log automatically on every pull request and check that the outputs have not changed. That is outside this course's current scope, but it shows how much a deterministic replay gives you.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lesson 48.3 (do not commit these changes). <strong>None of this could be run on the course's code checker. The numbers will be close to the ones in this lesson, not identical, because your simulation is the one you built in Lessons 43.3 and 44.1. If something differs in kind, ask a mentor.</strong></p>
+      <ol>
+  <li>Set <code class="inline">GRAVITY_VOLTS</code> in <code class="inline">ElevatorIOSim</code> to <code class="inline">1.2</code>, and <code class="inline">KG_VOLTS</code> in <code class="inline">Elevator</code> to <code class="inline">0.5</code> (Lesson 44.1). In <code class="inline">Robot.java</code>, bind <code class="inline">moveToCommand(1.15)</code> to teleop instead of the earlier goal (Lesson 43.4), and keep the log writer in the <code class="inline">SIM</code> case (Lesson 48.2).</li>
+  <li>In <code class="inline">Elevator.java</code>, add a field <code class="inline">private int printCounter = 0;</code> and put the lines below in the private method that sends the voltage, just before it calls <code class="inline">io.setVoltage(...)</code>, so that you can see the code's decisions in the terminal without a graph (use your own names for the fields; nothing needs importing):</li>
+</ol>
+      <pre class="code"><code>if (++printCounter % 100 == 0)
+{
+    System.out.println("loop " + printCounter + "  position " + String.format("%.4f", inputs.positionMeters) + "  commanded " + String.format("%.4f", limited));
+}</code></pre>
+      <ol start="3">
+  <li>Run in <code class="inline">SIM</code> mode, click <strong>Teleoperated</strong>, and watch the elevator. It should settle about 3 cm below 1.15 m, and the state from Lesson 44.2 should stay <code class="inline">MOVING</code>: you reproduced the bug in the simulation. Stop, and note the path of the log.</li>
+  <li>Set <code class="inline">SIM_MODE</code> to <code class="inline">Mode.REPLAY</code> and replay the log (all extensions unchecked, as in Lesson 48.2). The terminal lines should match the simulation run's lines, loop for loop: that is step 2 of the workflow.</li>
+  <li>Change <code class="inline">KG_VOLTS</code> to <code class="inline">1.2</code> and replay the <strong>same</strong> log again. The <code class="inline">position</code> numbers should be exactly the same as before, because they come from the log. The <code class="inline">commanded</code> numbers should be larger, by about 0.7 V at the end. You have just seen the replay bubble.</li>
+  <li>Set <code class="inline">SIM_MODE</code> back to <code class="inline">Mode.SIM</code> and run with the new <code class="inline">KG_VOLTS</code>. This time the position should climb to 1.15 m, and the state should become <code class="inline">HOLDING</code>.</li>
+  <li>Set <code class="inline">KG_VOLTS</code> back to its old value, <code class="inline">GRAVITY_VOLTS</code> back to what it was, remove the printing lines, and set <code class="inline">SIM_MODE</code> to <code class="inline">Mode.SIM</code>. Undo your other changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Skipping step 2.</strong> Changing code before checking that the unchanged replay matches the match leaves you unable to tell a real finding from a leak.",
+      "<strong>Declaring a fix proven because replay looks right.</strong> Replay cannot show the reaction of the mechanism. Use the simulation or the robot for anything that closes a loop with the world.",
+      "<strong>Declaring a fix failed because replay looks wrong.</strong> The opposite mistake from the case study: <code class=\"inline\">At goal?</code> stays false in replay, because the position cannot respond.",
+      "<strong>Replaying with different code than the match and not noticing.</strong> Always check which commit made the log (Lesson 47.4).",
+      "<strong>Throwing away the log.</strong> The robot may overwrite old files, and the next match makes new ones. Copy logs you might need.",
+      "<strong>Trusting a number that was not recorded and not recalculated.</strong> Replay regenerates what is calculated from the inputs by the code you replay. It cannot recover a measurement that was never an input.",
+      "<strong>Debugging a nondeterministic replay.</strong> If real and replayed outputs differ on unchanged code, fix that first (Lesson 48.3)."
+    ],
+    takeaways: [
+      "The workflow: capture the log, reproduce (replay unchanged code and compare real against replayed outputs), ask (add outputs), change, compare, then verify the fix in the simulation or on the robot, and ship it through a pull request.",
+      "The first replay of any log is the unchanged one. If its outputs match the match, you can trust what the replay tells you.",
+      "Added logging and changed decisions that depend only on the inputs are shown exactly. A changed output that moves the world is not: the logged inputs do not respond (the replay bubble).",
+      "In the case study, replay found why the elevator stopped 3 cm short (<code class=\"inline\">kG</code> too small, so the error settled above the tolerance), the log gave the right <code class=\"inline\">kG</code>, and the simulation, not replay, proved that the new value reaches the goal.",
+      "Because every input is logged, a match is a file you can rerun. \"We could not reproduce it\" should stop being an answer."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagekit/v27-alpha-7/getting-started-traditional-replay.md</code> (the replay bubble and the setup), <code class=\"inline\">getting-started-replay-watch.md</code>, <code class=\"inline\">getting-started-replay-configuration.md</code> (replay with a log path exits at the end, usable in automated environments), <code class=\"inline\">theory-log-replay-comparison.md</code> (rapid iteration, why determinism matters) and <code class=\"inline\">theory-case-studies-command-gremlins.md</code> (video only, not usable), <code class=\"inline\">lessons/ch44-subsystems-ii-advanced</code> (Lessons 44.1, 44.2 and 44.5: the control method, <code class=\"inline\">atGoal()</code>, the <code class=\"inline\">kG</code> pitfall and the Elevator) and Lessons 48.1-48.3; the case study is invented, and its numbers came from running a plain-Java stand-in for the logger around the elevator's <code class=\"inline\">PIDController</code> and <code class=\"inline\">ElevatorFeedforward</code> math on the course's code checker (kP 24 V/m, tolerance 0.02 m, simulated carriage that needs 1.2 V to hold, run in parts because of the checker's CPU limit); the AdvantageKit calls (<code class=\"inline\">Logger.recordOutput</code>, the replay setup) were not compiled or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advkit-2.js</code>, slides 5, 6, 9 and 10 (\"The Replay Workflow\", \"The Superpower\", \"Case Study: Auto Missed in Q42\", \"Never Say Couldn't Reproduce\"); the deck's case study (a stale vision pose) is replaced by an elevator case study built on Chapter 44, the deck's \"proven before the next match\" is true only for decisions that depend on the inputs alone, and its \"1:1 bit-for-bit\", \"infinite re-runs\" and \"0 unreproducible bugs\" statistics are stronger than the AdvantageKit documentation"
+  }
+};
+
+let currentItem = "48.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

@@ -64,3 +64,14 @@ and use "Try It Yourself" steps for the sim/hardware parts. Revisit with the Deb
   `(velocity, acceleration)`: old code compiles but is wrong (44.1, 44.5). `ArmFeedforward.calculate(position, velocity)`.
 - Text only (natives): `Telemetry.log`, `Mechanism2d` (still `org.wpilib.smartdashboard`, now `TelemetryLoggable`),
   `ElevatorSim`, `RobotState.isFMSAttached()`. `TunableRegistry.update()` runs after `robotPeriodic()` in `OpModeRobot`.
+
+## AdvantageKit 27.0.0-alpha-7 (Ch.47-48, written 12-01-2026; text only)
+
+Built for WPILib alpha-7 (`wpilibYear 2027_alpha7`; artifacts `akit-java`, `akit-wpilibio`, `akit-autolog`). Not yet
+tested by anyone here with WPILib alpha-8 or with Commands v3 + `LoggedOpModeRobot`. Version-sensitive: `LoggedOpModeRobot`
+(timing keys under `LoggedOpModeRobot/`), `Logger.start/recordMetadata/addDataReceiver/processInputs/recordOutput/
+setReplaySource/hasReplaySource`, `@AutoLog`/`@AutoLogOutput` (`AutoLogOutputManager.addPackage`), `LoggedNetworkNumber`
+(logs under `NetworkInputs`), `LoggedPowerDistribution.getInstance(bus, id, ModuleType.REV)` (3 args; null until
+configured), `WPILOGWriter` (robot default `/U/logs`, waits 15 s for a drive), `WPILOGReader`, `LogFileUtil.findReplayLog/
+addPathSuffix`, `ReplayWatch` / `replayWatch` task. WPILib 2027 `Tunables`/`Selectable` are NOT logged or replayed by
+AdvantageKit (only `LoggedNetwork*`). AdvantageKit's 2026 docs are wrong on several of these (see Ch.47-48 provenance).

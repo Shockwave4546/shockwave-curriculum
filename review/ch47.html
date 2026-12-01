@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.47 — AdvantageKit: AutoLogging (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.47 — AdvantageKit: AutoLogging</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "47.1": {
+    title: "Beyond Normal Logging",
+    ref: "47.1 — Beyond Normal Logging (ADVKIT v27-alpha-7, AdvantageKit 27.0.0-alpha-7 source, Ch.36.3 and 44.4 Telemetry)",
+    body: `
+      <p>Chapter 43 ended its first lesson with a promise: the IO layer you built there is the shape that AdvantageKit logs, and Chapter 47 would add AdvantageKit on top of exactly that code. This chapter keeps the promise. It takes the Elevator you finished in Chapters 43, 44 and 45 and changes as little as possible: an annotation, one call per loop, a few output calls and a different robot base class. This first lesson explains what AdvantageKit is for, how it differs from the <code class="inline">Telemetry</code> you already use, and gives the list of what will change and what will not.</p>
+      <h2>The Problem with Normal Logging</h2>
+      <p>Suppose the elevator stalls in match 12. You open the log and find the goal and the position, because those are the two numbers someone thought to log. What you want to know is whether the battery sagged, or the current spiked, or the sensor dropped out for a few loops. Those numbers existed during the match and nobody saved them. The usual reaction is: "if only we had logged one extra field."</p>
+      <p>In most logging, a programmer picks a list of values, and the log contains that list and nothing else. Every pick is a guess about what a future bug will need. AdvantageKit takes the opposite approach. Look at what robot code does:</p>
+      <table>
+<thead><tr><th></th><th>What it is</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td><strong>Inputs</strong></td><td>Data that flows <strong>into</strong> the robot code from outside</td><td>Encoder position, motor current, battery voltage, joystick buttons, the time</td></tr>
+<tr><td><strong>Outputs</strong></td><td>What the code <strong>decides</strong> from those inputs</td><td>Goals, states, commanded voltages, calculated errors</td></tr>
+</tbody>
+</table>
+      <p>Normal logging saves a hand-picked part of both. AdvantageKit's documentation puts it this way: instead of logging a limited set of values from the user code, it records <strong>all of the data flowing into the robot code</strong>, every loop. If the inputs are saved, the outputs can always be worked out again, so a missing output is no longer a lost cause: you can add the line of code that calculates it and run the saved match through it. (That replay, and the rules that make it trustworthy, is Chapter 48. This chapter is about recording.)</p>
+      <p>The Elevator already has the right shape for this. Lesson 43.4 gave the golden rule "everything from hardware goes through the inputs", and the inputs class is exactly the list of everything that flows in from the elevator's hardware. AdvantageKit's job is to save that inputs object every loop.</p>
+      <h2>What AdvantageKit Is</h2>
+      <p>AdvantageKit is a logging, telemetry and replay framework written by Team 6328 (Littleton Robotics). It is free and open source, it works with any vendor's hardware, and it is Java-only. Four facts shape the rest of the chapter:</p>
+      <ul>
+  <li><strong>It is not part of WPILib.</strong> It is a vendor library (Lesson 42.1): a <code class="inline">vendordep</code> file in your project, and classes in the package <code class="inline">org.littletonrobotics.junction</code>.</li>
+  <li><strong>It records every loop.</strong> Each 20 ms loop becomes one <strong>entry</strong> in a log: a table of named values with a timestamp.</li>
+  <li><strong>It sends the log places.</strong> A <strong>receiver</strong> writes each entry to a file (<code class="inline">.wpilog</code>) or publishes it on NetworkTables, or both.</li>
+  <li><strong>It needs a particular structure.</strong> Hardware access in IO classes, deterministic robot code and a special robot base class. The first of these you already have.</li>
+</ul>
+      <p>Its sister tool, <strong>AdvantageScope</strong>, is the program that draws graphs of the data. AdvantageScope does not need AdvantageKit; it can read any WPILib log, and Chapter 49 covers it.</p>
+      <h2>How It Relates to WPILib's Own Tools</h2>
+      <p>You already know one way to get data out of the robot: <code class="inline">Telemetry.log(name, value)</code> (Lessons 36.3 and 44.4). WPILib also has its own data-log file system, which AdvantageKit's documentation describes as simpler, without replay, and enough for most teams. Here are the three side by side, checked against the AdvantageKit and allwpilib sources:</p>
+      <table>
+<thead><tr><th></th><th><code class="inline">Telemetry</code></th><th>WPILib data log</th><th>AdvantageKit</th></tr></thead>
+<tbody>
+<tr><td><strong>Who chooses what is recorded</strong></td><td>You, one call per value</td><td>You</td><td>The framework records all inputs; you add outputs</td></tr>
+<tr><td><strong>Where the data goes</strong></td><td>NetworkTables, under <code class="inline">/Telemetry</code>. WPILib's robot base class registers only a NetworkTables destination for it, not a file</td><td>A log file</td><td>A log file, NetworkTables under <code class="inline">/AdvantageKit</code>, or both</td></tr>
+<tr><td><strong>Can a saved match be replayed?</strong></td><td>No</td><td>No</td><td>Yes (Chapter 48)</td></tr>
+<tr><td><strong>Installed with</strong></td><td>WPILib</td><td>WPILib</td><td>A vendordep</td></tr>
+<tr><td><strong>Costs you</strong></td><td>A call per value</td><td>A call per value</td><td>The IO structure, deterministic code, a special base class</td></tr>
+</tbody>
+</table>
+      <p>When does a team use which? From the sources:</p>
+      <ul>
+  <li>**<code class="inline">Telemetry</code> and <code class="inline">Tunables</code>** need nothing extra and are a good fit for watching and adjusting values live. AdvantageKit's own welcome page says WPILib's data logging "covers the needs of most teams."</li>
+  <li><strong>AdvantageKit</strong> is for a team that wants every input saved and wants to replay a match in simulation. The price is the structure in the last row, plus a library to keep in step with WPILib.</li>
+  <li><strong>In an AdvantageKit project, record data through AdvantageKit.</strong> The file writer saves AdvantageKit's own table of values, so a <code class="inline">Telemetry.log</code> value does not end up in the log file, and it cannot be replayed. Using both for the same number only doubles the work.</li>
+</ul>
+      <p>This course teaches AdvantageKit. Which robot projects Shockwave actually builds with it is a decision for the mentors, not something this lesson can tell you.</p>
+      <h2>The Version We Use</h2>
+      <p>This chapter uses **AdvantageKit <code class="inline">27.0.0-alpha-7</code>**, released 10-23-2026. It was built for WPILib 2027 alpha 7, and the course targets alpha 8. It is an alpha, like REVLib in Chapter 42, so details may change before the season. Its online documentation was written for 2026 and still says "What's New in 2026" on one page, mentions the roboRIO, and uses names from older WPILib. Wherever the documentation and the source of this version disagree, this chapter follows the source and says so.</p>
+      <h2>What Will Change in the Elevator</h2>
+      <p>Here is the plan for Chapter 47, using the pieces from Chapters 43 to 45:</p>
+      <table>
+<thead><tr><th>Piece from Chapters 43-45</th><th>With AdvantageKit</th><th>Lesson</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">ElevatorInputs</code> (plain class)</td><td><code class="inline">ElevatorIOInputs</code>, with <code class="inline">@AutoLog</code></td><td>47.2</td></tr>
+<tr><td>The side job that calls <code class="inline">io.updateInputs(inputs)</code></td><td>The same side job, plus <code class="inline">Logger.processInputs("Elevator", inputs)</code></td><td>47.2</td></tr>
+<tr><td><code class="inline">TunableNumber</code>, built on WPILib <code class="inline">Tunables</code></td><td>The same class, built on AdvantageKit's <code class="inline">LoggedNetworkNumber</code></td><td>47.2</td></tr>
+<tr><td>The <code class="inline">Telemetry.log</code> side job</td><td><code class="inline">@AutoLogOutput</code> and <code class="inline">Logger.recordOutput</code></td><td>47.3</td></tr>
+<tr><td><code class="inline">Robot extends OpModeRobot</code></td><td><code class="inline">Robot extends LoggedOpModeRobot</code>, plus the <code class="inline">Logger</code> setup</td><td>47.4</td></tr>
+</tbody>
+</table>
+      <p>And here is what stays exactly the same:</p>
+      <ul>
+  <li>The <code class="inline">ElevatorIO</code> methods (<code class="inline">updateInputs</code>, <code class="inline">setVoltage</code>, <code class="inline">zeroPosition</code>), the simulation IO, the real SPARK MAX IO and the fake IO's behavior.</li>
+  <li>All the elevator's decisions: the control, the limits, the state, the commands.</li>
+  <li>The <code class="inline">Constants</code> class, the units in every name, and the tests that use <code class="inline">FakeElevatorIO</code>.</li>
+</ul>
+      <p>Notice the rename in the first row: AdvantageKit's documentation and templates call an inputs class <code class="inline">&lt;Something&gt;IOInputs</code>, so <code class="inline">ElevatorInputs</code> becomes <code class="inline">ElevatorIOInputs</code>. It is a naming convention, so you will recognize the names in AdvantageKit's own examples.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lesson 44.5 (the finished Elevator with <code class="inline">Telemetry</code>). This lesson changes no code, so there is nothing to undo.</p>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. Click <strong>Teleoperated</strong>, so the elevator moves to its goal.</li>
+  <li>In the Simulation GUI's <strong>NetworkTables</strong> window, open <code class="inline">Telemetry</code>, then <code class="inline">Elevator</code>. You should see eight topics: <code class="inline">connected</code>, <code class="inline">positionMeters</code>, <code class="inline">goalMeters</code>, <code class="inline">atGoal</code>, <code class="inline">state</code>, <code class="inline">commandedVolts</code>, <code class="inline">appliedVolts</code> and <code class="inline">currentAmps</code>.</li>
+  <li>Make two lists: the values that come <strong>from the hardware</strong> (they are fields of the inputs class) and the values the <strong>code decided</strong>. You should end up with four in each: <code class="inline">connected</code>, <code class="inline">positionMeters</code>, <code class="inline">appliedVolts</code> and <code class="inline">currentAmps</code> are inputs; <code class="inline">goalMeters</code>, <code class="inline">atGoal</code>, <code class="inline">state</code> and <code class="inline">commandedVolts</code> are outputs.</li>
+  <li>Open <code class="inline">ElevatorInputs.java</code>. One of its five fields is <strong>not</strong> in the Telemetry list: <code class="inline">velocityMetersPerSecond</code>. That is the "one extra field" problem in your own code: the elevator measured it every loop and nothing saved it. Lesson 47.2 makes it impossible to forget a field, because the whole inputs object is logged.</li>
+  <li>Think of one more thing you would want to know after a bad match (for example, the battery voltage). Is it in the inputs? It is not, and Lesson 47.4 shows that AdvantageKit records it anyway, with no code from you.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Thinking AdvantageKit replaces WPILib.</strong> It adds to it: it needs a vendordep and a special base class, and the rest of WPILib, including Commands v3, works as before.",
+      "**Logging with both <code class=\"inline\">Telemetry</code> and AdvantageKit.** A value sent through <code class=\"inline\">Telemetry.log</code> does not reach AdvantageKit's log file, so a number you want in the log must go through <code class=\"inline\">Logger</code>.",
+      "<strong>Believing that saved inputs alone guarantee a perfect replay.</strong> Replay is exact only when the robot code is deterministic and every input really goes through the logger. Chapter 48 lists the ways code quietly breaks that.",
+      "<strong>Copying AdvantageKit's 2026 examples.</strong> The documentation and many online examples use older WPILib names and the old <code class=\"inline\">periodic()</code> style. Check each name against the 27.0.0-alpha-7 source or the compiler.",
+      "<strong>Waiting until a bug happens to start logging.</strong> Inputs not recorded during the match cannot be recovered afterwards. The logging has to be on before the bug."
+    ],
+    takeaways: [
+      "Robot code turns <strong>inputs</strong> (sensors, buttons, the clock) into <strong>outputs</strong> (goals, states, voltages). Normal logging saves a hand-picked subset of both; AdvantageKit saves every input, so any output can be worked out again.",
+      "AdvantageKit is a vendor library from Team 6328, not part of WPILib. It writes each loop to a log file and/or NetworkTables, and it makes replay possible.",
+      "<code class=\"inline\">Telemetry</code> sends chosen values to NetworkTables only, with no file and no replay. In an AdvantageKit project, data you want in the log goes through <code class=\"inline\">Logger</code>.",
+      "The Elevator's IO layer from Chapter 43 is already the structure AdvantageKit wants. Chapter 47 changes the inputs class, the refresh job, the tunable number, the outputs and the robot base class, and leaves the logic alone.",
+      "This chapter uses AdvantageKit 27.0.0-alpha-7, an alpha built for WPILib 2027 alpha 7. Its documentation is from 2026, so the source is the authority."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagekit/v27-alpha-7/getting-started-what-is-advantagekit-index.md</code>, <code class=\"inline\">index.md</code>, <code class=\"inline\">whats-new.md</code>, <code class=\"inline\">data-flow-built-in-logging.md</code> and <code class=\"inline\">theory-log-replay-comparison.md</code> (what AdvantageKit records, its place next to WPILib data logging, the 2026 wording), <code class=\"inline\">lessons/ch36-networktables</code> (Lesson 36.3, <code class=\"inline\">Telemetry</code> and <code class=\"inline\">Tunables</code>) and Lessons 43.1, 43.4 and 44.4; the AdvantageKit facts (the <code class=\"inline\">org.littletonrobotics.junction</code> package, <code class=\"inline\">WPILOGWriter</code> and <code class=\"inline\">NT4Publisher</code> receivers, topics under <code class=\"inline\">/AdvantageKit</code>, <code class=\"inline\">Logger.processInputs</code> doing nothing until the logger is running) read in the AdvantageKit <code class=\"inline\">v27.0.0-alpha-7</code> source, and <code class=\"inline\">Telemetry</code>'s NetworkTables-only default read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">RobotBase</code> registers a NetworkTables backend and no data-log backend); a stand-in for the AdvantageKit classes ran the finished Elevator on the real Commands v3 scheduler (alpha 8) with the course's fake clock, but the AdvantageKit library itself was not compiled or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advkit-1.js</code>, slides 2, 3 and 8 (\"Beyond Normal Logging\", \"The IO Boundary\", \"Supercharged Debugging\"); the deck's \"bit-for-bit\" and \"guarantees\" wording is softened here, because AdvantageKit's own pages say replay is exact only for deterministic code, and its <code class=\"inline\">periodic()</code> and <code class=\"inline\">robotInit()</code> code does not exist in a Commands v3 project"
+  },
+  "47.2": {
+    title: "The IO Boundary and @AutoLog",
+    ref: "47.2 — The IO Boundary and @AutoLog (ADVKIT v27-alpha-7 recording inputs, AdvantageKit 27.0.0-alpha-7 source, Ch.43, Ch.45.2)",
+    body: `
+      <p>Lesson 43.4's first golden rule said that everything from hardware goes through the inputs class. With plain Java that was good practice. With AdvantageKit it becomes the whole mechanism: the inputs object is the <strong>one place where outside data is recorded</strong>, so anything the robot code learns some other way is invisible to the log. This lesson turns the Elevator's inputs class into an AdvantageKit one, shows what the generated code does, and adds the one call that records the inputs every loop. It also covers the other kind of input you have already met, values typed on a dashboard.</p>
+      <p>The code in this lesson uses AdvantageKit's classes, which the course's code checker does not have, so the AdvantageKit parts are <strong>text only</strong>. The exercise rebuilds the idea in plain Java.</p>
+      <h2>Step 1: Turn the Inputs Class into an @AutoLog Class</h2>
+      <p>In Lesson 43.2 the inputs were a separate class, <code class="inline">ElevatorInputs</code>. AdvantageKit's templates declare the inputs class <strong>inside</strong> the IO interface, name it <code class="inline">ElevatorIOInputs</code>, and add the annotation <code class="inline">@AutoLog</code>:</p>
+      <pre class="code"><code>import org.littletonrobotics.junction.AutoLog;
+
+public interface ElevatorIO
+{
+    @AutoLog
+    public static class ElevatorIOInputs
+    {
+        public boolean connected = false;
+        public double positionMeters = 0.0;
+        public double velocityMetersPerSecond = 0.0;
+        public double appliedVolts = 0.0;
+        public double currentAmps = 0.0;
+    }
+
+    void updateInputs(ElevatorIOInputs inputs);
+
+    void setVoltage(double volts);
+
+    void zeroPosition();
+}</code></pre>
+      <p>Compare it with Lesson 43.2. The five fields, their units in the names and their default values are the same. Three things changed: the class moved inside the interface (a class declared inside an interface is automatically <code class="inline">static</code>, and writing it out follows AdvantageKit's templates), the class got a new name, and it got an annotation. The interface's three methods are untouched, apart from the type name in <code class="inline">updateInputs</code>. A top-level class with <code class="inline">@AutoLog</code> works as well; the templates use the nested form, so this course does too.</p>
+      <p>What can go in an <code class="inline">@AutoLog</code> class? Everything AdvantageKit can log: <code class="inline">boolean</code>, <code class="inline">int</code>, <code class="inline">long</code>, <code class="inline">float</code>, <code class="inline">double</code> and <code class="inline">String</code>; arrays of those; enums (stored as their names); WPILib geometry classes such as <code class="inline">Pose2d</code>; WPILib's unit <code class="inline">Measure</code> types (always stored in their base unit, so a distance is always meters); Java records of those; and other <code class="inline">@AutoLog</code> inputs nested inside. It does <strong>not</strong> accept the boxed types: a field declared <code class="inline">Double</code> or <code class="inline">Integer</code> stops the build, with a message that names the field and suggests the primitive. A <code class="inline">List</code> is refused too.</p>
+      <h2>What the Generated Class Does</h2>
+      <p>When Gradle compiles the project, AdvantageKit's <strong>annotation processor</strong> reads every <code class="inline">@AutoLog</code> class and writes a new class next to it, named with <code class="inline">AutoLogged</code> added: <code class="inline">ElevatorIOInputsAutoLogged</code>. You never write or edit it. This is what it contains, written out here in the course's brace style (the generated file is formatted differently, and lives in Gradle's <code class="inline">build</code> folder):</p>
+      <pre class="code"><code>public class ElevatorIOInputsAutoLogged extends ElevatorIO.ElevatorIOInputs
+    implements LoggableInputs, Cloneable
+{
+    @Override
+    public void toLog(LogTable table)
+    {
+        table.put("Connected", connected);
+        table.put("PositionMeters", positionMeters);
+        table.put("VelocityMetersPerSecond", velocityMetersPerSecond);
+        table.put("AppliedVolts", appliedVolts);
+        table.put("CurrentAmps", currentAmps);
+    }
+
+    @Override
+    public void fromLog(LogTable table)
+    {
+        connected = table.get("Connected", connected);
+        positionMeters = table.get("PositionMeters", positionMeters);
+        velocityMetersPerSecond = table.get("VelocityMetersPerSecond", velocityMetersPerSecond);
+        appliedVolts = table.get("AppliedVolts", appliedVolts);
+        currentAmps = table.get("CurrentAmps", currentAmps);
+    }
+
+    public ElevatorIOInputsAutoLogged clone()
+    {
+        ElevatorIOInputsAutoLogged copy = new ElevatorIOInputsAutoLogged();
+        copy.connected = this.connected;
+        copy.positionMeters = this.positionMeters;
+        copy.velocityMetersPerSecond = this.velocityMetersPerSecond;
+        copy.appliedVolts = this.appliedVolts;
+        copy.currentAmps = this.currentAmps;
+        return copy;
+    }
+}</code></pre>
+      <p>Read it as two small methods and a copy:</p>
+      <ul>
+  <li>**<code class="inline">toLog(table)</code> writes every field into a <code class="inline">LogTable</code>**, the framework's name for one loop's table of values. The key is the field name with its first letter capitalized: <code class="inline">positionMeters</code> becomes <code class="inline">PositionMeters</code>.</li>
+  <li>**<code class="inline">fromLog(table)</code> does the opposite: it reads every field back out of the table.** The second argument is the field's own current value, used as the default if the table has no such key. You will see why that matters in Chapter 48, when the same object is filled from a recorded log instead of from hardware.</li>
+  <li>**<code class="inline">clone()</code> makes a copy**, with arrays copied too, so the framework can keep a snapshot.</li>
+</ul>
+      <p>It is a <strong>subclass</strong> of <code class="inline">ElevatorIOInputs</code>. That is why the IO implementations keep working unchanged: <code class="inline">ElevatorIOSim.updateInputs(ElevatorIOInputs inputs)</code> receives an <code class="inline">ElevatorIOInputsAutoLogged</code> and fills in its inherited fields, and never needs to know the subclass exists. Only the code that <strong>creates</strong> the object, the subsystem, uses the generated name.</p>
+      <h2>Step 2: Logger.processInputs</h2>
+      <p>The subsystem needs two edits. Its field becomes the generated class, and the side job that refreshes the inputs gets a second line:</p>
+      <pre class="code"><code>private final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();
+
+// In the constructor, replacing the one-line side job from Lesson 43.1:
+Scheduler.getDefault().addPeriodic(() -&gt; {
+    io.updateInputs(inputs);
+    Logger.processInputs("Elevator", inputs);
+});</code></pre>
+      <p><code class="inline">Logger.processInputs(key, inputs)</code> is the call that does the recording. The order matters: <strong>first</strong> the IO fills in the inputs, <strong>then</strong> <code class="inline">processInputs</code> takes them. On the robot and in simulation it calls <code class="inline">toLog</code>, which copies the numbers into the current entry under the name <code class="inline">"Elevator"</code>, so the log has <code class="inline">Elevator/PositionMeters</code>, <code class="inline">Elevator/AppliedVolts</code> and so on. In replay (Chapter 48) it calls <code class="inline">fromLog</code> instead, so the recorded values overwrite whatever the IO produced. The rest of the subsystem is the same code in both cases, which is the whole idea.</p>
+      <p>Two details from the source are worth knowing:</p>
+      <ul>
+  <li>**<code class="inline">processInputs</code> does nothing until <code class="inline">Logger.start()</code> has run** (Lesson 47.4). Until then the inputs are left alone. It also must be called from the robot's main thread only.</li>
+  <li>**Inputs are logged under their own key, not under <code class="inline">RealOutputs</code>.** AdvantageKit keeps inputs and outputs apart: inputs live at the top of the log (<code class="inline">Elevator/PositionMeters</code>), and outputs live under <code class="inline">RealOutputs</code> (Lesson 47.3).</li>
+</ul>
+      <p>Everything else stays: <code class="inline">getPositionMeters()</code> and every command still read <code class="inline">inputs</code>, the cached snapshot from the start of the loop (Lesson 43.1). The side job still runs before any command, so every command in a loop sees the numbers that were logged.</p>
+      <h2>Dashboard Inputs Are Inputs Too</h2>
+      <p>A value you type on a dashboard is data flowing <strong>into</strong> the robot code, so it counts as an input. WPILib's <code class="inline">Tunables</code> (Lessons 36.3 and 44.3) read straight from NetworkTables, and AdvantageKit does <strong>not</strong> log or replay them: the only dashboard values it records are the ones read through its own classes, <code class="inline">LoggedNetworkNumber</code>, <code class="inline">LoggedNetworkBoolean</code>, <code class="inline">LoggedNetworkString</code> and <code class="inline">LoggedNetworkChooser</code>. A replayed match that used a dashboard gain would otherwise run on the wrong gain.</p>
+      <p>Lesson 45.2's <code class="inline">TunableNumber</code> was written so that the subsystem only sees a <code class="inline">DoubleSupplier</code>, and that pays off now. Only the inside of the class changes. Here it is with the changes marked:</p>
+      <pre class="code"><code>import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.function.DoubleSupplier;
+import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;   // changed
+
+public class TunableNumber implements DoubleSupplier
+{
+    private static boolean tuningMode = false;
+
+    private final double defaultValue;
+    private final LoggedNetworkNumber input;   // changed: null when tuning mode is off
+    private final Map&lt;Object, Double&gt; lastSeen = new IdentityHashMap&lt;&gt;();
+
+    // Call once, first thing in Robot's constructor, before any TunableNumber exists
+    public static void setTuningMode(boolean enabled)
+    {
+        tuningMode = enabled;
+    }
+
+    public TunableNumber(String name, double defaultValue)
+    {
+        this.defaultValue = defaultValue;
+        this.input = tuningMode ? new LoggedNetworkNumber("/Tuning/" + name, defaultValue) : null;   // changed
+    }
+
+    public double get()
+    {
+        return input == null ? defaultValue : input.get();   // changed
+    }
+
+    @Override
+    public double getAsDouble()
+    {
+        return get();
+    }
+
+    // True the first time each owner asks, and again whenever the value differs
+    // from what that owner saw last time
+    public boolean hasChanged(Object owner)
+    {
+        double current = get();
+        Double previous = lastSeen.get(owner);
+
+        if (previous == null || Double.compare(previous, current) != 0)
+        {
+            lastSeen.put(owner, current);
+            return true;
+        }
+        return false;
+    }
+}</code></pre>
+      <p>Four lines changed: an import, the field's type, the constructor and <code class="inline">get()</code>. The <code class="inline">hasChanged</code> logic, the tuning-mode switch and every call site stay the same. What the swap changes in behavior:</p>
+      <ul>
+  <li><strong>Where it appears.</strong> A <code class="inline">LoggedNetworkNumber</code> publishes at the NetworkTables path you give it. The name <code class="inline">"Elevator/kP"</code> becomes <code class="inline">/Tuning/Elevator/kP</code>, not <code class="inline">/Tunables/Tuning/Elevator/kP</code>. AdvantageKit's documentation says AdvantageScope's tuning mode looks for values in the <code class="inline">/Tuning</code> table.</li>
+  <li><strong>It is read once per loop.</strong> <code class="inline">get()</code> returns a value that AdvantageKit copies from NetworkTables <strong>before</strong> your code runs each loop, and saves in the log under <code class="inline">NetworkInputs</code>. Every reader in the loop sees the same number, and a replay can supply the recorded one. A raw <code class="inline">Tunables</code> value can change in the middle of the loop.</li>
+  <li><strong>With tuning off, nothing is created.</strong> The gain is then a constant in your code, and a constant needs no recording.</li>
+</ul>
+      <p><code class="inline">LoggedNetworkChooser</code> plays the part of WPILib's <code class="inline">Selectable</code> (Lesson 36.3) for choices such as a drive style. The autonomous routine is not chosen that way in 2027: the drive team picks an opmode on the Driver Station (Lesson 31.4).</p>
+      <h2>What Changes and What Stays</h2>
+      <table>
+<thead><tr><th>File</th><th>What changes</th><th>What stays</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">ElevatorIO.java</code></td><td>The inputs class moves inside, is renamed <code class="inline">ElevatorIOInputs</code> and gets <code class="inline">@AutoLog</code>; <code class="inline">updateInputs</code> takes the new type</td><td>The three methods and their meanings</td></tr>
+<tr><td><code class="inline">ElevatorIOSim</code>, <code class="inline">ElevatorIOSparkMax</code></td><td>The parameter type of <code class="inline">updateInputs</code></td><td>All the physics, the vendor code and the unit conversions</td></tr>
+<tr><td><code class="inline">FakeElevatorIO</code></td><td>The type of its <code class="inline">scripted</code> field</td><td>Everything the tests rely on</td></tr>
+<tr><td><code class="inline">Elevator.java</code></td><td>The <code class="inline">inputs</code> field type; <code class="inline">Logger.processInputs</code> in the refresh job</td><td>Control, limits, state and commands</td></tr>
+<tr><td><code class="inline">TunableNumber.java</code></td><td>Four lines (above)</td><td><code class="inline">hasChanged</code>, tuning mode, all call sites</td></tr>
+</tbody>
+</table>
+      <p>A test that gives the elevator a <code class="inline">FakeElevatorIO</code> still works: the fake fills the same fields, and <code class="inline">Logger.processInputs</code> does nothing in a test, because no one called <code class="inline">Logger.start()</code>.</p>
+      <h2>Try It Yourself</h2>
+      <p>This lesson's AdvantageKit code needs the setup of Lesson 47.4, so the steps here are about reading and preparing, in your project from Lesson 44.5 or 45.2. Do not commit these changes.</p>
+      <ol>
+  <li>In <code class="inline">ElevatorIO.java</code>, move the fields of <code class="inline">ElevatorInputs</code> into a new nested class <code class="inline">public static class ElevatorIOInputs</code> and change <code class="inline">updateInputs</code> to take it. Do <strong>not</strong> add the <code class="inline">@AutoLog</code> annotation or any <code class="inline">org.littletonrobotics</code> import yet. Rename the type in <code class="inline">ElevatorIOSim</code>, <code class="inline">ElevatorIOSparkMax</code> and <code class="inline">FakeElevatorIO</code>. In <code class="inline">Elevator.java</code>, which does not implement <code class="inline">ElevatorIO</code>, write the full name <code class="inline">ElevatorIO.ElevatorIOInputs</code> (in the field and in <code class="inline">new</code>). Delete <code class="inline">ElevatorInputs.java</code>.</li>
+  <li>Let the compiler guide you: every place that still says <code class="inline">ElevatorInputs</code> is underlined. When it builds and the simulation behaves as before (Lesson 44.5's Try It), the rename is done. This is the "what changes and what stays" table in practice, and it shows that the rename alone changes no behavior.</li>
+  <li>In <code class="inline">TunableNumber.java</code>, read the four marked lines of the new version, and find the same four places in your copy. Do not change them yet: <code class="inline">LoggedNetworkNumber</code> does not exist until Lesson 47.4 installs AdvantageKit.</li>
+  <li>Compare your <code class="inline">Elevator.java</code> with the refresh job in this lesson. You should see that the only new line is <code class="inline">Logger.processInputs("Elevator", inputs);</code>, plus the second import it needs.</li>
+  <li>Keep your changes for Lesson 47.4, where AdvantageKit is installed and the annotation, the generated class and the logging calls are added. If you will not continue, undo with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Reading hardware outside the IO.</strong> A value the subsystem reads directly from a sensor is not in the inputs, so it is not recorded and cannot be replayed. Every hardware read belongs in an IO's <code class=\"inline\">updateInputs</code>.",
+      "**Calling <code class=\"inline\">processInputs</code> before <code class=\"inline\">updateInputs</code>.** The log would hold the previous loop's numbers. Update first, then process.",
+      "**Declaring a field <code class=\"inline\">Double</code>, <code class=\"inline\">Integer</code> or <code class=\"inline\">List</code>.** The annotation processor refuses boxed types and collections. Use <code class=\"inline\">double</code>, <code class=\"inline\">int</code> or an array.",
+      "<strong>Using the plain class where the generated class belongs.</strong> <code class=\"inline\">new ElevatorIOInputs()</code> compiles, but it has no <code class=\"inline\">toLog</code> and nothing can be logged. The subsystem must create <code class=\"inline\">new ElevatorIOInputsAutoLogged()</code>.",
+      "<strong>Two subsystems logging under the same key.</strong> <code class=\"inline\">Logger.processInputs(\"Elevator\", ...)</code> twice with different objects overwrite each other. Give each subsystem its own key.",
+      "**Reading <code class=\"inline\">Tunables</code> or raw NetworkTables values in robot code.** AdvantageKit does not record them. Use <code class=\"inline\">LoggedNetworkNumber</code> and its relatives.",
+      "<strong>Expecting new input data in the constructor.</strong> The inputs hold their defaults until the first loop's side job runs. The elevator's <code class=\"inline\">connected</code> default is <code class=\"inline\">false</code>, which is the safe state."
+    ],
+    takeaways: [
+      "With AdvantageKit, the inputs object is the one place outside data is recorded. Anything read some other way is invisible to the log.",
+      "Put <code class=\"inline\">@AutoLog</code> on the inputs class (named <code class=\"inline\">ElevatorIOInputs</code>, inside the IO interface). The annotation processor generates <code class=\"inline\">ElevatorIOInputsAutoLogged</code>, a subclass with <code class=\"inline\">toLog</code>, <code class=\"inline\">fromLog</code> and <code class=\"inline\">clone</code>.",
+      "The subsystem creates the generated class. The IO implementations still take <code class=\"inline\">ElevatorIOInputs</code>, because the generated class is a subclass.",
+      "Call <code class=\"inline\">Logger.processInputs(\"Elevator\", inputs)</code> once per loop, <strong>after</strong> <code class=\"inline\">io.updateInputs(inputs)</code>. It writes the inputs to the log (and, in replay, reads them back).",
+      "Inputs are logged under their own key (<code class=\"inline\">Elevator/PositionMeters</code>), separate from outputs, which go under <code class=\"inline\">RealOutputs</code>.",
+      "Dashboard values are inputs too: read them through <code class=\"inline\">LoggedNetworkNumber</code> and its relatives. Lesson 45.2's <code class=\"inline\">TunableNumber</code> needs four changed lines, and nothing that uses it changes."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagekit/v27-alpha-7/data-flow-recording-inputs-io-interfaces.md</code>, <code class=\"inline\">data-flow-recording-inputs-annotation-logging.md</code>, <code class=\"inline\">data-flow-recording-inputs-dashboard-inputs.md</code> and <code class=\"inline\">data-flow-supported-types.md</code> (the IO layer, <code class=\"inline\">@AutoLog</code>, dashboard inputs and supported types), <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> and <code class=\"inline\">lessons/ch45-team-utilities-i</code> (Lessons 43.2, 43.4 and 45.2, which this lesson changes); the generated class was checked against <code class=\"inline\">AutoLogAnnotationProcessor</code> in the AdvantageKit <code class=\"inline\">v27.0.0-alpha-7</code> source (keys are the capitalized field names, <code class=\"inline\">fromLog</code> uses the current value as its default, the boxed types are refused, <code class=\"inline\">clone</code> is generated), and <code class=\"inline\">Logger.processInputs</code>, <code class=\"inline\">LoggedNetworkNumber</code> (value cached before the user code, key under <code class=\"inline\">NetworkInputs</code>) and the template projects' nested <code class=\"inline\">...IOInputs</code> classes in the same source; the handwritten stand-in for the generated class and <code class=\"inline\">Logger</code> ran on Piston (the Coding exercise), but the AdvantageKit library itself was not compiled or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advkit-1.js</code>, slides 4 and 5 (\"The @AutoLog Annotation\", \"Periodic Updates\"); the deck calls <code class=\"inline\">processInputs</code> from a <code class=\"inline\">periodic()</code> method, which a Commands v3 mechanism does not have, so the call goes into the <code class=\"inline\">addPeriodic</code> side job from Lesson 43.1"
+  },
+  "47.3": {
+    title: "Logging Outputs",
+    ref: "47.3 — Logging Outputs (ADVKIT v27-alpha-7 recording outputs, AdvantageKit 27.0.0-alpha-7 source, Ch.44.4)",
+    body: `
+      <p>Lesson 47.2 recorded everything the Elevator <strong>learns</strong> from the outside world. This lesson records what it <strong>decides</strong>: the goal, the state, the voltage it commands. These are outputs in AdvantageKit's sense, any calculated value that could be recreated by running the code again on the same inputs. They are logged for convenience, and because looking at them is the main way to understand why the robot did something. This lesson shows the two ways to log them, helps you choose what is worth logging, and ends with the finished Elevator, with <code class="inline">Telemetry</code> gone.</p>
+      <p>The code here uses AdvantageKit's classes, so it is <strong>text only</strong> on the course's code checker. The exercise at the end rebuilds one rule of AdvantageKit's output naming in plain Java.</p>
+      <h2>Logger.recordOutput</h2>
+      <p><code class="inline">Logger.recordOutput(key, value)</code> records one value under a name, at the moment you call it. It has a version for every type AdvantageKit can log:</p>
+      <pre class="code"><code>// A number, with its unit stored as metadata so AdvantageScope can label it
+Logger.recordOutput("Elevator/FeedbackVolts", feedbackVolts, Volts);
+Logger.recordOutput("Elevator/GoalMeters", goalMeters, "meters");
+
+// A WPILib measure keeps the unit you give it
+Logger.recordOutputMeasure("Elevator/GoalDistance", Meters.of(goalMeters));
+
+// Booleans, strings and arrays
+Logger.recordOutput("Elevator/AtGoal", atGoal());
+Logger.recordOutput("Elevator/Positions", new double[] {0.0, 0.6, 1.15});
+
+// An enum is stored as its name, and geometry classes such as Pose2d are stored as structs
+Logger.recordOutput("Elevator/State", getState());
+Logger.recordOutput("Robot/Pose", pose);</code></pre>
+      <p>Things to know about it, all from the source:</p>
+      <ul>
+  <li><strong>The key is a path.</strong> Slashes make subtables, as in NetworkTables (Lesson 36.1). The value is stored under <code class="inline">RealOutputs</code>, so the first line lands at <code class="inline">RealOutputs/Elevator/FeedbackVolts</code>. When a log is replayed (Chapter 48), outputs go under <code class="inline">ReplayOutputs</code> instead, which lets the two be compared side by side.</li>
+  <li><strong>Values persist.</strong> A recorded value stays in the log on every later loop until you record a new one. The file writer only stores a value when it changes, so a number that holds still costs almost nothing. Recording once per loop keeps a graph honest.</li>
+  <li><strong>A unit makes a graph useful.</strong> The unit passed as a <code class="inline">Unit</code> (<code class="inline">Volts</code>, <code class="inline">Meters</code>) or as a string (<code class="inline">"meters"</code>) is stored as metadata, so AdvantageScope can plot values with different units on the right axes. The unit in the field name (Lesson 43.2's habit) also counts.</li>
+  <li><strong>Main thread only.</strong> <code class="inline">recordOutput</code> is not thread-safe, so call it only from the robot's normal loop, never from a thread you started.</li>
+  <li>**It does nothing before <code class="inline">Logger.start()</code>.** Calls made earlier, for example in a constructor that runs too soon, are silently dropped (Lesson 47.4).</li>
+  <li><strong>Capitalize the parts of the key.</strong> The examples in AdvantageKit's documentation (<code class="inline">"Flywheel/Setpoint"</code>) capitalize the first letter of every part of the path, and <code class="inline">@AutoLogOutput</code> does too (below). Follow that, so all your keys look alike.</li>
+</ul>
+      <h2>@AutoLogOutput</h2>
+      <p>Writing a <code class="inline">recordOutput</code> call for every number gets repetitive. The annotation <code class="inline">@AutoLogOutput</code> marks a <strong>field</strong> or a <strong>method</strong> to be logged automatically:</p>
+      <pre class="code"><code>@AutoLogOutput(unit = "meters")
+private double goalMeters = 0.0;
+
+@AutoLogOutput
+public boolean atGoal()
+{
+    return hasGoal &amp;&amp; inputs.connected &amp;&amp; Math.abs(goalMeters - inputs.positionMeters) &lt;= TOLERANCE_METERS;
+}</code></pre>
+      <p>AdvantageKit finds these once, at start-up, and records them <strong>every loop, after your code has run</strong> (so they show the loop's final values, including whatever the commands just decided). Private fields and methods work. What the annotation does and needs:</p>
+      <ul>
+  <li><strong>The default key</strong> is the class name, a slash, and the name of the field or method with <code class="inline">get</code> removed and the first letter capitalized. <code class="inline">goalMeters</code> in <code class="inline">Elevator</code> becomes <code class="inline">Elevator/GoalMeters</code>; <code class="inline">atGoal()</code> becomes <code class="inline">Elevator/AtGoal</code>; <code class="inline">getState()</code> becomes <code class="inline">Elevator/State</code>.</li>
+  <li><strong>A custom key</strong>: <code class="inline">@AutoLogOutput(key = "Odometry/Robot")</code>. A key may contain <code class="inline">{name}</code>, which is replaced by the value of a field of the same class, so several instances can log under different names: <code class="inline">@AutoLogOutput(key = "Module{index}/Speed")</code> becomes <code class="inline">Module2/Speed</code> when <code class="inline">index</code> is 2. The field is read once, at start-up.</li>
+  <li>**<code class="inline">unit</code>** is metadata for number fields, as above.</li>
+  <li><strong>A method</strong> must return a value and take no arguments. It is called every loop, so it must only read: a logged getter that also changes something would change the robot's behavior.</li>
+  <li><strong>Where it looks.</strong> At start-up, AdvantageKit walks the fields of your <code class="inline">Robot</code> object, and the fields of those objects, and so on, and registers every annotation it finds. That has two requirements. The class must be in the same package as <code class="inline">Robot</code> (or a subpackage), unless you add one with <code class="inline">AutoLogOutputManager.addPackage("...")</code>. And the object must exist, and be reachable from a <code class="inline">Robot</code> field, by the first loop. An object created later, or kept somewhere the walk cannot reach, is skipped silently: call <code class="inline">Logger.recordOutput</code> for it every loop, or hand it over with <code class="inline">AutoLogOutputManager.addObject(...)</code> during start-up.</li>
+</ul>
+      <h2>Choose What to Log</h2>
+      <p>Both ways cost a little time and file space every loop, so log with a purpose. Here is a short guide, using the Elevator.</p>
+      <table>
+<thead><tr><th>Log this</th><th>Why</th><th>Elevator example</th></tr></thead>
+<tbody>
+<tr><td><strong>Goals and setpoints</strong></td><td>They explain what the robot was trying to do</td><td><code class="inline">GoalMeters</code></td></tr>
+<tr><td><strong>States</strong></td><td>They explain which branch of the logic ran</td><td><code class="inline">State</code>, <code class="inline">AtGoal</code></td></tr>
+<tr><td><strong>The voltage you sent</strong></td><td>Compare it with the voltage the controller applied (an input) to see limits and faults</td><td><code class="inline">CommandedVolts</code></td></tr>
+<tr><td><strong>Intermediate calculations</strong></td><td>They show how a decision was built, and are the first thing you want in a controller bug</td><td><code class="inline">FeedbackVolts</code>, <code class="inline">FeedforwardVolts</code></td></tr>
+<tr><td><strong>Anything that distinguishes two behaviors</strong></td><td>If two causes look the same in the position graph, log what separates them</td><td>A "limited by a travel stop" flag</td></tr>
+</tbody>
+</table>
+      <p>And what <strong>not</strong> to log as an output:</p>
+      <ul>
+  <li><strong>Inputs.</strong> <code class="inline">positionMeters</code> is already in the log from <code class="inline">processInputs</code>. Recording it again as an output wastes space and creates two copies that can disagree.</li>
+  <li><strong>Constants.</strong> A number that never changes is in your code, and the code version is in the metadata (Lesson 47.4).</li>
+  <li><strong>Giant arrays that change every loop.</strong> A value that changes is written to the file every loop, 50 times a second.</li>
+</ul>
+      <p>Because outputs can be worked out again from inputs, a missing output is cheap: you can add the <code class="inline">recordOutput</code> line later and replay the match (Chapter 48). Missing <strong>inputs</strong> are the ones you cannot get back, which is why inputs came first.</p>
+      <p>This table is the Elevator's <code class="inline">Telemetry</code> list from Lesson 44.4, translated:</p>
+      <table>
+<thead><tr><th><code class="inline">Telemetry.log</code> line (Lesson 44.4)</th><th>With AdvantageKit</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">Elevator/connected</code></td><td>An input, logged automatically: <code class="inline">Elevator/Connected</code></td></tr>
+<tr><td><code class="inline">Elevator/positionMeters</code></td><td>An input: <code class="inline">Elevator/PositionMeters</code></td></tr>
+<tr><td><code class="inline">Elevator/appliedVolts</code>, <code class="inline">Elevator/currentAmps</code></td><td>Inputs: <code class="inline">Elevator/AppliedVolts</code>, <code class="inline">Elevator/CurrentAmps</code></td></tr>
+<tr><td><code class="inline">Elevator/goalMeters</code></td><td><code class="inline">@AutoLogOutput(unit = "meters")</code> on the field</td></tr>
+<tr><td><code class="inline">Elevator/atGoal</code>, <code class="inline">Elevator/state</code></td><td><code class="inline">@AutoLogOutput</code> on <code class="inline">atGoal()</code> and <code class="inline">getState()</code></td></tr>
+<tr><td><code class="inline">Elevator/commandedVolts</code></td><td><code class="inline">@AutoLogOutput(unit = "volts")</code> on the field</td></tr>
+<tr><td>(not logged before) <code class="inline">velocityMetersPerSecond</code></td><td>An input, logged automatically: the field Lesson 47.1 found missing</td></tr>
+<tr><td>(not logged before) feedback and feedforward voltages</td><td><code class="inline">Logger.recordOutput</code> calls inside <code class="inline">runControl()</code></td></tr>
+</tbody>
+</table>
+      <p>Four of the eight <code class="inline">Telemetry</code> lines simply disappear, because the inputs object already covers them. The <code class="inline">logTelemetry</code> method and its side job are deleted.</p>
+      <h2>The Finished Elevator with AdvantageKit</h2>
+      <p>Here is Lesson 44.5's Pro Subsystem with the changes from Lessons 47.2 and 47.3. Everything not mentioned in the comments is identical.</p>
+      <pre class="code"><code>public class Elevator implements Mechanism
+{
+    public enum State
+    {
+        IDLE, MOVING, HOLDING, HOMING
+    }
+
+    private static final double MIN_METERS = 0.0;
+    private static final double MAX_METERS = 1.2;
+    private static final double MAX_GOAL_METERS = 1.15;
+    private static final double TOLERANCE_METERS = 0.02;
+    private static final double MAX_VOLTS = 12.0;
+    private static final double HOMING_VOLTS = 2.0;
+    private static final double KV_VOLTS_PER_METER_PER_SECOND = 12.0;
+
+    private final ElevatorIO io;
+    private final ElevatorIOInputsAutoLogged inputs = new ElevatorIOInputsAutoLogged();   // changed type
+    private final DoubleSupplier kP;
+    private final DoubleSupplier kG;
+    private final PIDController feedback = new PIDController(0.0, 0.0, 0.0);
+    private final ElevatorFeedforward feedforward =
+        new ElevatorFeedforward(0.0, 0.0, KV_VOLTS_PER_METER_PER_SECOND);
+
+    private double appliedKp = Double.NaN;
+    private double appliedKg = Double.NaN;
+    private boolean hasGoal = false;
+    @AutoLogOutput(unit = "meters")   // new
+    private double goalMeters = 0.0;
+    private boolean homing = false;
+    @AutoLogOutput(unit = "volts")   // new
+    private double commandedVolts = 0.0;
+
+    public Elevator(ElevatorIO io, DoubleSupplier kP, DoubleSupplier kG)
+    {
+        this.io = io;
+        this.kP = kP;
+        this.kG = kG;
+
+        // Changed: the refresh job also records the inputs; the telemetry job is gone
+        Scheduler.getDefault().addPeriodic(() -&gt; {
+            io.updateInputs(inputs);
+            Logger.processInputs("Elevator", inputs);
+        });
+        setDefaultCommand(holdCommand());
+    }
+
+    public double getPositionMeters()
+    {
+        return inputs.positionMeters;
+    }
+
+    @AutoLogOutput   // new
+    public boolean atGoal()
+    {
+        return hasGoal
+            &amp;&amp; inputs.connected
+            &amp;&amp; Math.abs(goalMeters - inputs.positionMeters) &lt;= TOLERANCE_METERS;
+    }
+
+    @AutoLogOutput   // new
+    public State getState()
+    {
+        if (homing)
+        {
+            return State.HOMING;
+        }
+        if (!hasGoal)
+        {
+            return State.IDLE;
+        }
+        return atGoal() ? State.HOLDING : State.MOVING;
+    }
+
+    private void setGoal(double meters)
+    {
+        goalMeters = Math.max(MIN_METERS, Math.min(MAX_GOAL_METERS, meters));
+        hasGoal = true;
+    }
+
+    // Apply a gain only when it has changed and is valid (Lesson 44.3)
+    private void applyGains()
+    {
+        double newKp = kP.getAsDouble();
+        if (newKp != appliedKp &amp;&amp; newKp &gt;= 0.0)
+        {
+            feedback.setP(newKp);
+            appliedKp = newKp;
+        }
+
+        double newKg = kG.getAsDouble();
+        if (newKg != appliedKg &amp;&amp; newKg &gt;= 0.0)
+        {
+            feedforward.setKg(newKg);
+            appliedKg = newKg;
+        }
+    }
+
+    // One pass of the control loop (Lesson 44.1)
+    private void runControl()
+    {
+        applyGains();
+        double feedbackVolts = feedback.calculate(inputs.positionMeters, goalMeters);
+        double feedforwardVolts = feedforward.calculate(0.0);
+        Logger.recordOutput("Elevator/FeedbackVolts", feedbackVolts, Volts);   // new
+        Logger.recordOutput("Elevator/FeedforwardVolts", feedforwardVolts, Volts);   // new
+        send(feedbackVolts + feedforwardVolts, true);
+    }
+
+    // The one private door to the IO (Lesson 43.4)
+    private void send(double volts, boolean useTravelStops)
+    {
+        double limited = Math.max(-MAX_VOLTS, Math.min(MAX_VOLTS, volts));
+
+        if (!inputs.connected)
+        {
+            limited = 0.0;
+        }
+        if (useTravelStops &amp;&amp; inputs.positionMeters &gt;= MAX_METERS &amp;&amp; limited &gt; 0.0)
+        {
+            limited = 0.0;
+        }
+        if (useTravelStops &amp;&amp; inputs.positionMeters &lt;= MIN_METERS &amp;&amp; limited &lt; 0.0)
+        {
+            limited = 0.0;
+        }
+        commandedVolts = limited;
+        io.setVoltage(limited);
+    }
+
+    public Command holdCommand()
+    {
+        return runRepeatedly(() -&gt; {
+            if (hasGoal)
+            {
+                runControl();
+            }
+            else
+            {
+                send(0.0, true);
+            }
+        }).withPriority(Command.LOWEST_PRIORITY).named("Hold Elevator");
+    }
+
+    public Command moveToCommand(double goalMeters)
+    {
+        return run(coroutine -&gt; {
+            setGoal(goalMeters);
+            while (!atGoal())
+            {
+                runControl();
+                coroutine.yield();
+            }
+        }).named("Move Elevator To " + goalMeters + " m");
+    }
+
+    public Command homeCommand()
+    {
+        return run(coroutine -&gt; {
+            homing = true;
+            send(-HOMING_VOLTS, false);
+            coroutine.wait(Seconds.of(0.3));
+            coroutine.waitUntil(() -&gt; Math.abs(inputs.velocityMetersPerSecond) &lt; 0.01);
+            io.zeroPosition();
+            setGoal(0.0);
+        }).whenExited(() -&gt; homing = false).named("Home Elevator");
+    }
+}</code></pre>
+      <p>The class needs two more imports than before, and no <code class="inline">Telemetry</code> import:</p>
+      <pre class="code"><code>import static org.wpilib.units.Units.Seconds;
+import static org.wpilib.units.Units.Volts;
+
+import java.util.function.DoubleSupplier;
+import org.littletonrobotics.junction.AutoLogOutput;
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.math.controller.ElevatorFeedforward;
+import org.wpilib.math.controller.PIDController;</code></pre>
+      <p>Count the changes: the type of <code class="inline">inputs</code>, the two lines in the refresh job, four annotations, two <code class="inline">recordOutput</code> lines, and a deleted method. Nothing in <code class="inline">send</code>, <code class="inline">runControl</code>'s math, the state logic or the commands changed.</p>
+      <p>To check that claim, the course's code checker ran this class on the real Commands v3 scheduler (alpha 8) with its fake clock, with small plain-Java <strong>stand-ins</strong> for <code class="inline">Logger</code> and <code class="inline">@AutoLogOutput</code> (a few lines that store values in a table, since AdvantageKit's native library cannot load there). The elevator is given a goal of 0.6 m at the start and a home command at 3.2 seconds, exactly as in Lesson 44.5, and it moves identically:</p>
+      <table>
+<thead><tr><th>Time</th><th>State</th><th>Position</th></tr></thead>
+<tbody>
+<tr><td>0.02 s</td><td><code class="inline">IDLE</code></td><td>0.000 m</td></tr>
+<tr><td>0.80 s</td><td><code class="inline">MOVING</code></td><td>0.475 m</td></tr>
+<tr><td>1.60 s</td><td><code class="inline">HOLDING</code></td><td>0.585 m</td></tr>
+<tr><td>2.40 s</td><td><code class="inline">HOLDING</code></td><td>0.598 m</td></tr>
+<tr><td>3.20 s</td><td><code class="inline">HOMING</code></td><td>0.600 m</td></tr>
+<tr><td>4.00 s</td><td><code class="inline">HOMING</code></td><td>0.450 m</td></tr>
+<tr><td>5.60 s</td><td><code class="inline">HOMING</code></td><td>0.116 m</td></tr>
+<tr><td>6.40 s</td><td><code class="inline">HOLDING</code></td><td>0.000 m</td></tr>
+</tbody>
+</table>
+      <p>These are the numbers from Lesson 44.5's table: logging changed nothing about what the elevator does. And at 1.6 seconds, the stand-in's table held these entries for the elevator. The keys follow the rules above; the values come from that run:</p>
+      <table>
+<thead><tr><th>Key</th><th>Value</th><th>From</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">Elevator/Connected</code></td><td><code class="inline">true</code></td><td>Input (<code class="inline">processInputs</code>)</td></tr>
+<tr><td><code class="inline">Elevator/PositionMeters</code></td><td>0.585</td><td>Input</td></tr>
+<tr><td><code class="inline">Elevator/VelocityMetersPerSecond</code></td><td>0.042</td><td>Input</td></tr>
+<tr><td><code class="inline">Elevator/AppliedVolts</code></td><td>0.890</td><td>Input</td></tr>
+<tr><td><code class="inline">Elevator/CurrentAmps</code></td><td>1.171</td><td>Input</td></tr>
+<tr><td><code class="inline">RealOutputs/Elevator/GoalMeters</code></td><td>0.600</td><td><code class="inline">@AutoLogOutput</code></td></tr>
+<tr><td><code class="inline">RealOutputs/Elevator/AtGoal</code></td><td><code class="inline">true</code></td><td><code class="inline">@AutoLogOutput</code></td></tr>
+<tr><td><code class="inline">RealOutputs/Elevator/State</code></td><td><code class="inline">HOLDING</code></td><td><code class="inline">@AutoLogOutput</code></td></tr>
+<tr><td><code class="inline">RealOutputs/Elevator/CommandedVolts</code></td><td>0.870</td><td><code class="inline">@AutoLogOutput</code></td></tr>
+<tr><td><code class="inline">RealOutputs/Elevator/FeedbackVolts</code></td><td>0.370</td><td><code class="inline">Logger.recordOutput</code></td></tr>
+<tr><td><code class="inline">RealOutputs/Elevator/FeedforwardVolts</code></td><td>0.500</td><td><code class="inline">Logger.recordOutput</code></td></tr>
+</tbody>
+</table>
+      <p>Notice the split: the five inputs sit under <code class="inline">Elevator/</code>, and the six outputs sit under <code class="inline">RealOutputs/Elevator/</code>. The commanded voltage (0.870) and the applied voltage (0.890) are slightly different, because the simulation IO and the controller are different things; on the real robot, when those two numbers differ a lot, a limit or a fault is the first thing to look for.</p>
+      <h2>Mechanisms</h2>
+      <p>WPILib's <code class="inline">Mechanism2d</code>, which Lesson 44.4 logged through <code class="inline">Telemetry</code>, cannot be recorded by AdvantageKit. Its own equivalent classes (<code class="inline">LoggedMechanism2d</code>, <code class="inline">LoggedMechanismRoot2d</code>, <code class="inline">LoggedMechanismLigament2d</code>, in <code class="inline">org.littletonrobotics.junction.mechanism</code>) work the same way, and can be logged with <code class="inline">@AutoLogOutput</code> or <code class="inline">Logger.recordOutput</code>. Their <code class="inline">generate3dMechanism()</code> method also produces 3D poses that AdvantageScope can use to draw a moving part.</p>
+      <h2>Try It Yourself</h2>
+      <p>This is a prediction exercise. You will check your answers in Lesson 47.4, once AdvantageKit is installed and the robot is logging. Do not change any code yet.</p>
+      <ol>
+  <li>Open your <code class="inline">Elevator.java</code> from Lesson 44.5 and the table "The Finished Elevator with AdvantageKit" side by side.</li>
+  <li>On paper, write the eleven keys you expect in the log for the elevator, split into the five that sit under <code class="inline">Elevator/</code> and the six that sit under <code class="inline">RealOutputs/Elevator/</code>. Use the rules: inputs are the five fields of <code class="inline">ElevatorIOInputs</code>, capitalized; outputs follow the annotation rules.</li>
+  <li>A class named <code class="inline">Climber</code> has these three annotated members: a field <code class="inline">private double goalMeters</code>, a method <code class="inline">public double getHeightMeters()</code> and a method <code class="inline">public boolean isReady()</code>. Predict the default key of each, using the rule above. You should get <code class="inline">Climber/GoalMeters</code>, then <code class="inline">Climber/HeightMeters</code> (the <code class="inline">get</code> is removed), then <code class="inline">Climber/IsReady</code> (only <code class="inline">get</code> is removed, not <code class="inline">is</code>).</li>
+  <li>Which one of the elevator's eight old <code class="inline">Telemetry</code> values has no line in the finished class at all? It is <code class="inline">velocityMetersPerSecond</code>, because it is an input and <code class="inline">processInputs</code> records it for free.</li>
+  <li>Think of one intermediate value inside <code class="inline">send</code> that would help you debug a stalled elevator (for example, the voltage <strong>before</strong> the limits). Where would you record it, and with what key? There is no single right answer: use the table in this lesson.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Logging an input as an output.</strong> <code class=\"inline\">positionMeters</code> is already in the log. A second copy under <code class=\"inline\">RealOutputs</code> can drift out of step with the first.",
+      "<strong>A logged method with side effects.</strong> <code class=\"inline\">@AutoLogOutput</code> calls the method every loop. A getter that also changes a field changes the robot.",
+      "**An annotated class outside <code class=\"inline\">Robot</code>'s package.** The annotation is silently ignored. Check that the key appears in the log, and use <code class=\"inline\">AutoLogOutputManager.addPackage</code> for a utility package.",
+      "<strong>An object created after the first loop.</strong> The start-up scan misses it. Create subsystems in <code class=\"inline\">Robot</code>'s constructor, and use <code class=\"inline\">Logger.recordOutput</code> in a loop for anything else.",
+      "<strong>Recording from your own thread.</strong> <code class=\"inline\">recordOutput</code> and <code class=\"inline\">processInputs</code> are not thread-safe. Only the main loop may call them (Chapter 48 returns to threads).",
+      "**Calling <code class=\"inline\">recordOutput</code> before <code class=\"inline\">Logger.start()</code>.** The values are dropped. The calls belong in code that runs after the logger has started.",
+      "<strong>Two different values under one key.</strong> The last call in the loop wins, and the other one is lost. Give each value its own key.",
+      "<strong>First-time logging of a record or protobuf value during a match.</strong> AdvantageKit's pages warn that the first use of each such type can take over 100 ms. Log it for the first time while the robot is disabled.",
+      "<strong>Logging more than you can read.</strong> A log with hundreds of unlabeled values is hard to use. Log goals, states and decisions, and give them clear names."
+    ],
+    takeaways: [
+      "<strong>Outputs</strong> are values your code calculated. <code class=\"inline\">Logger.recordOutput(key, value)</code> records one; it is stored under <code class=\"inline\">RealOutputs</code>, and it persists until you record a new value.",
+      "<code class=\"inline\">@AutoLogOutput</code> on a field or method records it automatically, every loop, after your code runs. The default key is the class name plus the capitalized name with <code class=\"inline\">get</code> removed. Use <code class=\"inline\">key</code> and <code class=\"inline\">unit</code> to change it.",
+      "The annotation only finds objects that are in <code class=\"inline\">Robot</code>'s package, reachable from a <code class=\"inline\">Robot</code> field, and created by the first loop.",
+      "Log goals, states, commanded voltages and intermediate calculations. Do not log inputs again or constants. Missing outputs can be added later, but missing inputs cannot.",
+      "The Elevator's <code class=\"inline\">Telemetry</code> side job is replaced by four annotations and two <code class=\"inline\">recordOutput</code> lines, and four of its eight values are now covered by the inputs. The elevator's behavior does not change.",
+      "Use AdvantageKit's <code class=\"inline\">LoggedMechanism2d</code> classes, not WPILib's <code class=\"inline\">Mechanism2d</code>, when you want a mechanism in the log."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagekit/v27-alpha-7/data-flow-recording-outputs-index.md</code>, <code class=\"inline\">data-flow-recording-outputs-annotation-logging.md</code> and <code class=\"inline\">data-flow-supported-types.md</code> (outputs, <code class=\"inline\">@AutoLogOutput</code>, units, mechanisms), Lessons 44.4 and 44.5 (the <code class=\"inline\">Telemetry</code> list and the Pro Subsystem this lesson changes); the <code class=\"inline\">Logger.recordOutput</code> overloads, <code class=\"inline\">recordOutputMeasure</code>, the <code class=\"inline\">RealOutputs</code> table and the main-thread note, <code class=\"inline\">AutoLogOutput</code> (<code class=\"inline\">key</code>, <code class=\"inline\">unit</code>, <code class=\"inline\">forceSerializable</code>), <code class=\"inline\">AutoLogOutputManager</code> (the package check, the walk from <code class=\"inline\">Robot</code>, the default key, <code class=\"inline\">{field}</code> keys, enums logged by name, one scan at start-up) and the <code class=\"inline\">LoggedMechanism2d</code> classes read in the AdvantageKit <code class=\"inline\">v27.0.0-alpha-7</code> source; the finished Elevator ran on the real Commands v3 scheduler (alpha 8) with the course's fake clock, with stand-ins for <code class=\"inline\">Logger</code> and <code class=\"inline\">@AutoLogOutput</code> (the tables come from that run), but AdvantageKit itself was not compiled or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advkit-1.js</code>, slide 6 (\"Logging Outputs\"); the deck shows only <code class=\"inline\">recordOutput</code>, so the annotation, the key rules and the \"what to log\" guidance come from AdvantageKit's pages and source"
+  },
+  "47.4": {
+    title: "Robot Setup",
+    ref: "47.4 — Robot Setup (ADVKIT v27-alpha-7 installation, built-in logging, AdvantageKit 27.0.0-alpha-7 source, Ch.42.1)",
+    body: `
+      <p>Lessons 47.2 and 47.3 changed the Elevator. This lesson does everything else that is needed to make AdvantageKit run: install the library, switch the robot to AdvantageKit's base class, tell the logger where to send the data, and start it in the right order. It ends with the list of data AdvantageKit records without any code from you, and with the version differences between its 2026 documentation and the 2027 alpha you are using. Everything here is <strong>text only</strong> on the course's code checker. The Try It Yourself section is where it runs, in simulation on your laptop.</p>
+      <h2>Install the Vendordep</h2>
+      <p>AdvantageKit is a vendor library, so it is installed the way Lesson 42.1 describes. Shockwave installs vendor libraries with the <strong>Dependency Manager</strong> (the WPILib logo in VS Code's activity bar), so look for AdvantageKit in its list and click <strong>Install</strong>. The list shows only libraries built for your WPILib version. AdvantageKit <code class="inline">27.0.0-alpha-7</code> was built for WPILib 2027 <strong>alpha 7</strong>: its build script gives the vendordep a <code class="inline">wpilibYear</code> of <code class="inline">2027_alpha7</code>. The course uses alpha 8, so AdvantageKit may be missing from the list. If it is, <strong>ask a mentor before installing it from a web address</strong>: 42.1's rule about pinning versions applies, and AdvantageKit's documentation gives a link that always points to the newest release (<code class="inline">.../releases/latest/download/AdvantageKit.json</code>), which is not necessarily the version this course teaches. This version's file is the asset named <code class="inline">AdvantageKit.json</code> on its release page on GitHub.</p>
+      <p>The vendordep is a file in the <code class="inline">vendordeps</code> folder, like the ones in Lesson 42.1. The fields that matter, as AdvantageKit's build script writes them:</p>
+      <table>
+<thead><tr><th>Field</th><th>Value</th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">name</code></td><td><code class="inline">AdvantageKit</code></td><td>What the library is</td></tr>
+<tr><td><code class="inline">version</code></td><td><code class="inline">27.0.0-alpha-7</code></td><td>The release. Check this field when something breaks</td></tr>
+<tr><td><code class="inline">uuid</code></td><td><code class="inline">d820cc26-74e3-11ec-90d6-0242ac120003</code></td><td>AdvantageKit's fixed ID</td></tr>
+<tr><td><code class="inline">wpilibYear</code></td><td><code class="inline">2027_alpha7</code></td><td>The WPILib release it was built for</td></tr>
+<tr><td><code class="inline">mavenUrls</code></td><td><code class="inline">https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/</code></td><td>Where Gradle downloads it</td></tr>
+<tr><td><code class="inline">javaDependencies</code></td><td><code class="inline">akit-java</code> (group <code class="inline">org.littletonrobotics.akit</code>)</td><td>The Java code</td></tr>
+<tr><td><code class="inline">jniDependencies</code></td><td><code class="inline">akit-wpilibio</code></td><td>Native libraries for the Systemcore and for desktop simulation</td></tr>
+</tbody>
+</table>
+      <p>AdvantageKit also publishes an <strong>offline</strong> zip with its release for schools that block the download site. WPILib's rule from Lesson 42.1 still holds: an online install needs a reconnect and rebuild about every 30 days.</p>
+      <p>The vendordep alone does not turn on <code class="inline">@AutoLog</code>. The annotation processor from Lesson 47.2 is a separate dependency, and you add it to <code class="inline">build.gradle</code> yourself. Add these lines inside the existing <code class="inline">dependencies { ... }</code> block (AdvantageKit's installation page gives them):</p>
+      <pre class="code"><code>dependencies {
+    // ... the lines that are already there ...
+    def akitJson = new groovy.json.JsonSlurper().parseText(new File(projectDir.getAbsolutePath() + "/vendordeps/AdvantageKit.json").text)
+    annotationProcessor "org.littletonrobotics.akit:akit-autolog:$akitJson.version"
+}</code></pre>
+      <p>The second line reads the version out of the vendordep, so the annotation processor always matches the library. Chapter 48 adds one more <code class="inline">build.gradle</code> block, a task for replay. If <code class="inline">ElevatorIOInputsAutoLogged</code> is reported as "cannot find symbol", this line is the first place to look.</p>
+      <h2>The Robot Base Class</h2>
+      <p>Lesson 43.4's <code class="inline">Robot</code> extended WPILib's <code class="inline">OpModeRobot</code>. With AdvantageKit it extends one of AdvantageKit's own base classes, which replace WPILib's:</p>
+      <table>
+<thead><tr><th>WPILib class</th><th>AdvantageKit's replacement</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">OpModeRobot</code></td><td><code class="inline">LoggedOpModeRobot</code></td><td>This course: Commands v3 and opmodes (Lessons 25.7 and 38.3)</td></tr>
+<tr><td><code class="inline">TimedRobot</code></td><td><code class="inline">LoggedRobot</code></td><td>AdvantageKit's own template projects, which use Commands v2</td></tr>
+</tbody>
+</table>
+      <p>Both exist in the 27.0.0-alpha-7 source. <code class="inline">LoggedOpModeRobot</code> keeps the same lifecycle as <code class="inline">OpModeRobot</code> (it finds classes annotated <code class="inline">@Teleop</code>, <code class="inline">@Autonomous</code> and <code class="inline">@Utility</code> in your package, and still calls <code class="inline">robotPeriodic()</code>), and it adds the logging around it. Every 20 ms loop now goes like this:</p>
+      <ol>
+  <li><strong>Before your code</strong>, AdvantageKit starts a new entry with one timestamp for the whole loop, and reads the dashboard inputs from the <code class="inline">LoggedNetwork...</code> classes (Lesson 47.2). In replay (Chapter 48) it also loads the recorded data here.</li>
+  <li><strong>Your code</strong> runs: <code class="inline">robotPeriodic()</code>, where <code class="inline">Scheduler.getDefault().run()</code> runs the side jobs (<code class="inline">updateInputs</code>, <code class="inline">processInputs</code>) and then the commands (Lesson 43.1).</li>
+  <li><strong>After your code</strong>, AdvantageKit saves the Driver Station and system data, records the <code class="inline">@AutoLogOutput</code> values, alerts, console output and its own timing, then hands the entry to every receiver.</li>
+</ol>
+      <p>One thing from the 2026 setup does not carry over. AdvantageKit's base classes <strong>do not support custom periodic callbacks</strong>: the robot class's own <code class="inline">addPeriodic</code> from Lesson 35.4 is not available, and an opmode that asks for callbacks gets a warning and the callbacks are ignored. The scheduler's <code class="inline">addPeriodic</code> side jobs (Lesson 25.3) are not affected, because they run inside <code class="inline">Scheduler.run()</code>.</p>
+      <h2>Metadata, Receivers and Logger.start()</h2>
+      <p>All the logger setup goes at the <strong>top</strong> of the <code class="inline">Robot</code> constructor, before anything else. It has three parts, and their order is the rule:</p>
+      <pre class="code"><code>public Robot()
+{
+    // 1. Tell the logger what to record and where to send it
+    Logger.recordMetadata("ProjectName", "ElevatorPractice");
+
+    if (RobotBase.isReal())
+    {
+        Logger.addDataReceiver(new WPILOGWriter());   // a log file on the USB drive
+        Logger.addDataReceiver(new NT4Publisher());   // live data for AdvantageScope
+    }
+    else
+    {
+        Logger.addDataReceiver(new NT4Publisher());   // simulation: live data only
+    }
+
+    // 2. Start logging. After this line no metadata or receiver can be added
+    Logger.start();
+
+    // 3. Only now create the subsystems and the rest of the robot
+    // ...
+}</code></pre>
+      <ul>
+  <li><strong>Metadata</strong> is a set of text values saved at the top of the log: <code class="inline">Logger.recordMetadata(key, value)</code>. It appears under <code class="inline">RealMetadata</code> (and <code class="inline">ReplayMetadata</code> in replay). Use it to say what code produced the log, for example a project name. The most useful value is the <strong>Git commit</strong> that was running (next section).</li>
+  <li><strong>Receivers</strong> decide where each loop's entry goes. <code class="inline">WPILOGWriter</code> writes a <code class="inline">.wpilog</code> file. On the robot it writes to <code class="inline">/U/logs</code> on a USB drive, and in simulation to a <code class="inline">logs</code> folder in the project. It names the file <code class="inline">akit_</code> plus a random number at first, then renames it to the date and time (and, on a field, the event and match, such as <code class="inline">q12</code>). <code class="inline">NT4Publisher</code> publishes every value on NetworkTables, under <code class="inline">/AdvantageKit</code>, so a dashboard can show them live. Receivers are independent: use both, or one.</li>
+  <li>**<code class="inline">Logger.start()</code> closes the setup.** The source ignores <code class="inline">recordMetadata</code> and <code class="inline">addDataReceiver</code> after it. It also hands the clock over: from this call on, <code class="inline">RobotController.getTime()</code> and <code class="inline">Timer.getTimestamp()</code> return AdvantageKit's timestamp (see the next section).</li>
+  <li>**Create subsystems after <code class="inline">Logger.start()</code>.** Until the logger starts, the timestamp and the Driver Station data are not recorded, so a constructor that reads them is using values that nobody saved, and a replay could never reproduce it. <code class="inline">Robot</code>'s fields must therefore be assigned in the constructor, after <code class="inline">start()</code>. A field written as <code class="inline">final Elevator elevator = new Elevator(...)</code> would run <strong>before</strong> the constructor body, so it would be too early. Lesson 43.4's <code class="inline">final Elevator elevator;</code> assigned in the constructor already has the right shape.</li>
+  <li><strong>The USB drive on the robot.</strong> <code class="inline">WPILOGWriter</code> waits up to 15 seconds for the drive to mount. If it does not, the program prints a warning, raises an alert, and writes <strong>no log at all</strong>. AdvantageKit's page says the drive must be FAT32 and was written for the roboRIO's USB ports; what the Systemcore's USB drives need is a question for a mentor before you trust a match to it.</li>
+</ul>
+      <h2>Recording the Code Version</h2>
+      <p>To replay a match (Chapter 48) you need the exact code that ran in it, and a log can tell you which code that was, if you record the Git commit as metadata. AdvantageKit's version-control page and templates do it with a Gradle plugin called <code class="inline">gversion</code>, which writes a small class named <code class="inline">BuildConstants</code> into the project every time it builds. The lines in the template's <code class="inline">Robot</code> constructor look like this:</p>
+      <pre class="code"><code>Logger.recordMetadata("GitSHA", BuildConstants.GIT_SHA);
+Logger.recordMetadata(
+    "GitDirty",
+    switch (BuildConstants.DIRTY) {
+        case 0 -&gt; "All changes committed";
+        case 1 -&gt; "Uncommitted changes";
+        default -&gt; "Unknown";
+    });</code></pre>
+      <p><code class="inline">GitSHA</code> is the commit's ID, so <code class="inline">git checkout</code> with it returns to the same code (Lesson 30.1). <code class="inline">GitDirty</code> says whether the robot was running changes that were never committed, which means the commit alone would <strong>not</strong> be enough to reproduce the match. <code class="inline">gversion</code> is a third-party Gradle plugin, so it is a decision for the mentors, not something to add on your own, and the <code class="inline">Robot</code> class in this lesson does not include these lines. If the team does not add the plugin, put the commit into the metadata some other way, because a log without a commit is much harder to replay.</p>
+      <h2>The Robot Class, Finished</h2>
+      <p>Here is <code class="inline">Robot</code> with everything from this chapter: the base class, the logger setup, the tunable numbers from Lesson 47.2 and the elevator.</p>
+      <pre class="code"><code>public class Robot extends LoggedOpModeRobot
+{
+    // Set to true on the bench, never for a match (Lesson 44.3)
+    private static final boolean TUNING_MODE = false;
+
+    private static final double ELEVATOR_KP = 24.0;
+    private static final double ELEVATOR_KG = 0.5;
+
+    final Elevator elevator;
+
+    public Robot()
+    {
+        Logger.recordMetadata("ProjectName", "ElevatorPractice");
+
+        if (RobotBase.isReal())
+        {
+            Logger.addDataReceiver(new WPILOGWriter());
+            Logger.addDataReceiver(new NT4Publisher());
+        }
+        else
+        {
+            Logger.addDataReceiver(new NT4Publisher());
+        }
+
+        Logger.start();
+
+        TunableNumber.setTuningMode(TUNING_MODE);
+        TunableNumber kP = new TunableNumber("Elevator/kP", ELEVATOR_KP);
+        TunableNumber kG = new TunableNumber("Elevator/kG", ELEVATOR_KG);
+
+        ElevatorIO io = RobotBase.isReal() ? new ElevatorIOSparkMax() : new ElevatorIOSim();
+        elevator = new Elevator(io, kP, kG);
+
+        RobotModeTriggers.teleop().onTrue(elevator.moveToCommand(0.5));
+    }
+
+    @Override
+    public void robotPeriodic()
+    {
+        Scheduler.getDefault().run();
+    }
+}</code></pre>
+      <p>Its imports:</p>
+      <pre class="code"><code>import org.littletonrobotics.junction.LoggedOpModeRobot;
+import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.NT4Publisher;
+import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.button.RobotModeTriggers;
+import org.wpilib.framework.RobotBase;</code></pre>
+      <p>Compare it with Lesson 43.4: the base class, the first block (the logger setup) and the <code class="inline">TunableNumber</code> lines are new. Choosing the IO with <code class="inline">RobotBase.isReal()</code>, the elevator, the binding and <code class="inline">robotPeriodic()</code> are the same. The simulation branch here logs to NetworkTables only; Chapter 48 adds a third mode for replay, with its own receivers.</p>
+      <h2>The Data You Get for Free</h2>
+      <p>Besides the inputs and outputs you wrote, AdvantageKit records a lot by itself. This list is from the 27.0.0-alpha-7 source, and every row needs no code from you except where noted:</p>
+      <table>
+<thead><tr><th>Key</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">DriverStation/...</code></td><td>Enabled state, robot mode, emergency stop, FMS attached, match and event data, and <strong>every controller's</strong> buttons, axes and POVs. Code that reads a controller through WPILib's classes reads the recorded values</td></tr>
+<tr><td>The clock</td><td><code class="inline">Timer.getTimestamp()</code> and <code class="inline">RobotController.getTime()</code> return a timestamp that AdvantageKit reads <strong>once per loop</strong> and logs. Every call in a loop gets the same value</td></tr>
+<tr><td><code class="inline">SystemStats/...</code></td><td>Battery voltage, brownout and CAN faults, CPU, memory and storage use, CAN bus status, which NetworkTables clients are connected, the built-in IMU, and the versions of the OS, WPILib and AdvantageKit</td></tr>
+<tr><td><code class="inline">RealOutputs/Console</code></td><td>Everything the robot program printed, including exceptions that crashed it</td></tr>
+<tr><td><code class="inline">RealOutputs/Alerts</code></td><td>WPILib alerts from Chapter 40 (alerts in a named group go under <code class="inline">AlertGroups</code>)</td></tr>
+<tr><td><code class="inline">RealOutputs/LoggedOpModeRobot/...</code></td><td>Timing: <code class="inline">FullCycleMS</code>, <code class="inline">UserCodeMS</code>, <code class="inline">LogPeriodicMS</code>, and garbage-collection time and counts</td></tr>
+<tr><td><code class="inline">Logger/...</code></td><td>The time each step of AdvantageKit's own work took</td></tr>
+<tr><td><code class="inline">NetworkInputs/...</code></td><td>Dashboard values read through <code class="inline">LoggedNetworkNumber</code> and its relatives</td></tr>
+<tr><td><code class="inline">RealMetadata/...</code></td><td>The metadata you recorded</td></tr>
+<tr><td><code class="inline">PowerDistribution/...</code></td><td>The PDH's voltage, currents and faults, <strong>only after you configure it</strong> (below)</td></tr>
+</tbody>
+</table>
+      <p>Three of these matter right away. The <strong>battery voltage</strong> answers the question from Lesson 47.1 that the elevator's own inputs could not. The <strong>timing</strong> values show whether your code fits in the 20 ms loop: <code class="inline">FullCycleMS</code> should stay below it. And the <strong>clock</strong> is what makes a later replay possible: a clock that a program reads directly changes every time it is asked, while this one stays fixed for the whole loop. Only <code class="inline">Timer.getMonotonicTimestamp()</code> returns the real, unlogged clock. It exists for IO classes and for timing your own code, and nothing that makes a decision should call it (Chapter 48).</p>
+      <p>The PDH's data is not automatic in this version. The 2026 documentation says it works by default, but in the alpha-7 source nothing is logged until you configure it, with the CAN bus, the PDH's CAN ID and its type, <strong>before</strong> <code class="inline">Logger.start()</code>:</p>
+      <pre class="code"><code>LoggedPowerDistribution.getInstance(CANPort.CAN_S0.value, 1, PowerDistribution.ModuleType.REV);</code></pre>
+      <p>This example assumes a PDH on the first CAN bus at its default ID, 1 (Lesson 41.5). Use the values from your wiring sheet. It needs the imports <code class="inline">org.littletonrobotics.junction.LoggedPowerDistribution</code>, <code class="inline">org.wpilib.hardware.bus.CANPort</code> and <code class="inline">org.wpilib.hardware.power.PowerDistribution</code>.</p>
+      <h2>Version Notes for the Alpha</h2>
+      <p>This chapter follows the source, and the source differs from the documentation in these places. They are the reason Lesson 47.1 said to check each name:</p>
+      <ul>
+  <li><strong>Version and WPILib year.</strong> AdvantageKit 27.0.0-alpha-7 was built for <code class="inline">2027_alpha7</code>, and the course targets alpha 8. Nobody has run them together here, so a mentor should confirm that the project builds and runs before the team relies on it.</li>
+  <li><strong>Timing keys.</strong> The documentation names them <code class="inline">LoggedRobot/FullCycleMS</code> and so on. With <code class="inline">LoggedOpModeRobot</code> the source writes <code class="inline">LoggedOpModeRobot/...</code>.</li>
+  <li><strong>The PDH.</strong> The documentation says it is logged by default and shows a two-argument <code class="inline">getInstance(50, ModuleType.kRev)</code>. The source needs the three arguments above, and the type is <code class="inline">ModuleType.REV</code>.</li>
+  <li><strong>The USB drive.</strong> The documentation describes a FAT32 stick in a roboRIO port. The source mentions Systemcore USB drives and gives up after 15 seconds.</li>
+  <li><strong>Templates.</strong> The installation page says template projects are not available for the 2027 alphas, while the source tree still contains them, written for <code class="inline">LoggedRobot</code> and Commands v2.</li>
+  <li><strong>Names in examples.</strong> Some documentation snippets use older WPILib names (a misspelled <code class="inline">getFPGATimstamp</code>, <code class="inline">SmartDashboard</code>). Use <code class="inline">Timer.getTimestamp()</code> and the classes from this course.</li>
+</ul>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project on your laptop in simulation (Lesson 31.3), with the Elevator from Lesson 44.5 or 45.2 and your edits from Lessons 47.2 and 47.3 on hand. Work on a <strong>new branch</strong> and do not commit these changes. Ask a mentor first for the version of AdvantageKit to install (this lesson's steps assume <code class="inline">27.0.0-alpha-7</code>).</p>
+      <ol>
+  <li>Create a branch: <code class="inline">git switch -c try-advantagekit</code> (Lesson 29.3).</li>
+  <li>Install AdvantageKit with the <strong>Dependency Manager</strong> (Lesson 42.1). When it finishes, open <code class="inline">vendordeps/AdvantageKit.json</code>. You should see <code class="inline">"name": "AdvantageKit"</code> and a <code class="inline">version</code> of <code class="inline">27.0.0-alpha-7</code>.</li>
+  <li>Add the two <code class="inline">annotationProcessor</code> lines from this lesson to the <code class="inline">dependencies</code> block of <code class="inline">build.gradle</code>.</li>
+  <li>Make the edits from Lessons 47.2 and 47.3: <code class="inline">@AutoLog</code> on <code class="inline">ElevatorIOInputs</code>, the <code class="inline">ElevatorIOInputsAutoLogged</code> field and <code class="inline">Logger.processInputs</code> in <code class="inline">Elevator</code>, the four <code class="inline">@AutoLogOutput</code> annotations and two <code class="inline">recordOutput</code> lines, the deleted <code class="inline">logTelemetry</code> method, and the four changed lines in <code class="inline">TunableNumber</code>.</li>
+  <li>Replace <code class="inline">Robot.java</code> with the class in this lesson, with its imports. Build with <strong>WPILib: Build Robot Code</strong>. It should succeed. If it says it cannot find <code class="inline">ElevatorIOInputsAutoLogged</code>, check step 3. The generated class is in your project's <code class="inline">build</code> folder; open it and compare it with Lesson 47.2.</li>
+  <li>To get a log file in simulation, temporarily add <code class="inline">Logger.addDataReceiver(new WPILOGWriter());</code> to the <strong>else</strong> branch, next to the <code class="inline">NT4Publisher</code> line. Run <strong>WPILib: Simulate Robot Code</strong>. In the console you should see <code class="inline">[AdvantageKit] Logging to "logs/akit_</code>, followed by random characters and <code class="inline">.wpilog"</code>, and then a line starting <code class="inline">[AdvantageKit] Renaming log to</code>, with a name made from today's date and time.</li>
+  <li>Click <strong>Teleoperated</strong> in the Simulation GUI, wait a few seconds, then stop the simulation. A <code class="inline">logs</code> folder should have appeared in your project, containing a <code class="inline">.wpilog</code> file that is not empty (<code class="inline">ls -l logs</code>). You will open it in AdvantageScope in Chapter 49.</li>
+  <li>Run again, click <strong>Teleoperated</strong>, and open the <strong>NetworkTables</strong> window. Find <code class="inline">AdvantageKit</code>. Under it you should find <code class="inline">Elevator</code> (the five inputs), <code class="inline">RealOutputs</code>, then <code class="inline">Elevator</code> (the six outputs, including <code class="inline">GoalMeters</code> and <code class="inline">State</code>), <code class="inline">DriverStation</code>, <code class="inline">SystemStats</code>, and <code class="inline">RealMetadata</code>, then <code class="inline">ProjectName</code> with your text. Compare the eleven keys with your predictions from Lesson 47.3.</li>
+  <li>Under <code class="inline">RealOutputs</code>, find <code class="inline">LoggedOpModeRobot</code>, then <code class="inline">FullCycleMS</code>. It should be well below 20.</li>
+  <li>Set <code class="inline">TUNING_MODE</code> to <code class="inline">true</code> and run again. A new <code class="inline">Tuning</code> folder should appear at the <strong>top</strong> of the NetworkTables window (not inside <code class="inline">Tunables</code>), with <code class="inline">Elevator</code>, then <code class="inline">kP</code> and <code class="inline">kG</code>. Change <code class="inline">kP</code> to <code class="inline">30</code>. Under <code class="inline">AdvantageKit</code>, then <code class="inline">NetworkInputs</code>, then <code class="inline">Tuning</code>, <code class="inline">Elevator</code>, you should see <code class="inline">kP</code> follow it on the next loop.</li>
+  <li>Undo everything: <code class="inline">git restore .</code> and <code class="inline">git switch -</code> (Lesson 30.4), delete the <code class="inline">logs</code> folder (it is not part of your code), and delete the branch if you are done with it (<code class="inline">git branch -D try-advantagekit</code>).</li>
+</ol>
+    `,
+    pitfalls: [
+      "**Creating subsystems before <code class=\"inline\">Logger.start()</code>.** Their constructors then read an unrecorded clock and Driver Station, and fields assigned at their declaration run even earlier.",
+      "**Adding a receiver or metadata after <code class=\"inline\">start()</code>.** It is ignored without an error. Keep all setup above the <code class=\"inline\">start()</code> line.",
+      "**Forgetting the <code class=\"inline\">annotationProcessor</code> line.** The build then fails with \"cannot find symbol\" for the <code class=\"inline\">...AutoLogged</code> class.",
+      "**Extending <code class=\"inline\">OpModeRobot</code> or <code class=\"inline\">TimedRobot</code> instead of AdvantageKit's class.** The logger stops the program on startup, with an error that says the main robot class must inherit from <code class=\"inline\">LoggedRobot</code> or <code class=\"inline\">LoggedOpModeRobot</code>.",
+      "**Using the robot class's <code class=\"inline\">addPeriodic</code>.** AdvantageKit's base classes have no custom callbacks. Use the scheduler's <code class=\"inline\">addPeriodic</code> side jobs.",
+      "<strong>No USB drive at a match.</strong> The robot then runs fine but writes no log, and nobody finds out until after the match. Check for the alert, and put the USB drive on the pre-match checklist.",
+      "<strong>Copying the 2026 documentation's PDH or timing keys.</strong> Check each name against the 2027 source.",
+      "<strong>Leaving a tuning switch on.</strong> <code class=\"inline\">TUNING_MODE</code> is still a match-day risk (Lesson 45.2), and now the values you change are also recorded."
+    ],
+    takeaways: [
+      "Install the AdvantageKit vendordep (version <code class=\"inline\">27.0.0-alpha-7</code>) with the Dependency Manager, as in Lesson 42.1, and add the <code class=\"inline\">annotationProcessor</code> line to <code class=\"inline\">build.gradle</code> so <code class=\"inline\">@AutoLog</code> works. Ask a mentor if it is not in the list.",
+      "<code class=\"inline\">Robot</code> extends <code class=\"inline\">LoggedOpModeRobot</code> (the replacement for <code class=\"inline\">OpModeRobot</code>) in this course. AdvantageKit's base classes do not support custom periodic callbacks.",
+      "The order of the <code class=\"inline\">Robot</code> constructor is the rule: metadata and receivers first, then <code class=\"inline\">Logger.start()</code>, then the subsystems. <code class=\"inline\">WPILOGWriter</code> writes the file and <code class=\"inline\">NT4Publisher</code> shows live data.",
+      "Each loop AdvantageKit starts the entry with one timestamp and the dashboard inputs before your code, and saves the Driver Station and system data, the annotated outputs, alerts and console after it.",
+      "Record the Git commit (and whether the tree was dirty) as metadata, so a log can be replayed with the code that made it. The template does it with the third-party <code class=\"inline\">gversion</code> plugin, which needs the mentors' approval.",
+      "You get the Driver Station, the clock, system stats and battery voltage, console output, alerts and timing for free. The PDH needs the three-argument <code class=\"inline\">LoggedPowerDistribution.getInstance(...)</code> in this version.",
+      "The documentation is from 2026. Where it differs from the 27.0.0-alpha-7 source (timing keys, the PDH, the USB drive, templates), follow the source."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagekit/v27-alpha-7/getting-started-installation-index.md</code>, <code class=\"inline\">getting-started-installation-existing-projects.md</code>, <code class=\"inline\">getting-started-installation-version-control.md</code>, <code class=\"inline\">data-flow-built-in-logging.md</code>, <code class=\"inline\">getting-started-common-issues-uninitialized-inputs.md</code>, <code class=\"inline\">theory-deterministic-timestamps.md</code> and <code class=\"inline\">whats-new.md</code> (installation, setup order, built-in inputs and outputs, timestamps), <code class=\"inline\">lessons/ch42-vendor-libraries-rev-spark</code> (Lesson 42.1) and Lessons 43.4, 45.2, 25.3 and 35.4; checked in the AdvantageKit <code class=\"inline\">v27.0.0-alpha-7</code> source: <code class=\"inline\">LoggedOpModeRobot</code> (the loop order, annotated opmodes, ignored callbacks), <code class=\"inline\">Logger.start</code> (the base-class check, the ignored setup calls, <code class=\"inline\">RobotController.setTimeSource</code>), <code class=\"inline\">WPILOGWriter</code> (paths <code class=\"inline\">/U/logs</code> and <code class=\"inline\">logs</code>, file renaming, the 15 second USB wait and alert), <code class=\"inline\">NT4Publisher</code> (the <code class=\"inline\">/AdvantageKit</code> table), <code class=\"inline\">LoggedPowerDistribution</code> (three-argument <code class=\"inline\">getInstance</code>, no default instance), <code class=\"inline\">LoggedSystemStats</code>, <code class=\"inline\">LoggedDriverStation</code>, <code class=\"inline\">AlertLogger</code>, the <code class=\"inline\">AdvantageKit.json</code> template and <code class=\"inline\">publish.gradle</code> (<code class=\"inline\">wpilibYear</code> <code class=\"inline\">2027_alpha7</code>, group and artifact names), and the skeleton and spark-swerve template <code class=\"inline\">Robot</code> classes; <code class=\"inline\">ModuleType.REV</code> and <code class=\"inline\">CANPort.value</code> read in allwpilib alpha 7 and alpha 8, whose public signatures in the robot base class, Driver Station backend and watchdog did not change between them; none of this was compiled or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advkit-1.js</code>, slide 7 (\"Robot Setup\"); the deck sets the logger up in <code class=\"inline\">robotInit()</code>, which does not exist in the 2027 robot classes, shows only the real-robot receivers, and does not mention the base class"
+  }
+};
+
+let currentItem = "47.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
