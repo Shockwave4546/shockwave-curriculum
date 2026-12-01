@@ -23,7 +23,7 @@ applies unless this file says otherwise. Finished models: **Ch.43–45** (lesson
   in Try It Yourself on the student's laptop (simulation + AdvantageScope later in Ch.49), labeled as not run.
 - Same invented Elevator; team values stay labeled examples; no Shockwave-repo specifics.
 - **Memory:** as in the ch44-45 brief (Piston at `http://localhost:2000/api/v2/execute`; local JVM only under the
-  systemd-run cap, `-Xmx384m`, one at a time, and only when `pgrep -f build_kokoro_batch` shows nothing). Never
+  systemd-run cap, `-Xmx384m`, one at a time, and only when `pgrep -f '^python3 .*build_kokoro_batch' (anchored: an unanchored pattern matches the checking shell itself)` shows nothing). Never
   install or download anything. Never commit. Write only in your own chapter's folders; remove the `*-coming-soon.md`
   placeholder (keep the existing folder name: check `ls lessons | grep ch47`).
 

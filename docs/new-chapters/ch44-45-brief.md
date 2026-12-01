@@ -25,7 +25,7 @@ Part C, ch32-33, ch34-40). Everything there applies unless this file says otherw
 - **Memory:** run code on Piston (`http://localhost:2000/api/v2/execute`). A local JVM (e.g. the Micro-Parsons harness
   in `tools/parsons_orders/ch41-58/`) only under `systemd-run --user --scope -q -p MemoryMax=1500M -p
   MemorySwapMax=0`, `-Xmx384m`, one at a time, and **first check that no narration build is running**
-  (`pgrep -f build_kokoro_batch`); if one is, wait for it to finish.
+  (`pgrep -f '^python3 .*build_kokoro_batch' (anchored: an unanchored pattern matches the checking shell itself)`); if one is, wait for it to finish.
 - Agents never commit and never install anything. Write only in your own chapter's folders.
 
 ## The lessons
