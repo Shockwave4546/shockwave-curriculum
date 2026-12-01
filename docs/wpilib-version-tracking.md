@@ -1,26 +1,31 @@
 # WPILib version tracking
 
-What the course uses that isn't in the WPILib release our checker runs yet. Re-check this list every
-time WPILib publishes a new 2027 release, then update Piston and remove the notes below.
+What the course shows that the code checker (Piston) can't run yet. Re-check this list every time WPILib publishes a
+new 2027 release or Piston's WPILib jars are updated.
 
-## Current versions (as of 10-28-2026)
+## Current versions (as of 11-30-2026)
 
-- **Newest WPILib release:** 2027.0.0-alpha-7 (09-01-2026).
-- **Checker (local Piston):** the same alpha-7 jars, in `~/piston-data/packages/java/25.0.1/wpilib/`.
-- **Course content:** Ch.25 was written from allwpilib `main`, so it can be ahead of the release.
+- **Newest WPILib release:** 2027.0.0-alpha-8 (10-30-2026). Lessons for Ch.29+ target alpha-8.
+- **Checker (Piston, local and the Azure VM):** alpha-7 jars, in the Java package's `wpilib/` folder. **Held on alpha-7
+  by Joe (11-30-2026)** until he reviews the new chapters. Coding exercises use only calls that behave the same in both.
+- **Course content:** Ch.25 was written from allwpilib `main` (09-2026); everything it uses is in alpha-8.
 
-## Ahead of the release
+## In alpha-8 (shown in lessons) but not in the checker's alpha-7
 
-| API | In `main` since | Used in | Note to remove when released |
-|---|---|---|---|
-| `whenExited(...)` (Commands v3) | 09-13-2026, [wpilibsuite/allwpilib#9402](https://github.com/wpilibsuite/allwpilib/pull/9402) | Lessons 25.2, 25.3, 25.7; Examples 25.2, 25.6, 25.7; Exercise 25.2 (Micro-Parsons) | "Version note" under "Cleaning Up When a Command Ends" in Lesson 25.2 |
+| API | Used in | Coding exercises use instead |
+|---|---|---|
+| `whenExited(...)`, `Command.onExit()` (Commands v3) | Lessons 25.2, 25.3, 25.7, 37.1 (mentioned 37.3, 37.4); Examples 25.2, 25.6, 25.7; Exercise 25.2 (Micro-Parsons) | `whenCanceled(...)` / `onCancel()`; the 25.2 Micro-Parsons checks (`tools/parsons_orders/ch19-28/`) swap in `whenCanceled` |
+| `SchedulerEvent.ForkFailure` | Lesson 37.4 (event table) | — |
+| `Mechanism.controllableDuringDisabled()`, `Scheduler.ScheduleResult.RequiresUnsafeMechanisms` | Lesson 37.4 (troubleshooting) | — |
+| Robot-mode scopes (Commands v3) | Ch.38 (see its report) | — |
 
-No Coding exercise uses `whenExited`, so nothing a student runs in the checker fails today. The
-Micro-Parsons checks for 25.2 (`tools/parsons_orders/ch19-28/`) swap in `whenCanceled` to compile
-against alpha-7; remove that replacement once the jar has `whenExited`.
+## Updating Piston to alpha-8 (when Joe says so)
 
-## When a new release ships
-
-1. Check each row above against the release's API docs.
-2. Update the Piston WPILib jars to the new release (see `tools/piston/`).
-3. Remove the matching notes and the harness replacement, then delete the row.
+1. Re-run `tools/piston/install-wpilib-jars.sh` with `WPILIB_VERSION="2027.0.0-alpha-8"`.
+2. **`command3-test-support` must change:** alpha-8 replaced `OpModeFetcher` with `RobotStateFetcher`, so `TestSupport`
+   won't compile. Alpha-8 also refuses to schedule commands on mechanisms while the robot is disabled, so `TestSupport`
+   must report "enabled" (or test mechanisms override `controllableDuringDisabled()`).
+3. Alpha-8 emits a `Canceled` event for a command canceled while still queued (alpha-7 doesn't); Ch.37.4's scenarios
+   avoid this case, re-check them.
+4. Re-run every Coding exercise (`tools/verify_coding_exercises.py`) and the Micro-Parsons checks; remove the
+   `whenCanceled` swap; update the version notes in Lesson 25.2 and this file.

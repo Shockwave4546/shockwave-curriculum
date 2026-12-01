@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.37 — WPILib Commands (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.37 — WPILib Commands</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "37.1": {
+    title: "Creating Commands",
+    ref: "37.1 — Creating Commands (WPILIB 27.3-5, Commands v3 alpha-8 source)",
+    body: `
+      <p>Lesson 25.2 showed how one command body reads, and Lesson 25.7 listed three places a reusable command can live. This lesson goes deeper on the part you will do most often in a build season: <strong>creating</strong> commands well. You will see how to pick between the three ways, how to keep a mechanism safe by exposing only commands, how to give a command parameters, what a lambda really does inside a builder, why a command that never yields is dangerous near hardware, and how to write a command as a class of your own.</p>
+      <h2>The Three Ways, and Which to Pick</h2>
+      <table>
+<thead><tr><th>Way</th><th>It looks like</th><th>Use it when</th></tr></thead>
+<tbody>
+<tr><td>A factory method on a mechanism</td><td><code class="inline">elevator.run(...)</code>, <code class="inline">elevator.runRepeatedly(...)</code>, <code class="inline">elevator.idle()</code></td><td>The command controls one mechanism. This is the default choice.</td></tr>
+<tr><td>A static factory on <code class="inline">Command</code></td><td><code class="inline">Command.noRequirements(...)</code>, <code class="inline">Command.requiring(drive, arm).executing(...)</code>, <code class="inline">Command.sequence(...)</code></td><td>The command coordinates other commands, or it touches only software.</td></tr>
+<tr><td>A class that <code class="inline">implements Command</code></td><td><code class="inline">class FeedUntilLoaded implements Command</code></td><td>The logic is unusually complex, or the builder style is a poor fit.</td></tr>
+</tbody>
+</table>
+      <p>WPILib's guide says most robot commands should come from mechanism factories, and the third way is "the easiest approach to get subtly wrong", because you supply every part of the command's contract yourself. The rest of this lesson is the detail behind that table.</p>
+      <h2>Keep the Hardware Private, Expose Commands</h2>
+      <p>The scheduler can only protect hardware that is controlled through commands. If any class can reach into a mechanism and set a motor directly, that call skips the requirement system from Lesson 25.1, and two pieces of code can fight over the same motor. WPILib's guide recommends this shape for every mechanism:</p>
+      <ol>
+  <li>The class <code class="inline">implements Mechanism</code>.</li>
+  <li>Hardware fields are <code class="inline">private</code>.</li>
+  <li>Methods that drive the hardware are <code class="inline">private</code> too.</li>
+  <li>Everything the rest of the robot may do is a public method that <strong>returns a <code class="inline">Command</code></strong>.</li>
+</ol>
+      <pre class="code"><code>public class Elevator implements Mechanism
+{
+    private final DriveMotor motor = new DriveMotor(2);
+    private final DigitalInput topLimit = new DigitalInput(0);
+
+    // Reading a sensor is safe, so a Trigger can be public
+    public final Trigger atTop = new Trigger(topLimit::get);
+
+    public Elevator()
+    {
+        setDefaultCommand(stopCommand());
+    }
+
+    // Touches the hardware, so it is private
+    private void setThrottle(double throttle)
+    {
+        motor.setThrottle(throttle);
+    }
+
+    public Command stopCommand()
+    {
+        return runRepeatedly(() -&gt; setThrottle(0.0))
+            .withPriority(Command.LOWEST_PRIORITY)
+            .named("Stop Elevator");
+    }
+
+    public Command raiseCommand()
+    {
+        return run(coroutine -&gt; {
+            setThrottle(0.5);
+            coroutine.waitUntil(atTop);
+            setThrottle(0.0);
+        }).whenExited(() -&gt; setThrottle(0.0)).named("Raise Elevator");
+    }
+}</code></pre>
+      <p>(<code class="inline">DriveMotor</code> is the course's invented motor from Chapter 4, and <code class="inline">DigitalInput</code> is the limit switch from Chapter 3. A <code class="inline">Trigger</code> is a <code class="inline">BooleanSupplier</code>, so <code class="inline">waitUntil</code> accepts it.)</p>
+      <p>Reading is not the problem. A public sensor accessor or <code class="inline">Trigger</code> cannot make the elevator do anything, and other code often needs it to coordinate. <strong>Changing</strong> hardware is the problem, so every hardware-changing action goes through a command, where the scheduler can see it and apply the conflict rules.</p>
+      <p>Compare the leak: if <code class="inline">motor</code> were <code class="inline">public</code>, then <code class="inline">robot.elevator.motor.setThrottle(1.0)</code> would work from any class, at any time, and the scheduler would never know.</p>
+      <h2>Commands With Parameters</h2>
+      <p>A factory method can take parameters, and the lambda inside can use them:</p>
+      <pre class="code"><code>public Command driveForCommand(double throttle, Time duration)
+{
+    return run(coroutine -&gt; {
+        setThrottle(throttle);
+        coroutine.wait(duration);
+    }).whenExited(() -&gt; setThrottle(0.0))
+      .named("Drive " + throttle + " for " + duration.in(Seconds) + " s");
+}</code></pre>
+      <p>Two habits are worth copying. First, put the parameters in the <strong>name</strong>: when the scheduler's log says <code class="inline">Drive 0.5 for 2.0 s</code>, you know which call made it (Lesson 37.4 shows that log). Second, remember that every call builds a <strong>new</strong> command. <code class="inline">elevator.driveForCommand(0.5, Seconds.of(2))</code> called twice gives two separate objects, and a command object that is already running cannot be started again. A command object can be scheduled again after it has finished, so a binding can safely reuse one object, but a command that is still running cannot be started a second time. If you need two independent runs at once, call the factory twice.</p>
+      <h2>Lambdas in Command Builders</h2>
+      <p>Lesson 19.1 introduced lambdas. Command builders use three kinds of function, and each builder method expects a specific one:</p>
+      <table>
+<thead><tr><th>Interface</th><th>What the lambda looks like</th><th>Where it is used</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">Consumer&lt;Coroutine&gt;</code></td><td><code class="inline">coroutine -&gt; { ... }</code></td><td>The command body: <code class="inline">run(...)</code>, <code class="inline">Command.noRequirements(...)</code>, <code class="inline">executing(...)</code></td></tr>
+<tr><td><code class="inline">Runnable</code></td><td><code class="inline">() -&gt; { ... }</code></td><td><code class="inline">runRepeatedly(...)</code>, <code class="inline">whenCanceled(...)</code>, <code class="inline">whenExited(...)</code></td></tr>
+<tr><td><code class="inline">BooleanSupplier</code></td><td><code class="inline">() -&gt; expression</code></td><td><code class="inline">until(...)</code>, <code class="inline">waitUntil(...)</code>, <code class="inline">new Trigger(...)</code></td></tr>
+</tbody>
+</table>
+      <p>The most important fact about these lambdas: <strong>building a command does not run its body.</strong> The builder only stores the lambda, and the body runs later, when the scheduler gives the command its turn. This code prints nothing when the command is built:</p>
+      <pre class="code"><code>Command hello = Command.noRequirements(coroutine -&gt; {
+    System.out.println("hello");
+}).named("Hello");
+// Nothing has printed yet. The body runs on the first scheduler loop after hello is scheduled.</code></pre>
+      <p>Two more rules come from Java itself:</p>
+      <ul>
+  <li>If the body does not use the coroutine, name the parameter <code class="inline">_</code> (an <strong>unnamed variable</strong>, Java 22 and newer): <code class="inline">Command.noRequirements(_ -&gt; gyro.reset()).named("Reset Gyro")</code>. It tells readers, and the compiler, that the coroutine is deliberately unused.</li>
+  <li>A lambda can read a local variable or parameter only if that variable is <strong>effectively final</strong>, meaning it is never reassigned. <code class="inline">throttle</code> and <code class="inline">duration</code> above are fine. To remember something that changes from one loop to the next, keep it in a field of the mechanism, or in a local variable declared <strong>inside</strong> the body.</li>
+</ul>
+      <h2>One-Shot Commands</h2>
+      <p>A command whose body never calls a yielding method (<code class="inline">yield</code>, <code class="inline">wait</code>, <code class="inline">waitUntil</code>, <code class="inline">await</code>, <code class="inline">park</code>) is a <strong>one-shot</strong> command. It runs from start to finish in the single loop where it starts. That is the right tool for small instant jobs on software:</p>
+      <pre class="code"><code>Command.noRequirements(_ -&gt; gyro.reset()).named("Reset Gyro");</code></pre>
+      <p>It is the wrong tool for moving hardware, for two reasons:</p>
+      <ul>
+  <li>It finishes immediately, so anything waiting for it (a sequence, an <code class="inline">await</code>) believes the mechanism has arrived, when the motor has barely started.</li>
+  <li>A one-shot appears in the scheduler's log events but never in the standard telemetry snapshot, because it starts and ends inside one loop (Lesson 37.4), so it is hard to see when something goes wrong.</li>
+</ul>
+      <p>Here is the classic mistake, in a slap-down intake that jams if the rollers start before the wrist is fully down:</p>
+      <pre class="code"><code>// Bad: returns at once, so a sequence starts the rollers immediately
+public Command deployWrist()
+{
+    return run(_ -&gt; setWristOut(true)).named("Bad Deploy Wrist");
+}</code></pre>
+      <pre class="code"><code>// Good: wait until a sensor says the wrist is down
+public Command deployWrist()
+{
+    return run(coroutine -&gt; {
+        setWristOut(true);
+        coroutine.waitUntil(this::isWristDown);
+    }).named("Deploy Wrist");
+}</code></pre>
+      <p>Waiting for a <strong>sensor</strong> is best. With no sensor, a fixed <code class="inline">coroutine.wait(Seconds.of(0.35))</code> is a decent second choice, but the right delay changes with air pressure and load. A wait that depends on a sensor should also have a timeout in case the sensor never fires; Lesson 37.3 shows how.</p>
+      <h2>Implementing <code class="inline">Command</code> Yourself</h2>
+      <p>When a command needs its own fields or unusually complex logic, you can write a class that implements the <code class="inline">Command</code> interface. The interface asks for three things:</p>
+      <table>
+<thead><tr><th>Method</th><th>What it must do</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">run(Coroutine coroutine)</code></td><td>The body. It reads exactly like a builder body.</td></tr>
+<tr><td><code class="inline">name()</code></td><td>The command's name, as in <code class="inline">.named(...)</code>.</td></tr>
+<tr><td><code class="inline">requirements()</code></td><td>A <code class="inline">Set&lt;Mechanism&gt;</code> of <strong>every</strong> mechanism the command controls.</td></tr>
+</tbody>
+</table>
+      <p>Optional extras are <code class="inline">priority()</code> (default <code class="inline">Command.DEFAULT_PRIORITY</code>), <code class="inline">onCancel()</code> and, in 2027 alpha 8, <code class="inline">onExit()</code>, the same hooks as <code class="inline">whenCanceled(...)</code> and <code class="inline">whenExited(...)</code>.</p>
+      <p>To keep the mechanism's hardware private, declare the class <strong>inside</strong> the mechanism. A non-static nested class (Ch.22 called it an inner class) belongs to one mechanism object and can use its private methods. The mechanism then returns it from a public factory, like any other command:</p>
+      <pre class="code"><code>public class Intake implements Mechanism
+{
+    private final DriveMotor motor = new DriveMotor(5);
+    private final DigitalInput beamBreak = new DigitalInput(1);
+
+    private void setThrottle(double throttle)
+    {
+        motor.setThrottle(throttle);
+    }
+
+    public Command feedUntilLoadedCommand()
+    {
+        return new FeedUntilLoaded();
+    }
+
+    private final class FeedUntilLoaded implements Command
+    {
+        @Override
+        public void run(Coroutine coroutine)
+        {
+            setThrottle(0.6);
+            coroutine.waitUntil(beamBreak::get);
+            setThrottle(0.0);
+        }
+
+        @Override
+        public void onCancel()
+        {
+            setThrottle(0.0);
+        }
+
+        @Override
+        public String name()
+        {
+            return "Feed Until Loaded";
+        }
+
+        @Override
+        public Set&lt;Mechanism&gt; requirements()
+        {
+            return Set.of(Intake.this);
+        }
+    }
+}</code></pre>
+      <p><code class="inline">Intake.this</code> names the intake object this command belongs to. Notice what the compiler no longer checks for you. A builder will not let you skip the name or the requirements, but a class compiles happily with <code class="inline">requirements()</code> returning <code class="inline">Set.of()</code>. That command would then run <strong>without owning the intake</strong>, and the scheduler would let any other command drive it at the same moment. If you write a class, double-check <code class="inline">requirements()</code> first.</p>
+      <p>Also remember that a class is an ordinary object: a field you set during one run is still set on the next. Reset your fields at the top of <code class="inline">run</code>.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in simulation (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.command3.Command;</code>, <code class="inline">import org.wpilib.command3.Scheduler;</code>, <code class="inline">import org.wpilib.system.Timer;</code> and <code class="inline">import static org.wpilib.units.Units.Seconds;</code> to <code class="inline">Robot.java</code>, and put this at the end of the <code class="inline">Robot</code> constructor:</p>
+      <pre class="code"><code>Scheduler.getDefault().schedule(
+    Command.noRequirements(coroutine -&gt; {
+        System.out.println("step 1 at " + Timer.getTimestamp());
+        coroutine.wait(Seconds.of(2));
+        System.out.println("step 2 at " + Timer.getTimestamp());
+    }).named("Hello Command")
+);</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">step 1</code> right away and <code class="inline">step 2</code> about two seconds later, with timestamps about 2.0 apart. The robot does not need to be enabled, because the command requires no mechanism.</li>
+  <li>Stop the simulation and delete the <code class="inline">coroutine.wait(Seconds.of(2));</code> line. Run again. The command no longer yields, so it is a one-shot: both lines print at the same moment, with the same timestamp.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Making a motor field <code class=\"inline\">public</code>.</strong> Any code can then drive it without a command, and the scheduler cannot protect it. Keep hardware <code class=\"inline\">private</code> and expose commands.",
+      "<strong>Building a command and never using it.</strong> <code class=\"inline\">elevator.raiseCommand();</code> on its own line does nothing: building does not schedule. Bind it to a trigger, schedule it, or <code class=\"inline\">fork</code>/<code class=\"inline\">await</code> it from another command. WPILib marks <code class=\"inline\">Command</code> so the build can warn about a discarded one.",
+      "<strong>Expecting the body to run when the command is built.</strong> The lambda is only stored. It runs on the scheduler's loop.",
+      "<strong>Using a local variable that changes inside a lambda.</strong> The compiler rejects it (it must be effectively final). Keep changing state in a field.",
+      "<strong>A one-shot command that moves hardware.</strong> A sequence or <code class=\"inline\">await</code> moves on at once. Wait for a sensor, or at least a time.",
+      "<strong>An empty or incomplete <code class=\"inline\">requirements()</code> in your own <code class=\"inline\">Command</code> class.</strong> It compiles, and the command silently skips the requirement system.",
+      "<strong>Reusing a command object that holds state.</strong> A running instance cannot be started again, and a class command keeps its fields between runs. Build a fresh command or reset the fields in <code class=\"inline\">run</code>."
+    ],
+    takeaways: [
+      "Most commands come from a mechanism's factory methods. Use <code class=\"inline\">Command.noRequirements(...)</code> or <code class=\"inline\">Command.requiring(...)</code> to coordinate other commands or touch software only, and a class that <code class=\"inline\">implements Command</code> only for unusually complex logic.",
+      "Keep hardware fields and the methods that drive them private, and expose public methods that return commands, so every hardware change passes through the scheduler. Public sensors and triggers are fine.",
+      "A factory method can take parameters; put them in the command's name, and remember each call builds a new command.",
+      "Builder lambdas are <code class=\"inline\">Consumer&lt;Coroutine&gt;</code> (the body), <code class=\"inline\">Runnable</code> (<code class=\"inline\">runRepeatedly</code>, cleanup) and <code class=\"inline\">BooleanSupplier</code> (conditions). They are stored, not run, when the command is built. Use <code class=\"inline\">_</code> for an unused coroutine, and keep changing state in fields.",
+      "A command that never yields is a one-shot. Use it for instant software jobs, never to move hardware that something else must wait for.",
+      "A class command must supply <code class=\"inline\">run</code>, <code class=\"inline\">name</code> and <code class=\"inline\">requirements()</code> itself. Declare it inside the mechanism to keep the hardware private, and check <code class=\"inline\">requirements()</code> carefully."
+    ],
+    prov: "other-reference-repo: wpilib/commands-v3/03-creating-commands.rst, 04-lambda-functions.rst and 05-making-commands-run.rst (WPILIB 27.3-5; the guide's examples have typing mistakes, so the code here is rewritten and checked); the Command, Mechanism, NeedsNameBuilderStage and Coroutine behavior checked against commandsv3 in allwpilib v2027.0.0-alpha-8 (whenExited and onExit are alpha-8 only), and the one-shot and requirements behavior run on the real scheduler (alpha 7) with the course's fake clock · Deck context: mechacoder-test/src/lessons/wpilib-cmd.js, slides 2-5 (\"The Command-Based Pattern\", \"The Command Lifecycle\", factories); the deck teaches Commands v2 (Commands.runOnce, startEnd), which v3 replaces"
+  },
+  "37.2": {
+    title: "Compositions in Depth",
+    ref: "37.2 — Compositions in Depth (WPILIB 27.3, 27.5, Commands v3 alpha-8 source)",
+    body: `
+      <p>Lesson 25.2 introduced three shapes (sequence, parallel, race) and two decorators (<code class="inline">until</code>, <code class="inline">withTimeout</code>). That is enough to start, but an autonomous routine (Lesson 37.3) needs more precision: a <strong>fourth</strong> shape, exact rules for when a group ends, what happens when one member is canceled, what a timeout really does, and which mechanisms a group holds while it runs. This lesson fills those in.</p>
+      <h2>Four Shapes, Decided by Who Ends the Group</h2>
+      <p>Every composition answers one question: what makes the group finish? Here is the whole family:</p>
+      <table>
+<thead><tr><th>Shape</th><th>The group finishes when...</th><th>How you build it</th></tr></thead>
+<tbody>
+<tr><td>Sequence</td><td>the last step finishes</td><td><code class="inline">Command.sequence(a, b, c)</code>, <code class="inline">a.andThen(b)</code></td></tr>
+<tr><td>Parallel</td><td><strong>every</strong> member finishes</td><td><code class="inline">Command.parallel(a, b)</code>, <code class="inline">a.alongWith(b)</code></td></tr>
+<tr><td>Race</td><td>the <strong>first</strong> member finishes</td><td><code class="inline">Command.race(a, b)</code>, <code class="inline">a.raceWith(b)</code></td></tr>
+<tr><td>Deadline</td><td>the <strong>required</strong> members finish</td><td><code class="inline">Command.parallel(a).optional(b, c)</code></td></tr>
+</tbody>
+</table>
+      <p>A <strong>deadline</strong> is the shape Lesson 25.2 left out. It runs some members that must finish (the "deadline" commands) and some that are only along for the ride, called <strong>optional</strong>. When every required member has finished, the optional ones that are still running are canceled. "Drive to the game piece while the intake runs" is a deadline: the drive decides when the group ends, and the intake is stopped by the group:</p>
+      <pre class="code"><code>Command pickUp = Command.parallel(drive.driveForCommand(0.4, Seconds.of(2)))
+    .optional(intake.runCommand())
+    .named("Drive And Intake");</code></pre>
+      <p><code class="inline">intake.runCommand()</code> would run forever on its own (it parks), so a plain parallel group could never finish. As an optional member it is canceled when the drive ends, and its cleanup (<code class="inline">whenCanceled</code>) stops the rollers.</p>
+      <p>Behind the scenes, all three parallel shapes are one class, <code class="inline">ParallelGroup</code>, built from two sets: the required members and the optional members. A <strong>parallel</strong> group has only required members, a <strong>race</strong> has only optional members, and a <strong>deadline</strong> has some of each. The chained forms follow the same rule: <code class="inline">alongWith</code> adds required members and <code class="inline">raceWith</code> adds optional ones, and you can mix them with <code class="inline">.optional(...)</code> and <code class="inline">.requiring(...)</code> on the builder.</p>
+      <h2>A Composition Is a Command Written With <code class="inline">fork</code> and <code class="inline">await</code></h2>
+      <p>You already know <code class="inline">coroutine.fork(...)</code> and <code class="inline">coroutine.await(...)</code> from Lesson 25.2. The built-in groups are nothing more than commands whose body uses them, which makes their behavior easy to predict:</p>
+      <ul>
+  <li>A <strong>sequence</strong> is a loop that does <code class="inline">coroutine.await(step)</code> for each step in order.</li>
+  <li>A <strong>parallel group</strong> forks its optional members, then awaits every required member (a race, with no required members, awaits the first optional member to finish).</li>
+  <li>When a group's body returns, the scheduler cancels any child still running. That is the deadline rule: the optional members are children of the group, so the group ending cancels them.</li>
+</ul>
+      <p>So any group can be rewritten by hand when you need something the builders do not offer. A deadline written in the await style:</p>
+      <pre class="code"><code>Command pickUp = Command.noRequirements(coroutine -&gt; {
+    coroutine.fork(intake.runCommand());
+    coroutine.await(drive.driveForCommand(0.4, Seconds.of(2)));
+}).named("Drive And Intake");</code></pre>
+      <p>When the body returns, the forked intake command is canceled, exactly like an optional member. The difference between the two versions is <strong>ownership</strong>, covered below.</p>
+      <h2>Names</h2>
+      <p>Every command needs a name, and a group is no exception. You can write one with <code class="inline">.named("...")</code>, or let the builder write one from its members with <code class="inline">.withAutomaticName()</code>:</p>
+      <pre class="code"><code>Command.sequence(a, b).withAutomaticName();               // named: A -&gt; B
+Command.parallel(a, b).withAutomaticName();               // named: (A &amp; B)
+Command.race(a, b).withAutomaticName();                   // named: (A | B)
+Command.parallel(a).optional(b, c).withAutomaticName();   // named: [(A) * (B | C)]</code></pre>
+      <p>The automatic name is useful while you are building a routine, because it shows the group's structure in the log. For a routine the drive team will pick from a list, write a short name yourself.</p>
+      <h2>Timeouts and <code class="inline">until</code>, Precisely</h2>
+      <p>Both decorators are built from the shapes above.</p>
+      <p><code class="inline">command.withTimeout(Seconds.of(2))</code> is a <strong>race</strong> between your command and <code class="inline">Command.waitFor(Seconds.of(2))</code>. The result is named <code class="inline">Your Command [2.0 Second timeout]</code>. It has two consequences worth knowing:</p>
+      <ol>
+  <li><strong>When the timeout wins, your command is canceled</strong>, so its <code class="inline">whenCanceled(...)</code> cleanup runs and a motor it started is stopped.</li>
+  <li><strong>The timed command itself finishes normally</strong>, not as a failure. In a sequence, the next step runs right away, even though the step before it never reached its goal.</li>
+</ol>
+      <p>That second point is the reason a timeout should be a <strong>decision</strong>, not a habit. After a timeout, the code usually has to <em>check</em> whether it succeeded; Lesson 37.3 shows the way.</p>
+      <p><code class="inline">until(condition)</code> is a race against <code class="inline">Command.waitUntil(condition)</code>, so the command is canceled when the condition becomes true. On a single command it is part of the builder (<code class="inline">.until(...)</code> before <code class="inline">.named(...)</code>). On a group, put it on the group's builder, and the finished group is wrapped in a race with a command named <code class="inline">Until Condition</code>:</p>
+      <pre class="code"><code>Command routine = Command.sequence(raise, score, lower)
+    .until(() -&gt; robotIsTipping())
+    .named("Score Unless Tipping");</code></pre>
+      <p>If you ask for an automatic name here, the wrapper shows in it: <code class="inline">(Raise -&gt; Score -&gt; Lower | Until Condition)</code>.</p>
+      <h2>What a Group Owns</h2>
+      <p>A built-in group <strong>requires every mechanism that any member requires, for as long as the group runs</strong>. Two things follow.</p>
+      <p><strong>First, the group is interrupted by anything that takes any of its mechanisms.</strong> If a sequence runs <code class="inline">stepA</code> on the arm and then <code class="inline">stepB</code> on the elevator, a command that takes the elevator interrupts the <strong>whole sequence</strong>, even while it is still on <code class="inline">stepA</code>. Interrupting a member from outside cancels the entire composition; the scheduler's own log says <code class="inline">Interrupted Seq by RivalB</code>, then <code class="inline">Canceled Seq</code>, then <code class="inline">Canceled StepA</code>.</p>
+      <p><strong>Second, a mechanism the group is not using yet is still held.</strong> Its default command cannot run until the group is done, because the group owns it. Run the sequence above and the elevator sits at the last thing it was told. If the elevator has a safe default command (hold position, stop), that default is not running during the steps that do not use the elevator. The <code class="inline">await</code> style does not have this problem: <code class="inline">coroutine.await(step)</code> claims a step's mechanism <strong>only while that step runs</strong>, so the default command runs in between.</p>
+      <table>
+<thead><tr><th></th><th>Built-in group</th><th><code class="inline">await</code> style in <code class="inline">noRequirements</code></th></tr></thead>
+<tbody>
+<tr><td>Holds a mechanism</td><td>for the whole group</td><td>only during the step that uses it</td></tr>
+<tr><td>Default commands</td><td>blocked on every member's mechanisms</td><td>run between steps</td></tr>
+<tr><td>Interrupted by</td><td>anything taking any member's mechanism</td><td>only by a command taking the mechanism of the step now running</td></tr>
+<tr><td>Best for</td><td>short routines where holding everything is fine</td><td>long routines, and mechanisms with important defaults</td></tr>
+</tbody>
+</table>
+      <p>Two more rules about what a group is allowed to contain:</p>
+      <ul>
+  <li><strong>Members of one parallel group cannot share a mechanism.</strong> Building such a group throws an <code class="inline">IllegalArgumentException</code> (<code class="inline">Commands running in parallel cannot share requirements: X1 and X2 both require A</code>) at the moment you call <code class="inline">named</code> or <code class="inline">withAutomaticName</code>, not at a match. Steps of a <strong>sequence</strong> can share a mechanism, because they never run at the same time.</li>
+  <li><strong>A group's priority is the highest priority among its members.</strong> A sequence with one priority-10 step is a priority-10 command for its whole life, so it wins every conflict against ordinary commands (Lesson 25.3), including during the low-priority steps.</li>
+</ul>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in simulation (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.command3.Command;</code>, <code class="inline">import org.wpilib.command3.Scheduler;</code>, <code class="inline">import org.wpilib.system.Timer;</code> and <code class="inline">import static org.wpilib.units.Units.Seconds;</code> to <code class="inline">Robot.java</code>, and add this method to the <code class="inline">Robot</code> class:</p>
+      <pre class="code"><code>private Command timed(String name, double seconds)
+{
+    return Command.noRequirements(coroutine -&gt; {
+        coroutine.wait(Seconds.of(seconds));
+        System.out.println(name + " ended at " + Timer.getTimestamp());
+    }).named(name);
+}</code></pre>
+      <p>Then put this at the end of the <code class="inline">Robot</code> constructor:</p>
+      <pre class="code"><code>Command group = Command.parallel(timed("A", 1), timed("B", 2), timed("C", 3)).withAutomaticName();
+System.out.println(group.name());
+Scheduler.getDefault().schedule(group);</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">(A &amp; B &amp; C)</code>, then three <code class="inline">ended</code> lines about one second apart (the timestamps are robot time, so look at the gaps).</li>
+  <li>Stop the simulation. Change <code class="inline">Command.parallel(</code> to <code class="inline">Command.race(</code>. Run again. The name should be <code class="inline">(A | B | C)</code> and only <code class="inline">A ended</code> should appear: the race finished when A did, and B and C were canceled before they could print.</li>
+  <li>Now make it a deadline: replace the line with <code class="inline">Command group = Command.parallel(timed("B", 2)).optional(timed("A", 1), timed("C", 3)).withAutomaticName();</code>. The name should be <code class="inline">[(B) * (A | C)]</code>. You should see <code class="inline">A ended</code> and then <code class="inline">B ended</code> one second later, and no <code class="inline">C ended</code>: C was canceled when B finished.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Using a race when you meant a deadline.</strong> In <code class=\"inline\">Command.race(drive, intake, blink)</code> a short <code class=\"inline\">blink</code> that finishes first ends the whole group. If one command must run to completion, make it the required member and the rest optional.",
+      "<strong>Putting a command that never ends in a parallel group.</strong> A member that parks (a spinning flywheel) means <code class=\"inline\">Command.parallel(...)</code> never finishes. Make it an optional member, or give it an end condition.",
+      "<strong>Sharing a mechanism between parallel members.</strong> The build throws an exception. Split the work, or run the two steps in a sequence.",
+      "<strong>Reading a timeout as a failure.</strong> A timed-out step is canceled, but the sequence goes on to the next step. Decide what a timeout should mean (Lesson 37.3).",
+      "<strong>Forgetting that a group holds all of its mechanisms.</strong> A command that takes one mechanism interrupts the whole routine, and the default command of an unused mechanism is blocked. Use the <code class=\"inline\">await</code> style when that matters.",
+      "<strong>Mixing priorities inside a group by accident.</strong> One high-priority member makes the entire group high priority."
+    ],
+    takeaways: [
+      "Every composition is defined by what ends it: a sequence by its last step, a parallel group by all its members, a race by the first, and a deadline by its required members, with the optional ones canceled.",
+      "All parallel shapes are one group with required and optional members: <code class=\"inline\">Command.parallel(a).optional(b, c)</code> is a deadline, <code class=\"inline\">alongWith</code> adds required members, and <code class=\"inline\">raceWith</code> adds optional ones.",
+      "A group is a command whose body uses <code class=\"inline\">fork</code> and <code class=\"inline\">await</code>, and the scheduler cancels any child still running when the body returns.",
+      "<code class=\"inline\">withTimeout</code> is a race against a wait and cancels your command when time runs out, but the timed command itself finishes normally; <code class=\"inline\">until</code> is a race against a condition.",
+      "A group requires every member's mechanisms for its whole life, takes the highest member priority, and is interrupted as a whole. Members of a parallel group cannot share a mechanism.",
+      "The <code class=\"inline\">await</code> style claims each mechanism only while its step runs, so default commands keep running in between."
+    ],
+    prov: "other-reference-repo: wpilib/commands-v3/03-creating-commands.rst and 05-making-commands-run.rst (WPILIB 27.3, 27.5, the fork/await and parent-child sections); ParallelGroup, ParallelGroupBuilder, SequentialGroup, SequentialGroupBuilder and Command.withTimeout/until read in allwpilib v2027.0.0-alpha-8 (identical in alpha 7), and the names, timeout, ownership and priority behavior run on the real scheduler (alpha 7) with the course's fake clock · Deck context: mechacoder-test/src/lessons/wpilib-cmd.js, the composition slides (\"Sequential\", \"Parallel\", \"Race\", \"Deadline\"); the deck's deadlineWith and Commands.sequence are Commands v2 names"
+  },
+  "37.3": {
+    title: "Building an Autonomous Routine from Smaller Commands",
+    ref: "37.3 — Building an Autonomous Routine from Smaller Commands (WPILIB 27.3, 27.5, 27.10, Commands v3 alpha-8 source)",
+    body: `
+      <p>An autonomous routine is the best test of everything in this chapter. It runs for a short, fixed time with nobody holding a joystick, it touches several mechanisms, and it has to cope with a jammed wrist or a sensor that never fires, because the robot cannot ask for help. The good news is that a routine is <strong>not</strong> one big piece of code. It is a handful of small commands, each written and tested on its own, joined by the compositions from Lesson 37.2. This lesson walks through building one.</p>
+      <h2>From Sentences to Commands</h2>
+      <p>Start with plain sentences, before any code. Here is a routine called <strong>Grab And Go</strong>:</p>
+      <ol>
+  <li>Deploy the intake wrist. If it does not reach the floor within 1 second, give up: pull the wrist back and stop.</li>
+  <li>Drive forward for 2 seconds while the rollers run. If a game piece gets in, stop the rollers early.</li>
+  <li>Retract the wrist.</li>
+  <li>Drive backward for 2 seconds.</li>
+</ol>
+      <p>Now read each sentence and ask what it <strong>does</strong> and what <strong>ends</strong> it. That gives the small commands:</p>
+      <table>
+<thead><tr><th>Sentence</th><th>Mechanism</th><th>Command</th><th>Ends when</th></tr></thead>
+<tbody>
+<tr><td>Deploy the wrist</td><td>wrist</td><td><code class="inline">wrist.deployCommand()</code></td><td>the wrist sensor says it is down</td></tr>
+<tr><td>Run the rollers</td><td>rollers</td><td><code class="inline">rollers.runCommand()</code></td><td>never (it parks), so something else must end it</td></tr>
+<tr><td>Drive for 2 seconds</td><td>drive</td><td><code class="inline">drive.driveForCommand(0.4, Seconds.of(2))</code></td><td>2 seconds pass</td></tr>
+<tr><td>Retract the wrist</td><td>wrist</td><td><code class="inline">wrist.retractCommand()</code></td><td>half a second passes</td></tr>
+</tbody>
+</table>
+      <p>Each one is a factory method on its own mechanism, written the way Lesson 37.1 showed: private hardware, a public command, and a cleanup that stops the motor if the command is canceled. Notice the rule behind the last column. <strong>Every command ends on a sensor or a time, never on the hope that the hardware is done.</strong> (A one-shot "deploy" would end at once, as the worked example in Lesson 37.1 showed.)</p>
+      <h2>Putting It Together</h2>
+      <p>The routine itself has no requirements of its own. It is a <code class="inline">Command.noRequirements(...)</code> whose body awaits the small commands in order, in the style from Lesson 37.2, so each mechanism is claimed only while its step runs:</p>
+      <pre class="code"><code>public final class Autos
+{
+    public static Command grabAndGo(Drive drive, Wrist wrist, Rollers rollers)
+    {
+        // Step 2 is a deadline: the drive decides when it ends, the rollers are optional
+        Command driveAndIntake = Command.parallel(drive.driveForCommand(0.4, Seconds.of(2)))
+            .optional(rollers.runCommand().until(rollers::hasPiece).named("Intake Until Piece"))
+            .named("Drive And Intake");
+
+        return Command.noRequirements(coroutine -&gt; {
+            // 1. Deploy the wrist, but give up after 1 second
+            coroutine.await(wrist.deployCommand().withTimeout(Seconds.of(1)));
+            if (!wrist.isDown())
+            {
+                coroutine.await(wrist.retractCommand());
+                return;
+            }
+
+            // 2. Drive forward while the rollers run (they stop early with a piece)
+            coroutine.await(driveAndIntake);
+
+            // 3. Retract the wrist, then drive back
+            coroutine.await(wrist.retractCommand());
+            coroutine.await(drive.driveForCommand(-0.4, Seconds.of(2)));
+        }).named("Grab And Go");
+    }
+}</code></pre>
+      <p>The routine lives in a static factory (Ch.21), as Lesson 25.7 recommended for commands that use several mechanisms. Read it top to bottom like the sentences: each <code class="inline">await</code> is one step, <code class="inline">return</code> ends the whole routine, and the step that needs a deadline is a small named composition built just above the body. <code class="inline">rollers.runCommand().until(rollers::hasPiece)</code> is the race from Lesson 37.2: the rollers run until the condition is true, and then they are canceled.</p>
+      <h2>Every Wait Needs a Timeout, and Every Timeout Needs a Decision</h2>
+      <p>Step 1 is the part that protects the match. Without the 1-second timeout, a jammed wrist would hold the routine forever and the robot would sit still for the whole autonomous period. With the timeout alone, though, Lesson 37.2 warned that the sequence would carry on as if nothing happened. So the routine <strong>checks</strong>: after the timeout, <code class="inline">wrist.isDown()</code> says whether the wrist really got down, and the routine acts on the answer.</p>
+      <p>There is a second way to write the same wait. <code class="inline">coroutine.waitUntil(condition, timeout)</code> waits for a condition for at most a given time, and it <strong>returns a result</strong> that tells you which happened:</p>
+      <pre class="code"><code>Coroutine.WaitResult result = coroutine.waitUntil(wrist::isDown, Seconds.of(1));
+if (result.timedOut())
+{
+    coroutine.await(wrist.retractCommand());
+    return;
+}</code></pre>
+      <p>(<code class="inline">Coroutine</code> is in <code class="inline">org.wpilib.command3</code>.) Use <code class="inline">waitUntil</code> with a timeout when you are waiting on a <strong>condition</strong>, and <code class="inline">withTimeout</code> when you are bounding a whole <strong>command</strong>. Either way, a timeout leaves you with a question, and the routine has to answer it on purpose. These are the usual answers:</p>
+      <table>
+<thead><tr><th>Decision</th><th>When it fits</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Skip the dependent steps</td><td>the later steps only make sense after this one worked</td><td>no shot if the flywheel never reached speed</td></tr>
+<tr><td>Abort and make safe</td><td>the later steps could damage something</td><td>wrist not down: retract and stop</td></tr>
+<tr><td>Carry on anyway</td><td>the later steps are harmless without this one</td><td>still drive out of the starting zone</td></tr>
+<tr><td>Report it</td><td>always worth doing, in addition to one of the above</td><td>raise an alert for the pit crew (Chapter 40)</td></tr>
+</tbody>
+</table>
+      <p>A timeout that is ignored is the most dangerous choice, because it looks like safety while it does nothing.</p>
+      <h2>Leave Everything Safe</h2>
+      <p>An autonomous routine ends in one of three ways: it finishes, a step gives up with <code class="inline">return</code>, or the scheduler cancels it when autonomous ends (Lesson 25.3: the routine is scoped to the autonomous opmode). Only the first two let your code run to the end. A <strong>canceled</strong> command stops where it last yielded, so the code after that line never runs. Two habits keep the robot safe in all three cases:</p>
+      <ul>
+  <li>Every command that starts a motor stops it in its cleanup, <code class="inline">whenCanceled(...)</code> or <code class="inline">whenExited(...)</code> (Lesson 25.2). The small commands above did this, which is why the rollers stopped when the deadline canceled them.</li>
+  <li>Anything you <code class="inline">fork</code> inside the routine is a child, so it is canceled when the routine ends. You do not need to track it.</li>
+</ul>
+      <h2>Budget the Time</h2>
+      <p>Add up the <strong>worst case</strong> of every step. Grab And Go has a 1-second timeout on the wrist, 2 seconds forward, half a second to retract, and 2 seconds back. That is 5.5 seconds if everything goes right and every wait uses its full timeout. The autonomous period is short (check this year's game manual for the exact length), so a routine whose worst case does not fit will be cut off by the scheduler in the middle of a step. The budget also shows which timeout to shrink first: a timeout that is generous "to be safe" steals time from the steps after it.</p>
+      <h2>Reusing Pieces Across Autos</h2>
+      <p>Most teams need several autonomous routines: one for each starting position, or a simple one for when a partner robot needs the space. The small commands make that cheap. Keep the routines as static methods in <code class="inline">Autos</code>, and let them call each other:</p>
+      <pre class="code"><code>public static Command grabAndScore(Drive drive, Wrist wrist, Rollers rollers, Shooter shooter)
+{
+    return Command.sequence(
+        grabAndGo(drive, wrist, rollers),
+        shooter.shootCommand()
+    ).named("Grab And Score");
+}</code></pre>
+      <p>Each autonomous opmode from Lesson 25.7 then chooses one routine in its constructor and schedules it in <code class="inline">start()</code>. (WPILib's own <code class="inline">rebuiltcmdv3</code> example does the same job another way: its autonomous opmode binds the routine to a <code class="inline">Trigger</code> on <code class="inline">RobotState::isEnabled</code> in the constructor. Either way, the opmode's scope cancels the routine when the mode ends.) The pieces are shared, so a fix to <code class="inline">wrist.deployCommand()</code> reaches every routine at once.</p>
+      <p>Build and test in the same small steps. First run each small command alone (in simulation, or on blocks with the robot disabled). Then run the routine with a sensor you can fake, so you can see the timeout path as well as the happy path. A routine that was only ever tested when everything worked has not been tested.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in simulation (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.command3.Command;</code>, <code class="inline">import org.wpilib.command3.Coroutine;</code>, <code class="inline">import org.wpilib.command3.Scheduler;</code>, <code class="inline">import org.wpilib.system.Timer;</code> and <code class="inline">import static org.wpilib.units.Units.Seconds;</code> to <code class="inline">Robot.java</code>, and add this method to the <code class="inline">Robot</code> class:</p>
+      <pre class="code"><code>private Command practiceAuto()
+{
+    return Command.noRequirements(coroutine -&gt; {
+        double start = Timer.getTimestamp();
+        Coroutine.WaitResult result =
+            coroutine.waitUntil(() -&gt; Timer.getTimestamp() - start &gt;= 3.0, Seconds.of(2));
+        if (result.timedOut())
+        {
+            System.out.println("timed out, giving up at " + Timer.getTimestamp());
+            return;
+        }
+        System.out.println("condition met at " + Timer.getTimestamp());
+    }).named("Practice Auto");
+}</code></pre>
+      <p>Then put <code class="inline">Scheduler.getDefault().schedule(practiceAuto());</code> at the end of the <code class="inline">Robot</code> constructor.</p>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. The condition needs 3 seconds but the timeout is 2, so after about 2 seconds you should see <code class="inline">timed out, giving up at ...</code>.</li>
+  <li>Stop the simulation and change <code class="inline">3.0</code> to <code class="inline">1.0</code>. Run again. After about 1 second you should see <code class="inline">condition met at ...</code> instead.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>A timeout with no decision.</strong> <code class=\"inline\">withTimeout</code> cancels the step, and the sequence continues as though it succeeded. Check afterwards, or use <code class=\"inline\">waitUntil(condition, timeout)</code> and look at the result.",
+      "<strong>A wait with no timeout.</strong> A sensor that never fires holds the routine, and the robot, for the rest of the period.",
+      "<strong>Ending a step on the hope that hardware is done.</strong> A one-shot \"deploy\" ends at once. End the command on a sensor or a time.",
+      "<strong>A motor with no cleanup.</strong> A canceled command never reaches the line after its last yield. Put the stop in <code class=\"inline\">whenCanceled(...)</code> or <code class=\"inline\">whenExited(...)</code>.",
+      "<strong>Never adding up the worst case.</strong> Every timeout that fires uses its whole length. The routine may not fit in autonomous.",
+      "<strong>One giant command.</strong> A routine written as a single long body cannot be tested in pieces, and each auto needs its own copy of the same steps. Write small commands and compose them.",
+      "<strong>Testing only the path where everything works.</strong> The routine you did not test is the one that fails in the match."
+    ],
+    takeaways: [
+      "Build a routine from plain sentences: each one becomes a small command on one mechanism, and each command ends on a sensor or a time.",
+      "A <code class=\"inline\">Command.noRequirements(...)</code> body that <code class=\"inline\">await</code>s the steps in order reads like the sentences and claims each mechanism only while its step runs; use a small composition (such as a deadline) for steps that run together.",
+      "Every wait that depends on a sensor needs a timeout, and every timeout needs a decision: skip, abort safely, carry on, or report. <code class=\"inline\">waitUntil(condition, timeout)</code> returns a <code class=\"inline\">WaitResult</code> whose <code class=\"inline\">timedOut()</code> tells you which happened.",
+      "A command stops where it last yielded when canceled, so cleanup belongs in <code class=\"inline\">whenCanceled(...)</code> or <code class=\"inline\">whenExited(...)</code>; forked children are canceled when the routine ends.",
+      "Add up the worst-case time of every step and compare it with the length of autonomous.",
+      "Keep routines as static factories built from shared pieces, so several autos reuse and fix the same commands, and test each piece and each timeout path in simulation."
+    ],
+    prov: "other-reference-repo: wpilib/commands-v3/03-creating-commands.rst (WPILIB 27.3, the timeout and WaitResult section and the one-shot warning), 05-making-commands-run.rst (27.5, fork and await) and 10-structuring-your-project.rst (27.10, opmodes and multi-mechanism commands), and the rebuiltcmdv3 example's SweepAuto opmode; Coroutine.waitUntil(condition, timeout), WaitResult, ParallelGroupBuilder and Command.until read in allwpilib v2027.0.0-alpha-8, and the Grab And Go routine run on the real scheduler (alpha 7) with the course's fake clock on both the happy path and the jammed-wrist path · Deck context: mechacoder-test/src/lessons/wpilib-cmd.js, the autonomous-routine slides; the deck builds routines with Commands v2 groups (Commands.sequence, deadlineWith)"
+  },
+  "37.4": {
+    title: "Command Telemetry and Troubleshooting",
+    ref: "37.4 — Command Telemetry and Troubleshooting (WPILIB 27.11-12, Commands v3 alpha-8 source)",
+    body: `
+      <p>"The elevator stopped halfway up and nobody pressed anything." Nearly every command-based team hears a sentence like that in build season, and the scheduler knows the answer: it knows which commands ran, which mechanisms they owned, and exactly why each one stopped. This lesson shows how to ask it. You will learn the scheduler's <strong>events</strong>, how to listen to them and log them, how to read the log, and a checklist of the commands-related errors that come up most.</p>
+      <h2>Two Views: a Snapshot and a Timeline</h2>
+      <p>The scheduler can report on itself in two different ways, and each answers a different question:</p>
+      <ul>
+  <li>A <strong>snapshot</strong> is the scheduler's state right now: which commands are running, and which mechanisms each one requires. It answers "what is running at this moment?"</li>
+  <li>A stream of <strong>events</strong> is a timeline: a message each time something happens, such as a command being scheduled, interrupted or finished. It answers "why did that command stop?"</li>
+</ul>
+      <p>Debugging a command that "randomly stopped" almost always needs the <strong>timeline</strong>, because by the time you look at a snapshot the command is already gone.</p>
+      <h2>The Scheduler Events</h2>
+      <p>Every event has a timestamp (<code class="inline">timestampNanos()</code>, in nanoseconds of robot time), and all the events are the types nested inside <code class="inline">SchedulerEvent</code>:</p>
+      <table>
+<thead><tr><th>Event</th><th>When it happens</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">Scheduled</code></td><td>A command was queued: by a trigger, a default command, or a call to <code class="inline">schedule</code>. It is <em>queued</em>, not yet running.</td></tr>
+<tr><td><code class="inline">Mounted</code></td><td>A command was given its turn to run. This happens <strong>every loop</strong> for every running command.</td></tr>
+<tr><td><code class="inline">Yielded</code></td><td>A command called <code class="inline">coroutine.yield()</code> (or <code class="inline">wait</code>, <code class="inline">waitUntil</code>, ...). Also every loop.</td></tr>
+<tr><td><code class="inline">Completed</code></td><td>A command finished on its own: its body returned.</td></tr>
+<tr><td><code class="inline">CompletedWithError</code></td><td>A command's body threw an exception. The event carries the error.</td></tr>
+<tr><td><code class="inline">Interrupted</code></td><td>A command lost its mechanism to another command. It names the <code class="inline">interrupter</code>.</td></tr>
+<tr><td><code class="inline">Canceled</code></td><td>A command was removed without finishing.</td></tr>
+<tr><td><code class="inline">ForkFailure</code></td><td>A parent command tried to start a child that could not be scheduled. (2027 alpha 8 only.)</td></tr>
+</tbody>
+</table>
+      <p>The order of events follows a few fixed rules, and they are what makes a log readable:</p>
+      <ul>
+  <li>A command's first life is <code class="inline">Scheduled</code>, then <code class="inline">Mounted</code>.</li>
+  <li>When another command takes its mechanism, you get <code class="inline">Interrupted</code> <strong>immediately followed by</strong> <code class="inline">Canceled</code> for the same command. The <code class="inline">Interrupted</code> event is the one that names the culprit.</li>
+  <li>A command that finishes on its own gets <code class="inline">Completed</code> and <strong>no</strong> <code class="inline">Canceled</code>.</li>
+  <li>A command that throws gets <code class="inline">CompletedWithError</code> and no <code class="inline">Canceled</code>. The exception still propagates after the event, so the robot program crashes. A listener can record the error but cannot hide it.</li>
+</ul>
+      <p>Not every <code class="inline">Canceled</code> is a bug. Commands are canceled when another command takes their mechanism, when their scope ends (the autonomous opmode ends), when a <code class="inline">whileTrue</code> button is released, when a timeout or <code class="inline">until</code> fires, and when your own code calls <code class="inline">cancel</code>. The events around it, and the command's requirements, tell you which one it was.</p>
+      <h2>Listening to the Scheduler</h2>
+      <p>Register a listener once, when the robot starts. It is a function that receives every event. <code class="inline">SchedulerEvent</code> is a sealed interface made of records, so you can sort events with <code class="inline">instanceof</code> patterns:</p>
+      <pre class="code"><code>Scheduler.getDefault().addEventListener(event -&gt; {
+    if (event instanceof SchedulerEvent.Scheduled e)
+    {
+        System.out.println(e.command().name() + " scheduled");
+    }
+    else if (event instanceof SchedulerEvent.Completed e)
+    {
+        System.out.println(e.command().name() + " finished");
+    }
+    else if (event instanceof SchedulerEvent.Interrupted e)
+    {
+        System.out.println(e.command().name() + " interrupted by " + e.interrupter().name());
+    }
+    else if (event instanceof SchedulerEvent.Canceled e)
+    {
+        System.out.println(e.command().name() + " canceled");
+    }
+    else if (event instanceof SchedulerEvent.CompletedWithError e)
+    {
+        System.err.println(e.command().name() + " failed: " + e.error());
+    }
+});</code></pre>
+      <p>The code skips <code class="inline">Mounted</code> and <code class="inline">Yielded</code> on purpose: they fire every loop for every running command, so printing them floods the console. Three rules for the listener function:</p>
+      <ul>
+  <li><strong>Keep it short.</strong> It runs inside the scheduler's loop. A slow listener delays the loop like slow command code does.</li>
+  <li><strong>Never schedule or cancel commands from it.</strong> The scheduler is in the middle of its work, and changing it from inside can corrupt its state.</li>
+  <li><strong>Name your commands well.</strong> An event can only tell you the command's name. <code class="inline">Drive 0.5 for 2.0 s</code> and <code class="inline">Score And Leave</code> read well in a log; a missing or vague name does not (Lessons 37.1 and 37.2).</li>
+</ul>
+      <h2>Logging for Later</h2>
+      <p>Printing to the console is fine at the bench, but a console scrolls away. For a match, write events to the robot's <strong>data log</strong>, a <code class="inline">.wpilog</code> file you can open after the match in AdvantageScope. A <code class="inline">StringLogEntry</code> stores one line per event:</p>
+      <pre class="code"><code>StringLogEntry eventLog = new StringLogEntry(DataLogManager.getLog(), "SchedulerEvents");
+Scheduler.getDefault().addEventListener(event -&gt; eventLog.append(event.toString()));</code></pre>
+      <p>(<code class="inline">StringLogEntry</code> is in <code class="inline">org.wpilib.datalog</code> and <code class="inline">DataLogManager</code> in <code class="inline">org.wpilib.system</code>.) Each event is a record, so <code class="inline">toString()</code> already includes the type and the command.</p>
+      <p>The <strong>snapshot</strong> can be logged too. <code class="inline">Scheduler</code> is protobuf-serializable, so a dashboard or AdvantageScope can draw the running commands and their requirements over time. Because WPILib's <code class="inline">Telemetry</code> class (Lesson 36.3) logs protobuf-serializable objects directly, one line from your robot loop sends it:</p>
+      <pre class="code"><code>Scheduler.getDefault().run();
+Telemetry.log("Scheduler", Scheduler.getDefault());</code></pre>
+      <p>WPILib's guide shows the same idea with <code class="inline">ProtobufLogEntry</code> and Epilogue. One caution for the snapshot: a <strong>one-shot</strong> command (Lesson 37.1) starts and finishes inside a single loop, so it never appears in a snapshot. Only the <strong>events</strong> show it.</p>
+      <h2>Reading a Log</h2>
+      <p>Here is a real log from the scheduler. An elevator raises for 3 seconds. At 1.5 seconds, a "robot is tilted" sensor starts the command <code class="inline">Auto Level</code>. The elevator has a default command called <code class="inline">Hold</code>. The log, printed by a listener like the one above:</p>
+      <pre class="code"><code>t=0.0 s  scheduled   Raise
+t=1.5 s  scheduled   Auto Level
+t=1.5 s  interrupted Raise (by Auto Level)
+t=1.5 s  canceled    Raise
+t=2.0 s  completed   Auto Level
+t=2.5 s  scheduled   Hold</code></pre>
+      <p>Read it as a story. <code class="inline">Raise</code> started at 0.0 and should have run until 3.0. At 1.5 s, <code class="inline">Auto Level</code> was scheduled, and <code class="inline">Raise</code> was <strong>interrupted by Auto Level</strong>, in the same loop. So the elevator did not fail and nobody pressed a button: <code class="inline">Auto Level</code> took the elevator away. The fix is in the <em>requirements</em>. <code class="inline">Auto Level</code> was built with <code class="inline">Command.requiring(elevator)</code>, but it only moves the tilt bar, so it should require the tilt bar and leave the elevator alone. (The worked example runs both versions.)</p>
+      <p>Notice what else the log shows. <code class="inline">Hold</code> was scheduled half a second after the last command ended: default commands come back on the <strong>next</strong> loop (Lesson 25.3). And a default command that is being scheduled all the time is normal, not a problem.</p>
+      <h2>A Troubleshooting Checklist</h2>
+      <table>
+<thead><tr><th>What you see</th><th>Usual cause</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>The whole robot freezes: no controller input, no commands, nothing</td><td>A <code class="inline">while</code> loop in a command body that never yields</td><td>Call <code class="inline">coroutine.yield()</code>, <code class="inline">wait</code>, <code class="inline">waitUntil</code>, <code class="inline">await</code> or <code class="inline">park</code> in every loop. WPILib's compiler plugin also reports <strong>Missing call to <code class="inline">coroutine.yield()</code></strong> at the <code class="inline">while</code> statement.</td></tr>
+<tr><td>A command stops by itself</td><td>Another command took one of its mechanisms</td><td>Find <code class="inline">Interrupted</code> in the log, and check the requirements and priorities of both commands. If the interrupter is a default command, check its priority.</td></tr>
+<tr><td>A command never starts</td><td><code class="inline">schedule</code> was refused because another command with a higher priority owns the mechanism, or the same command object is already running</td><td>Look at the <code class="inline">ScheduleResult</code> that <code class="inline">schedule</code> returns (below). No <code class="inline">Scheduled</code> line in the log means nothing was queued.</td></tr>
+<tr><td>A command never starts while the robot is disabled</td><td>In 2027 alpha 8, a mechanism cannot be commanded while disabled unless it opts in with <code class="inline">controllableDuringDisabled()</code></td><td>Enable the robot, or override the method on mechanisms that should move while disabled.</td></tr>
+<tr><td>The second press of a button does nothing</td><td>The same command object is still running, or <code class="inline">onTrue</code> is waiting for the condition to go false and true again</td><td>Build a fresh command, or use <code class="inline">retryWhileTrue</code> deliberately (Lesson 25.6).</td></tr>
+<tr><td>Compiler error: the result is a "builder stage", not a <code class="inline">Command</code></td><td>A missing <code class="inline">.named("...")</code> at the end of the builder chain</td><td>Add <code class="inline">.named(...)</code>. Do not cast.</td></tr>
+<tr><td>Compiler error about a coroutine <strong>not in scope</strong> or <strong>stored in a field</strong></td><td>A command body used another command's coroutine, or kept its own in a field</td><td>Use the coroutine that was passed to <em>this</em> body, and give nested coroutines different names (<code class="inline">parentCoroutine</code>, <code class="inline">childCoroutine</code>).</td></tr>
+<tr><td>A motor keeps running after a command is canceled</td><td>The stop is after the loop, and a canceled command never reaches it</td><td>Move the stop into <code class="inline">whenCanceled(...)</code> or <code class="inline">whenExited(...)</code>.</td></tr>
+<tr><td>Hardware moves with no command running</td><td>Some code called a mechanism's public motor method directly</td><td>Make hardware private and expose commands (Lesson 37.1).</td></tr>
+<tr><td>The robot code crashes with a stack trace</td><td>A command threw an exception: the log shows <code class="inline">CompletedWithError</code></td><td>Read the trace. The exception propagates, so fix its cause.</td></tr>
+</tbody>
+</table>
+      <p>To ask <code class="inline">schedule</code> why it refused a command, keep its result:</p>
+      <pre class="code"><code>Scheduler.ScheduleResult result = Scheduler.getDefault().schedule(command);
+if (!result.successful())
+{
+    System.out.println("could not schedule " + command.name() + ": " + result);
+}</code></pre>
+      <p>A refusal such as <code class="inline">LowerPriorityThanRunningCommand</code> names the command that is blocking yours. The same refusal happens when a trigger tries to schedule the command, but there the result is not handed to you, so the missing <code class="inline">Scheduled</code> line in the event log is your clue. Trigger bindings have their own pitfalls (what happens to a binding created inside a short command, and triggers that are cached for one loop), and Chapters 38 and 39 cover them.</p>
+      <h2>A Routine for Finding the Problem</h2>
+      <ol>
+  <li><strong>Reproduce it in simulation</strong> (Lesson 31.3), or with the robot on blocks.</li>
+  <li><strong>Turn on a listener</strong> that logs <code class="inline">Scheduled</code>, <code class="inline">Interrupted</code>, <code class="inline">Canceled</code>, <code class="inline">Completed</code> and <code class="inline">CompletedWithError</code>.</li>
+  <li><strong>Find your command</strong> by name in the log and read the lines around where it stopped.</li>
+  <li><strong>Name the cause</strong>: <code class="inline">Completed</code> (it ended itself), <code class="inline">Interrupted</code> (who took the mechanism?), or <code class="inline">Canceled</code> alone (a scope, a button release, a timeout, your own <code class="inline">cancel</code>).</li>
+  <li><strong>Fix the cause</strong>, usually a requirement, a priority, or a missing cleanup, and run the same scenario again to see the log change.</li>
+</ol>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in simulation (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.command3.Command;</code>, <code class="inline">import org.wpilib.command3.Scheduler;</code>, <code class="inline">import org.wpilib.command3.SchedulerEvent;</code> and <code class="inline">import static org.wpilib.units.Units.Seconds;</code> to <code class="inline">Robot.java</code>, and put this at the end of the <code class="inline">Robot</code> constructor:</p>
+      <pre class="code"><code>Scheduler.getDefault().addEventListener(event -&gt; {
+    if (event instanceof SchedulerEvent.Scheduled e)
+    {
+        System.out.println("scheduled " + e.command().name());
+    }
+    else if (event instanceof SchedulerEvent.Completed e)
+    {
+        System.out.println("finished " + e.command().name());
+    }
+    else if (event instanceof SchedulerEvent.Canceled e)
+    {
+        System.out.println("canceled " + e.command().name());
+    }
+});
+
+Command wait = Command.noRequirements(coroutine -&gt; coroutine.wait(Seconds.of(2))).named("Wait Two");
+Scheduler.getDefault().schedule(wait);</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">scheduled Wait Two</code> right away, and <code class="inline">finished Wait Two</code> about two seconds later. Other commands may appear too; the log shows everything the scheduler does, including default commands.</li>
+  <li>Stop the simulation. Change <code class="inline">coroutine.wait(Seconds.of(2))</code> to <code class="inline">coroutine.park()</code>. Run again. The command now never finishes, so <code class="inline">finished Wait Two</code> never prints: the log shows a command that started and never ended, which is exactly what a stuck command looks like.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Logging <code class=\"inline\">Mounted</code> and <code class=\"inline\">Yielded</code> events.</strong> They fire every loop for every command, so they bury everything else.",
+      "<strong>Doing slow work in a listener</strong>, such as formatting large strings or writing files on every event. It delays the scheduler loop.",
+      "<strong>Scheduling or canceling commands from a listener.</strong> The scheduler is mid-update; this can crash the program or leave it inconsistent.",
+      "<strong>Treating every <code class=\"inline\">Canceled</code> as a bug.</strong> Interruptions, scope ends, released buttons and timeouts all cancel commands on purpose.",
+      "<strong>Reporting <code class=\"inline\">Canceled</code> and <code class=\"inline\">Interrupted</code> as two problems.</strong> An interruption produces both events for the same command; they are one story.",
+      "<strong>Unnamed or vaguely named commands.</strong> The log is only as readable as the names in it.",
+      "<strong>Looking for a one-shot command in a snapshot.</strong> It starts and finishes inside one loop, so only the event log shows it."
+    ],
+    takeaways: [
+      "A snapshot shows what is running now; a stream of events shows what happened and why. \"Why did it stop?\" needs the events.",
+      "Scheduler events are <code class=\"inline\">Scheduled</code>, <code class=\"inline\">Mounted</code>, <code class=\"inline\">Yielded</code>, <code class=\"inline\">Completed</code>, <code class=\"inline\">CompletedWithError</code>, <code class=\"inline\">Interrupted</code>, <code class=\"inline\">Canceled</code> and (alpha 8) <code class=\"inline\">ForkFailure</code>. An interruption emits <code class=\"inline\">Interrupted</code> right before <code class=\"inline\">Canceled</code>; a natural finish emits only <code class=\"inline\">Completed</code>.",
+      "Register a listener with <code class=\"inline\">Scheduler.getDefault().addEventListener(...)</code>. Keep it short, never schedule or cancel from it, and skip the every-loop events.",
+      "Log events to the data log with a <code class=\"inline\">StringLogEntry</code> and the scheduler snapshot with <code class=\"inline\">Telemetry</code>, so a match can be reviewed afterwards. One-shot commands appear only in events.",
+      "Most command bugs come from a short list: a loop that never yields, a requirement or priority conflict, a missing <code class=\"inline\">.named(...)</code>, a missing cleanup, or hardware reached around the scheduler.",
+      "When <code class=\"inline\">schedule</code> refuses a command, the <code class=\"inline\">ScheduleResult</code> and the missing <code class=\"inline\">Scheduled</code> event say why."
+    ],
+    prov: "other-reference-repo: wpilib/commands-v3/11-telemetry.rst and 12-troubleshooting.rst (WPILIB 27.11-12; the guide's Telemetry section shows Epilogue and TimedRobot, and its troubleshooting section includes trigger and state-machine items that Chapters 38 and 39 cover); SchedulerEvent, Scheduler.addEventListener, Scheduler.ScheduleResult, Mechanism.controllableDuringDisabled, and Telemetry.log read in allwpilib v2027.0.0-alpha-8 (ForkFailure, controllableDuringDisabled and RequiresUnsafeMechanisms are alpha-8 only), and the event order, the interruption log and the refusal results run on the real scheduler (alpha 7) with the course's fake clock; the data-log and Telemetry lines were read in the source but not run · Deck context: mechacoder-test/src/lessons/wpilib-cmd.js, the command-lifecycle slide; the deck has no scheduler-events material (events are new in Commands v3)"
+  }
+};
+
+let currentItem = "37.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
