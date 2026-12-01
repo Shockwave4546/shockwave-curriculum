@@ -17,7 +17,9 @@ new 2027 release or Piston's WPILib jars are updated.
 | `whenExited(...)`, `Command.onExit()` (Commands v3) | Lessons 25.2, 25.3, 25.7, 37.1 (mentioned 37.3, 37.4); Examples 25.2, 25.6, 25.7; Exercise 25.2 (Micro-Parsons) | `whenCanceled(...)` / `onCancel()`; the 25.2 Micro-Parsons checks (`tools/parsons_orders/ch19-28/`) swap in `whenCanceled` |
 | `SchedulerEvent.ForkFailure` | Lesson 37.4 (event table) | — |
 | `Mechanism.controllableDuringDisabled()`, `Scheduler.ScheduleResult.RequiresUnsafeMechanisms` | Lesson 37.4 (troubleshooting) | — |
-| Robot-mode scopes (Commands v3) | Ch.38 (see its report) | — |
+| Robot-mode scopes (autonomous, teleop, utility; triggers made in one kept alive) | Lesson 38.3 | — |
+| Disabled-robot rules: commands needing a mechanism that isn't `controllableDuringDisabled()` are refused / canceled on disable, its default command isn't queued | Lessons 38.4, 37.4 | — |
+| `ScheduleResult.RequiresUnsafeMechanisms`, `ScheduleResult.runId()` | Lessons 38.2, 38.4, 37.4 | — |
 
 ## Updating Piston to alpha-8 (when Joe says so)
 

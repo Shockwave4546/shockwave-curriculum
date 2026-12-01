@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.38 — The Command Scheduler (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc table{border-collapse:collapse;width:100%;margin:0 0 20px;font-size:14px;}
+.doc th,.doc td{border:1px solid var(--card-line);padding:7px 10px;text-align:left;vertical-align:top;}
+.doc th{font-family:'Space Grotesk',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:var(--ink-soft);background:var(--card);}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.38 — The Command Scheduler</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "38.1": {
+    title: "",
+    ref: "38.1 — How the Scheduler Runs Commands (WPILIB 27.2, allwpilib commandsv3 Scheduler and Coroutine, alpha-8 source)",
+    body: `
+      <p># How the Scheduler Runs Commands</p>
+      <p>Lesson 25.3 listed the six steps of one <code class="inline">Scheduler.getDefault().run()</code> call. This lesson zooms in on the last step, "run every running command", and on the trick that makes it possible: a command is a method that can <strong>pause in the middle and continue later</strong>. Everything in this chapter builds on that.</p>
+      <h2>One Thread, Taking Turns</h2>
+      <p>The scheduler does not give each command its own thread. When <code class="inline">run()</code> reaches step 6, it calls the commands <strong>one at a time, on the same thread that called <code class="inline">run()</code></strong>. A command gets the robot to itself until it hands control back, and nothing else can happen in the meantime: no other command, no trigger check, no controller read. This is called <strong>cooperative</strong> scheduling: the commands cooperate by handing control back, because nothing forces them to.</p>
+      <p>Handing control back is what <code class="inline">coroutine.yield()</code> does. It means "I am done for this loop; run the next command, and come back to me in the next loop." One consequence is good news: because only one command runs at a time, two commands can never change the same field at the same instant, so you do not need locks.</p>
+      <h2>A Command Is a Method That Can Pause</h2>
+      <p>A normal Java method runs from top to bottom and returns. A command body can stop in the middle and, 20 ms later, carry on from the same line with every local variable intact:</p>
+      <pre class="code"><code>public Command pulseCommand(int count)
+{
+    return run(coroutine -&gt; {
+        int pulses = 0;
+        while (pulses &lt; count)
+        {
+            pulses++;
+            motor.setThrottle(pulses % 2 == 1 ? 0.5 : 0.0);
+            coroutine.yield();
+        }
+        motor.setThrottle(0.0);
+    }).named("Pulse Motor");
+}</code></pre>
+      <p>The local variable <code class="inline">pulses</code> is not a field and it is not stored anywhere you wrote. It survives because <code class="inline">yield()</code> <strong>freezes the command's whole call stack</strong> (the current line and every local variable) and the scheduler thaws it in the next loop. WPILib builds this on a Java runtime feature called continuations, which Java 17 does not have (Lesson 25.1). Here is the life of <code class="inline">pulseCommand(3)</code> once the scheduler starts it:</p>
+      <table>
+<tr><th>Scheduler loop</th><th>What the command does</th><th>Value of <code class="inline">pulses</code></th></tr>
+<tr><td>1</td><td>Starts, sets <code class="inline">pulses</code> to 1, motor 0.5, yields</td><td>1</td></tr>
+<tr><td>2</td><td>Resumes after the yield, sets <code class="inline">pulses</code> to 2, motor 0.0, yields</td><td>2</td></tr>
+<tr><td>3</td><td>Resumes, sets <code class="inline">pulses</code> to 3, motor 0.5, yields</td><td>3</td></tr>
+<tr><td>4</td><td>Resumes, the loop condition is false, motor 0.0, the body ends</td><td>(finished)</td></tr>
+</table>
+      <p>The scheduler says the command is <strong>mounted</strong> while it is running its turn: it loads the frozen stack, lets the code run until the next yield, then freezes it again. In v2 you would have stored <code class="inline">pulses</code> in a field and reset it in <code class="inline">initialize()</code>; in v3 a local variable is enough, and it starts fresh every time the command is scheduled.</p>
+      <h2>What Counts as a Yield Point</h2>
+      <p>Calling <code class="inline">coroutine.yield()</code> is not the only way to hand control back. These all pause the command, and all of them are yield points:</p>
+      <ul>
+  <li><code class="inline">coroutine.yield()</code> pauses until the next loop.</li>
+  <li><code class="inline">coroutine.wait(...)</code> and <code class="inline">coroutine.waitUntil(...)</code> pause until a time has passed or a condition is true (Lesson 25.2).</li>
+  <li><code class="inline">coroutine.await(...)</code>, <code class="inline">awaitAll(...)</code> and <code class="inline">awaitAny(...)</code> pause until other commands finish.</li>
+  <li><code class="inline">coroutine.park()</code> pauses until something cancels the command.</li>
+</ul>
+      <p>A <code class="inline">while</code> loop in a command must reach one of these on every pass. WPILib's build runs a compiler check (a plugin) that reports <strong>Missing call to <code class="inline">coroutine.yield()</code></strong> on a loop that never yields, according to WPILib's troubleshooting page; but the safest habit is simply to look at every loop you write and find its yield.</p>
+      <h2>The Order Inside One Loop</h2>
+      <p>Within step 6, the scheduler runs the commands from the <strong>newest to the oldest</strong> one it started. WPILib's documentation gives the reason: when a child command finishes, its parent can notice <strong>in the same loop</strong> instead of waiting a whole extra loop (20 ms at every level of nesting). Look at a parent that awaits a child:</p>
+      <pre class="code"><code>Command parent = Command.noRequirements(coroutine -&gt; {
+    System.out.println("parent: start");
+    coroutine.await(feeder.pulseCommand(1));
+    System.out.println("parent: child finished");
+}).named("Parent");</code></pre>
+      <p>When the parent first runs, <code class="inline">await</code> schedules the child. A command started from inside another command <strong>skips the queue</strong> (Lesson 25.3), so it takes its first turn immediately, inside the parent's turn. Then the parent pauses until the child ends:</p>
+      <pre class="code"><code>loop 1: parent: start, then the child's first turn
+loop 2: the child finishes, then the parent resumes: parent: child finished</code></pre>
+      <p>The child runs before the parent in loop 2 (newest first), so the parent sees that the child is done and carries on right away. The order is a detail of today's implementation, and the source has a note that it may be refined, so write commands that do not depend on which of two unrelated commands runs first.</p>
+      <h2>Queued, Running, Finished</h2>
+      <p>A command passes through up to three states, and the scheduler has a question for each:</p>
+      <pre class="code"><code>Scheduler scheduler = Scheduler.getDefault();
+scheduler.isScheduled(command);   // queued, waiting to be promoted: true only before it starts
+scheduler.isRunning(command);     // started, mounted every loop
+scheduler.isScheduledOrRunning(command);</code></pre>
+      <p>Scheduling a command from outside any command (for example from a trigger, or from an opmode's <code class="inline">start()</code>) <strong>queues</strong> it. The next promotion step (step 5 in Lesson 25.3) starts it, and it takes its first turn in that same <code class="inline">run()</code>. When its body returns, the scheduler removes it, runs its cleanup (<code class="inline">whenExited</code> or <code class="inline">whenCanceled</code>, Lesson 25.2) and releases its mechanisms.</p>
+      <h2>When a Command Throws</h2>
+      <p>If a command's body throws an exception, the scheduler removes that command, <strong>cancels every command above and below it</strong> in the same tree (its parents and its children), reports the failure, and then <strong>rethrows the exception</strong> out of <code class="inline">run()</code>. If nothing catches it, the robot program crashes. WPILib rewrites the exception's stack trace to point at the line that scheduled or bound the command, because the frames inside the framework are not useful to you. Treat an exception in a command like one anywhere else in a robot: find and fix it, instead of wrapping <code class="inline">run()</code> in a <code class="inline">try</code> and hiding it.</p>
+      <h2>Stay on the Scheduler's Thread</h2>
+      <p>The scheduler is designed for a single thread. Schedule and cancel commands from the same thread that calls <code class="inline">run()</code>, which in a robot project means from inside the robot's periodic code, triggers and commands. Do not run commands in virtual threads, and do not try to make a command safe with locks or atomics: WPILib's documentation says they do not make coroutine commands safe across threads. This is the same rule as Lesson 35.1: one loop, no blocking, no extra threads.</p>
+      <h2>How Long Did That Take?</h2>
+      <p>A command that does too much work in one turn delays everything after it. The scheduler measures itself, so you can find the slow one:</p>
+      <pre class="code"><code>double wholeLoopMs = scheduler.lastRuntimeMs();                 // the last run() call
+double oneCommandMs = scheduler.lastCommandRuntimeMs(command);  // that command's last turn
+double totalMs = scheduler.totalRuntimeMs(command);             // all its turns since it was scheduled</code></pre>
+      <p><code class="inline">lastCommandRuntimeMs</code> and <code class="inline">totalRuntimeMs</code> return <code class="inline">-1</code> for a command that is not running. If <code class="inline">lastRuntimeMs()</code> is regularly near 20 ms, the loop is about to overrun (Lesson 35.1), and the per-command numbers tell you where to look.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in desktop simulation (Lesson 31.3). Do not commit these changes; undo them with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines. In a mechanism of your project, add this command (it only prints, so it needs no hardware), and bind or schedule it from wherever you already start a command, for example a button binding:</p>
+      <pre class="code"><code>public Command countCommand()
+{
+    return run(coroutine -&gt; {
+        int loop = 1;
+        while (loop &lt;= 5)
+        {
+            System.out.println("count " + loop);
+            loop++;
+            coroutine.yield();
+        }
+        System.out.println("count done");
+    }).named("Count");
+}</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>, enable the robot in the Simulation GUI, and trigger the command. You should see <code class="inline">count 1</code> through <code class="inline">count 5</code> about 20 ms apart, then <code class="inline">count done</code> one loop after <code class="inline">count 5</code>.</li>
+  <li>Delete the line <code class="inline">coroutine.yield();</code> and build again. WPILib's troubleshooting page says its compiler check reports <strong>Missing call to <code class="inline">coroutine.yield()</code></strong> on a <code class="inline">while</code> loop like this one, so the build should stop with that message, pointing at the <code class="inline">while</code>. If your version builds anyway, all five <code class="inline">count</code> lines and <code class="inline">count done</code> appear at once, in a single loop. Either way, a loop without a yield point never gives the scheduler a chance to run anything else.</li>
+  <li>Put the line back. In <code class="inline">Robot.java</code>'s <code class="inline">robotPeriodic()</code>, right after <code class="inline">Scheduler.getDefault().run();</code>, add <code class="inline">System.out.println("loop took " + Scheduler.getDefault().lastRuntimeMs() + " ms");</code> and run again while the command is running. The number should be small, far below the 20 ms loop period.</li>
+  <li>Undo your changes.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Reading a yield as \"stop the command\".</strong> <code class=\"inline\">coroutine.yield()</code> only pauses the command until the next loop; the code after it still runs.",
+      "<strong>A loop with no yield point.</strong> The command never hands control back, so every other command, trigger and sensor read waits for it, and a loop that never ends hangs the robot.",
+      "<strong>Storing loop state in a local variable and expecting it to last across scheduled runs.</strong> A local variable survives the yields inside one run, but each time the command is scheduled again, its body starts from the top with fresh locals.",
+      "<strong>Depending on the order of two unrelated commands.</strong> Today the newest command runs first, but nothing promises it, so never write a command that only works if it runs before or after another.",
+      "<strong>Catching an exception around <code class=\"inline\">Scheduler.run()</code> to keep the robot alive.</strong> The failed command and its whole tree are already canceled, and the real bug is hidden."
+    ],
+    takeaways: [
+      "The scheduler runs commands one at a time on one thread, and a command keeps the robot until it yields; this is cooperative scheduling.",
+      "A command body is a method that can pause: <code class=\"inline\">yield()</code> freezes the call stack, including local variables, and the scheduler resumes it in the next loop.",
+      "<code class=\"inline\">yield</code>, <code class=\"inline\">wait</code>, <code class=\"inline\">waitUntil</code>, <code class=\"inline\">await</code>, <code class=\"inline\">awaitAll</code>, <code class=\"inline\">awaitAny</code> and <code class=\"inline\">park</code> are the yield points; every loop in a command needs one.",
+      "Commands run newest first, so a parent can resume in the same loop its awaited child finishes; a child started inside a command takes its first turn at once.",
+      "An exception in a command cancels its whole tree and is rethrown from <code class=\"inline\">run()</code>; commands must be scheduled, canceled and run on the scheduler's thread.",
+      "<code class=\"inline\">lastRuntimeMs()</code>, <code class=\"inline\">lastCommandRuntimeMs(...)</code> and <code class=\"inline\">totalRuntimeMs(...)</code> show where loop time goes."
+    ],
+    prov: "other-reference-repo: wpilib/commands-v3/02-how-it-works.rst (WPILIB 27.2, scheduler phases, coroutines, newest-to-oldest order, single-thread warning), 12-troubleshooting.rst (WPILIB 27.12, greedy loops); behavior, method names and the exception handling checked against allwpilib v2027.0.0-alpha-8 (commandsv3/…/command3/Scheduler.java, Coroutine.java, Command.java) and run on v2027.0.0-alpha-7, where the loop order, child start and exception behavior are the same · Deck context: mechacoder-test/src/lessons/wpilib-sched.js, slides 2-3 (the v2 loop order is out of date for Commands v3)"
+  },
+  "38.2": {
+    title: "",
+    ref: "38.2 — Requirements, Priorities, Interruption and Default Commands in Depth (WPILIB 27.2, 27.6, 27.12, allwpilib commandsv3 Scheduler/Mechanism/Command, alpha-8 source)",
+    body: `
+      <p># Requirements, Priorities, Interruption and Default Commands in Depth</p>
+      <p>Lesson 25.3 gave the short version: the higher (or equal) priority wins, and a default command runs when nothing else does. This lesson fills in what the scheduler really does when commands collide, including cases that surprise teams the first time: a refused command that never says so, a routine that a lower-priority button cannot break, and a canceled step that takes its whole routine with it.</p>
+      <h2>A Mechanism Is a Lock</h2>
+      <p>A mechanism is a lock that only one command can hold at a time. A command takes the lock by <strong>requiring</strong> the mechanism (Lesson 25.2: <code class="inline">elevator.run(...)</code>, <code class="inline">Command.requiring(...)</code>), and the scheduler keeps the lock until the command ends or is canceled. You can always ask who holds it:</p>
+      <pre class="code"><code>for (Command command : intake.getRunningCommands())
+{
+    System.out.println("intake is owned by " + command.name());
+}</code></pre>
+      <p>The lock only works if every action goes through it. WPILib's advice is to keep a mechanism's hardware fields <code class="inline">private</code> and to expose commands (and read-only getters) instead. If a command moves another mechanism's motor directly, the scheduler cannot see the conflict, and two pieces of code end up fighting over one motor.</p>
+      <h2>The Conflict Rule, Precisely</h2>
+      <p>When a command asks for a mechanism that another command holds, the scheduler compares <strong>priorities</strong> (the integer set with <code class="inline">.withPriority(...)</code>, default <code class="inline">Command.DEFAULT_PRIORITY</code>, which is 0). The newcomer's priority only has to be <strong>equal or higher</strong> to win: on a tie, the <strong>newer</strong> command takes over. A lower priority loses, and the newcomer is simply <strong>refused</strong>: it never starts, the running command is not disturbed, and no exception is thrown.</p>
+      <p>The same rule applies between two commands that are both still waiting in the queue in the same loop (Lesson 25.3, step 3 and 5): the one queued <strong>later</strong> replaces the earlier one when its priority is equal or higher, and is refused when lower.</p>
+      <p>Because a refusal is silent, <code class="inline">schedule(...)</code> tells you what happened by returning a <code class="inline">ScheduleResult</code>, and <code class="inline">isSchedulable(...)</code> asks the same question <strong>without scheduling anything</strong>:</p>
+      <pre class="code"><code>Scheduler scheduler = Scheduler.getDefault();
+Scheduler.ScheduleResult result = scheduler.isSchedulable(eject);
+
+if (result instanceof Scheduler.ScheduleResult.LowerPriorityThanRunningCommand refused)
+{
+    System.out.println("eject would be refused by " + refused.alreadyRunning().name());
+}</code></pre>
+      <p>The refusals are the types <code class="inline">LowerPriorityThanRunningCommand</code> (the other command is already running), <code class="inline">LowerPriorityThanQueuedCommand</code> (the other command is queued for this loop) and, new in alpha 8, <code class="inline">RequiresUnsafeMechanisms</code> (Lesson 38.4). They are all <code class="inline">Scheduler.ScheduleResult.Failure</code>. A command that is already scheduled or running gives an <code class="inline">AlreadyRunning</code> result and nothing changes. You will mostly use this in tests and while debugging; if a button seems dead, a refusal is the first thing to suspect.</p>
+      <h2>Effective Priority: A Parent's Priority Protects Its Children</h2>
+      <p>Lesson 25.2 showed commands that <strong>await</strong> other commands. A child command started that way is not judged by its own priority alone: its <strong>effective priority</strong> is the highest priority among the child and all of its parents. A newcomer that conflicts with the child has to match that number.</p>
+      <pre class="code"><code>Command hold = arm.run(coroutine -&gt; coroutine.park()).named("Hold");
+
+Command guarded = Command.noRequirements(coroutine -&gt; coroutine.await(hold))
+    .withPriority(5)
+    .named("Guarded Hold");</code></pre>
+      <p>The <code class="inline">guarded</code> command requires nothing, but its child <code class="inline">hold</code> requires the arm and has priority 0. Because the parent has priority 5, <code class="inline">hold</code> now defends the arm at priority 5. Three challengers that each require the arm and are scheduled while <code class="inline">guarded</code> runs:</p>
+      <table>
+<tr><th>Challenger's priority</th><th>Result</th></tr>
+<tr><td>3</td><td>Refused (3 is below the effective priority 5); <code class="inline">guarded</code> and <code class="inline">hold</code> keep running</td></tr>
+<tr><td>5</td><td>Accepted (equal wins); <code class="inline">hold</code> is interrupted, and <code class="inline">guarded</code> is canceled with it</td></tr>
+<tr><td>6</td><td>Accepted; same outcome</td></tr>
+</table>
+      <p>This is how a whole routine can be made hard to interrupt without changing any of its steps: put the priority on the command that owns the routine.</p>
+      <h2>What Interruption Does to the Loser</h2>
+      <p>When a command loses its mechanism, it stops <strong>right where it last yielded</strong>. The code after its loop never runs, which is why cleanup belongs in a hook (Lesson 25.2):</p>
+      <pre class="code"><code>public Command shootCommand()
+{
+    return run(coroutine -&gt; {
+        flywheel.setThrottle(1.0);
+        coroutine.park();
+    }).whenCanceled(() -&gt; flywheel.setThrottle(0.0)).withPriority(5).named("Shoot");
+}</code></pre>
+      <p>An interruption is a <strong>cancellation</strong>, so <code class="inline">whenCanceled</code> runs. (In alpha 8, <code class="inline">whenExited</code> also runs, and it runs first; Lesson 25.2 explains the difference.) The hook is a plain <code class="inline">Runnable</code>: it cannot yield, so it should only do one quick thing, like setting a motor to zero.</p>
+      <p>Two more rules matter when the loser is part of something bigger:</p>
+      <ul>
+  <li><strong>Children never outlive their parent.</strong> When a command is canceled, every command it started is canceled too.</li>
+  <li><strong>The interrupted command takes its whole routine with it.</strong> If a newcomer takes a mechanism from a <em>step</em> of a routine, the scheduler cancels the routine's <strong>root</strong> command, not just the step. A sequence cannot quietly lose its middle step and carry on.</li>
+</ul>
+      <h2>Canceling on Purpose</h2>
+      <p>You can also cancel a command yourself. <code class="inline">scheduler.cancel(command)</code> stops it (running its cleanup) and does nothing if it was not scheduled. <code class="inline">scheduler.cancelAll()</code> stops everything on every mechanism, which is rarely what you want. To free just one mechanism, cancel the commands that hold it:</p>
+      <pre class="code"><code>public void release(Mechanism mechanism)
+{
+    for (Command command : mechanism.getRunningCommands())
+    {
+        Scheduler.getDefault().cancel(command);
+    }
+}</code></pre>
+      <p><code class="inline">getRunningCommands()</code> hands back a copy of the list, so canceling inside the loop is safe. After the cancel, the mechanism is unowned until the next <code class="inline">run()</code>, which is when its default command comes back.</p>
+      <h2>Default Commands in Depth</h2>
+      <p>A default command is an ordinary command that the scheduler starts for you. These details decide how it behaves:</p>
+      <ul>
+  <li><strong>Its priority is the minimum another command needs to take the mechanism.</strong> Any command with an equal or higher priority takes over. That is why a default command normally has <code class="inline">Command.LOWEST_PRIORITY</code>: anything can replace it. WPILib's documentation warns that a high-priority default can block ordinary commands from ever starting.</li>
+  <li><strong>It is queued only when nothing running or queued requires the mechanism.</strong> Each <code class="inline">run()</code> checks every mechanism that has a default command.</li>
+  <li><strong>It comes back on the next <code class="inline">run()</code>.</strong> If another command finishes during a <code class="inline">run()</code>, nobody owns the mechanism for the rest of that loop, and the default command starts in the following <code class="inline">run()</code>. If you cancel a command between loops, the next <code class="inline">run()</code> queues and starts the default in the same call.</li>
+  <li><strong>It starts over from the top every time.</strong> The body begins again, so anything it must remember between starts belongs in a field of the mechanism (Lesson 25.5 keeps its state machine's state this way).</li>
+  <li><strong>It can only require its own mechanism.</strong> <code class="inline">setDefaultCommand(...)</code> throws an <code class="inline">IllegalArgumentException</code> if the command requires another mechanism too, or does not require this one.</li>
+  <li><strong>You can look it up.</strong> <code class="inline">mechanism.getDefaultCommand()</code> returns the current default, or <code class="inline">null</code> if none was ever set.</li>
+</ul>
+      <p>A default command that holds a position (an arm fighting gravity) is a good fit, because the mechanism is always safe when no one else is commanding it:</p>
+      <pre class="code"><code>public Arm()
+{
+    setDefaultCommand(holdPositionCommand());
+}
+
+private Command holdPositionCommand()
+{
+    return runRepeatedly(() -&gt; motor.setThrottle(gravityCompensation()))
+        .withPriority(Command.LOWEST_PRIORITY)
+        .named("Hold Position");
+}</code></pre>
+      <p>Setting the default does not start it. The scheduler starts it in its normal queueing step, the first loop in which nothing else owns the arm.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in desktop simulation (Lesson 31.3). Do not commit these changes; undo them with <code class="inline">git restore</code> (Lesson 30.4). Add these two commands to one of your mechanisms, and bind each to its own button on the driver controller, with <code class="inline">onTrue</code> (Lesson 25.6):</p>
+      <pre class="code"><code>public Command slowCommand()
+{
+    return run(coroutine -&gt; {
+        System.out.println("slow start");
+        coroutine.park();
+    }).whenCanceled(() -&gt; System.out.println("slow canceled")).withPriority(2).named("Slow");
+}
+
+public Command fastCommand()
+{
+    return run(coroutine -&gt; {
+        System.out.println("fast start");
+        coroutine.park();
+    }).whenCanceled(() -&gt; System.out.println("fast canceled")).withPriority(2).named("Fast");
+}</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and enable the robot. Press the slow button, then the fast button. You should see <code class="inline">slow start</code>, then <code class="inline">slow canceled</code>, then <code class="inline">fast start</code>: both have priority 2, and the newer command wins the tie.</li>
+  <li>Change <code class="inline">fastCommand</code> to <code class="inline">.withPriority(1)</code> and run again. Press slow, then fast. You should see only <code class="inline">slow start</code>: the fast command was refused, silently, and slow keeps running.</li>
+  <li>Press the fast button first and the slow button second. Now slow (priority 2) beats the running fast (priority 1): you should see <code class="inline">fast start</code>, <code class="inline">fast canceled</code>, <code class="inline">slow start</code>.</li>
+  <li>Undo your changes.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Giving every command the same priority and expecting the \"important\" one to win.</strong> On a tie the newest command takes over, so the order in which buttons are pressed decides, which is not what anyone designed.",
+      "<strong>Reading a silent refusal as a broken button.</strong> A command refused for a lower priority does nothing and throws nothing; check the <code class=\"inline\">ScheduleResult</code> or <code class=\"inline\">isSchedulable(...)</code> before suspecting the wiring.",
+      "<strong>Giving a default command a high priority.</strong> It then refuses every command with a lower priority, so those commands never start.",
+      "<strong>Using <code class=\"inline\">cancelAll()</code> to free one mechanism.</strong> It also cancels every command on every other mechanism; cancel only the commands that require this one.",
+      "<strong>Expecting an interrupted command to finish its body.</strong> It stops at its last yield. Put what must always happen in <code class=\"inline\">whenCanceled(...)</code>.",
+      "<strong>Expecting a default command to remember where it was.</strong> It starts over from the top each time it is queued, so keep its state in the mechanism."
+    ],
+    takeaways: [
+      "A mechanism is a lock: one command holds it at a time, and <code class=\"inline\">getRunningCommands()</code> tells you who.",
+      "An equal or higher priority takes the mechanism (on a tie, the newer command wins); a lower priority is silently refused, and <code class=\"inline\">schedule(...)</code> and <code class=\"inline\">isSchedulable(...)</code> return a <code class=\"inline\">ScheduleResult</code> that says so.",
+      "A child command's effective priority is the highest of its own and its parents', so a priority on the parent protects the whole routine.",
+      "An interrupted command stops at its last yield and its cancel hook runs; its children are canceled, and a newcomer that interrupts a step cancels the whole routine.",
+      "<code class=\"inline\">cancel(command)</code> stops one command; to free one mechanism, cancel just the commands in <code class=\"inline\">mechanism.getRunningCommands()</code>.",
+      "A default command's priority is the minimum needed to replace it; it is queued only when the mechanism is free, comes back on the next <code class=\"inline\">run()</code> after the previous command ends, and starts from the top each time."
+    ],
+    prov: "other-reference-repo: wpilib/commands-v3/02-how-it-works.rst (WPILIB 27.2, scheduling phase and priorities), 06-mechanisms.rst (WPILIB 27.6, mechanisms as locks and default commands), 12-troubleshooting.rst (WPILIB 27.12, resource conflicts); behavior, method and record names checked against allwpilib v2027.0.0-alpha-8 (commandsv3/…/command3/Scheduler.java, Mechanism.java, Command.java) and run on v2027.0.0-alpha-7; the captured mechanisms page says a mechanism's default command starts out as idle(), but the source returns null until you set one, so the source is followed here · Deck context: mechacoder-test/src/lessons/wpilib-sched.js, slides 5-8 (the v2 requirement and default-command slides, rewritten for Commands v3)"
+  },
+  "38.3": {
+    title: "",
+    ref: "38.3 — Scopes, including Robot-Mode Scopes (WPILIB 27.7, allwpilib commandsv3 BindingScope/Scheduler/Trigger, alpha-8 source)",
+    body: `
+      <p># Scopes, Including Robot-Mode Scopes</p>
+      <p>Lesson 25.3 gave the idea in one paragraph: the scheduler cancels a command or binding automatically when the place it was created has ended. This lesson shows exactly what a <strong>scope</strong> is, which four exist, which one your code is in at any moment, and what goes wrong when you guess.</p>
+      <h2>What a Scope Is For</h2>
+      <p>A <strong>scope</strong> is a period of time during which something is valid. The scheduler records the scope in which each of these was created, and cleans it up when the scope ends:</p>
+      <ul>
+  <li><strong>Commands</strong> scheduled in the scope are canceled.</li>
+  <li><strong>Triggers</strong> created in the scope stop being polled.</li>
+  <li><strong>Trigger bindings</strong> made in the scope are deactivated, and any command they started is canceled.</li>
+  <li><strong>Default commands</strong> set in the scope stop applying, and the previous default comes back.</li>
+  <li><strong>Periodic side jobs</strong> added in the scope (<code class="inline">addPeriodic(...)</code>, Lesson 25.3) are removed.</li>
+</ul>
+      <p>Without scopes you would have to remember to cancel the autonomous routine when teleop starts, and to remove autonomous-only bindings by hand. With them, "this only exists while X is happening" is a property of where you wrote the line.</p>
+      <p>Whenever the library needs a scope, it picks the <strong>narrowest</strong> one available. From narrowest to widest, there are four.</p>
+      <h2>The Command Scope</h2>
+      <p>Code that runs <strong>inside a command's body</strong> is in that command's scope. Anything it creates lives exactly as long as the command does:</p>
+      <pre class="code"><code>public Command driveAndIntake(Drive drive, Intake intake, Trigger hasPiece)
+{
+    return Command.noRequirements(coroutine -&gt; {
+        hasPiece.onTrue(intake.stowCommand());     // this binding exists only while this command runs
+        coroutine.await(drive.driveForwardCommand());
+    }).named("Drive And Intake");
+}</code></pre>
+      <p>The binding on <code class="inline">hasPiece</code> is made when the command starts and removed when it ends, and if <code class="inline">stowCommand()</code> is running at that moment, it is canceled too. A command started by another command (<code class="inline">await</code>, <code class="inline">fork</code>) is in the parent's scope, which is why a child can never outlive its parent (Lesson 38.2). A <strong>default command</strong> set from inside a command applies only until that command exits, and then the previous default is restored; the command also keeps ownership of that mechanism for as long as it runs. Use this for temporary controls: "while aiming, fire when the turret is on target."</p>
+      <h2>The OpMode Scope</h2>
+      <p>An opmode (Lesson 25.7) is one selectable mode of robot behavior, and the code in its constructor, <code class="inline">start()</code> and <code class="inline">periodic()</code> (outside a command) is in the <strong>opmode scope</strong>. Everything created there is dropped when that opmode is no longer the selected one:</p>
+      <pre class="code"><code>@Autonomous(name = "Drive Then Shoot")
+public class DriveThenShoot implements OpMode
+{
+    public DriveThenShoot(Robot robot)
+    {
+        // applies only while this opmode is selected; the Robot's own default comes back afterward
+        robot.intake.setDefaultCommand(robot.intake.stowCommand());
+
+        // starts the routine when the robot is enabled in autonomous
+        RobotModeTriggers.autonomous().onTrue(Autos.driveThenShoot(robot.drive, robot.shooter));
+    }
+}</code></pre>
+      <p>Lesson 25.7 started the routine from <code class="inline">start()</code>; binding it to <code class="inline">RobotModeTriggers.autonomous()</code> (true while autonomous is enabled; its siblings are <code class="inline">teleop()</code>, <code class="inline">utility()</code> and <code class="inline">disabled()</code>) is another way, and it needs no <code class="inline">start()</code> at all. Either way the routine is in the opmode scope, so when the opmode ends, the routine is canceled with no cleanup code from you. The opmode constructor runs when the opmode is <strong>selected</strong> on the Driver Station, while the robot is still disabled, so scheduling a command that moves a mechanism directly in the constructor does not work (Lesson 38.4).</p>
+      <h2>Robot-Mode Scopes (Alpha 8)</h2>
+      <p>Not every project uses opmodes. A program built on <code class="inline">TimedRobot</code> still has <code class="inline">autonomousInit()</code>, <code class="inline">teleopInit()</code> and friends, but the Driver Station has not selected an opmode, so the opmode scope does not exist. <strong>From alpha 8 on</strong>, the scheduler fills that gap with three <strong>robot-mode scopes</strong>: <strong>autonomous</strong>, <strong>teleop</strong> and <strong>utility</strong>. Code that runs when no opmode is selected, and that is not inside a command, gets the scope of the robot's current mode:</p>
+      <pre class="code"><code>public class Robot extends TimedRobot
+{
+    private final CommandGamepad driver = new CommandGamepad(0);
+    private final Drive drive = new Drive();
+    private final Shooter shooter = new Shooter();
+
+    @Override
+    public void robotPeriodic()
+    {
+        Scheduler.getDefault().run();
+    }
+
+    @Override
+    public void autonomousInit()
+    {
+        // autonomous scope: canceled by the scheduler when autonomous ends
+        Scheduler.getDefault().schedule(Autos.driveThenShoot(drive, shooter));
+    }
+
+    @Override
+    public void teleopInit()
+    {
+        // teleop scope: this binding only works in teleop
+        driver.faceDown().onTrue(shooter.shootCommand());
+    }
+}</code></pre>
+      <p>In <strong>alpha 7</strong>, the same code had no mode scopes: both lines would land in the global scope, so the autonomous routine had to be canceled by hand and the teleop binding stayed active in every mode afterward. Disabled has <strong>no</strong> scope of its own, because it would collide with the global scope; code that runs while disabled and outside any opmode is global. A trigger <strong>object</strong> created in a robot-mode scope is kept alive like a global (a trigger cached in <code class="inline">autonomousInit()</code> and reused in <code class="inline">teleopInit()</code> keeps working), while its <strong>bindings</strong> still use the mode scope.</p>
+      <h2>The Global Scope</h2>
+      <p>The widest scope is <strong>global</strong>: always active, and never cleaned up by the scheduler. WPILib guarantees you are in it only in the <code class="inline">Robot</code> class's <strong>constructor and field initializers</strong>, and in the code they call (such as your mechanism constructors). Put in the global scope only what should always exist: default commands, driver controls and basic safety bindings.</p>
+      <pre class="code"><code>public class Robot extends OpModeRobot
+{
+    private final Arm arm = new Arm();
+
+    public Robot()
+    {
+        arm.setDefaultCommand(arm.holdPositionCommand()); // global: stays for the whole program
+    }
+}</code></pre>
+      <p>A warning from WPILib's documentation: code in <code class="inline">robotPeriodic()</code> and the other mode methods can be in the global scope or an opmode scope, depending on when the robot connected to the Driver Station and when an opmode was selected. Do not create bindings there and assume which scope you got.</p>
+      <h2>Which Scope Am I In?</h2>
+      <table>
+<tr><th>Where the line runs</th><th>Scope</th></tr>
+<tr><td>Inside a command's body</td><td>That command</td></tr>
+<tr><td>An opmode's constructor, <code class="inline">start()</code> or <code class="inline">periodic()</code>, outside a command</td><td>That opmode</td></tr>
+<tr><td>(Alpha 8) A robot mode method such as <code class="inline">autonomousInit()</code>, with no opmode selected</td><td>That robot mode: autonomous, teleop or utility</td></tr>
+<tr><td>The <code class="inline">Robot</code> constructor and field initializers</td><td>Global</td></tr>
+<tr><td>Disabled, with no opmode selected</td><td>Global</td></tr>
+</table>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in desktop simulation (Lesson 31.3). Do not commit these changes; undo them with <code class="inline">git restore</code> (Lesson 30.4). Add this command to a mechanism, and in <code class="inline">Robot.java</code> bind it so a second button toggles it. Here <code class="inline">first</code> and <code class="inline">second</code> are two different buttons of the driver controller from Lesson 25.6, for example <code class="inline">driverController.a()</code> and <code class="inline">driverController.b()</code> on an Xbox-style controller:</p>
+      <pre class="code"><code>public Command bindingDemoCommand(Trigger first)
+{
+    return Command.noRequirements(coroutine -&gt; {
+        first.onTrue(Command.noRequirements(inner -&gt; System.out.println("first pressed")).named("Print"));
+        System.out.println("demo started");
+        coroutine.park();
+    }).whenCanceled(() -&gt; System.out.println("demo canceled")).named("Binding Demo");
+}</code></pre>
+      <p>In the <code class="inline">Robot</code> constructor, add <code class="inline">second.toggleOnTrue(shooter.bindingDemoCommand(first));</code> (use the name of the mechanism you added the command to).</p>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and enable the robot. Press the <code class="inline">first</code> button a few times. Nothing should print: the binding does not exist yet.</li>
+  <li>Press the <code class="inline">second</code> button. You should see <code class="inline">demo started</code>. Now press <code class="inline">first</code>: each press should print <code class="inline">first pressed</code>.</li>
+  <li>Press <code class="inline">second</code> again. The toggle cancels the command, so you should see <code class="inline">demo canceled</code>. Press <code class="inline">first</code>: nothing prints, because the binding left with the command that created it.</li>
+  <li>Undo your changes.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Making a long-lived binding inside a short-lived command.</strong> A command that only creates a binding and returns ends at once, and the binding is removed with it. Create lasting bindings in the robot or opmode setup, or keep the command alive with <code class=\"inline\">coroutine.park()</code> for as long as the binding should exist.",
+      "<strong>Putting mode-specific behavior in the <code class=\"inline\">Robot</code> constructor.</strong> It is global, so it is never cleaned up and affects every mode; mode-specific setup belongs in the opmode (or, from alpha 8, in the robot-mode method).",
+      "<strong>Creating bindings in <code class=\"inline\">robotPeriodic()</code> and assuming a scope.</strong> Depending on timing it may be global or an opmode, so the binding may or may not survive the next mode change.",
+      "<strong>Expecting alpha 8's robot-mode scopes in an older project.</strong> In alpha 7, code outside commands and opmodes was global, so autonomous routines and teleop bindings were not cleaned up when the mode ended.",
+      "<strong>Expecting a scope for disabled.</strong> There is none; code that runs while disabled with no opmode is global."
+    ],
+    takeaways: [
+      "A scope decides when something created by your code stops existing: the scheduler cancels commands, bindings, triggers, default commands and side jobs when their scope ends.",
+      "The scheduler uses the narrowest scope available: command, then opmode, then (alpha 8) robot mode, then global.",
+      "A binding made inside a command's body lives only while the command runs, and a default command set there is restored when it exits.",
+      "An opmode's constructor, <code class=\"inline\">start()</code> and <code class=\"inline\">periodic()</code> are in the opmode scope, so a routine scheduled there is canceled when the opmode ends; <code class=\"inline\">RobotModeTriggers.autonomous()</code> and its siblings tell you the enabled mode.",
+      "From alpha 8, projects without opmodes get autonomous, teleop and utility scopes; disabled has none, and code there is global.",
+      "Global is guaranteed only in the <code class=\"inline\">Robot</code> constructor and field initializers, and is where default commands and basic driver controls belong."
+    ],
+    prov: "other-reference-repo: wpilib/commands-v3/07-scopes.rst (WPILIB 27.7), 12-troubleshooting.rst (WPILIB 27.12, a binding that goes away); behavior and names checked against allwpilib v2027.0.0-alpha-8 (commandsv3/…/command3/BindingScope.java, Scheduler.java, Trigger.java, button/RobotModeTriggers.java) and v2027.0.0-alpha-7; the captured page uses RobotModeTriggers.enabled(), which does not exist in the source, so autonomous() is used here; the robot-mode scopes (autonomous, teleop and utility) exist only in alpha 8 · Deck context: none (the 6328 deck has no scopes slide; Commands v2 had no scopes)"
+  },
+  "38.4": {
+    title: "",
+    ref: "38.4 — Scheduler Gotchas (WPILIB 27.12, allwpilib commandsv3 Scheduler/Mechanism/Trigger/Coroutine, alpha-8 source)",
+    body: `
+      <p># Scheduler Gotchas</p>
+      <p>Lessons 38.1 to 38.3 explained how the scheduler works. This lesson is a field guide to the ways that knowledge fails in practice: five behaviors that each look like a bug the first time you meet them, with the symptom, the cause and the fix. (Lesson 37.4 shows how to watch the scheduler's events while you debug; the gotchas about missing yields, unnamed commands and wrong coroutines are in Lessons 25.2 and 38.1.)</p>
+      <h2>Gotcha 1: The Same Command Instance Does Not Restart</h2>
+      <p>A <code class="inline">Command</code> object is one scheduled job. Scheduling the <strong>same instance</strong> while it is already scheduled or running does <strong>nothing</strong>: the scheduler does not rewind it, start it over, or make a copy. Here a long-running command is built once and bound to a button:</p>
+      <pre class="code"><code>Command spin = shooter.spinCommand();   // parks until canceled
+
+first.onTrue(spin);</code></pre>
+      <p>Pressing the button a second time while <code class="inline">spin</code> is running changes nothing, and that is correct, not a bug. Two rules explain everything:</p>
+      <ul>
+  <li>While an instance is scheduled or running, scheduling it again is ignored (the result is <code class="inline">AlreadyRunning</code>).</li>
+  <li>After the instance has finished or been canceled, it <strong>can</strong> be scheduled again, and it starts from the top of its body.</li>
+</ul>
+      <p>To get a fresh start, cancel the command and schedule it again, or ask the factory method for a <strong>new</strong> instance each time you need one (Lesson 25.2: <code class="inline">shooter.spinCommand()</code> builds a new command on every call). If the intent is "restart the command while the button is still held", the trigger has <code class="inline">retryWhileTrue(...)</code> (Lesson 25.6).</p>
+      <h2>Gotcha 2: Triggers Are Cached for the Whole Loop</h2>
+      <p>The scheduler reads each <code class="inline">Trigger</code> <strong>once per loop</strong>, in the trigger-polling step (Lesson 25.3), and keeps that answer until the next loop. If a command changes the thing a trigger looks at, the trigger still reports the old answer for the rest of the loop. WPILib's documentation shows the classic case:</p>
+      <pre class="code"><code>Trigger atSetpoint = new Trigger(() -&gt; Math.abs(getPosition() - setpoint) &lt;= 0.01);
+
+public Command moveTo(double target)
+{
+    return run(coroutine -&gt; {
+        setpoint = target;
+        coroutine.waitUntil(atSetpoint);   // may return at once!
+    }).named("Move To Setpoint");
+}</code></pre>
+      <p>If the mechanism was already at the old setpoint, the trigger's saved answer is <code class="inline">true</code>, <code class="inline">waitUntil</code> sees it before the trigger is polled again, and the command ends instantly without moving. The fix is to wait on a plain <code class="inline">BooleanSupplier</code> that is evaluated right now (or on a trigger that reads a real sensor instead of a variable your own command just changed):</p>
+      <pre class="code"><code>coroutine.waitUntil(() -&gt; Math.abs(getPosition() - setpoint) &lt;= 0.01);</code></pre>
+      <h2>Gotcha 3: A Disabled Robot Refuses Most Mechanisms (Alpha 8)</h2>
+      <p><strong>From alpha 8 on</strong>, the scheduler will not let a mechanism move while the robot is disabled unless the mechanism says it may. <code class="inline">Mechanism</code> has a method <code class="inline">controllableDuringDisabled()</code> that returns <code class="inline">false</code> by default. While the robot is disabled:</p>
+      <ul>
+  <li>scheduling a command that requires such a mechanism is <strong>refused</strong> (the result is a <code class="inline">RequiresUnsafeMechanisms</code> failure, Lesson 38.2);</li>
+  <li>a running command that requires one is <strong>canceled</strong> when the robot becomes disabled;</li>
+  <li>that mechanism's default command is <strong>not</strong> queued.</li>
+</ul>
+      <p>This is a safety feature: a stray command cannot spin a motor in the pit. It also explains a confusing symptom: a command bound in an opmode's constructor, which runs while the robot is still disabled, never starts. Schedule it from <code class="inline">start()</code> or from a trigger on the enabled mode instead (Lesson 38.3). A mechanism that is harmless while disabled, such as an LED strip, opts in by overriding the method:</p>
+      <pre class="code"><code>public class StatusLeds implements Mechanism
+{
+    @Override
+    public boolean controllableDuringDisabled()
+    {
+        return true; // LEDs may show the robot's state even while disabled
+    }
+}</code></pre>
+      <p>In <strong>alpha 7</strong>, commands could run while disabled. Teams that took the safe default should not override this method for anything with a motor.</p>
+      <h2>Gotcha 4: Calling <code class="inline">schedule</code> Every Loop</h2>
+      <p><code class="inline">Scheduler.getDefault().schedule(command)</code> queues a command <em>now</em>. It is not a binding. If you put it in code that runs every loop (a periodic method, a side job), it is called every loop:</p>
+      <pre class="code"><code>public void teleopPeriodic()
+{
+    if (driver.faceDown().getAsBoolean())
+    {
+        Scheduler.getDefault().schedule(shooter.shootOnceCommand());
+    }
+}</code></pre>
+      <p>A one-shot command finishes in the same loop that it starts, so it is not "already running" in the next loop, and it is scheduled again: the shot fires 50 times a second for as long as the button is held. The fix is the one the whole chapter points to: bind it once with <code class="inline">onTrue(...)</code> (Lesson 25.6), and let the trigger's edge detection fire it one time.</p>
+      <h2>Gotcha 5: Two Schedulers, and Nothing Runs</h2>
+      <p>Mechanisms and triggers register with <code class="inline">Scheduler.getDefault()</code> unless you tell them otherwise. In a unit test you may create a separate scheduler with <code class="inline">Scheduler.createIndependentScheduler()</code>, so tests do not disturb each other. If you then call <code class="inline">run()</code> on that scheduler, the default commands and triggers that registered with the <strong>default</strong> scheduler never run, and the test looks as if the mechanism is dead. The mechanism has to be told which scheduler it belongs to, by overriding one method, and triggers take the scheduler as an argument:</p>
+      <pre class="code"><code>public class Intake implements Mechanism
+{
+    private final Scheduler scheduler;
+
+    public Intake(Scheduler scheduler)
+    {
+        this.scheduler = scheduler;
+    }
+
+    @Override
+    public Scheduler getRegisteredScheduler()
+    {
+        return scheduler;
+    }
+}</code></pre>
+      <pre class="code"><code>Scheduler testScheduler = Scheduler.createIndependentScheduler();
+Intake intake = new Intake(testScheduler);
+Trigger pieceLoaded = new Trigger(testScheduler, () -&gt; sensorValue);</code></pre>
+      <p>In the robot program itself, always use the default scheduler: one scheduler, one <code class="inline">run()</code> call (Lesson 25.3).</p>
+      <h2>A Symptom Guide</h2>
+      <table>
+<tr><th>What you see</th><th>Look at first</th></tr>
+<tr><td>A button does nothing</td><td>A refused command: lower priority than the running one (Lesson 38.2), or a disabled robot (Gotcha 3)</td></tr>
+<tr><td>A button's command starts once and never again</td><td>The same instance is still running (Gotcha 1)</td></tr>
+<tr><td>A binding works for a while, then stops</td><td>It was created inside a command or opmode that ended (Lesson 38.3)</td></tr>
+<tr><td>A "wait until at target" command ends at once</td><td>A cached trigger (Gotcha 2)</td></tr>
+<tr><td>A one-shot command fires over and over</td><td><code class="inline">schedule</code> inside a loop (Gotcha 4)</td></tr>
+<tr><td>In a test, nothing runs</td><td>Mechanism and test on different schedulers (Gotcha 5)</td></tr>
+</table>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in desktop simulation (Lesson 31.3). Do not commit these changes; undo them with <code class="inline">git restore</code> (Lesson 30.4). Add this command to a mechanism, build it once in <code class="inline">Robot.java</code>, and bind it as shown. Here <code class="inline">first</code> and <code class="inline">second</code> are two different buttons of the driver controller from Lesson 25.6:</p>
+      <pre class="code"><code>public Command spinCommand()
+{
+    return run(coroutine -&gt; {
+        System.out.println("spin start");
+        coroutine.park();
+    }).whenCanceled(() -&gt; System.out.println("spin canceled")).named("Spin");
+}</code></pre>
+      <pre class="code"><code>Command spin = shooter.spinCommand();
+first.onTrue(spin);
+second.onTrue(Command.noRequirements(coroutine -&gt; Scheduler.getDefault().cancel(spin)).named("Cancel Spin"));</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and enable the robot. Press <code class="inline">first</code>. You should see <code class="inline">spin start</code>. Press <code class="inline">first</code> again: nothing prints, because the same instance is still running.</li>
+  <li>Press <code class="inline">second</code>. You should see <code class="inline">spin canceled</code>. Press <code class="inline">first</code> again: <code class="inline">spin start</code> prints again, because a canceled instance can be scheduled again.</li>
+  <li>If your project uses WPILib 2027 alpha 8 or newer, set the robot to <strong>Disabled</strong> in the Simulation GUI (Lesson 31.3) and press <code class="inline">first</code> again. Nothing should print: the command requires a mechanism that is not controllable while disabled, so it is refused. Enable the robot and press again to see it start.</li>
+  <li>Undo your changes.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Reusing one long-running <code class=\"inline\">Command</code> object and expecting each press to restart it.</strong> While it is running, scheduling it again does nothing.",
+      "<strong>Waiting on a <code class=\"inline\">Trigger</code> that reads state your own command just changed.</strong> Triggers are cached for the loop; use a plain <code class=\"inline\">BooleanSupplier</code> for that check.",
+      "<strong>Scheduling commands from a constructor while the robot is disabled.</strong> From alpha 8, a command that needs a mechanism that is not controllable while disabled is refused.",
+      "<strong>Overriding <code class=\"inline\">controllableDuringDisabled()</code> to make a refusal go away.</strong> The refusal is a safety rule; only mechanisms that are harmless while disabled should opt in.",
+      "<strong>Calling <code class=\"inline\">schedule(...)</code> from periodic code instead of binding a trigger.</strong> A one-shot command will be started again every loop.",
+      "<strong>Mixing schedulers in tests.</strong> The mechanism and triggers must register with the scheduler that the test runs."
+    ],
+    takeaways: [
+      "Scheduling an instance that is already scheduled or running has no effect; once it ends, the same instance can be scheduled again, and a factory method gives a fresh one.",
+      "Triggers are read once per loop and cached, so a command must not wait on a trigger whose input it has just changed.",
+      "From alpha 8, commands that require a mechanism that is not <code class=\"inline\">controllableDuringDisabled()</code> cannot be scheduled while the robot is disabled, are canceled when it becomes disabled, and do not get their default command.",
+      "<code class=\"inline\">schedule(...)</code> is a one-time request, not a binding: call it from a loop and it fires every loop. Bind a trigger instead.",
+      "Mechanisms and triggers belong to one scheduler; tests that use an independent scheduler must pass it to both.",
+      "When something does not run, check in order: refused, disabled, binding scope, same instance, cached trigger."
+    ],
+    prov: "other-reference-repo: wpilib/commands-v3/12-troubleshooting.rst (WPILIB 27.12: a command that does not restart, a trigger that does not update, resource conflicts), 02-how-it-works.rst (WPILIB 27.2); behavior and names checked against allwpilib v2027.0.0-alpha-8 (commandsv3/…/command3/Scheduler.java, Mechanism.java, Trigger.java, Coroutine.java) and run on v2027.0.0-alpha-7; controllableDuringDisabled() and the RequiresUnsafeMechanisms result exist only in alpha 8 · Deck context: mechacoder-test/src/lessons/wpilib-sched.js, slide 9 (\"Scheduler Gotchas\", Commands v2: its ignoringDisable and subsystem-lockout points are replaced by Gotcha 3 and Lesson 38.2)"
+  }
+};
+
+let currentItem = "38.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
