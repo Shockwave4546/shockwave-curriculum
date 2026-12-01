@@ -788,7 +788,25 @@ Logger.recordMetadata(
         case 1 -&gt; "Uncommitted changes";
         default -&gt; "Unknown";
     });</code></pre>
-      <p><code class="inline">GitSHA</code> is the commit's ID, so <code class="inline">git checkout</code> with it returns to the same code (Lesson 30.1). <code class="inline">GitDirty</code> says whether the robot was running changes that were never committed, which means the commit alone would <strong>not</strong> be enough to reproduce the match. <code class="inline">gversion</code> is a third-party Gradle plugin, so it is a decision for the mentors, not something to add on your own, and the <code class="inline">Robot</code> class in this lesson does not include these lines. If the team does not add the plugin, put the commit into the metadata some other way, because a log without a commit is much harder to replay.</p>
+      <p><code class="inline">GitSHA</code> is the commit's ID, so <code class="inline">git checkout</code> with it returns to the same code (Lesson 30.1). <code class="inline">GitDirty</code> says whether the robot was running changes that were never committed, which means the commit alone would <strong>not</strong> be enough to reproduce the match.</p>
+      <p>Shockwave's mentors approved <code class="inline">gversion</code> for the team's robot projects (12-01-2026). It is a third-party Gradle plugin, so a mentor adds it to the team project; do not add plugins to a project on your own. AdvantageKit's version-control page sets it up in <code class="inline">build.gradle</code> in two parts. First, the plugin at the top:</p>
+      <pre class="code"><code>plugins {
+    // ...
+    id "com.peterabeles.gversion" version "1.10"
+}</code></pre>
+      <p>Then the task that writes <code class="inline">BuildConstants</code> before every compile. Set <code class="inline">classPackage</code> to the package on the first line of your <code class="inline">Robot.java</code> (the docs use <code class="inline">frc.robot</code>):</p>
+      <pre class="code"><code>project.compileJava.dependsOn(createVersionFile)
+gversion {
+  srcDir       = "src/main/java/"
+  classPackage = "frc.robot"
+  className    = "BuildConstants"
+  dateFormat   = "yyyy-MM-dd HH:mm:ss z"
+  timeZone     = "America/New_York"
+  indent       = "  "
+}</code></pre>
+      <p><code class="inline">BuildConstants.java</code> is rebuilt on every build, so it goes in the project's <code class="inline">.gitignore</code> (the hidden file from Lesson 31.2), with the path matching your package:</p>
+      <pre class="code"><code>src/main/java/frc/robot/BuildConstants.java</code></pre>
+      <p>Git has to be installed for the plugin to work (Lesson 29.2). The <code class="inline">Robot</code> class below leaves the two metadata lines out so it also builds in a project without the plugin; in the team project, add them to the constructor next to the other metadata.</p>
       <h2>The Robot Class, Finished</h2>
       <p>Here is <code class="inline">Robot</code> with everything from this chapter: the base class, the logger setup, the tunable numbers from Lesson 47.2 and the elevator.</p>
       <pre class="code"><code>public class Robot extends LoggedOpModeRobot
