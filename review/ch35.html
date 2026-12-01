@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.35 — WPILib Timers (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.35 — WPILib Timers</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "35.1": {
+    title: "The Non-Blocking Rule",
+    ref: "35.1 — The Non-Blocking Rule (WPILIB 25.1, Timer.java)",
+    body: `
+      <p>Chapter 34 gave your numbers units. This chapter is about <strong>time</strong>. "Run the feeder for two seconds" sounds like three lines of code: turn it on, wait two seconds, turn it off. In robot code that exact recipe is forbidden, and this first lesson explains why. The next two lessons give you the tool that replaces it, WPILib's <code class="inline">Timer</code>.</p>
+      <h2>The Robot Loop</h2>
+      <p>Your robot code does not run continuously the way a <code class="inline">main</code> method does. WPILib calls your code over and over, once per <strong>loop</strong>, and the default loop period is <strong>20 ms</strong>: 50 loops every second. In a <code class="inline">TimedRobot</code> that period is the constant <code class="inline">TimedRobot.DEFAULT_PERIOD</code> (<code class="inline">0.02</code> seconds), and <code class="inline">OpModeRobot</code>, the framework the command-based template from Lesson 25.7 uses, has the same default.</p>
+      <p>Inside each loop, WPILib calls your periodic code (<code class="inline">robotPeriodic()</code>, <code class="inline">teleopPeriodic()</code>, an opmode's <code class="inline">periodic()</code>). The Commands v3 scheduler is one of those callers: Lesson 25.3 showed <code class="inline">Scheduler.getDefault().run()</code> inside <code class="inline">robotPeriodic()</code>. WPILib's own documentation says these callbacks run <strong>synchronously on the same thread</strong>. There is one worker, and everything takes turns:</p>
+      <ul>
+  <li>reading the driver's controller,</li>
+  <li>running every command and trigger,</li>
+  <li>your subsystem and sensor code,</li>
+  <li>everything else you wrote in a periodic method.</li>
+</ul>
+      <p>You do not own the loop. You borrow a few milliseconds of it each time WPILib calls you, and you must hand it back before the next 20 ms tick.</p>
+      <h2>What Blocking Looks Like</h2>
+      <p>Suppose a shot should run the feeder for two seconds. The obvious version waits where it stands:</p>
+      <pre class="code"><code>public void shoot()
+{
+    feeder.setThrottle(1.0);
+    Timer.delay(2.0);
+    feeder.setThrottle(0.0);
+}</code></pre>
+      <p><code class="inline">Timer.delay</code> is in <code class="inline">org.wpilib.system</code>. It is a wrapper around Java's own <code class="inline">Thread.sleep</code>: it sleeps the thread that calls it, and it catches the <code class="inline">InterruptedException</code> that <code class="inline">Thread.sleep</code> forces you to handle. The three lines look harmless, but they are called from a periodic method, and the sleeping thread is the one thread the loop runs on. For two seconds, which is 100 skipped loops:</p>
+      <ul>
+  <li>no controller input is read, so the driver cannot steer or stop anything;</li>
+  <li>the scheduler does not run, so no command starts, ends or gets interrupted;</li>
+  <li>your code does not look at any sensor, even though the sensors keep updating;</li>
+  <li>motors keep running at the last value you gave them (WPILib's documentation for <code class="inline">Timer.delay</code> says exactly that), so a drivetrain that was moving keeps moving, and your code cannot stop it.</li>
+</ul>
+      <p>WPILib also notices. The framework times every loop with a watchdog, and when a loop takes longer than its period, a <code class="inline">TimedRobot</code> reports the warning <code class="inline">Loop time of 0.02s overrun</code> to the Driver Station. In the command-based <code class="inline">OpModeRobot</code> framework the same condition is raised as an alert. Seeing that message in your logs means something in your code blocked, and you should find it.</p>
+      <h2>Busy Loops: Waiting by Spinning</h2>
+      <p>A <strong>busy loop</strong> waits by repeating a check until it passes, instead of sleeping:</p>
+      <pre class="code"><code>public void raiseArm()
+{
+    arm.setThrottle(0.5);
+    while (!armIsAtTop())
+    {
+        // do nothing, just keep checking
+    }
+    arm.setThrottle(0.0);
+}</code></pre>
+      <p>This blocks exactly like <code class="inline">delay</code>, and it can be worse. If <code class="inline">armIsAtTop()</code> depends on a value that some other code updates, and that other code is something that would run in a later loop, then it can <strong>never</strong> become true: the loop that would update it cannot start until this loop ends, and this loop cannot end until the value changes. The robot code hangs.</p>
+      <h2>The Rule: Remember, Return, Check Again</h2>
+      <p>The non-blocking rule has one sentence:</p>
+      <p>&gt; <strong>Never wait inside a periodic method. Record what you are waiting for, return, and check again next loop.</strong></p>
+      <p>You do not pause time. You write down where you are in the job, finish the method in a few microseconds, and let the framework call you again in 20 ms. That means the "where I am" information has to live somewhere that survives the method returning: <strong>fields</strong>, not local variables. Here is the feeder done the non-blocking way, with a counter:</p>
+      <pre class="code"><code>public class Feeder
+{
+    private static final int RUN_LOOPS = 100; // 100 loops x 20 ms = 2 seconds
+    private final DriveMotor motor = new DriveMotor(4);
+    private int loopsLeft = 0;
+
+    public void shoot()
+    {
+        motor.setThrottle(1.0);
+        loopsLeft = RUN_LOOPS;
+    }
+
+    // Called once every loop
+    public void update()
+    {
+        if (loopsLeft &gt; 0)
+        {
+            loopsLeft--;
+            if (loopsLeft == 0)
+            {
+                motor.setThrottle(0.0);
+            }
+        }
+    }
+}</code></pre>
+      <p>(<code class="inline">DriveMotor</code> is the course's invented motor class from Chapter 4.) <code class="inline">shoot()</code> turns the motor on and returns at once. <code class="inline">update()</code>, called once per loop from your periodic code, counts down, and turns the motor off on the hundredth call. In between, the other 99 loops run at full speed: the driver can steer, the scheduler runs, and a second <code class="inline">shoot()</code> call can even restart the countdown.</p>
+      <p>This version has a weakness. It counts <strong>loops</strong>, and treats a loop as exactly 20 ms. If a loop runs late, two seconds of loops take longer than two real seconds. Lesson 35.2 replaces the counter with a <code class="inline">Timer</code>, which measures real time.</p>
+      <h2>Commands Follow the Same Rule</h2>
+      <p>The rule applies inside commands too. A command body written with Commands v3 (Lesson 25.2) <strong>looks</strong> like a straight-line script, so it is tempting to write <code class="inline">Thread.sleep</code> or <code class="inline">Timer.delay</code> in it. Do not. A command runs on the scheduler, and the scheduler runs on the robot loop, so a sleeping command freezes every other command too. The v3 way to wait is the coroutine:</p>
+      <pre class="code"><code>public Command shootCommand()
+{
+    return run(coroutine -&gt; {
+        motor.setThrottle(1.0);
+        coroutine.wait(Seconds.of(2.0));
+        motor.setThrottle(0.0);
+    }).named("Shoot");
+}</code></pre>
+      <p>Here <code class="inline">shootCommand()</code> is a method of a <code class="inline">Feeder</code> class that <code class="inline">implements Mechanism</code>, and <code class="inline">Seconds</code> is a unit from Chapter 34 (<code class="inline">import static org.wpilib.units.Units.Seconds;</code>). <code class="inline">coroutine.wait(...)</code> does not sleep the thread. It <strong>yields</strong>: it tells the scheduler "pause me here, and resume me once two seconds have passed", and the scheduler goes on running everything else. The waiting is non-blocking by construction, which is the reason commands are built on coroutines. One consequence, from WPILib's own documentation: the wait is only as precise as the scheduler's loop, so with a 20 ms loop a wait is rounded up to a multiple of 20 ms.</p>
+      <h2>Try It Yourself</h2>
+      <p>You will add a few lines to your robot project's <code class="inline">Robot.java</code> and run it in simulation (Lesson 31.3). Do not commit these changes: undo them with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines. The lines to add to <code class="inline">robotPeriodic()</code> are:</p>
+      <pre class="code"><code>loopCount++;
+if (loopCount % 50 == 0)
+{
+    System.out.println("loops so far: " + loopCount);
+}</code></pre>
+      <ol>
+  <li>Open <code class="inline">Robot.java</code>. Add a field <code class="inline">private int loopCount = 0;</code> and put the lines from the code block above at the top of <code class="inline">robotPeriodic()</code>.</li>
+  <li>Press Ctrl+Shift+P (Cmd+Shift+P on macOS), choose <strong>WPILib: Simulate Robot Code</strong>, and keep <strong>Sim GUI</strong> selected. In the terminal you should see <code class="inline">loops so far: 50</code> after about one second, then <code class="inline">loops so far: 100</code> one second later: 50 loops per second.</li>
+  <li>Stop the simulation. Add <code class="inline">import org.wpilib.system.Timer;</code> at the top of the file and a line <code class="inline">Timer.delay(0.5);</code> right after the <code class="inline">if</code> block in <code class="inline">robotPeriodic()</code>. Run the simulation again. Now each loop takes about half a second, so <code class="inline">loops so far: 50</code> should take about 25 seconds to appear. (You may also see a loop-overrun message in the terminal output or in the Simulation GUI; where it shows up depends on your project template.)</li>
+  <li>Delete the <code class="inline">Timer.delay(0.5);</code> line and run again. The prints should return to once per second. That difference is the cost of one blocking line.</li>
+</ol>
+    `,
+    pitfalls: [
+      "**Calling <code class=\"inline\">Timer.delay</code> or <code class=\"inline\">Thread.sleep</code> in periodic code or in a command.** It freezes the whole robot loop. A short delay is still a skipped-loop bug: 100 ms is five loops.",
+      "**Waiting with a <code class=\"inline\">while</code> loop.** A busy loop blocks just like a sleep, and it can hang forever if the thing it waits for can only change in a later loop.",
+      "<strong>Keeping the wait state in a local variable.</strong> Locals disappear when the method returns. Use a field for anything that must survive to the next loop.",
+      "<strong>Treating a loop count as exact time.</strong> <code class=\"inline\">RUN_LOOPS = 100</code> means two seconds only while every loop takes exactly 20 ms.",
+      "<strong>Ignoring the overrun message.</strong> <code class=\"inline\">Loop time of 0.02s overrun</code> in the logs is WPILib telling you some code held the loop too long."
+    ],
+    takeaways: [
+      "WPILib runs your periodic code once per loop (20 ms by default) on a single thread, together with the scheduler and everything else.",
+      "<code class=\"inline\">Timer.delay</code> and <code class=\"inline\">Thread.sleep</code> pause that one thread, so the whole robot stops reacting while motors keep their last values.",
+      "A busy <code class=\"inline\">while</code> loop blocks the same way, and it can hang forever.",
+      "The rule: never wait in a periodic method. Record what you are waiting for in fields, return, and check again next loop.",
+      "Inside a Commands v3 command, wait with <code class=\"inline\">coroutine.wait(...)</code>, which yields to the scheduler instead of sleeping."
+    ],
+    prov: "other-reference-repo: wpilib/timing/01-scheduling-functions.rst (WPILIB 25.1, the loop period and same-thread notes); behavior checked against org.wpilib.system.Timer (delay), org.wpilib.framework.TimedRobot, IterativeRobotBase, OpModeRobot, org.wpilib.opmode.OpMode, and Commands v3 Coroutine.wait and Scheduler in allwpilib v2027.0.0-alpha-8 · Deck context: mechacoder-test/src/lessons/wpilib-timer.js, slides 2-3 (\"The Non-Blocking Rule\", \"The Timer Class\")"
+  },
+  "35.2": {
+    title: "The Timer Class",
+    ref: "35.2 — The Timer Class (WPILIB Timer.java, alpha-8 source)",
+    body: `
+      <p>Lesson 35.1 gave the rule: never wait, record when something started and check again next loop. WPILib's <code class="inline">Timer</code> is that record. It is a <strong>stopwatch that never blocks</strong>: you start it, and any time you ask, it tells you how many seconds have passed. It lives in <code class="inline">org.wpilib.system</code>, so add <code class="inline">import org.wpilib.system.Timer;</code>. (WPILib's documentation site has no page for this class, so everything here comes from its source code.)</p>
+      <h2>Start It and Read It</h2>
+      <pre class="code"><code>Timer timer = new Timer();
+timer.start();
+
+double seconds = timer.get();</code></pre>
+      <p>A <code class="inline">new Timer()</code> is <strong>not running</strong>: it sits at <code class="inline">0.0</code> until you call <code class="inline">start()</code>. Once started, <code class="inline">get()</code> returns the seconds that have passed as a <code class="inline">double</code>, and reading it costs almost nothing and never pauses anything. If you are going to use a timer right away, <code class="inline">Timer.createStarted()</code> does both steps:</p>
+      <pre class="code"><code>Timer timer = Timer.createStarted();</code></pre>
+      <h2>Has Enough Time Passed?</h2>
+      <p>You almost never want the number itself. You want to know whether a <strong>period is over</strong>, and <code class="inline">hasElapsed</code> answers that:</p>
+      <pre class="code"><code>boolean done = timer.hasElapsed(1.5);</code></pre>
+      <p>It is <code class="inline">true</code> once the timer's value is <strong>at least</strong> 1.5 seconds. WPILib also offers an overload that takes a <code class="inline">Time</code> measure from Chapter 34, <code class="inline">timer.hasElapsed(Seconds.of(1.5))</code>, with <code class="inline">Seconds</code> from <code class="inline">org.wpilib.units.Units</code>. The plain <code class="inline">double</code> version is in seconds, and it is the one you will see most.</p>
+      <p>Here is the feeder idea from Lesson 35.1 as a timed ejector on an intake, with no loop counting and no waiting:</p>
+      <pre class="code"><code>public class Intake
+{
+    private static final double EJECT_SECONDS = 0.75;
+    private final DriveMotor roller = new DriveMotor(5);
+    private final Timer ejectTimer = new Timer();
+
+    public void eject()
+    {
+        roller.setThrottle(-1.0);
+        ejectTimer.restart();
+    }
+
+    // Called once every loop
+    public void update()
+    {
+        if (ejectTimer.isRunning() &amp;&amp; ejectTimer.hasElapsed(EJECT_SECONDS))
+        {
+            roller.setThrottle(0.0);
+            ejectTimer.stop();
+        }
+    }
+}</code></pre>
+      <p><code class="inline">eject()</code> starts the roller backward and starts a fresh timing. <code class="inline">update()</code> runs every loop and asks one cheap question. After 0.75 real seconds it stops the roller, and then it stops the timer so that it does not fire again. Because the timer measures real time, a late loop no longer stretches the eject.</p>
+      <h2>Start, Stop, Reset and Restart</h2>
+      <p>A <code class="inline">Timer</code> remembers its value, and five methods control it:</p>
+      <ul>
+  <li>**<code class="inline">start()</code><strong> makes the timer count, </strong>continuing from its current value**. If it is already running, it does nothing.</li>
+  <li>**<code class="inline">stop()</code>** freezes the timer. Time keeps passing, but the timer no longer counts it, so <code class="inline">get()</code> returns the same value until you start it again.</li>
+  <li>**<code class="inline">reset()</code>** sets the value back to <code class="inline">0.0</code>. It does <strong>not</strong> change whether the timer is running.</li>
+  <li>**<code class="inline">restart()</code>** is stop (if running), then reset, then start: a fresh timing from zero, running.</li>
+  <li>**<code class="inline">isRunning()</code>** tells you whether the timer is counting.</li>
+</ul>
+      <p>Follow one timer through all of them (the comments say how much real time passes between lines):</p>
+      <pre class="code"><code>Timer timer = new Timer();   // not running, get() is 0.0
+timer.start();
+// 0.5 seconds pass
+timer.get();                 // 0.5
+timer.stop();
+// 5 seconds pass
+timer.get();                 // still 0.5: a stopped timer is frozen
+timer.start();
+// 0.25 seconds pass
+timer.get();                 // 0.75: start() resumed from 0.5
+timer.reset();               // back to 0.0, and still running
+// 0.25 seconds pass
+timer.get();                 // 0.25</code></pre>
+      <p>The line that surprises people is the second <code class="inline">start()</code>. It did not begin a new measurement, it <strong>resumed</strong> the old one. When you want a new measurement from zero, call <code class="inline">restart()</code>. When you want to pause and continue, use <code class="inline">stop()</code> and <code class="inline">start()</code>.</p>
+      <h2>Timers Inside a State Machine</h2>
+      <p>A common use is "stay in this state for N seconds". Restart the timer when you enter the state, and test it while you are in it (the states are like the ones in Lesson 25.4):</p>
+      <pre class="code"><code>private void enterState(State next)
+{
+    state = next;
+    stateTimer.restart();
+}</code></pre>
+      <p>A state that should last 0.3 seconds then ends with a check such as <code class="inline">if (state == State.REVERSING &amp;&amp; stateTimer.hasElapsed(0.3))</code>, whose body calls <code class="inline">enterState(State.IDLE)</code>. Restarting in one place, <code class="inline">enterState</code>, means no state can forget to reset its stopwatch.</p>
+      <h2>Reading the Robot Clock Directly</h2>
+      <p>Sometimes you want the clock itself, not a stopwatch. <code class="inline">Timer.getTimestamp()</code> returns the robot's current time in seconds. A typical use is measuring how long a loop actually took, called <code class="inline">dt</code>:</p>
+      <pre class="code"><code>private double lastTimestamp = Timer.getTimestamp();
+
+public void update()
+{
+    double now = Timer.getTimestamp();
+    double dt = now - lastTimestamp;
+    lastTimestamp = now;
+}</code></pre>
+      <p>Two details matter here. Set <code class="inline">lastTimestamp</code> when you create the object, as above. If it started at <code class="inline">0.0</code>, the first <code class="inline">dt</code> would be the robot's whole running time. And use this clock, not <code class="inline">System.currentTimeMillis()</code>: that one is the computer's wall-clock time, which can be adjusted (for example when the clock is synchronized), so it can jump. WPILib's robot clock is based on a monotonic clock that only moves forward. <code class="inline">Timer.getMonotonicTimestamp()</code> returns the monotonic clock directly; <code class="inline">getTimestamp()</code> uses it by default, but WPILib allows the clock source to be replaced, which is useful for testing.</p>
+      <p>One name has changed. In 2026 code, and in Team 6328's deck, you will see <code class="inline">Timer.getFPGATimestamp()</code>. The 2027 name is <code class="inline">Timer.getTimestamp()</code>.</p>
+      <p><code class="inline">Timer</code> also has <code class="inline">Timer.getMatchTime()</code>, which reports the approximate time left in the current match period. WPILib's documentation warns that this is <strong>not an official time</strong>, so never use it to decide anything a referee could dispute.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project's <code class="inline">Robot.java</code> again, in simulation (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.system.Timer;</code>, a field <code class="inline">private final Timer demoTimer = Timer.createStarted();</code>, and these lines at the top of <code class="inline">robotPeriodic()</code>:</p>
+      <pre class="code"><code>if (demoTimer.hasElapsed(1.0))
+{
+    System.out.println("one second passed, get() = " + demoTimer.get());
+    demoTimer.restart();
+}</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. The terminal should print the message about once per second, with <code class="inline">get()</code> just above <code class="inline">1.0</code> (for example <code class="inline">1.02</code>), because the loop only checks every 20 ms.</li>
+  <li>Stop the simulation and change <code class="inline">demoTimer.restart();</code> to <code class="inline">demoTimer.stop();</code>. Run again. The message should print <strong>every loop</strong>, a flood of lines: a stopped timer is frozen above one second, so <code class="inline">hasElapsed(1.0)</code> stays <code class="inline">true</code>. That is the "never stopped or restarted" pitfall.</li>
+  <li>Change it back to <code class="inline">restart()</code>, and add <code class="inline">System.out.println(Timer.getTimestamp());</code> inside the <code class="inline">if</code> block. The printed timestamps should grow by about 1.0 between lines.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "**Forgetting <code class=\"inline\">start()</code>.** A <code class=\"inline\">new Timer()</code> is stopped at <code class=\"inline\">0.0</code>, so <code class=\"inline\">hasElapsed(...)</code> stays <code class=\"inline\">false</code> forever. Use <code class=\"inline\">Timer.createStarted()</code> or call <code class=\"inline\">start()</code>.",
+      "**Using <code class=\"inline\">start()</code> to begin a new measurement.** <code class=\"inline\">start()</code> resumes from the old value. Use <code class=\"inline\">restart()</code> for a fresh run from zero.",
+      "<strong>Never stopping or restarting a finished timer.</strong> Once a timer passes the period, <code class=\"inline\">hasElapsed</code> stays <code class=\"inline\">true</code> on every following loop, so the action fires every loop. Stop the timer, restart it, or change state when it fires.",
+      "**Thinking <code class=\"inline\">reset()</code> stops the timer.** It only sets the value to <code class=\"inline\">0.0</code>; a running timer keeps running.",
+      "**Comparing <code class=\"inline\">get()</code> with <code class=\"inline\">==</code>.** A <code class=\"inline\">double</code> is almost never exactly <code class=\"inline\">2.0</code>. Use <code class=\"inline\">hasElapsed(2.0)</code>, which means \"at least\".",
+      "**Using <code class=\"inline\">System.currentTimeMillis()</code> for robot timing.** It is a wall clock that can jump. Use a <code class=\"inline\">Timer</code> or <code class=\"inline\">Timer.getTimestamp()</code>.",
+      "**Starting <code class=\"inline\">lastTimestamp</code> at zero.** The first <code class=\"inline\">dt</code> is then huge. Initialize it to the current timestamp."
+    ],
+    takeaways: [
+      "A <code class=\"inline\">Timer</code> is a non-blocking stopwatch: <code class=\"inline\">start()</code> it, then <code class=\"inline\">get()</code> the seconds or ask <code class=\"inline\">hasElapsed(seconds)</code>, which means \"at least this long\".",
+      "A new <code class=\"inline\">Timer</code> is not running, and <code class=\"inline\">start()</code> resumes from the current value, so use <code class=\"inline\">restart()</code> for a fresh timing from zero.",
+      "<code class=\"inline\">stop()</code> freezes the value, <code class=\"inline\">reset()</code> zeroes it without stopping, and <code class=\"inline\">isRunning()</code> tells you which state it is in.",
+      "A timer that has passed its period stays \"elapsed\", so stop it, restart it, or change state once the action has fired.",
+      "<code class=\"inline\">Timer.getTimestamp()</code> is the robot clock in seconds (2026 code called it <code class=\"inline\">getFPGATimestamp()</code>), the right tool for measuring <code class=\"inline\">dt</code>."
+    ],
+    prov: "other-reference-repo: wpilib/timing/01-scheduling-functions.rst (WPILIB 25.1, context only: the Timer class has no docs page); all method names and behavior checked against org.wpilib.system.Timer and RobotController in allwpilib v2027.0.0-alpha-8 (identical in alpha 7) · Deck context: mechacoder-test/src/lessons/wpilib-timer.js, slides 3-4 (\"The Timer Class\", \"Hardware Clocks\")"
+  },
+  "35.3": {
+    title: "Timing Patterns",
+    ref: "35.3 — Timing Patterns (WPILIB Timer.java, alpha-8 source)",
+    body: `
+      <p>With <code class="inline">start</code>, <code class="inline">get</code>, <code class="inline">hasElapsed</code> and <code class="inline">restart</code> from Lesson 35.2 you can build almost any timing behavior without ever blocking. This lesson shows the two that robot code needs most often: doing something <strong>every N seconds</strong> (pulsing), and acting only on a signal that has been <strong>stable for N seconds</strong>.</p>
+      <h2>Pattern 1: Pulsing</h2>
+      <p>Some jobs should not run every loop: blinking a status light, sending a telemetry message, polling something slow. The obvious pattern is to check the timer and reset it:</p>
+      <pre class="code"><code>if (timer.hasElapsed(period))
+{
+    timer.reset();
+    doTheJob();
+}</code></pre>
+      <p>This works, but it <strong>drifts</strong>. The robot only checks once per 20 ms loop, so the check passes on the first loop <strong>after</strong> the period ends, not exactly at it. Then <code class="inline">reset()</code> throws that extra time away and starts counting from zero again. With a period of 0.05 seconds (2.5 loops), the check can only pass on a loop boundary: after 3 loops (60 ms). Over one second, the reset pattern pulses 16 times instead of 20, and it gets worse the more the period and the loop disagree.</p>
+      <p>WPILib has a method made for this, <code class="inline">advanceIfElapsed</code>:</p>
+      <pre class="code"><code>if (timer.advanceIfElapsed(period))
+{
+    doTheJob();
+}</code></pre>
+      <p>When the period has passed, it returns <code class="inline">true</code> <strong>and moves the timer's start forward by exactly one period</strong>, not to "now". The leftover time (the part of the period that the late check wasted) stays on the timer and counts toward the next pulse, so pulses stay on schedule. The same one-second run gives 20 pulses. WPILib's documentation for it says it is for deciding whether it is time to do periodic work "without drifting".</p>
+      <p>A status light that blinks twice a second is a good use. It flips every 0.25 seconds, so one full on-and-off cycle takes 0.5 seconds:</p>
+      <pre class="code"><code>public class StatusLight
+{
+    private final Timer blinkTimer = Timer.createStarted();
+    private boolean lit = false;
+
+    // Called once every loop
+    public void update()
+    {
+        if (blinkTimer.advanceIfElapsed(0.25))
+        {
+            lit = !lit;
+        }
+    }
+
+    public boolean isLit()
+    {
+        return lit;
+    }
+}</code></pre>
+      <p><code class="inline">advanceIfElapsed</code> can return <code class="inline">true</code> at most <strong>once per call</strong>, and each <code class="inline">true</code> uses up one period. That has two consequences. Call it once per loop for a given timer: a second call in the same loop would steal a pulse. And a period shorter than the 20 ms loop can never keep up, because at most one pulse fits in each loop. For work faster than the loop, Lesson 35.4 has <code class="inline">addPeriodic</code>.</p>
+      <h2>Pattern 2: A Signal That Must Be Stable</h2>
+      <p>Real sensors are noisy. A beam-break sensor can flicker as a game piece bounces past, a limit switch can chatter, and a vision target can disappear for a single frame. Acting on the very first reading makes the robot twitchy. A common cure is to require that the signal has been <strong>true continuously for N seconds</strong> before the code believes it.</p>
+      <p>The timer measures how long the signal has been true. It restarts when the signal turns true, and the answer is "true" only once the period is up:</p>
+      <pre class="code"><code>public class IntakeSensor
+{
+    private static final double STABLE_SECONDS = 0.2;
+    private final Timer stableTimer = new Timer();
+    private boolean wasBroken = false;
+
+    // Called once every loop with the raw sensor reading
+    public boolean hasPiece(boolean beamBroken)
+    {
+        if (beamBroken &amp;&amp; !wasBroken)
+        {
+            stableTimer.restart();
+        }
+        wasBroken = beamBroken;
+        return beamBroken &amp;&amp; stableTimer.hasElapsed(STABLE_SECONDS);
+    }
+}</code></pre>
+      <p>The logic reads in three parts:</p>
+      <ol>
+  <li>When the beam <strong>becomes</strong> broken (<code class="inline">beamBroken &amp;&amp; !wasBroken</code>), start a fresh timing with <code class="inline">restart()</code>.</li>
+  <li>Remember this loop's reading in <code class="inline">wasBroken</code> for the next loop.</li>
+  <li>Report a piece only while the beam is broken <strong>and</strong> the timer has reached 0.2 seconds.</li>
+</ol>
+      <p>If the beam flickers clear for even one loop, <code class="inline">beamBroken</code> is <code class="inline">false</code> and the answer is <code class="inline">false</code>; when it breaks again, <code class="inline">restart()</code> starts the 0.2 seconds over. A flicker can therefore never add up to a detection. The price is a small delay: the answer comes 0.2 seconds late, so pick the shortest period that removes the noise (a tenth or two of a second is typical).</p>
+      <p>You can get the same behavior another way, by stopping and resetting the timer when the signal is false and calling <code class="inline">start()</code> when it is true. Either way, the key point is that a drop in the signal must <strong>zero</strong> the timer. Pausing it with <code class="inline">stop()</code> alone is not enough, because the next <code class="inline">start()</code> would carry on from the old value.</p>
+      <p>Chapter 39 introduces WPILib's ready-made <code class="inline">Debouncer</code> class, which packages this pattern. Writing it once with a <code class="inline">Timer</code> shows you what it does.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project's <code class="inline">Robot.java</code> in simulation (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.system.Timer;</code>, the fields <code class="inline">private final Timer pulseTimer = Timer.createStarted();</code> and <code class="inline">private int pulseCount = 0;</code>, and these lines at the top of <code class="inline">robotPeriodic()</code>:</p>
+      <pre class="code"><code>if (pulseTimer.advanceIfElapsed(0.03))
+{
+    pulseCount++;
+    if (pulseCount % 100 == 0)
+    {
+        System.out.println("100 pulses at " + Timer.getTimestamp());
+    }
+}</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. A pulse is due every 30 ms, so a line should print about every 3 seconds (100 pulses times 0.03 seconds). Check the gap between two timestamps.</li>
+  <li>Stop the simulation. Replace the <code class="inline">if</code> line with <code class="inline">if (pulseTimer.hasElapsed(0.03))</code> and add <code class="inline">pulseTimer.reset();</code> as the first line inside the braces. Run again. The checks happen every 20 ms, so each pulse is late: it passes on the second loop (40 ms), and the lines should now print about every <strong>4</strong> seconds. That is the drift.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "**Pulsing with <code class=\"inline\">reset()</code> instead of <code class=\"inline\">advanceIfElapsed</code>.** Each pulse comes late by up to one loop, and the delays add up: a 0.05-second period pulses 16 times per second instead of 20.",
+      "**Calling <code class=\"inline\">advanceIfElapsed</code> more than once per loop on one timer.** Each call that returns <code class=\"inline\">true</code> consumes one period, so extra calls steal pulses.",
+      "<strong>Expecting pulses faster than the loop.</strong> <code class=\"inline\">advanceIfElapsed</code> fires at most once per call, so a period under 20 ms cannot keep up.",
+      "<strong>Pausing instead of resetting a stable-signal timer.</strong> If a flicker only calls <code class=\"inline\">stop()</code>, the time before and after the flicker adds up, and a flickering signal gets believed.",
+      "<strong>Restarting the timer every loop the signal is true.</strong> The timer never gets past a loop's length, so the signal is never stable. Restart only when it <em>becomes</em> true.",
+      "<strong>Choosing the stable time too long.</strong> The robot reacts that long after the real event. Use the shortest time that removes the noise."
+    ],
+    takeaways: [
+      "To do something every N seconds, use <code class=\"inline\">timer.advanceIfElapsed(N)</code>: it returns <code class=\"inline\">true</code> and moves the start forward by one period, so pulses stay on schedule.",
+      "Checking <code class=\"inline\">hasElapsed</code> and then calling <code class=\"inline\">reset()</code> drifts by up to one loop per pulse.",
+      "To require a signal to be stable for N seconds, restart a timer when the signal becomes true, and report true only while the signal is true and the timer has reached N.",
+      "A drop in the signal must zero the stable-signal timer; pausing it with <code class=\"inline\">stop()</code> is not enough.",
+      "Call <code class=\"inline\">advanceIfElapsed</code> once per loop per timer, and do not ask it for a period shorter than the loop."
+    ],
+    prov: "other-reference-repo: wpilib/timing/01-scheduling-functions.rst (WPILIB 25.1, context only: the Timer class has no docs page); advanceIfElapsed, restart, hasElapsed and reset behavior checked against org.wpilib.system.Timer in allwpilib v2027.0.0-alpha-8 (identical in alpha 7), and the drift figures (16 versus 20 pulses per second) measured with the real Timer on a fake clock · Deck context: mechacoder-test/src/lessons/wpilib-timer.js, slides 5-6 (\"Pattern: Periodic Pulsing\", \"Pattern: Signal Stability\"; the deck's pulse uses reset(), which drifts)"
+  },
+  "35.4": {
+    title: "Scheduling Functions",
+    ref: "35.4 — Scheduling Functions (WPILIB 25.1)",
+    body: `
+      <p>A <code class="inline">Timer</code> lets your code <strong>ask</strong> whether time has passed. Sometimes you want the opposite: to hand WPILib a function and say "call this every 10 milliseconds". Feedback controllers are the classic case. A flywheel speed controller works better when it updates faster than the 20 ms robot loop. WPILib's <code class="inline">addPeriodic</code> does that, and this lesson also pulls the whole chapter together: which tool to reach for, and when.</p>
+      <h2>addPeriodic</h2>
+      <p><code class="inline">addPeriodic</code> registers a function to run on its own schedule, <strong>in step with</strong> the normal periodic methods. In a <code class="inline">TimedRobot</code> it takes the function, the period, and an optional offset, all in <strong>seconds</strong>:</p>
+      <pre class="code"><code>public class Robot extends TimedRobot
+{
+    private final Flywheel flywheel = new Flywheel();
+
+    public Robot()
+    {
+        // Every 10 ms, offset 5 ms from the main loop's timeslot
+        addPeriodic(() -&gt; flywheel.updateControl(), 0.01, 0.005);
+    }
+
+    @Override
+    public void teleopPeriodic()
+    {
+        // runs every 20 ms
+    }
+}</code></pre>
+      <p>(<code class="inline">Flywheel</code> is an invented class with an <code class="inline">updateControl()</code> method. The first argument is a lambda, a function you hand over to be called later, as in Lesson 25.2.)</p>
+      <p>Call <code class="inline">addPeriodic</code> once, in the constructor. The <strong>period</strong> is how often the function runs. The <strong>offset</strong> moves its timeslot relative to the others, so that two jobs do not pile up at the same instant. WPILib's documentation shows this exact setup: <code class="inline">teleopPeriodic()</code> runs at 0 ms, 20 ms, 40 ms and so on, and the controller runs at 5 ms, 15 ms, 25 ms and so on, so the two never collide.</p>
+      <p>The important property is in WPILib's own description: the callback is scheduled on the robot's own notifier, so <code class="inline">TimedRobot</code> and the callback <strong>run synchronously</strong>, one after another on the same thread. Your periodic methods and your <code class="inline">addPeriodic</code> function can never run at the same moment, so they can share variables without any thread-safety work.</p>
+      <p>Two more places have <code class="inline">addPeriodic</code>:</p>
+      <ul>
+  <li>**<code class="inline">OpModeRobot</code>**, the base class of the command-based template from Lesson 25.7, has <code class="inline">addPeriodic(callback, period)</code>. It has no offset argument, and the callback starts running as soon as you register it.</li>
+  <li>**<code class="inline">PeriodicOpMode</code>**, a ready-made opmode base class, has both versions, with and without an offset. Its callbacks run while that opmode is enabled.</li>
+</ul>
+      <pre class="code"><code>public class Robot extends OpModeRobot
+{
+    private final Flywheel flywheel = new Flywheel();
+
+    public Robot()
+    {
+        addPeriodic(flywheel::updateControl, 0.01);
+    }
+}</code></pre>
+      <p>Do not make the main loop itself faster to get a quicker controller. WPILib's guide says running <code class="inline">TimedRobot</code> more often than 20 ms is not advised. Keep the loop at its default and use <code class="inline">addPeriodic</code> for the one job that needs speed.</p>
+      <h2>The Older Way: Notifier</h2>
+      <p>Before <code class="inline">addPeriodic</code>, teams that needed a faster loop made a <code class="inline">Notifier</code>: a WPILib class that calls your function on <strong>its own thread</strong> at a period you choose (<code class="inline">new Notifier(runnable)</code>, then <code class="inline">startPeriodic(seconds)</code>). Its callback can run at the same moment as your periodic code, so two pieces of code can read and write the same variable at once and corrupt it. <code class="inline">addPeriodic</code> exists to remove that hazard. Prefer it, and treat a <code class="inline">Notifier</code> as something you meet in older code.</p>
+      <h2>Commands v3 Has Its Own addPeriodic</h2>
+      <p>Lesson 25.3 showed <code class="inline">Scheduler.getDefault().addPeriodic(...)</code>. It is a different method with a different job: you give it only a function (no period), and the function runs <strong>every time the scheduler runs</strong>, before the commands do. Use it for work that updates data and does not control any mechanism, such as odometry or an LED buffer:</p>
+      <pre class="code"><code>Scheduler.getDefault().addPeriodic(() -&gt; drive.updateOdometry());</code></pre>
+      <h2>Which Tool for Which Job</h2>
+      <p>Every tool in this chapter answers a different question. Pick by the question:</p>
+      <ul>
+  <li><strong>"Has N seconds passed since something happened?"</strong> Use a **<code class="inline">Timer</code>** (Lessons 35.2 and 35.3), checked each loop inside your subsystem or state machine. It fits timed states, pulses, and stable signals.</li>
+  <li><strong>"I need this function to run at its own rate, such as 100 times a second."</strong> Use **<code class="inline">addPeriodic(callback, period)</code>** on your robot class or opmode.</li>
+  <li><strong>"I need to update some data every loop, and it does not drive any motor."</strong> Use **<code class="inline">Scheduler.getDefault().addPeriodic(callback)</code>**.</li>
+  <li><strong>"I want a sequence with pauses in it: drive for 2 seconds, then shoot."</strong> Use <strong>command waits</strong>: <code class="inline">coroutine.wait(Seconds.of(2.0))</code> inside a command, <code class="inline">Command.waitFor(Seconds.of(2.0))</code> as a step, or <code class="inline">.withTimeout(Seconds.of(2.0))</code> on a command that should be cut off (Lesson 25.2). A wait in a command is rounded up to the scheduler's loop, 20 ms by default.</li>
+  <li><strong>"Wait right here until it is done."</strong> Never. That is the blocking code from Lesson 35.1.</li>
+</ul>
+      <p>A rule of thumb that covers most of these: if the timing is <strong>part of a sequence of robot actions</strong>, put it in a command; if it is <strong>part of a mechanism's own behavior</strong> (a blink, a debounce, a timed eject), keep the <code class="inline">Timer</code> inside that mechanism.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in simulation (Lesson 31.3). Do not commit these changes. In the constructor of your <code class="inline">Robot</code> class, add this line (and <code class="inline">import org.wpilib.system.Timer;</code> if the file does not have it yet):</p>
+      <pre class="code"><code>addPeriodic(() -&gt; System.out.println("callback at " + Timer.getTimestamp()), 0.5);</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. A line should print about every half second, and the timestamps should grow by about 0.5 each time. It should print even though the robot is disabled.</li>
+  <li>Stop the simulation and change <code class="inline">0.5</code> to <code class="inline">0.1</code>. Run again. The lines should now print about ten times a second.</li>
+  <li>Change <code class="inline">0.1</code> to <code class="inline">5</code> and run again. You should wait about five seconds for the first line: the period is in <strong>seconds</strong>, so <code class="inline">5</code> is five seconds, not five milliseconds.</li>
+  <li>Undo your change with <code class="inline">git restore</code> (Lesson 30.4) or by deleting the line.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Passing milliseconds.</strong> The period and offset are in <strong>seconds</strong>. <code class=\"inline\">addPeriodic(callback, 10)</code> means every 10 seconds, not 10 ms; write <code class=\"inline\">0.01</code>.",
+      "**Calling <code class=\"inline\">addPeriodic</code> more than once for the same job.** Every call registers another callback, so the function runs twice, three times, and so on. Register it once, in the constructor.",
+      "<strong>Doing slow work in a callback.</strong> It runs on the same thread as everything else, so a slow callback delays the main loop and can cause a loop overrun.",
+      "**Controlling a motor from <code class=\"inline\">Scheduler.addPeriodic</code>.** It requires no mechanism, so it skips the requirement system (Lesson 25.3). Motor control belongs in a command.",
+      "<strong>Speeding up the main loop</strong> instead of using <code class=\"inline\">addPeriodic</code> for the one fast job.",
+      "**Reaching for a <code class=\"inline\">Notifier</code>.** It brings back the thread-safety problems that <code class=\"inline\">addPeriodic</code> removes."
+    ],
+    takeaways: [
+      "<code class=\"inline\">addPeriodic(callback, period)</code> (with an optional offset on <code class=\"inline\">TimedRobot</code> and <code class=\"inline\">PeriodicOpMode</code>) runs a function on its own period, in seconds, synchronously with the normal periodic methods.",
+      "Because callbacks and periodic methods share one thread, they never run at the same moment; a <code class=\"inline\">Notifier</code> runs on its own thread and does not have that guarantee.",
+      "<code class=\"inline\">Scheduler.getDefault().addPeriodic(callback)</code> runs a data-only function once per scheduler loop.",
+      "Use a <code class=\"inline\">Timer</code> for \"has time passed\" inside a mechanism, <code class=\"inline\">addPeriodic</code> for a function at its own rate, and command waits for pauses inside a sequence.",
+      "Never block: no <code class=\"inline\">Timer.delay</code>, no <code class=\"inline\">Thread.sleep</code>, no busy loops."
+    ],
+    prov: "other-reference-repo: wpilib/timing/01-scheduling-functions.rst (WPILIB 25.1; its Java example has typing mistakes, so the example here is rewritten); signatures and behavior checked against org.wpilib.framework.TimedRobot, OpModeRobot, org.wpilib.opmode.PeriodicOpMode, org.wpilib.system.Notifier, and Commands v3 Scheduler.addPeriodic, Command.waitFor, Command.withTimeout and Coroutine.wait in allwpilib v2027.0.0-alpha-8 (identical in alpha 7) · Deck context: mechacoder-test/src/lessons/wpilib-timer.js, slide 7 (\"When to Use What?\")"
+  }
+};
+
+let currentItem = "35.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

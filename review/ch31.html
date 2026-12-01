@@ -170,7 +170,7 @@ cd WPILib_Linux-&lt;version&gt;/
         <li><strong>TimedRobot</strong> has one <code class="inline">Robot</code> class with methods that run for each mode; periodic methods run every 20 ms by default.</li>
         <li><strong>TimesliceRobot</strong> extends <code class="inline">TimedRobot</code> so you can give separate time slices to different jobs.</li>
         <li><strong>RobotBase</strong> is the most minimal base, where you write the whole control flow yourself. WPILib says it is generally not recommended.</li>
-        <li><strong>Command-based templates</strong> (Commands v2 and Commands v3) are built on <code class="inline">TimedRobot</code>, and WPILib highly recommends them for new teams. Chapter 25 taught the command-based style.</li>
+        <li><strong>Command-based templates</strong> (Commands v2 and Commands v3) are highly recommended for new teams. In 2027 the Commands v3 template is built on <code class="inline">OpModeRobot</code> and the Commands v2 template on <code class="inline">TimedRobot</code> (some WPILib pages still say both use <code class="inline">TimedRobot</code>). Chapter 25 taught the command-based style.</li>
       </ul>
       <p>Your mentors decide which one the team uses; for practice, use whichever one they name.</p>
       <h2>What Is in a Robot Project</h2>

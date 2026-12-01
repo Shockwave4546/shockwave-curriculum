@@ -40,6 +40,8 @@ CHAPTER_SLUGS = {
     29: 'ch29-git-and-github-basics', 30: 'ch30-git-history-and-merging',
     31: 'ch31-dev-environment-and-tooling',
     32: 'ch32-unit-testing', 33: 'ch33-wpilib-geometry',
+    34: 'ch34-vendor-units-and-conversions', 35: 'ch35-wpilib-timers', 36: 'ch36-networktables',
+    37: 'ch37-wpilib-commands', 38: 'ch38-command-scheduler', 39: 'ch39-wpilib-triggers', 40: 'ch40-robot-alerts',
 }
 
 CHAPTER_NAMES = {
@@ -58,6 +60,8 @@ CHAPTER_NAMES = {
     28: 'Algorithms: Searching, Sorting & Recursion',
     29: 'Git & GitHub Basics', 30: 'Git: History & Merging', 31: 'Dev Environment & Tooling',
     32: 'Unit Testing', 33: 'WPILib Geometry',
+    34: 'Vendor Units & Conversions', 35: 'WPILib Timers', 36: 'NetworkTables', 37: 'WPILib Commands',
+    38: 'Command Scheduler', 39: 'WPILib Triggers', 40: 'Robot Alerts',
 }
 
 # One voice per chapter -- see docs/kokoro-tts-process.md for the full table/rationale.
@@ -71,6 +75,7 @@ CHAPTER_VOICES = {
     26: 'af_jessica', 27: 'bm_fable', 28: 'af_heart',
     29: 'am_puck', 30: 'bf_emma', 31: 'am_echo',  # Joe, 11-30-2026
     32: 'af_jessica', 33: 'bm_fable',
+    34: 'am_echo', 35: 'af_heart', 36: 'am_puck', 37: 'bf_emma', 38: 'bm_fable', 39: 'af_jessica', 40: 'am_echo',
 }
 
 
