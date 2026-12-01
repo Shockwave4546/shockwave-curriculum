@@ -42,7 +42,7 @@ Part C, ch32-33, ch34-40). Everything there applies unless this file says otherw
 | 45.3 | A Central Constants Class — nested classes per subsystem, units in names or `Measure` types (Ch.34), CAN IDs in one place (Ch.41.2) |
 | 45.4 | Constants Best Practices and a Consistent Architecture — what's a constant vs. a tunable vs. config, per-robot values, one structure for every subsystem |
 
-Sources (`../other-reference-repo/`): `wpilib/commands-v3/`, `wpilib/networktables/` (Tunables/Telemetry pages),
+Sources (`../other-reference-repo/`): `wpilib/commands-v3/`, `wpilib/networktables/` (no Tunables/Telemetry pages captured: use Ch.36 lessons + the alpha-8 source),
 `wpilib/command-based/`, `advantagekit/` (background only), `team-5817-training/` (state-based subsystems). Real
 source: `/tmp/claude-1000/wpi-geo/alpha-8/` (WPILib alpha-8; `wpilibj`, `commandsv3`, `wpimath`; Tunables/Telemetry
 may need `gh api` against `wpilibsuite/allwpilib` tag `v2027.0.0-alpha-8`). Team 6328 deck (read only; 2026 +
@@ -50,7 +50,7 @@ AdvantageKit, so check everything): `../mechacoder-test/src/lessons/subsystems-2
 
 ## Agents (Sonnet, at most 2 at a time)
 
-- **Agent A:** Ch.44 (`lessons/ch44-subsystems-advanced/`). **Agent B:** Ch.45 (`lessons/ch45-team-utilities/`).
+- **Agent A:** Ch.44 (`lessons/ch44-subsystems-ii-advanced/`, keep this existing folder name). **Agent B:** Ch.45 (`lessons/ch45-team-utilities-i/`, keep this existing folder name).
   Agent B: Ch.44 is being written at the same time — refer to it only by the lesson titles in the table above.
 - Remove the chapter's `*-coming-soon.md` placeholder. Run the checkers from the ch29-31 brief. Report: files written,
   checker and Piston results, version-sensitive APIs, open questions for Joe.
