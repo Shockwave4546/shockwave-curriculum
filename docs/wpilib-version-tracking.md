@@ -43,3 +43,13 @@ WPILib alpha-8 or later, or a 2027 beta.
 - **WPILib alpha-8 hardware APIs** (41.2, 41.5): `RobotController.getCANStatus(CANPort)`, `setBrownoutVoltages`,
   `PowerDistribution(CANPort, ...)`, `CANPort.CAN_S0..S4 / CAN_D0..D19`.
 - `DCMotorSim` needs EJML, which isn't on Piston: Ch.43's sim IO uses plain physics instead.
+
+## Where Piston stops (Joe, 12-01-2026)
+
+Tested 12-01-2026: adding EJML 0.46.0 (WPILib alpha-8's pinned version) is **not enough** for WPILib's simulators
+(`ElevatorSim`, `DCMotorSim` need `wpiHaljni`) or state-space discretization (`wpimathjni`) — both need the native
+libraries (see above). Without EJML, `PIDController`, `ElevatorFeedforward` and `TrapezoidProfile` already run on
+Piston. **Decision: EJML not added.** From the later chapters on (simulation, AdvantageKit, Control Theory beyond
+PID/feedforward/profiles, vision, autos), some code has to be run **on real hardware, or in WPILib simulation /
+AdvantageKit sim mode on the student's own laptop** — Piston only checks the plain-Java parts. Those chapters say so
+and use "Try It Yourself" steps for the sim/hardware parts. Revisit with the Debian 13 Piston rebuild.
