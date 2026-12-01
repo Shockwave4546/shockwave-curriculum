@@ -209,7 +209,7 @@ WPILIB ESSENTIALS  (renamed from "WPILib Deep Dive", Joe 11-30-2026)
 40  Robot Alerts                            (6328 wpilib-alert)
 HARDWARE
 41  Hardware Fundamentals                   (6328 hardware-1)
-42  Vendor Libraries: TalonFX               (6328 vendorlibs-1)
+42  Vendor Libraries: REV SPARK             (6328 vendorlibs-1; REV instead of TalonFX, Joe 12-01-2026)
 ROBOT ARCHITECTURE
 43  Subsystems I                            (6328 subsystems-1)
 44  Subsystems II: Advanced                 (6328 subsystems-2)
