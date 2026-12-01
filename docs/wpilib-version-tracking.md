@@ -53,3 +53,14 @@ Piston. **Decision: EJML not added.** From the later chapters on (simulation, Ad
 PID/feedforward/profiles, vision, autos), some code has to be run **on real hardware, or in WPILib simulation /
 AdvantageKit sim mode on the student's own laptop** — Piston only checks the plain-Java parts. Those chapters say so
 and use "Try It Yourself" steps for the sim/hardware parts. Revisit with the Debian 13 Piston rebuild.
+
+## Ch.44-45 notes (12-01-2026)
+
+- `Tunables.addDouble` / `TunableDouble` actually load on Piston (tunables jar), but with no NetworkTables backend each
+  `addDouble` prints a ~1.4 KB stack-trace warning; two in one run overflow Piston's output limit (signal 6). Coding
+  exercises use a `DoubleSupplier` stand-in (`TunableDouble` implements it). `TunableBase.hasChanged()` is reset only by
+  backends, so 45.2's `TunableNumber` keeps its own last-seen value.
+- `ElevatorFeedforward.calculate(currentVelocity, nextVelocity)` (two-argument) changed meaning vs. 2026
+  `(velocity, acceleration)`: old code compiles but is wrong (44.1, 44.5). `ArmFeedforward.calculate(position, velocity)`.
+- Text only (natives): `Telemetry.log`, `Mechanism2d` (still `org.wpilib.smartdashboard`, now `TelemetryLoggable`),
+  `ElevatorSim`, `RobotState.isFMSAttached()`. `TunableRegistry.update()` runs after `robotPeriodic()` in `OpModeRobot`.

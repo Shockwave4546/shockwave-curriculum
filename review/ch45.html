@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.45 — Team Utilities I (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.45 — Team Utilities I</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "45.1": {
+    title: "Why Team Utilities?",
+    ref: "45.1 — Why Team Utilities? (Ch.25.7, WPILib 2027 MathUtil, deck teamutils-1)",
+    body: `
+      <p># Why Team Utilities?</p>
+      <p>Every robot team ends up writing the same small helpers: a joystick deadband, a "close enough" comparison, a number you can change from the dashboard. Without a plan, each student writes their own copy, in the file they happen to be working on, and the copies slowly disagree. This lesson is about where such code lives, so that it is written once, reviewed once and fixed once. Lessons 45.2 to 45.4 then build two real examples: a tunable number and a central constants class.</p>
+      <h2>The Same Helper, Three Copies</h2>
+      <p>Picture the drive code before the season starts. Three commands read the driver's joystick, and each one has its own version of "ignore small values":</p>
+      <pre class="code"><code>// In ArcadeDriveCommand
+double forward = Math.abs(raw) &lt; 0.1 ? 0.0 : raw;
+
+// In TurretAimCommand
+double spin = Math.abs(raw) &lt; 0.08 ? 0.0 : raw;
+
+// In ElevatorManualCommand
+double lift = Math.abs(raw) &gt; 0.1 ? raw : 0.0;</code></pre>
+      <p>All three look right, and none is quite the same: one threshold is 0.08, and the third has a bug waiting in it (what does it do when <code class="inline">raw</code> is exactly 0.1?). When the drive team says "the stick feels dead around the middle", someone has to find and fix three copies, and nothing guarantees they will find all of them. This is the problem a shared helper solves.</p>
+      <h2>What a util Package Is</h2>
+      <p>A <strong>utility</strong> (or "util") class is a place for small, general-purpose helpers that many parts of the robot can call. By convention they live in a package of their own named <code class="inline">util</code>, next to the <code class="inline">constants</code> and <code class="inline">mechanisms</code> packages from Lesson 25.7:</p>
+      <pre class="code"><code>Robot.java
+constants/    small constants classes, or one central Constants (Lesson 45.3)
+mechanisms/   one file per mechanism
+util/         shared helpers</code></pre>
+      <p>A typical utility class has only <code class="inline">static</code> methods (Lesson 7.4) and no state. It is declared <code class="inline">final</code> with a private constructor, so nobody can create an object of it or extend it by mistake:</p>
+      <pre class="code"><code>import org.wpilib.math.util.MathUtil;
+
+public final class InputUtil
+{
+    private InputUtil() {}
+
+    // Removes the dead zone, then curves the response. Keeps the sign of the input.
+    public static double shape(double input, double deadband, double exponent)
+    {
+        return MathUtil.copyDirectionPow(MathUtil.applyDeadband(input, deadband), exponent);
+    }
+}</code></pre>
+      <p>Now the three commands each call <code class="inline">InputUtil.shape(raw, 0.1, 2.0)</code> and agree by construction. With a deadband of 0.1 and an exponent of 2, an input of <code class="inline">0.05</code> gives <code class="inline">0.0</code>, an input of <code class="inline">0.55</code> gives <code class="inline">0.25</code>, and <code class="inline">-1.0</code> gives <code class="inline">-1.0</code>. The helper is two lines long. What matters is that there is exactly one of it.</p>
+      <h2>What Belongs in util, and What Does Not</h2>
+      <p>A helper earns a place in <code class="inline">util</code> when it passes all of these tests:</p>
+      <table>
+<thead><tr><th>Test</th><th>Belongs in util</th><th>Does not belong</th></tr></thead>
+<tbody>
+<tr><td>Who uses it?</td><td>Two or more subsystems or commands, or clearly will</td><td>Only one class: keep it private in that class</td></tr>
+<tr><td>What does it know?</td><td>Numbers, text, time, WPILib types</td><td>A particular mechanism, motor controller or sensor</td></tr>
+<tr><td>Does it need the robot?</td><td>No: it runs on a laptop with plain Java</td><td>It needs hardware, the scheduler or a vendor library</td></tr>
+<tr><td>Does WPILib already have it?</td><td>No</td><td>Yes: use WPILib's version</td></tr>
+<tr><td>Can you test it alone?</td><td>Yes, with a few asserts (Chapter 32)</td><td>It only works with the whole robot running</td></tr>
+</tbody>
+</table>
+      <p>Two rules sit behind the table.</p>
+      <p><strong>Dependencies point one way.</strong> Subsystems and commands may call utilities. A utility must never call a subsystem, read a robot-specific constant or import a vendor library. If <code class="inline">InputUtil</code> needed <code class="inline">Elevator</code> to work, it would be a part of the elevator wearing a disguise, and it could no longer be shared or tested alone.</p>
+      <p><strong>Check WPILib first.</strong> Before writing a helper, look for one in the library. <code class="inline">InputUtil</code> above is built from two WPILib methods, <code class="inline">MathUtil.applyDeadband</code> and <code class="inline">MathUtil.copyDirectionPow</code>, both in <code class="inline">org.wpilib.math.util</code>. The same class also has <code class="inline">MathUtil.isNear(expected, actual, tolerance)</code> for "close enough" comparisons of doubles, <code class="inline">MathUtil.inputModulus</code> and <code class="inline">MathUtil.angleModulus</code> for wrap-around, and <code class="inline">MathUtil.lerp</code>. Java 21 and newer has <code class="inline">Math.clamp(value, min, max)</code>. A team helper that copies one of these only adds a second version to keep in sync. A helper that <strong>combines</strong> library calls into the team's standard way of doing something, like <code class="inline">shape</code>, is a good one.</p>
+      <h2>Growing the Package Responsibly</h2>
+      <p>A util package that fills up with half-finished helpers becomes a junk drawer that nobody trusts. A few habits keep it useful:</p>
+      <ul>
+  <li><strong>Promote on the second use, not the first.</strong> Write the helper privately where you need it. When a second class needs the same thing, move it to <code class="inline">util</code> and have both call it. Guessing in advance what will be shared usually guesses wrong.</li>
+  <li><strong>Name it for what it does.</strong> <code class="inline">InputUtil.shape</code> says more than <code class="inline">Helper.fix</code>. One class per topic: input shaping, tunables, geometry helpers.</li>
+  <li><strong>Say what it does in one comment line, including units.</strong> The next student should not have to read the body to know whether an angle is in degrees or radians (Lesson 34.1).</li>
+  <li><strong>Go through the normal pull request.</strong> A shared helper affects every subsystem that calls it, so a mentor reviews and merges it like any other code (Lesson 29.4). A change to a util class is bigger than it looks.</li>
+  <li><strong>Add a test when you can.</strong> A pure helper is the easiest code on the robot to test (Lesson 32.3). <code class="inline">InputUtil.shape(0.05, 0.1, 2.0)</code> should be <code class="inline">0.0</code> today and after every later edit.</li>
+</ul>
+      <p>Not everything a team shares is a small helper. The next two lessons build the two most common team utilities: a tunable number that reports "I changed" (Lesson 45.2), and one central place for every constant (Lessons 45.3 and 45.4).</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your own WPILib robot project (Lesson 31.1). Do not commit these changes. This is not a graded step: nothing here moves a motor.</p>
+      <ol>
+  <li>In <code class="inline">src/main/java</code>, next to <code class="inline">Robot.java</code>, create a folder named <code class="inline">util</code>. Inside it, create <code class="inline">InputUtil.java</code>. Its first line is the <code class="inline">package</code> line from <code class="inline">Robot.java</code> with <code class="inline">.util</code> added at the end (if <code class="inline">Robot.java</code> says <code class="inline">package org.example;</code>, yours says <code class="inline">package org.example.util;</code>). Paste the <code class="inline">InputUtil</code> class from this lesson below the <code class="inline">package</code> line, with the <code class="inline">import</code> line at the top.</li>
+  <li>In <code class="inline">Robot.java</code>, add an import for your new class (the same package name followed by <code class="inline">.util.InputUtil</code>; VS Code can add it for you with its quick fix). At the end of the <code class="inline">Robot</code> constructor, add:</li>
+</ol>
+      <pre class="code"><code>double[] inputs = {0.05, 0.55, -1.0, 1.0, -0.3};
+for (double input : inputs)
+{
+    System.out.printf("%.2f -&gt; %.3f%n", input, InputUtil.shape(input, 0.1, 2.0));
+}</code></pre>
+      <ol start="3">
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> (Lesson 31.3). Near the top of the console, before the robot starts looping, you should see five lines: <code class="inline">0.05 -&gt; 0.000</code>, <code class="inline">0.55 -&gt; 0.250</code>, <code class="inline">-1.00 -&gt; -1.000</code>, <code class="inline">1.00 -&gt; 1.000</code> and <code class="inline">-0.30 -&gt; -0.049</code>.</li>
+  <li>Change the deadband from <code class="inline">0.1</code> to <code class="inline">0.3</code> and run again. You should see <code class="inline">0.55 -&gt; 0.128</code> and <code class="inline">-0.30 -&gt; 0.000</code>: a bigger dead zone, changed in one place for every caller.</li>
+  <li>Hover over <code class="inline">MathUtil.applyDeadband</code> in <code class="inline">InputUtil.java</code> and read its documentation in VS Code. Then do the same for <code class="inline">Math.clamp</code>. Finding the library's version first is the habit this lesson is about.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or delete the files and lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Writing a helper before you have two users.</strong> A speculative helper is often the wrong shape. Start private, and promote it when a second class needs it.",
+      "<strong>Copying a WPILib method into util.</strong> Your copy will not get WPILib's fixes. Call <code class=\"inline\">MathUtil</code> and friends directly, or wrap them if the team wants one standard setting.",
+      "<strong>A util class that reaches into the robot.</strong> Once a helper imports a subsystem or a vendor class, it cannot run on a laptop and cannot be tested alone. Pass the numbers in as parameters instead.",
+      "<strong>One giant <code class=\"inline\">Utils</code> class.</strong> A single class named <code class=\"inline\">Utils</code> with thirty unrelated methods is hard to search and to review. Group helpers by topic.",
+      "<strong>Changing a shared helper without telling anyone.</strong> Everything that calls it changes too. Review it in a pull request, and test it."
+    ],
+    takeaways: [
+      "A team utility package holds small, shared helpers, so a fix or a change happens in one place instead of three copies that slowly disagree.",
+      "A helper belongs in <code class=\"inline\">util</code> if two or more classes use it, it knows only numbers and WPILib types, it needs no hardware, WPILib does not already have it, and it can be tested alone.",
+      "Dependencies point one way: subsystems call utilities, and a utility never calls a subsystem or a vendor class.",
+      "Check WPILib before writing a helper (<code class=\"inline\">MathUtil</code>, <code class=\"inline\">Math.clamp</code>); a good team helper combines library calls into the team's standard behavior.",
+      "Promote a helper on its second use, name it for what it does, review it in a pull request and test it."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch25-command-based-programming</code> (Lesson 25.7, the <code class=\"inline\">constants</code> and <code class=\"inline\">mechanisms</code> packages the <code class=\"inline\">util</code> package sits beside); <code class=\"inline\">MathUtil.applyDeadband</code>, <code class=\"inline\">copyDirectionPow</code>, <code class=\"inline\">isNear</code>, <code class=\"inline\">inputModulus</code>, <code class=\"inline\">angleModulus</code> and <code class=\"inline\">lerp</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">wpimath/.../math/util/MathUtil.java</code>) and <code class=\"inline\">InputUtil.shape</code> run on WPILib alpha 8 on Piston (inputs <code class=\"inline\">0.05</code>, <code class=\"inline\">0.55</code>, <code class=\"inline\">-1.0</code>, <code class=\"inline\">1.0</code>, <code class=\"inline\">-0.3</code>, deadband 0.1, exponent 2.0); <code class=\"inline\">Math.clamp</code> is in the Java 21+ standard library and was run on Java 25; the Try It Yourself steps were not run in a real project · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/teamutils-1.js</code>, slide 2 (\"Why Team Utilities?\"); the deck's slide is a short list of benefits, so the helper, the placement rules and the WPILib-first check are this course's own; Team 6328's real utilities (for example <code class=\"inline\">EqualsUtil</code> and <code class=\"inline\">GeomUtil</code>) were not read"
+  },
+  "45.2": {
+    title: "Tunable Numbers",
+    ref: "45.2 — Tunable Numbers (WPILib 2027 Tunables, Lesson 36.3, deck teamutils-1)",
+    body: `
+      <p># Tunable Numbers</p>
+      <p>Lesson 36.3 showed that WPILib 2027's <code class="inline">Tunables</code> let a dashboard change a number while the robot runs, and Lesson 44.3 (Tunable Gains) used that to adjust a mechanism's gains without redeploying. This lesson turns that idea into a small, safe team utility: a <code class="inline">TunableNumber</code> class that reports whether its value has changed, so a subsystem applies a new gain only when there is one. It also covers a tuning-mode switch, and the rules for using tunables without causing trouble at a competition.</p>
+      <h2>What Tunables Give You, and What They Do Not</h2>
+      <p><code class="inline">Tunables.addDouble(name, initialValue)</code> returns a <code class="inline">TunableDouble</code>. You call <code class="inline">get()</code> and always receive the current value, including any change made from a dashboard. Two details from the alpha 8 source matter for this lesson:</p>
+      <ul>
+  <li>A <code class="inline">TunableDouble</code> <strong>is</strong> a <code class="inline">java.util.function.DoubleSupplier</code> (and a <code class="inline">DoubleConsumer</code>). Anything that wants a <code class="inline">DoubleSupplier</code>, such as a lambda parameter, accepts a tunable directly.</li>
+  <li>Every tunable also has a method <code class="inline">hasChanged()</code>, but it does not do what you want here. WPILib's source says the flag is set when the value is set and is reset by the <strong>backend</strong> that publishes the tunable ("generally only be used by backends"). Run on the course's code checker, which has no backend, a <code class="inline">TunableDouble</code> still answers <code class="inline">true</code> the second time you ask after one <code class="inline">set(...)</code>. A subsystem cannot use it to answer "have I already applied this gain?".</li>
+</ul>
+      <p>So the subsystem has to remember for itself what it last applied. That small piece of memory is the whole reason for a <code class="inline">TunableNumber</code> class.</p>
+      <h2>Why Apply a Change Only When It Changes</h2>
+      <p>You could read the gain every loop and push it into the controller every loop:</p>
+      <pre class="code"><code>// Works, but it does the same work 50 times a second for a value that almost never changes
+controller.setP(kP.get());</code></pre>
+      <p>For a WPILib <code class="inline">PIDController</code> that is cheap, but for a motor controller on the CAN bus, setting a gain means sending a configuration message (Lesson 42.2), and sending the same message fifty times a second wastes bus time (Lesson 41.2). The usual rule is: <strong>apply a value to hardware only when it changes.</strong> The <code class="inline">TunableNumber</code> makes that rule one line.</p>
+      <h2>The TunableNumber Class</h2>
+      <p>Here is the whole class. It is a utility (Lesson 45.1): it knows numbers and WPILib's <code class="inline">Tunables</code>, and nothing about any mechanism.</p>
+      <pre class="code"><code>import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.function.DoubleSupplier;
+import org.wpilib.tunable.TunableDouble;
+import org.wpilib.tunable.Tunables;
+
+public class TunableNumber implements DoubleSupplier
+{
+    private static boolean tuningMode = false;
+
+    private final double defaultValue;
+    private final TunableDouble tunable;   // null when tuning mode is off
+    private final Map&lt;Object, Double&gt; lastSeen = new IdentityHashMap&lt;&gt;();
+
+    // Call once, first thing in Robot's constructor, before any TunableNumber exists
+    public static void setTuningMode(boolean enabled)
+    {
+        tuningMode = enabled;
+    }
+
+    public TunableNumber(String name, double defaultValue)
+    {
+        this.defaultValue = defaultValue;
+        this.tunable = tuningMode ? Tunables.addDouble("Tuning/" + name, defaultValue) : null;
+    }
+
+    public double get()
+    {
+        return tunable == null ? defaultValue : tunable.get();
+    }
+
+    @Override
+    public double getAsDouble()
+    {
+        return get();
+    }
+
+    // True the first time each owner asks, and again whenever the value differs
+    // from what that owner saw last time
+    public boolean hasChanged(Object owner)
+    {
+        double current = get();
+        Double previous = lastSeen.get(owner);
+
+        if (previous == null || Double.compare(previous, current) != 0)
+        {
+            lastSeen.put(owner, current);
+            return true;
+        }
+        return false;
+    }
+}</code></pre>
+      <p>Three design decisions are worth reading slowly.</p>
+      <p><strong>The default is the truth.</strong> The value in your code is what the robot uses, and what it falls back to. When tuning mode is off, no tunable is even created: <code class="inline">get()</code> returns the default, and no dashboard can change anything.</p>
+      <p><strong><code class="inline">hasChanged</code> takes an <code class="inline">owner</code>.</strong> Suppose the elevator and a logger both watch <code class="inline">kP</code>. If the class kept just one "last value", the first one to ask would use up the change and the second would never see it. Each owner (the <code class="inline">this</code> of the subsystem that asks) gets its own memory, kept in an <code class="inline">IdentityHashMap</code>, which compares keys by identity (<code class="inline">==</code>) instead of with <code class="inline">equals</code>.</p>
+      <p><strong>The first answer is <code class="inline">true</code>.</strong> A new owner has no previous value, so its first <code class="inline">hasChanged</code> call returns <code class="inline">true</code>. That is on purpose: the subsystem applies the starting gain to the hardware once, at start-up, and never has to repeat the number in two places. When tuning mode is off, the same thing happens: one <code class="inline">true</code>, then <code class="inline">false</code> forever, because the value never changes.</p>
+      <p>This class was run on the course's code checker: with tuning on, owner <code class="inline">a</code> saw <code class="inline">true</code>, <code class="inline">false</code>, then <code class="inline">true</code> after the value became 30.0 and <code class="inline">false</code> again; owner <code class="inline">b</code> saw <code class="inline">true</code> for its first call and <code class="inline">true</code> after the change, independently; with tuning off, <code class="inline">get()</code> stayed at the default and <code class="inline">hasChanged</code> answered <code class="inline">true</code>, then <code class="inline">false</code>.</p>
+      <h2>Using It in a Subsystem</h2>
+      <p>The subsystem creates its tunable once, in a field, with a default from its constants. A side job (Lesson 25.3) checks it each loop and applies it when it changes:</p>
+      <pre class="code"><code>private static final double DEFAULT_KP = 24.0;
+private static final double MAX_KP = 60.0;
+
+private final PIDController controller = new PIDController(DEFAULT_KP, 0.0, 0.0);
+private final TunableNumber kP = new TunableNumber("Elevator/kP", DEFAULT_KP);
+
+// In the constructor, next to the side job that refreshes the inputs:
+// Scheduler.getDefault().addPeriodic(this::applyTunables);
+
+private void applyTunables()
+{
+    if (kP.hasChanged(this))
+    {
+        controller.setP(Math.clamp(kP.get(), 0.0, MAX_KP));
+    }
+}</code></pre>
+      <p>Three habits are visible here. The tunable lives in a <strong>field</strong>, created once; calling <code class="inline">new TunableNumber(...)</code> inside a command or a loop would create a new tunable on every call. Applying a gain is <strong>data</strong>, not motion, so it is allowed in an <code class="inline">addPeriodic</code> side job (Lesson 25.3 forbids moving a motor from one, and this does not). And the tuned value is <strong>clamped</strong> to a sane range before it is used: if someone types <code class="inline">600</code> instead of <code class="inline">60.0</code> on the dashboard, the elevator does not slam into its stop. (<code class="inline">Math.clamp</code> needs Java 21 or newer; this course targets Java 25.) Your tuning range is a decision to make with a mentor. The <code class="inline">PIDController</code> and its <code class="inline">setP</code> are from Lesson 44.1; Control Theory (Chapters 53 and 54) covers how to choose a gain.</p>
+      <h2>Tuning Mode: One Switch</h2>
+      <p><code class="inline">TunableNumber</code> has a static switch for the whole robot. <code class="inline">Robot</code> flips it once, before any subsystem is built, because each <code class="inline">TunableNumber</code> decides whether to create its tunable when it is constructed:</p>
+      <pre class="code"><code>public Robot()
+{
+    TunableNumber.setTuningMode(true);   // true only while tuning, in a branch, never merged
+
+    elevator = new Elevator(new ElevatorIOSim());
+}</code></pre>
+      <p>Two things follow from putting the switch in a method instead of reading a constant from inside the class. The utility stays independent of the robot's own code (Lesson 45.1). And if someone forgets to call it, tuning is <strong>off</strong>, which is the safe state: the robot runs on the defaults in code. Lesson 45.3 moves the <code class="inline">true</code> or <code class="inline">false</code> into the team's central <code class="inline">Constants</code> class.</p>
+      <p>Tunables appear on the dashboard under <code class="inline">/Tunables/Tuning/</code> followed by your name, so <code class="inline">"Elevator/kP"</code> becomes <code class="inline">/Tunables/Tuning/Elevator/kP</code>. A tuned value is lost when the robot program restarts (Lesson 36.3). When you find the number you like, <strong>write it into the default in code</strong>, and open a pull request for it.</p>
+      <h2>Using Tunables Responsibly</h2>
+      <p>Changing numbers on a running robot is powerful, and that is why it needs rules:</p>
+      <table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Tuning mode is off unless you are tuning.</td><td>Any dashboard connected to the robot can change a tunable (Lesson 36.3). Off means nobody can.</td></tr>
+<tr><td>The default in code is a safe, working value.</td><td>The robot must behave well if tuning is off, the dashboard is gone, or the program restarts.</td></tr>
+<tr><td>Apply a change only when it changes.</td><td>Saves CAN traffic and keeps the loop short.</td></tr>
+<tr><td>Clamp what you apply.</td><td>A typo on the dashboard becomes a limit, not a crash.</td></tr>
+<tr><td>Write the final number back into code.</td><td>A tuned value that lives only on the dashboard disappears at the next restart.</td></tr>
+<tr><td>Keep tuning off at competition.</td><td>A mistyped value on the field cannot be undone mid-match.</td></tr>
+</tbody>
+</table>
+      <p>For the last rule, a second layer can lock the numbers when the field system is connected. WPILib's <code class="inline">RobotState.isFMSAttached()</code> (in <code class="inline">org.wpilib.driverstation</code>) is true on a real competition field. The field's connection is not known yet when the robot constructs its subsystems, so the check has to be made each time the value is read:</p>
+      <pre class="code"><code>public double get()
+{
+    if (tunable == null || RobotState.isFMSAttached())
+    {
+        return defaultValue;
+    }
+    return tunable.get();
+}</code></pre>
+      <p>With this version, a match on the field always runs on the defaults in code, whatever the switch says; and because the value then changes back to the default, <code class="inline">hasChanged</code> reports it and the subsystem applies it. This snippet is not run on the course's code checker (it calls the field-connection check, which needs WPILib's native library), so treat it as text and check it on your robot before you rely on it.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your own WPILib robot project in desktop simulation (Lesson 31.3). Do not commit these changes. If you did Lesson 45.1, you already have a <code class="inline">util</code> folder; if not, create it next to <code class="inline">Robot.java</code> and use the same <code class="inline">package</code> rule (the package of <code class="inline">Robot.java</code> with <code class="inline">.util</code> added).</p>
+      <ol>
+  <li>Create <code class="inline">util/TunableNumber.java</code> with the <code class="inline">package</code> line, then paste the class from this lesson (with its imports).</li>
+  <li>In <code class="inline">Robot.java</code>, add the import for <code class="inline">TunableNumber</code> (VS Code's quick fix can add it), and a field <code class="inline">TunableNumber kP;</code>. At the <strong>very start</strong> of the <code class="inline">Robot</code> constructor, add <code class="inline">TunableNumber.setTuningMode(true);</code>, then <code class="inline">kP = new TunableNumber("Practice/kP", 0.5);</code>, then the side job. You will also need <code class="inline">import org.wpilib.command3.Scheduler;</code> if it is not there:</li>
+</ol>
+      <pre class="code"><code>Scheduler.getDefault().addPeriodic(() -&gt; {
+    if (kP.hasChanged(this))
+    {
+        System.out.println("kP now " + kP.get());
+    }
+});</code></pre>
+      <ol start="3">
+  <li>Make sure <code class="inline">robotPeriodic()</code> calls <code class="inline">Scheduler.getDefault().run();</code> (Lesson 25.7). Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">kP now 0.5</code> <strong>once</strong>, right after the robot starts, and then nothing more, even though the side job runs 50 times a second.</li>
+  <li>In the Simulation GUI's <strong>NetworkTables</strong> window, open <code class="inline">Tunables</code>, then <code class="inline">Tuning</code>, then <code class="inline">Practice</code>, and change <code class="inline">kP</code> to <code class="inline">0.8</code>. The console should print <code class="inline">kP now 0.8</code> once.</li>
+  <li>Change it to <code class="inline">0.8</code> again, then to <code class="inline">0.9</code>. The first write prints nothing (the value did not change); the second prints <code class="inline">kP now 0.9</code>.</li>
+  <li>Stop the simulation and change <code class="inline">setTuningMode(true)</code> to <code class="inline">setTuningMode(false)</code>. Run again. You should see <code class="inline">kP now 0.5</code> once, and the <code class="inline">Tuning</code> folder should not appear in the NetworkTables window at all: with tuning off, no tunable was created.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or delete the files and lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Leaving tuning mode on at a competition.</strong> The switch is the last line of defense. Make \"tuning mode off\" an item on the pre-match checklist.",
+      "<strong>Forgetting to write the tuned value back.</strong> The next restart returns to the old default. Tuning is not finished until the number is in code and merged.",
+      "<strong>Creating a <code class=\"inline\">TunableNumber</code> inside a command or a loop.</strong> It creates a new tunable every time. Create it once, in a field.",
+      "<strong>Calling <code class=\"inline\">setTuningMode(...)</code> after the subsystems are built.</strong> Each <code class=\"inline\">TunableNumber</code> decided at its constructor, so the late call has no effect on the ones already built.",
+      "<strong>Using <code class=\"inline\">TunableBase.hasChanged()</code> as \"apply once\".</strong> Its flag belongs to the backend and is not cleared by your code. Use your own memory, as <code class=\"inline\">TunableNumber</code> does.",
+      "<strong>Applying a tuned value without limits.</strong> Clamp it to a range a mentor has approved.",
+      "<strong>Tuning two things at once.</strong> If you change <code class=\"inline\">kP</code> and <code class=\"inline\">kD</code> in the same minute, you cannot tell which one helped. Change one number at a time."
+    ],
+    takeaways: [
+      "A <code class=\"inline\">TunableDouble</code> from <code class=\"inline\">Tunables.addDouble</code> is a <code class=\"inline\">DoubleSupplier</code>. Its own <code class=\"inline\">hasChanged()</code> flag is for the publishing backend, so a subsystem needs its own memory of what it applied.",
+      "<code class=\"inline\">TunableNumber</code> wraps a tunable with a default value and <code class=\"inline\">hasChanged(owner)</code>: true on the first call for each owner and whenever the value differs from what that owner last saw.",
+      "Apply a tuned value to hardware only when it changes, in an <code class=\"inline\">addPeriodic</code> side job (data, not motion), and clamp it first.",
+      "Tuning mode is one static switch, set at the top of <code class=\"inline\">Robot</code>'s constructor. If it is off, no tunable exists and the code's default is used; forgetting to set it fails safe.",
+      "Responsible tuning: off by default, a safe default in code, one change at a time, write the result back to code, and off at competition (optionally locked while the field system is attached)."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch36-networktables</code> (Lesson 36.3, <code class=\"inline\">Tunables</code> and the alpha-8 <code class=\"inline\">/Tunables</code> topics); <code class=\"inline\">Tunables.addDouble</code>, <code class=\"inline\">TunableDouble</code> (a <code class=\"inline\">DoubleSupplier</code> and <code class=\"inline\">DoubleConsumer</code>), <code class=\"inline\">TunableBase.hasChanged</code> and <code class=\"inline\">resetChanged</code> (flag reset by backends) read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">tunables/</code>), <code class=\"inline\">RobotState.isFMSAttached</code> read in <code class=\"inline\">wpilibj/.../driverstation/RobotState.java</code>, and <code class=\"inline\">PIDController.setPID</code>/<code class=\"inline\">setP</code> and <code class=\"inline\">Math.clamp</code> checked there; the <code class=\"inline\">TunableNumber</code> class was compiled and run on WPILib alpha 8 on Piston with a real <code class=\"inline\">Tunables.addDouble</code> (one tunable per run, because without a NetworkTables backend each one prints a stack-trace warning that Piston's output limit cuts off), and the first-call, per-owner and tuning-off behavior shown above came from that run; the <code class=\"inline\">RobotState</code> version and the Try It Yourself steps were not run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/teamutils-1.js</code>, slides 3-4 (\"LoggedTunableNumber\", \"Using Tunables Responsibly\"); the deck's class is Team 6328's AdvantageKit <code class=\"inline\">LoggedTunableNumber</code> with <code class=\"inline\">hasChanged(hashCode())</code> and a \"lock for matches\" feature in AdvantageKit; this lesson builds the same idea on WPILib 2027's <code class=\"inline\">Tunables</code>, with an owner object instead of a hash code"
+  },
+  "45.3": {
+    title: "A Central Constants Class",
+    ref: "45.3 — A Central Constants Class (Ch.34 units, Ch.41.2 CAN IDs, Ch.25.7, deck teamutils-1)",
+    body: `
+      <p># A Central Constants Class</p>
+      <p>A robot program is full of numbers that never change while it runs: a gear ratio, a CAN ID, how far an elevator can travel. If each one is typed wherever it is used, you end up with the "magic number" problem: a <code class="inline">10.0</code> in one file and a <code class="inline">10.5</code> in another, and nobody knows which gear ratio is right. This lesson shows the team's answer: one <code class="inline">Constants</code> class that holds every such number, arranged so that you can find any of them in seconds.</p>
+      <h2>From Small Files to One Class</h2>
+      <p>Lesson 25.7 showed WPILib's template, which gives each topic its own small constants class in a <code class="inline">constants</code> package (<code class="inline">IntakeConstants</code>, <code class="inline">DriverConstants</code>). That works well for a small robot. As the robot grows to a dozen mechanisms, many teams gather everything in <strong>one</strong> class named <code class="inline">Constants</code>, with a <strong>nested class</strong> for each mechanism. Chapter 22 called a class declared inside another a static nested class; here the outer class is just a labelled shelf for the inner ones. Either way is fine. What is not fine is mixing styles, so the team picks one and every new subsystem follows it. This lesson teaches the single-class style, and Lesson 45.4 says how to keep it consistent.</p>
+      <h2>Anatomy of a Constants Class</h2>
+      <pre class="code"><code>import static org.wpilib.units.Units.*;
+import org.wpilib.units.measure.Distance;
+
+public final class Constants
+{
+    private Constants() {}
+
+    // Flip to true only while tuning (Lesson 45.2)
+    public static final boolean TUNING_MODE = false;
+
+    // Every CAN ID in one place, matching the wiring sheet (Lesson 41.2).
+    // Example IDs: Shockwave's real list lives on the wiring sheet.
+    public static final class CanIds
+    {
+        public static final int ELEVATOR_LEADER = 10;
+        public static final int ELEVATOR_FOLLOWER = 11;
+        public static final int PIGEON = 20;
+    }
+
+    public static final class Driver
+    {
+        public static final int CONTROLLER_PORT = 0;
+        public static final double DEADBAND = 0.1;
+    }
+
+    public static final class Elevator
+    {
+        // Physical facts (example values: replace with measurements from the real mechanism)
+        public static final double GEAR_RATIO = 10.0;               // motor turns per drum turn
+        public static final Distance DRUM_RADIUS = Meters.of(0.02);
+        public static final double MIN_METERS = 0.0;
+        public static final double MAX_METERS = 1.2;
+
+        // Behavior
+        public static final double TOLERANCE_METERS = 0.02;
+        public static final double KP_VOLTS_PER_METER = 24.0;
+        public static final double MAX_VOLTS = 12.0;
+
+        // Derived from the numbers above, so the gear ratio is typed only once
+        public static final double METERS_PER_MOTOR_ROTATION =
+            2.0 * Math.PI * DRUM_RADIUS.in(Meters) / GEAR_RATIO;
+    }
+}</code></pre>
+      <p>Every part has a reason:</p>
+      <ul>
+  <li><strong><code class="inline">public final class</code> with a private constructor.</strong> <code class="inline">final</code> means no class can extend <code class="inline">Constants</code>, and the private constructor means nobody can write <code class="inline">new Constants()</code> (Lesson 23.1 explains private access). It is only a shelf, never an object.</li>
+  <li><strong><code class="inline">public static final</code> on every field</strong> (Lesson 7.4). <code class="inline">static</code> means one copy that belongs to the class; <code class="inline">final</code> means the value can never be reassigned. A constant that could change at run time is not a constant.</li>
+  <li><strong>ALL_CAPS names</strong> (Lesson 7.4). Whoever reads <code class="inline">Constants.Elevator.MAX_METERS</code> at a call site knows at a glance that it is a fixed number.</li>
+  <li><strong>A nested class per mechanism.</strong> The elevator's numbers sit together, and the code that uses them reads like a sentence: <code class="inline">Constants.Elevator.MAX_METERS</code>. When the team adds a climber, <code class="inline">Constants.Climber</code> goes beside it.</li>
+  <li><strong>The CAN IDs are in one nested class of their own</strong>, not scattered over the mechanisms, so the IDs of the whole robot sit side by side. A duplicate or a typo is visible in one glance, and that class matches the wiring sheet line by line (Lesson 41.2).</li>
+</ul>
+      <h2>Units: Say What the Number Means</h2>
+      <p>A bare <code class="inline">1.2</code> could be meters, feet or seconds, and Chapter 34 showed what that costs. A constant must make its unit impossible to miss. There are two ways, and both are fine:</p>
+      <table>
+<thead><tr><th>Style</th><th>Example</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td>The unit in the name</td><td><code class="inline">MAX_METERS = 1.2</code>, <code class="inline">KP_VOLTS_PER_METER = 24.0</code></td><td>The number goes straight into plain <code class="inline">double</code> math, such as the IO layer's standard units (Lesson 43.4)</td></tr>
+<tr><td>A <code class="inline">Measure</code> type</td><td><code class="inline">DRUM_RADIUS = Meters.of(0.02)</code> (a <code class="inline">Distance</code>)</td><td>The value is a physical quantity people may want in another unit</td></tr>
+</tbody>
+</table>
+      <p>With a <code class="inline">Measure</code>, you can state the number in whatever unit you measured it in, and convert only where you need a <code class="inline">double</code>:</p>
+      <pre class="code"><code>public static final Distance DRUM_RADIUS = Millimeters.of(20.0);
+
+double radiusMeters = DRUM_RADIUS.in(Meters);   // 0.02</code></pre>
+      <p>Both lines mean the same, and the first one shows what you actually measured with the calipers. The conversion <code class="inline">DRUM_RADIUS.in(Meters)</code> is the part Lesson 34.2 taught. The <code class="inline">Elevator</code> class above uses both styles on purpose: a measure for the drum radius and plain doubles with unit-ending names for the limits that go straight into the subsystem's <code class="inline">double</code> math. Pick one habit per number, and never write a number whose unit is not in its name or its type.</p>
+      <h2>Derived Constants: One Source for Every Number</h2>
+      <p><code class="inline">METERS_PER_MOTOR_ROTATION</code> is <strong>computed</strong> from the gear ratio and the drum radius. Nobody types its value (<code class="inline">0.01256...</code>), so it can never disagree with them. That is the rule behind "never define the same gear ratio in two different files": a number that depends on another number is derived from it, in code, and typed once. If the mechanical team changes the gearbox, you edit <code class="inline">GEAR_RATIO</code> and every number that depends on it is right again. Run on the course's code checker with the example values, <code class="inline">METERS_PER_MOTOR_ROTATION</code> is about <code class="inline">0.012566</code>, which agrees with the value Lesson 43.2 computed for the same drum and gear ratio.</p>
+      <h2>Using the Constants</h2>
+      <p>Call sites use the full name, so a reader always sees where a number comes from:</p>
+      <pre class="code"><code>if (inputs.positionMeters &gt;= Constants.Elevator.MAX_METERS &amp;&amp; volts &gt; 0.0)
+{
+    volts = 0.0;
+}
+
+double forward = InputUtil.shape(raw, Constants.Driver.DEADBAND, 2.0);</code></pre>
+      <p>One small trap: the nested class is called <code class="inline">Elevator</code>, and so is the subsystem. Inside <code class="inline">Elevator.java</code> the name <code class="inline">Constants.Elevator</code> is spelled with the outer name in front, so Java keeps them apart, and the code compiles. Do <strong>not</strong> add <code class="inline">import static ...Constants.Elevator.*;</code> or <code class="inline">import ...Constants.Elevator;</code>, which would make plain <code class="inline">Elevator</code> ambiguous. The full path is what keeps the code readable.</p>
+      <p>The tuning switch from Lesson 45.2 lives at the top of the class, and <code class="inline">Robot</code> reads it as its first act:</p>
+      <pre class="code"><code>public Robot()
+{
+    TunableNumber.setTuningMode(Constants.TUNING_MODE);
+
+    elevator = new Elevator(new ElevatorIOSim());
+}</code></pre>
+      <p>Now "is tuning on?" has exactly one answer, in one file, and a pull request that flips it to <code class="inline">true</code> is easy to spot in review.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Chapter 43 in desktop simulation (Lesson 31.3). Do not commit these changes. If your <code class="inline">Elevator</code> changed in Chapter 44, move the constants you find at its top the same way.</p>
+      <ol>
+  <li>Create <code class="inline">Constants.java</code> next to <code class="inline">Robot.java</code>, with the same <code class="inline">package</code> line as <code class="inline">Robot.java</code>, and paste the class from this lesson (with its imports).</li>
+  <li>Open <code class="inline">Elevator.java</code>. Delete its private constants (<code class="inline">MIN_METERS</code>, <code class="inline">MAX_METERS</code>, <code class="inline">TOLERANCE_METERS</code>, <code class="inline">KP_VOLTS_PER_METER</code>, <code class="inline">MAX_VOLTS</code>) and replace each use with the <code class="inline">Constants.Elevator</code> one, for example <code class="inline">Constants.Elevator.MAX_METERS</code>. VS Code underlines every use you missed in red.</li>
+  <li>In <code class="inline">Robot.java</code>, make sure the first line of the constructor is <code class="inline">TunableNumber.setTuningMode(Constants.TUNING_MODE);</code> (if you did Lesson 45.2) or leave it out (if not).</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>, click <strong>Teleoperated</strong>, and watch the printed position as in Lesson 43.4. The behavior should be exactly the same as before: the elevator rises to about <code class="inline">0.49</code> for the goal <code class="inline">0.5</code>.</li>
+  <li>Change <code class="inline">MAX_METERS</code> in <code class="inline">Constants.java</code> from <code class="inline">1.2</code> to <code class="inline">0.3</code>, run again, and change the goal to <code class="inline">5.0</code> as in Lesson 43.4. The position should now stop near <code class="inline">0.28</code> instead of <code class="inline">1.18</code>. One edit in one file moved the limit.</li>
+  <li>To see a derived constant, add this line to the <code class="inline">Robot</code> constructor: <code class="inline">System.out.println(Constants.Elevator.METERS_PER_MOTOR_ROTATION);</code>. You should see <code class="inline">0.012566370614359173</code> (with the example drum radius and gear ratio).</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or delete the files and lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>A number typed at the call site.</strong> <code class=\"inline\">if (position &gt; 1.2)</code> hides what the number is and where else it appears. Give it a name in <code class=\"inline\">Constants</code>.",
+      "<strong>The same number in two places.</strong> Two gear ratios drift apart the first time one is edited. Define it once, and derive everything else from it.",
+      "<strong>No unit.</strong> <code class=\"inline\">ELEVATOR_HEIGHT = 1.2</code> could be anything. Put the unit in the name (<code class=\"inline\">MAX_METERS</code>) or the type (<code class=\"inline\">Distance</code>).",
+      "<strong>A constant that is not <code class=\"inline\">final</code>.</strong> A <code class=\"inline\">public static</code> field without <code class=\"inline\">final</code> can be changed from any file at any time. Every constant is <code class=\"inline\">static final</code>.",
+      "<strong>Hardware or logic inside <code class=\"inline\">Constants</code>.</strong> It holds numbers and names, never a motor controller or an <code class=\"inline\">if</code>. Anything that needs the robot belongs in a subsystem.",
+      "<strong>Guessing at a value.</strong> A number that has not been measured is a placeholder. Mark it (<code class=\"inline\">// TODO: measure</code>) so nobody mistakes it for a fact."
+    ],
+    takeaways: [
+      "One central <code class=\"inline\">Constants</code> class, with a nested <code class=\"inline\">public static final class</code> for each mechanism, keeps every fixed number in one place and reads like a sentence at the call site: <code class=\"inline\">Constants.Elevator.MAX_METERS</code>.",
+      "Make it <code class=\"inline\">final</code> with a private constructor, give every field <code class=\"inline\">public static final</code>, and use ALL_CAPS names.",
+      "A constant's unit must be obvious: in the name (<code class=\"inline\">MAX_METERS</code>) or the type (<code class=\"inline\">Distance</code>, Chapter 34).",
+      "Derive dependent numbers from the base numbers (<code class=\"inline\">METERS_PER_MOTOR_ROTATION</code> from the gear ratio and drum radius), so each fact is typed once.",
+      "All CAN IDs live in one nested class that matches the wiring sheet (Lesson 41.2), and the tuning switch lives at the top (<code class=\"inline\">TUNING_MODE</code>).",
+      "Pick one style (one central class, or small per-topic classes as in Lesson 25.7) and keep to it."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch25-command-based-programming</code> (Lesson 25.7, the template's per-topic constants classes), <code class=\"inline\">lessons/ch34-vendor-units-and-conversions</code> (Lessons 34.1 and 34.2, <code class=\"inline\">Measure</code> constants and <code class=\"inline\">in</code>), <code class=\"inline\">lessons/ch41-hardware-fundamentals</code> (Lesson 41.2, CAN IDs in one place) and <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> (the elevator's example numbers); <code class=\"inline\">Units.Meters</code>, <code class=\"inline\">Units.Millimeters</code>, <code class=\"inline\">Distance.in</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">wpiunits</code>), and a <code class=\"inline\">Constants</code> class with this shape, including a nested class named like a subsystem, was compiled and run on WPILib alpha 8 on Piston; the stopping positions in step 5 (about 0.28 for a 0.3 m limit, and 1.18 and 0.49 for Lesson 43.4's cases) come from a plain-Java replica of the Lesson 43.4 move loop and simulation, run on Piston; the Try It Yourself steps were not run in a real project · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/teamutils-1.js</code>, slide 5 (\"Central Constants Class\"); the deck's constants include a REAL/SIM/REPLAY mode for AdvantageKit, which this course does not use (Lesson 43.4 chooses the implementation with <code class=\"inline\">RobotBase.isReal()</code>), and its <code class=\"inline\">kP</code>-style field names, which this course writes in ALL_CAPS"
+  },
+  "45.4": {
+    title: "Constants Best Practices and a Consistent Architecture",
+    ref: "45.4 — Constants Best Practices and a Consistent Architecture (Ch.41.4, Ch.43.4, Ch.32, deck teamutils-1)",
+    body: `
+      <p># Constants Best Practices and a Consistent Architecture</p>
+      <p>Lesson 45.3 gave every fixed number a home. This lesson answers the next question: <strong>is this number really a constant?</strong> Some numbers change while the robot runs, and some differ between two robots that run the same code. It then collects the habits that keep a constants class trustworthy, and ends with the idea that ties the whole chapter together: every subsystem on the team should have the same shape.</p>
+      <h2>Constant, Tunable or Per-Robot?</h2>
+      <p>Three kinds of numbers look alike in code and behave very differently:</p>
+      <table>
+<thead><tr><th>Kind</th><th>What it is</th><th>Elevator examples</th><th>Where it lives</th></tr></thead>
+<tbody>
+<tr><td><strong>Constant</strong></td><td>A fact about the robot's design or wiring. It changes only when someone rebuilds the robot.</td><td><code class="inline">GEAR_RATIO</code>, <code class="inline">DRUM_RADIUS</code>, <code class="inline">MAX_METERS</code>, the CAN IDs</td><td><code class="inline">Constants</code>, as <code class="inline">public static final</code></td></tr>
+<tr><td><strong>Tunable</strong></td><td>A value you adjust <strong>while the robot runs</strong> to find the best setting.</td><td>The proportional gain, a speed setpoint you are trying out</td><td>A <code class="inline">TunableNumber</code> (Lesson 45.2) whose default is a constant</td></tr>
+<tr><td><strong>Per-robot value</strong></td><td>A fact that is different on two physical robots that run the same code.</td><td>An absolute encoder's zero offset (Lesson 41.4), a CAN ID if the practice robot is wired differently</td><td><code class="inline">Constants</code>, chosen by robot type</td></tr>
+</tbody>
+</table>
+      <p>Three questions sort any number:</p>
+      <ol>
+  <li><em>Will we want to change it on a running robot, without redeploying?</em> If yes, it is a <strong>tunable</strong>. Its default is still a constant, so the robot works with tuning off.</li>
+  <li><em>Does it have a different value on the practice robot and the competition robot?</em> If yes, it is <strong>per-robot</strong>.</li>
+  <li>Otherwise it is a <strong>constant</strong>.</li>
+</ol>
+      <p>Most numbers are constants. A tunable is the exception, not the default, because every tunable is a number that someone can change at the wrong moment (Lesson 45.2). When in doubt, make it a constant, and promote it to a tunable when you find that you are redeploying again and again to try new values.</p>
+      <h2>Per-Robot Values</h2>
+      <p>Many teams have a second robot: last season's robot, a practice robot, or a prototype. The same code runs on both, but some numbers differ. A zero offset is the classic case, because each encoder was bolted on at a slightly different angle. The simplest safe design is an <code class="inline">enum</code> of robot types and a <code class="inline">switch</code> expression that picks the value:</p>
+      <pre class="code"><code>public final class Constants
+{
+    private Constants() {}
+
+    public enum RobotType { COMPETITION, PRACTICE }
+
+    // Change this one line before deploying to the other robot
+    public static final RobotType ROBOT = RobotType.COMPETITION;
+
+    public static final class Elevator
+    {
+        // Example values: measure the real offsets (Lesson 41.4)
+        public static final double ABSOLUTE_OFFSET_ROTATIONS = switch (ROBOT)
+        {
+            case COMPETITION -&gt; 0.213;
+            case PRACTICE -&gt; 0.871;
+        };
+    }
+}</code></pre>
+      <p>This uses the <code class="inline">switch</code> expression you met with enums in Chapter 11. It has a safety feature: a <code class="inline">switch</code> expression over an <code class="inline">enum</code> must cover <strong>every</strong> case. If the team adds <code class="inline">RobotType.PROTOTYPE</code>, this code stops compiling until someone supplies the prototype's offset. Nobody can forget one by accident. The class was compiled and run on the course's code checker, and printed <code class="inline">COMPETITION</code> and <code class="inline">0.213</code>.</p>
+      <p>The weakness is the one line, <code class="inline">ROBOT</code>. If you deploy competition code to the practice robot, the offsets are wrong, and a mechanism may drive toward a "zero" that is somewhere else (Lesson 41.4). Two habits reduce that risk. Print the type once at start-up (<code class="inline">System.out.println("Robot type: " + Constants.ROBOT);</code>) so the Driver Station log shows which one the code thinks it is on. And put "check <code class="inline">ROBOT</code>" on the pre-deploy checklist. Some teams detect the robot automatically instead of editing a line. That needs a way to tell two robots apart, and which way Shockwave uses is a question for a mentor; this lesson does not assume one.</p>
+      <h2>Constants Best Practices</h2>
+      <table>
+<thead><tr><th>Habit</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Every constant is <code class="inline">public static final</code>.</td><td>A value that can change at run time is not a constant.</td></tr>
+<tr><td>Name it for what it is, with the unit: <code class="inline">MAX_METERS</code>, not <code class="inline">MAX</code>.</td><td>The reader should never have to look up what a number means.</td></tr>
+<tr><td>One source per fact; derive the rest.</td><td>The gear ratio is typed once. Everything that depends on it is computed.</td></tr>
+<tr><td>Group by mechanism, in a nested class.</td><td>Everything about the elevator is in one place, next to the lines that use it.</td></tr>
+<tr><td>Comment where the number came from, with a date.</td><td><code class="inline">// measured with calipers, 12-01-2026</code> tells the next student whether to trust it.</td></tr>
+<tr><td>Mark placeholders clearly: <code class="inline">// TODO: measure</code>.</td><td>An unmeasured guess looks exactly like a real value unless someone labels it.</td></tr>
+<tr><td>No hardware and no logic in <code class="inline">Constants</code>.</td><td>It holds numbers and names. A motor controller or an <code class="inline">if</code> belongs in a subsystem.</td></tr>
+<tr><td>Change constants through a pull request.</td><td>A new gear ratio affects every line that uses it, so a mentor looks at the change (Lesson 29.4).</td></tr>
+<tr><td>Check them with a test.</td><td>Typos in constants are quiet bugs, and a test catches them before the robot does.</td></tr>
+</tbody>
+</table>
+      <p>The last habit is cheap. Here is a pure helper, in the <code class="inline">util</code> package (Lesson 45.1), that checks a list of CAN IDs against the rules from Lesson 41.2 for this team: every ID from 1 to 63 (0 is the factory default, so it means "not set yet"), and no two devices share one:</p>
+      <pre class="code"><code>import java.util.HashSet;
+import java.util.Set;
+
+public final class ConstantsCheck
+{
+    private ConstantsCheck() {}
+
+    // Returns "OK", or a short message about the first problem found
+    public static String checkIds(int[] ids)
+    {
+        Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
+
+        for (int id : ids)
+        {
+            if (id &lt; 1 || id &gt; 63)
+            {
+                return "bad id " + id;
+            }
+            if (!seen.add(id))
+            {
+                return "duplicate " + id;
+            }
+        }
+        return "OK";
+    }
+}</code></pre>
+      <p><code class="inline">checkIds(new int[] {10, 11, 20})</code> gives <code class="inline">OK</code>, <code class="inline">{10, 11, 10}</code> gives <code class="inline">duplicate 10</code>, and <code class="inline">{10, 0, 20}</code> gives <code class="inline">bad id 0</code>. A JUnit test (Lesson 32.3) then fails the build on a typo in the wiring list:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class ConstantsTest
+{
+    @Test
+    void canIdsAreValidAndUnique()
+    {
+        int[] ids = {
+            Constants.CanIds.ELEVATOR_LEADER,
+            Constants.CanIds.ELEVATOR_FOLLOWER,
+            Constants.CanIds.PIGEON
+        };
+        assertEquals("OK", ConstantsCheck.checkIds(ids));
+    }
+}</code></pre>
+      <p>A real robot has a different rule for the real IDs: two devices conflict only when manufacturer, device type and number all match (Lesson 41.2), so a team that allows the same number on a SPARK and a Pigeon would write a different check. Whatever the rule is, write it down as code, so the next student cannot break it by accident.</p>
+      <h2>One Structure for Every Subsystem</h2>
+      <p>Lesson 43.4 listed the steps for adding a mechanism. Now that the team has a util package, tunables and a constants class, the same mechanism always has the same pieces, in the same places, with the same names:</p>
+      <table>
+<thead><tr><th>Piece</th><th>Where and what</th><th>Elevator</th></tr></thead>
+<tbody>
+<tr><td>Subsystem</td><td>One class that <code class="inline">implements Mechanism</code></td><td><code class="inline">Elevator</code></td></tr>
+<tr><td>IO interface and inputs</td><td>Plain Java, standard units (Lesson 43.2)</td><td><code class="inline">ElevatorIO</code>, <code class="inline">ElevatorInputs</code></td></tr>
+<tr><td>Implementations</td><td>One per hardware vendor, and one for simulation</td><td><code class="inline">ElevatorIOSparkMax</code>, <code class="inline">ElevatorIOSim</code></td></tr>
+<tr><td>Constants</td><td>One nested class in <code class="inline">Constants</code>, same name as the mechanism</td><td><code class="inline">Constants.Elevator</code></td></tr>
+<tr><td>Tunables</td><td><code class="inline">TunableNumber</code>, created in fields, named <code class="inline">Mechanism/value</code>, defaults from <code class="inline">Constants</code></td><td><code class="inline">"Elevator/kP"</code></td></tr>
+<tr><td>CAN IDs</td><td>In <code class="inline">Constants.CanIds</code> only</td><td><code class="inline">ELEVATOR_LEADER</code></td></tr>
+<tr><td>Tests</td><td>A fake IO and a test class (Lesson 32.4)</td><td><code class="inline">FakeElevatorIO</code>, <code class="inline">ElevatorTest</code></td></tr>
+</tbody>
+</table>
+      <p>Inside the subsystem class, the order is also the same every time: constants and tunables, the constructor, the getters, the one private method that sends a voltage (Lesson 43.4's "private door"), and then the commands. Command factories end in <code class="inline">Command</code> (<code class="inline">moveToCommand</code>), getters carry their unit (<code class="inline">getPositionMeters</code>), and every number has its unit in its name or type.</p>
+      <p>Why bother? Because the team changes every year. A new student who has read one subsystem can read all of them, a mentor can review a new one by asking the same questions, and a bug fixed in the pattern is fixed everywhere. When a pull request adds a subsystem, a reviewer can use a short checklist:</p>
+      <ul>
+  <li>Is there an inputs class, an IO interface, a simulation and a real implementation?</li>
+  <li>Does the subsystem file import any vendor class? (It must not.)</li>
+  <li>Are all numbers in <code class="inline">Constants</code>, with units, and all CAN IDs in <code class="inline">CanIds</code>?</li>
+  <li>Is every tunable a <code class="inline">TunableNumber</code> with a safe default, applied only when it changes?</li>
+  <li>Is there a fake IO and a test of the limits?</li>
+  <li>Do the names follow the pattern above?</li>
+</ul>
+      <p>None of these checks needs the robot. They check the shape, and the shape is where most team-wide mistakes start.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project in desktop simulation (Lesson 31.3). Do not commit these changes. Start from the <code class="inline">Constants</code> class from Lesson 45.3.</p>
+      <ol>
+  <li>Add the <code class="inline">RobotType</code> enum and the <code class="inline">ROBOT</code> field from this lesson to <code class="inline">Constants</code>. Inside <code class="inline">Constants.Elevator</code>, add <code class="inline">ABSOLUTE_OFFSET_ROTATIONS</code> with the <code class="inline">switch</code> expression (use the example numbers). In the <code class="inline">Robot</code> constructor, print <code class="inline">"Robot type: " + Constants.ROBOT</code> and <code class="inline">Constants.Elevator.ABSOLUTE_OFFSET_ROTATIONS</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">Robot type: COMPETITION</code> and <code class="inline">0.213</code>.</li>
+  <li>Change <code class="inline">ROBOT</code> to <code class="inline">RobotType.PRACTICE</code> and run again. You should see <code class="inline">Robot type: PRACTICE</code> and <code class="inline">0.871</code>: one line changed every per-robot value.</li>
+  <li>Add a third robot type, <code class="inline">PROTOTYPE</code>, to the enum, without touching the <code class="inline">switch</code>. VS Code should underline the <code class="inline">switch</code> with an error saying that it does not cover all possible input values. Add a <code class="inline">case PROTOTYPE -&gt; 0.5;</code> to fix it.</li>
+  <li>Create <code class="inline">util/ConstantsCheck.java</code> (with the same <code class="inline">package</code> rule as in Lesson 45.1) and paste the class from this lesson. Add a test like the one above, as in Lesson 32.3: a file under <code class="inline">src/test/java</code>, in a folder that matches the package of <code class="inline">Robot.java</code>. Run <strong>WPILib: Test Robot Code</strong>. You should see the test pass.</li>
+  <li>In <code class="inline">Constants.CanIds</code>, change <code class="inline">ELEVATOR_FOLLOWER</code> to <code class="inline">10</code>, the same as the leader, and run the tests again. The test should fail with a message that mentions <code class="inline">duplicate 10</code>. Change it back.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or delete the files and lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Making everything a tunable.</strong> Every tunable is a number someone can change at the wrong time. Keep numbers constant unless you really are tuning them.",
+      "<strong>A per-robot value hardcoded in a subsystem.</strong> <code class=\"inline\">if (practiceRobot) offset = 0.871;</code> scatters the decision. Choose it once, in <code class=\"inline\">Constants</code>.",
+      "<strong>Deploying with the wrong <code class=\"inline\">ROBOT</code>.</strong> Print the robot type at start-up and put it on the checklist.",
+      "<strong>A constant with no source.</strong> If nobody knows where <code class=\"inline\">0.213</code> came from, nobody can tell whether it is still right. Comment it, with a date.",
+      "<strong>A subsystem that \"does it differently\".</strong> A one-off structure is cheap to write and expensive for everyone who reads it later. Follow the pattern, and change the pattern for everyone when it needs to change.",
+      "<strong>Testing only the code, never the constants.</strong> A duplicate CAN ID is a bug as real as an off-by-one. A small test costs five lines."
+    ],
+    takeaways: [
+      "Sort every number: a <strong>constant</strong> if it is a fact of the design or wiring, a <strong>tunable</strong> if you adjust it on a running robot, a <strong>per-robot value</strong> if two robots differ.",
+      "Per-robot values live in <code class=\"inline\">Constants</code>, chosen by an <code class=\"inline\">enum</code> and a <code class=\"inline\">switch</code> expression, which the compiler forces to cover every robot type. Print the robot type at start-up.",
+      "Constants best practices: <code class=\"inline\">public static final</code>, a unit in every name, one source per fact, grouped by mechanism, a dated comment for each source, placeholders marked, no logic, changed through a pull request, and checked by a test.",
+      "A pure helper such as <code class=\"inline\">ConstantsCheck.checkIds</code> turns a rule about the wiring into code that a test can run.",
+      "Every subsystem has the same pieces (subsystem, IO and inputs, implementations, <code class=\"inline\">Constants.X</code>, <code class=\"inline\">TunableNumber</code>s, a fake IO and a test) in the same places with the same names, so the whole team can read and review all of them."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch41-hardware-fundamentals</code> (Lesson 41.2, how CAN devices conflict, IDs 0 to 63 and the default ID 0; Lesson 41.4, absolute offsets in [0, 1) rotations), <code class=\"inline\">lessons/ch11-enums-named-choices</code> (the <code class=\"inline\">switch</code> expression), <code class=\"inline\">lessons/ch32-unit-testing</code> (the JUnit test layout) and <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> (Lesson 43.4's steps and the private voltage method); the <code class=\"inline\">RobotType</code> and <code class=\"inline\">switch</code> class and <code class=\"inline\">ConstantsCheck.checkIds</code> were compiled and run on Java 25 on Piston (outputs <code class=\"inline\">OK</code>, <code class=\"inline\">duplicate 10</code>, <code class=\"inline\">bad id 0</code>, <code class=\"inline\">bad id 64</code>); the JUnit test and the Try It Yourself steps were not run in a real project · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/teamutils-1.js</code>, slides 6 and 8-9 (\"Constants Best Practices\", \"Utilities Recap\", \"Consistent Architecture\"); slide 7 (the Robot MacMini WebUI) is Team 6328's own tool and is not taught here (Joe, 12-01-2026), and the per-robot enum and the shared subsystem structure are this course's own"
+  }
+};
+
+let currentItem = "45.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

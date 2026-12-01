@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.44 — Subsystems II: Advanced (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.44 — Subsystems II: Advanced</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "44.1": {
+    title: "Control in the Loop",
+    ref: "44.1 — Control in the Loop (Ch.43, Commands v3 alpha-8 source, wpimath alpha-8 source)",
+    body: `
+      <p>Lesson 43.4 finished the elevator's structure, but its control was the simplest possible: a voltage proportional to the distance left, written inside the move command, with the elevator expected to stay where it stopped because the motor was in brake mode and the simulation had no gravity. This chapter builds on that same <code class="inline">Elevator</code> and makes it a real closed-loop subsystem. This lesson answers the first question: <strong>where does the control code live</strong> now that a Commands v3 mechanism has no <code class="inline">periodic()</code> method?</p>
+      <p>Tuning theory (what the numbers mean, how to pick them, motion profiles) waits for Control Theory in Chapters 53 and 54. Here you use two WPILib classes to see where control belongs in a subsystem, and the gains are the lesson's own made-up numbers.</p>
+      <h2>Three Places Control Could Live</h2>
+      <p>In Commands v2, a subsystem's <code class="inline">periodic()</code> ran every loop, so teams put their control there. Commands v3 has no such method (Lesson 25.3), so there are three candidates:</p>
+      <table>
+<thead><tr><th>Place</th><th>Does it work?</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>An <code class="inline">addPeriodic</code> side job</td><td>No</td><td>Side jobs have no requirements, and the scheduler's documentation says they should not control any mechanism. A side job would fight whichever command owns the elevator (Lesson 43.1)</td></tr>
+<tr><td>The body of each command</td><td>Partly</td><td>Every command that moves the elevator needs its own copy of the control loop, and when a command ends, nothing is holding the elevator</td></tr>
+<tr><td>A private method in the subsystem, called by whichever command is running</td><td>Yes</td><td>There is one copy of the control, and a default command can call it too, so the elevator is always being controlled</td></tr>
+</tbody>
+</table>
+      <p>The third choice is the shape of this chapter. The subsystem keeps a <strong>goal</strong>: where it should be. One private method, <code class="inline">runControl()</code>, does one pass of the control loop toward that goal. Commands set the goal and keep calling <code class="inline">runControl()</code>. A default command calls it all the time, so the elevator holds its last goal.</p>
+      <h2>Two Controllers in One Method</h2>
+      <p><code class="inline">runControl()</code> combines two simple ideas from WPILib's <code class="inline">org.wpilib.math.controller</code> package. Their details come in Chapter 53; here is what you need to read the code.</p>
+      <p><strong>Feedback</strong> looks at the error, the difference between where the elevator should be and where it is, and reacts to it. <code class="inline">PIDController</code> is WPILib's feedback class:</p>
+      <pre class="code"><code>PIDController feedback = new PIDController(24.0, 0.0, 0.0);
+double volts = feedback.calculate(positionMeters, goalMeters);</code></pre>
+      <p>The three constructor numbers are the gains <code class="inline">kP</code>, <code class="inline">kI</code> and <code class="inline">kD</code>. Here only <code class="inline">kP</code> is used, so the output is <code class="inline">24.0 * (goal - position)</code>: 24 volts for each meter of error. That is why the output is in <strong>volts</strong>: the gain's unit is volts per meter. Look at the argument order of <code class="inline">calculate</code>: the <strong>measurement</strong> comes first, and the <strong>setpoint</strong> (the goal) second.</p>
+      <p><strong>Feedforward</strong> does not look at the error at all. It uses what we know about the mechanism to guess the voltage it needs. <code class="inline">ElevatorFeedforward</code> is WPILib's class for an elevator:</p>
+      <pre class="code"><code>ElevatorFeedforward feedforward = new ElevatorFeedforward(0.0, 0.5, 12.0);
+double volts = feedforward.calculate(0.0);</code></pre>
+      <p>Its three gains are <code class="inline">kS</code> (volts to overcome friction), <code class="inline">kG</code> (volts to hold the carriage up against gravity) and <code class="inline">kV</code> (volts for each meter per second of speed). The argument of <code class="inline">calculate</code> is the <strong>velocity</strong> we want. For an elevator that should stay still, the velocity is 0.0, and the answer is exactly <code class="inline">kG</code>: the voltage that holds the carriage against gravity. Later chapters feed it a velocity from a motion profile, and then <code class="inline">kV</code> matters too.</p>
+      <p>The two add together: feedback corrects what feedforward missed, and feedforward means feedback does not have to wait for an error to appear before holding the elevator up.</p>
+      <p><strong>Version note (alpha):</strong> in WPILib 2027 alpha 8, <code class="inline">ElevatorFeedforward.calculate(a, b)</code> with two numbers means <em>current velocity, next velocity</em>. Older code and guides call <code class="inline">calculate(velocity, acceleration)</code>, which still compiles but means something else. Use the one-number form until you have a reason not to.</p>
+      <h2>The Elevator, Now With a Goal</h2>
+      <p>Here is the elevator from Lesson 43.4 with its control moved into <code class="inline">runControl()</code>. The inputs, the IO interface and the real IO from Lessons 43.2 and 43.3 do not change.</p>
+      <pre class="code"><code>public class Elevator implements Mechanism
+{
+    private static final double MIN_METERS = 0.0;
+    private static final double MAX_METERS = 1.2;
+    private static final double MAX_GOAL_METERS = 1.15;
+    private static final double TOLERANCE_METERS = 0.02;
+    private static final double MAX_VOLTS = 12.0;
+
+    // Example gains for this lesson's elevator, not Shockwave's real ones
+    private static final double KP_VOLTS_PER_METER = 24.0;
+    private static final double KG_VOLTS = 0.5;
+    private static final double KV_VOLTS_PER_METER_PER_SECOND = 12.0;
+
+    private final ElevatorIO io;
+    private final ElevatorInputs inputs = new ElevatorInputs();
+    private final PIDController feedback = new PIDController(KP_VOLTS_PER_METER, 0.0, 0.0);
+    private final ElevatorFeedforward feedforward =
+        new ElevatorFeedforward(0.0, KG_VOLTS, KV_VOLTS_PER_METER_PER_SECOND);
+
+    private double goalMeters = 0.0;
+
+    public Elevator(ElevatorIO io)
+    {
+        this.io = io;
+        Scheduler.getDefault().addPeriodic(() -&gt; io.updateInputs(inputs));
+        setDefaultCommand(holdCommand());
+    }
+
+    public double getPositionMeters()
+    {
+        return inputs.positionMeters;
+    }
+
+    public boolean atGoal()
+    {
+        return inputs.connected &amp;&amp; Math.abs(goalMeters - inputs.positionMeters) &lt;= TOLERANCE_METERS;
+    }
+
+    private void setGoal(double meters)
+    {
+        goalMeters = Math.max(MIN_METERS, Math.min(MAX_GOAL_METERS, meters));
+    }
+
+    // One pass of the control loop: the voltage that moves the elevator toward the goal
+    private void runControl()
+    {
+        double feedbackVolts = feedback.calculate(inputs.positionMeters, goalMeters);
+        double feedforwardVolts = feedforward.calculate(0.0);
+        setVoltage(feedbackVolts + feedforwardVolts);
+    }
+
+    private void setVoltage(double volts)
+    {
+        double limited = Math.max(-MAX_VOLTS, Math.min(MAX_VOLTS, volts));
+
+        if (!inputs.connected)
+        {
+            limited = 0.0;
+        }
+        if (inputs.positionMeters &gt;= MAX_METERS &amp;&amp; limited &gt; 0.0)
+        {
+            limited = 0.0;
+        }
+        if (inputs.positionMeters &lt;= MIN_METERS &amp;&amp; limited &lt; 0.0)
+        {
+            limited = 0.0;
+        }
+        io.setVoltage(limited);
+    }
+
+    public Command holdCommand()
+    {
+        return runRepeatedly(this::runControl)
+            .withPriority(Command.LOWEST_PRIORITY)
+            .named("Hold Elevator");
+    }
+
+    public Command moveToCommand(double goalMeters)
+    {
+        return run(coroutine -&gt; {
+            setGoal(goalMeters);
+            while (!atGoal())
+            {
+                runControl();
+                coroutine.yield();
+            }
+        }).named("Move Elevator To " + goalMeters + " m");
+    }
+}</code></pre>
+      <p>What changed from Lesson 43.4, and what did not:</p>
+      <ul>
+  <li><strong>The goal is a field.</strong> <code class="inline">moveToCommand</code> stores it with <code class="inline">setGoal</code>, which limits it to the allowed range. The goal lives in the subsystem, so every command and the default command agree on it.</li>
+  <li>**<code class="inline">runControl()</code> is the only place that calls the controllers.** Feedback plus feedforward become one voltage, and that voltage goes through <code class="inline">setVoltage</code>, the private door from Lesson 43.4. The 12 V cap, the <code class="inline">connected</code> check and the travel stops still apply to every command, including the control code.</li>
+  <li><strong>The move command ends when the elevator arrives.</strong> The default command, <code class="inline">holdCommand</code>, takes over and keeps calling <code class="inline">runControl()</code> with the same goal, so the elevator <strong>holds</strong> its position. In Lesson 43.4 the elevator received 0 V after a move and depended on brake mode. Now it is actively held.</li>
+  <li><strong>The goal stops a little short of the top.</strong> <code class="inline">MAX_GOAL_METERS</code> is 1.15, not 1.2. If the goal were exactly at the top stop, <code class="inline">setVoltage</code> would refuse the small upward voltage that gravity compensation needs, and the elevator would keep slipping off the stop and being pushed back. Keep goals inside the travel limits.</li>
+  <li><strong>The default command has the lowest priority</strong>, as in Lesson 43.4, so any other command that requires the elevator can replace it.</li>
+</ul>
+      <h2>Gravity Needs a Simulation That Has Gravity</h2>
+      <p>Lesson 43.3's simulation has no gravity, so <code class="inline">kG</code> could not matter. For this chapter, give the simulation's <code class="inline">updateInputs</code> a constant and change one line (the rest of <code class="inline">ElevatorIOSim</code> stays as it was):</p>
+      <pre class="code"><code>private static final double GRAVITY_VOLTS = 0.5;</code></pre>
+      <pre class="code"><code>double targetSpeed = (appliedVolts - GRAVITY_VOLTS) / 12.0 * FREE_SPEED_METERS_PER_SECOND;</code></pre>
+      <p>The simulated elevator now needs 0.5 V just to stand still (the number is made up, like the rest of the simulation). A real elevator has the same idea with its own, measured number, which is what <code class="inline">kG</code> stands for.</p>
+      <h2>What Feedforward Buys You</h2>
+      <p>Both runs below use the same code on the course's code checker, started at the bottom with the goal 0.5 m. The only difference is <code class="inline">KG_VOLTS</code>.</p>
+      <table>
+<thead><tr><th>Time</th><th><code class="inline">kG = 0.0</code>: position, at goal</th><th><code class="inline">kG = 0.5</code>: position, at goal</th></tr></thead>
+<tbody>
+<tr><td>0.5 s</td><td>0.290 m, false</td><td>0.302 m, false</td></tr>
+<tr><td>1.0 s</td><td>0.427 m, false</td><td>0.446 m, false</td></tr>
+<tr><td>1.5 s</td><td>0.465 m, false</td><td>0.485 m, true</td></tr>
+<tr><td>2.0 s</td><td>0.475 m, false</td><td>0.496 m, true</td></tr>
+<tr><td>3.0 s</td><td>0.479 m, false</td><td>0.500 m, true</td></tr>
+</tbody>
+</table>
+      <p>Without feedforward, the feedback alone has to hold the carriage up. It can only make a voltage when there is an error, so the elevator settles where <code class="inline">24 * error = 0.5</code>, about 2.1 cm short of the goal. That is just outside the 2 cm tolerance, so <code class="inline">atGoal()</code> never becomes true and the move command <strong>never finishes</strong>. With <code class="inline">kG</code> set to match gravity, feedforward already supplies the holding voltage, the error shrinks toward zero and the move ends.</p>
+      <p>Notice what did not need to change: not the IO, not the inputs, not the commands' shape. Only the numbers inside the subsystem did. That is the benefit of keeping control in one private method.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lessons 43.1 to 43.4 (do not commit these changes). The real REV class is not used in simulation, so this stays on plain WPILib classes.</p>
+      <ol>
+  <li>In <code class="inline">ElevatorIOSim.java</code>, add the <code class="inline">GRAVITY_VOLTS</code> constant and change the <code class="inline">targetSpeed</code> line as shown in this lesson.</li>
+  <li>Replace <code class="inline">Elevator.java</code> with the class from this lesson. Add the imports <code class="inline">org.wpilib.command3.Command</code>, <code class="inline">org.wpilib.command3.Mechanism</code>, <code class="inline">org.wpilib.command3.Scheduler</code>, <code class="inline">org.wpilib.math.controller.ElevatorFeedforward</code> and <code class="inline">org.wpilib.math.controller.PIDController</code>. Keep the lines in <code class="inline">Robot.java</code> from Lesson 43.4: the elevator uses <code class="inline">ElevatorIOSim</code>, <code class="inline">moveToCommand(0.5)</code> is bound to teleop, and the printing side job is still there.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and click <strong>Teleoperated</strong> in the Robot State window. The printed position should climb and settle at <code class="inline">position 0.50</code>, and stay there: the move command ends, and <code class="inline">holdCommand</code> keeps the elevator at the goal against the simulated gravity.</li>
+  <li>In <code class="inline">Elevator.java</code>, change <code class="inline">KG_VOLTS</code> to <code class="inline">0.0</code> and run again. Click <strong>Teleoperated</strong>. The position now stops at <code class="inline">0.48</code> and never reaches 0.50, because feedback alone cannot hold against gravity. The move command is still waiting for <code class="inline">atGoal()</code>.</li>
+  <li>Change <code class="inline">KG_VOLTS</code> back to <code class="inline">0.5</code>. Change <code class="inline">moveToCommand(0.5)</code> to <code class="inline">moveToCommand(5.0)</code> and run again. The goal is limited to <code class="inline">MAX_GOAL_METERS</code>, so the position settles at <code class="inline">1.15</code>.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "**Putting the control loop in an <code class=\"inline\">addPeriodic</code> side job.** Side jobs have no requirements, so the loop would send voltages while a command thinks it owns the elevator. Control runs in commands (including a default command); the side job only reads.",
+      "<strong>Writing a separate control loop in every command.</strong> The copies drift apart, and the elevator is uncontrolled the moment a command ends. Put the loop in one private method.",
+      "**Swapping the arguments of <code class=\"inline\">PIDController.calculate</code>.** The measurement comes first and the setpoint second. With them swapped, the error has the wrong sign and the elevator runs away from its goal.",
+      "**Calling the two-number <code class=\"inline\">ElevatorFeedforward.calculate</code> with old arguments.** In alpha 8 the two numbers are the current and next velocity. Code from older guides that passes velocity and acceleration compiles but gives the wrong voltage.",
+      "<strong>Skipping feedforward for a mechanism that fights gravity.</strong> Feedback alone settles short of the goal by about <code class=\"inline\">kG / kP</code>, so an \"at goal\" check can fail forever.",
+      "<strong>Sending the control output around the private voltage method.</strong> <code class=\"inline\">runControl()</code> must call <code class=\"inline\">setVoltage</code>, or the limits and the <code class=\"inline\">connected</code> check no longer apply.",
+      "<strong>Setting a goal exactly at a travel stop.</strong> The stop blocks the small voltage that holds the carriage. Keep goals a little inside the stops."
+    ],
+    takeaways: [
+      "In Commands v3 there is no <code class=\"inline\">periodic()</code>: control runs in commands, not in <code class=\"inline\">addPeriodic</code> side jobs, which only read and report.",
+      "The subsystem stores a goal and has one private <code class=\"inline\">runControl()</code>. Commands set the goal and call it; a default command calls it all the time so the mechanism holds its goal.",
+      "<code class=\"inline\">PIDController.calculate(measurement, setpoint)</code> is feedback: it reacts to the error. <code class=\"inline\">ElevatorFeedforward.calculate(velocity)</code> is feedforward: with velocity 0.0 it gives <code class=\"inline\">kG</code>, the voltage that holds the carriage against gravity.",
+      "Add the two outputs and send the sum through the one private voltage method, so the limits still apply.",
+      "Without feedforward against gravity, the elevator settles short of its goal, and a move command that waits for <code class=\"inline\">atGoal()</code> may never end.",
+      "Goals stay a little inside the travel limits. Tuning theory comes in Chapters 53 and 54; the gains here are examples."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> (the Elevator, the private voltage method and the simulation, which this lesson builds on), <code class=\"inline\">wpilib/commands-v3/06-mechanisms.rst</code> (mechanisms, default commands, side jobs that must not control hardware); <code class=\"inline\">PIDController</code>, <code class=\"inline\">ElevatorFeedforward</code> and the <code class=\"inline\">Scheduler.addPeriodic</code> and <code class=\"inline\">sideload</code> documentation read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">wpimath</code>, <code class=\"inline\">commandsv3</code>); the full <code class=\"inline\">Elevator</code> with the gravity simulation was run on the real scheduler (alpha 8) with the course's fake clock, with <code class=\"inline\">kG</code> at 0.0 and at 0.5 and with a goal of 5.0 (the numbers in the table and Try It Yourself come from those runs) · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/subsystems-2.js</code>, slides 3 and 4 (\"Control in Periodic\"); the deck runs the controller in <code class=\"inline\">periodic()</code> with AdvantageKit's <code class=\"inline\">Logger</code> and a profiled PID controller, which Commands v3 and this course's order of topics replace with a private <code class=\"inline\">runControl()</code> in a command and a plain <code class=\"inline\">PIDController</code> (profiles: Chapter 54)"
+  },
+  "44.2": {
+    title: "Subsystem State",
+    ref: "44.2 — Subsystem State (Ch.25.4-25.5, Lesson 44.1, T5817 31.2, Commands v3 alpha-8 source)",
+    body: `
+      <p>Lesson 44.1 gave the elevator a goal and a control loop. Other code now wants to know things about the elevator that are not a single number: "Is it at the goal yet?", "Is it still moving?", "Is it busy zeroing itself?" A driver wants a light when the elevator is ready, an autonomous routine wants to wait for it, and a log wants to say what it was doing. This lesson keeps three kinds of information apart, builds an at-goal check, and adds a small <strong>state</strong> enum that never gets out of step with the facts.</p>
+      <h2>Goal, Measured and State Are Different Things</h2>
+      <table>
+<thead><tr><th>Kind</th><th>Elevator example</th><th>Who writes it</th><th>Where it lives</th></tr></thead>
+<tbody>
+<tr><td><strong>Goal</strong>: what we want</td><td><code class="inline">goalMeters</code></td><td>A command, through <code class="inline">setGoal</code></td><td>A private field in the subsystem</td></tr>
+<tr><td><strong>Measured</strong>: what the hardware says</td><td><code class="inline">positionMeters</code>, <code class="inline">currentAmps</code></td><td>The IO, once per loop</td><td>The <code class="inline">inputs</code> object (Lesson 43.1)</td></tr>
+<tr><td><strong>State</strong>: what the mechanism is doing</td><td><code class="inline">HOLDING</code></td><td>Nobody: it follows from the other two</td><td><code class="inline">getState()</code></td></tr>
+</tbody>
+</table>
+      <p>The first two are <strong>facts</strong>: someone wrote them, and each has exactly one home. The third is a <strong>summary</strong> of the facts. Keep that difference in mind, because the usual way a subsystem's state goes wrong is to treat the summary as a third fact that has to be kept up to date by hand.</p>
+      <h2>The At-Goal Check</h2>
+      <p>"Is the elevator at its goal?" is a question about two numbers, and it must never use <code class="inline">==</code>. A measured position is a <code class="inline">double</code> that is never exactly the goal: it hovers near it, and a controller reaches the goal only in the limit. The answer is a <strong>tolerance</strong>:</p>
+      <pre class="code"><code>public boolean atGoal()
+{
+    return hasGoal
+        &amp;&amp; inputs.connected
+        &amp;&amp; Math.abs(goalMeters - inputs.positionMeters) &lt;= TOLERANCE_METERS;
+}</code></pre>
+      <p>Three conditions, each with a reason:</p>
+      <ul>
+  <li>**<code class="inline">hasGoal</code>**: until some command has set a goal, "at the goal" has no meaning, so the answer is no.</li>
+  <li>**<code class="inline">inputs.connected</code>**: a sensor that stopped talking still has a last known position, which may look perfectly at-goal. A disconnected mechanism is never at goal (Lesson 43.2).</li>
+  <li><strong>The tolerance</strong>: <code class="inline">TOLERANCE_METERS</code> (2 cm here) is a number you choose for the mechanism. Too small and the check flickers or never becomes true; too large and "at goal" fires while the elevator is still a long way off.</li>
+</ul>
+      <p><code class="inline">PIDController</code> has its own <code class="inline">atSetpoint()</code>, so why not use it? Three reasons to prefer your own check here. The controller's default tolerance is 0.05, which is 5 cm for an elevator measured in meters (you would call <code class="inline">setTolerance</code>). It returns false until <code class="inline">calculate</code> has been called at least once. And it compares the last measurement the controller was given, which goes stale whenever the control loop is not running. A check written from <code class="inline">inputs</code> is always based on this loop's snapshot.</p>
+      <h2>A Small State Enum</h2>
+      <p>States give the facts names that the rest of the robot can use:</p>
+      <pre class="code"><code>public enum State
+{
+    IDLE, MOVING, HOLDING, HOMING
+}</code></pre>
+      <table>
+<thead><tr><th>State</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">IDLE</code></td><td>Nobody has given the elevator a goal yet, so nothing drives it</td></tr>
+<tr><td><code class="inline">MOVING</code></td><td>It has a goal and is not within the tolerance of it</td></tr>
+<tr><td><code class="inline">HOLDING</code></td><td>It has a goal and is within the tolerance of it</td></tr>
+<tr><td><code class="inline">HOMING</code></td><td>It is zeroing itself against the bottom (the next section)</td></tr>
+</tbody>
+</table>
+      <p>Lesson 25.4 built a state machine with a stored <code class="inline">currentState</code> field and an <code class="inline">enter(...)</code> method, because that intake's states were <strong>decisions</strong> (the driver pressed a button, a sensor flipped) and the machine had to remember where it was. The elevator's states are different: they are <strong>descriptions</strong> of a goal and a measurement that already exist. That makes a stored field a risk. Here is the obvious version, and its bug:</p>
+      <pre class="code"><code>// Do not write it this way
+public Command moveToCommand(double goalMeters)
+{
+    return run(coroutine -&gt; {
+        state = State.MOVING;
+        setGoal(goalMeters);
+        while (!atGoal())
+        {
+            runControl();
+            coroutine.yield();
+        }
+        state = State.HOLDING;
+    }).named("Move Elevator To " + goalMeters + " m");
+}</code></pre>
+      <p>When the driver presses another button and a different command <strong>cancels</strong> this one halfway, the last line never runs. The state stays <code class="inline">MOVING</code> for ever while the elevator sits still. Add a <code class="inline">whenCanceled</code> to fix it, and the next command that cancels a command <em>and</em> ends early finds another gap. Every command that touches the elevator must remember to update a second copy of the truth, and one forgotten line leaves a lie in the state.</p>
+      <p>The fix is to store only the facts, and <strong>derive</strong> the state when someone asks:</p>
+      <pre class="code"><code>public State getState()
+{
+    if (homing)
+    {
+        return State.HOMING;
+    }
+    if (!hasGoal)
+    {
+        return State.IDLE;
+    }
+    return atGoal() ? State.HOLDING : State.MOVING;
+}</code></pre>
+      <p>The stored facts are <code class="inline">goalMeters</code>, <code class="inline">hasGoal</code> and <code class="inline">homing</code> (plus the measurement in <code class="inline">inputs</code>). <code class="inline">getState()</code> reads them in order of importance, so it can never disagree with them. Cancel any command at any time and the state is still correct, because the state is computed from what is true now. Run the whole subsystem on the course's code checker and ask for the state every 0.8 seconds:</p>
+      <table>
+<thead><tr><th>Time</th><th>State</th><th>Position</th><th>What happened</th></tr></thead>
+<tbody>
+<tr><td>0.02 s</td><td><code class="inline">IDLE</code></td><td>0.000 m</td><td>No goal yet</td></tr>
+<tr><td>0.80 s</td><td><code class="inline">MOVING</code></td><td>0.475 m</td><td>A command set a goal of 0.6 m</td></tr>
+<tr><td>1.60 s</td><td><code class="inline">HOLDING</code></td><td>0.585 m</td><td>Within 2 cm of the goal</td></tr>
+<tr><td>2.40 s</td><td><code class="inline">HOLDING</code></td><td>0.598 m</td><td>The default command keeps holding</td></tr>
+<tr><td>3.20 s</td><td><code class="inline">HOMING</code></td><td>0.600 m</td><td>The home command (below) just started</td></tr>
+<tr><td>4.00 s</td><td><code class="inline">HOMING</code></td><td>0.450 m</td><td>Driving down slowly</td></tr>
+<tr><td>6.40 s</td><td><code class="inline">HOLDING</code></td><td>0.000 m</td><td>Zeroed, and holding the bottom</td></tr>
+</tbody>
+</table>
+      <h2>Homing: A State With a Flag</h2>
+      <p>Lesson 41.4 explained that a relative encoder counts from wherever it was when the robot powered on. If the elevator was halfway up at boot, the encoder says 0 there, and the position is wrong until something zeroes it. A <strong>homing</strong> command drives the elevator slowly down until it stops against the frame, then zeroes the encoder there:</p>
+      <pre class="code"><code>public Command homeCommand()
+{
+    return run(coroutine -&gt; {
+        homing = true;
+        send(-HOMING_VOLTS, false);
+        coroutine.wait(Seconds.of(0.3));
+        coroutine.waitUntil(() -&gt; Math.abs(inputs.velocityMetersPerSecond) &lt; 0.01);
+        io.zeroPosition();
+        setGoal(0.0);
+    }).whenExited(() -&gt; homing = false).named("Home Elevator");
+}</code></pre>
+      <p>It waits 0.3 seconds, because a motor that is still starting up is not moving yet, and then waits until the speed is almost zero (the elevator has hit the bottom). It zeroes the position, sets the bottom as the goal, and the default command holds it there. The <code class="inline">homing</code> flag is a fact, and <code class="inline">whenExited</code> clears it however the command ends: finished, canceled or interrupted. The velocity limit 0.01 m/s and the 2 V are made-up numbers.</p>
+      <p>Homing needs one change to the private voltage method. While the position is not trustworthy, the travel stops (which compare against the position) must be turned off, otherwise a stale encoder that says "0" would refuse to let the elevator move down at all. The method gets a second parameter:</p>
+      <pre class="code"><code>private void send(double volts, boolean useTravelStops)
+{
+    double limited = Math.max(-MAX_VOLTS, Math.min(MAX_VOLTS, volts));
+
+    if (!inputs.connected)
+    {
+        limited = 0.0;
+    }
+    if (useTravelStops &amp;&amp; inputs.positionMeters &gt;= MAX_METERS &amp;&amp; limited &gt; 0.0)
+    {
+        limited = 0.0;
+    }
+    if (useTravelStops &amp;&amp; inputs.positionMeters &lt;= MIN_METERS &amp;&amp; limited &lt; 0.0)
+    {
+        limited = 0.0;
+    }
+    io.setVoltage(limited);
+}</code></pre>
+      <p>It is still the one private door: the 12 V cap and the <code class="inline">connected</code> check apply to homing, too. Only the travel stops are skipped, and only the homing command passes <code class="inline">false</code>. The control loop calls <code class="inline">send(volts, true)</code>.</p>
+      <p>The default command also needs a small change now that a goal can be missing. With no goal, it sends 0 V; once there is a goal, it controls toward it:</p>
+      <pre class="code"><code>public Command holdCommand()
+{
+    return runRepeatedly(() -&gt; {
+        if (hasGoal)
+        {
+            runControl();
+        }
+        else
+        {
+            send(0.0, true);
+        }
+    }).withPriority(Command.LOWEST_PRIORITY).named("Hold Elevator");
+}</code></pre>
+      <p>And <code class="inline">setGoal</code> now also sets <code class="inline">hasGoal = true</code> after limiting the goal.</p>
+      <h2>Using the State</h2>
+      <p>Because <code class="inline">getState()</code> and <code class="inline">atGoal()</code> only read, any code can call them safely. A command can wait for the elevator to arrive with <code class="inline">coroutine.waitUntil(elevator::atGoal)</code>. Other code can turn the check into a trigger (Lesson 39.1), using the same <code class="inline">new Trigger(...)</code> form as WPILib's mechanisms guide:</p>
+      <pre class="code"><code>public final Trigger isReady = new Trigger(() -&gt; getState() == State.HOLDING);</code></pre>
+      <p>An LED subsystem can show a color for each state, and Lesson 44.4 logs the state to the dashboard. WPILib 2027 also has a <code class="inline">StateMachine</code> class in Commands v3 for sequences where each state runs a command and transitions decide the next one. The elevator does not need it: its state is a description, so an enum and one method are enough.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lesson 44.1 (do not commit these changes).</p>
+      <ol>
+  <li>In <code class="inline">Elevator.java</code>, add the <code class="inline">State</code> enum, the fields <code class="inline">private boolean hasGoal = false;</code> and <code class="inline">private boolean homing = false;</code>, the <code class="inline">getState()</code> method, and the new <code class="inline">atGoal()</code> from this lesson. In <code class="inline">setGoal</code>, add <code class="inline">hasGoal = true;</code> as the last line. Replace <code class="inline">holdCommand()</code> with the one from this lesson.</li>
+  <li>In <code class="inline">Robot.java</code>, extend the printing side job from Lesson 43.1 so that the <code class="inline">println</code> also prints <code class="inline">elevator.getState()</code>: <code class="inline">"position " + String.format("%.2f", elevator.getPositionMeters()) + " " + elevator.getState()</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> with the robot disabled. The output stays <code class="inline">position 0.00 IDLE</code>. Click <strong>Teleoperated</strong>. The state should go from <code class="inline">MOVING</code> to <code class="inline">HOLDING</code> as the position climbs toward 0.50.</li>
+  <li>In <code class="inline">Elevator.java</code>, change <code class="inline">TOLERANCE_METERS</code> to <code class="inline">0.2</code> and run again, clicking <strong>Teleoperated</strong>. The state now says <code class="inline">HOLDING</code> while the printed position is still well below 0.50: with a tolerance of 20 cm, "arrived" is true from about 0.30 m on. The elevator still ends at 0.50, because the default command keeps controlling toward the goal, but anything waiting for <code class="inline">atGoal()</code> would have been released too early. Put the tolerance back to <code class="inline">0.02</code>.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "**Comparing a measured position to the goal with <code class=\"inline\">==</code>.** It is almost never exactly equal. Use a tolerance.",
+      "**An at-goal check that ignores <code class=\"inline\">connected</code>.** A sensor that stopped answering can still hold a last known position that looks perfect.",
+      "<strong>Storing the state in a field that every command must update.</strong> One canceled command skips its update, and the state lies. Store the facts and derive the state.",
+      "<strong>Two copies of the same fact.</strong> A <code class=\"inline\">goal</code> in the subsystem and another in a command, or a <code class=\"inline\">homing</code> flag and a \"homing\" state variable, will eventually disagree. Keep one home for each fact.",
+      "<strong>Letting the travel stops block homing.</strong> After a power-up with the elevator halfway up, the encoder reads 0, so the \"at the bottom\" stop refuses any downward voltage. Homing must skip the travel stops.",
+      "<strong>Not clearing a flag when a command is canceled.</strong> Put the cleanup in <code class=\"inline\">whenExited</code>, which runs however the command ends, not at the end of the body.",
+      "<strong>Choosing a tolerance by guessing.</strong> Too tight and <code class=\"inline\">atGoal()</code> flickers or never turns true; too loose and the robot acts on a mechanism that has not arrived."
+    ],
+    takeaways: [
+      "Keep three things apart: the goal (written by commands), the measured values (written by the IO into <code class=\"inline\">inputs</code>) and the state (a summary of the other two).",
+      "<code class=\"inline\">atGoal()</code> compares the error to a tolerance, never with <code class=\"inline\">==</code>, and is false when there is no goal or the sensor is not <code class=\"inline\">connected</code>.",
+      "A state enum is useful for logs, lights and triggers. For a closed-loop mechanism, derive it in <code class=\"inline\">getState()</code> from the stored facts instead of storing it, so it cannot go out of step.",
+      "A homing command zeroes the encoder against the frame. A <code class=\"inline\">homing</code> flag is a stored fact, cleared in <code class=\"inline\">whenExited</code>, and the private voltage method skips the travel stops while homing.",
+      "The default command sends 0 V until there is a goal, and then holds the goal."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch25-command-based-programming</code> (Lessons 25.4 and 25.5, the stored-state intake this lesson contrasts with), <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> and Lesson 44.1 (the elevator, the inputs and the private voltage method), <code class=\"inline\">lessons/ch41-hardware-fundamentals</code> (Lesson 41.4, zeroing a relative encoder), <code class=\"inline\">team-5817-training/subsystems/02-state-based-servo-subsystems.md</code> (T5817 31.2, enum states in a subsystem), <code class=\"inline\">wpilib/commands-v3/06-mechanisms.rst</code> and <code class=\"inline\">09-state-machines.rst</code> (the <code class=\"inline\">new Trigger(...)</code> form and the <code class=\"inline\">StateMachine</code> class); <code class=\"inline\">Trigger(BooleanSupplier)</code>, <code class=\"inline\">StateMachine</code>, <code class=\"inline\">whenExited</code> and <code class=\"inline\">Coroutine.wait</code> and <code class=\"inline\">waitUntil</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">commandsv3</code>); <code class=\"inline\">PIDController.atSetpoint</code> (tolerance 0.05 by default) read in <code class=\"inline\">wpimath</code> alpha 8; the elevator with its states, homing and travel stops was run on the real scheduler (alpha 8) with the course's fake clock (the table comes from that run) · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/subsystems-2.js</code>, slide 4 (\"Subsystem State\"); the deck stores a <code class=\"inline\">State</code> field set by a <code class=\"inline\">runOnce</code> command and checks <code class=\"inline\">atGoal()</code> with a fixed tolerance, which this lesson keeps (tolerance) and replaces (derived state)"
+  },
+  "44.3": {
+    title: "Tunable Gains",
+    ref: "44.3 — Tunable Gains (Ch.36.3, Lessons 44.1-44.2, allwpilib alpha-8 tunables and wpimath source)",
+    body: `
+      <p>Lesson 44.1 gave the elevator two gains, <code class="inline">kP</code> and <code class="inline">kG</code>, as constants in the code. To change one, you edit the file, build, deploy and wait, and then you watch the elevator for ten seconds. Finding good gains takes dozens of tries, and the deploy-and-wait step is most of the time. <strong>Tunables</strong> (Lesson 36.3) let a dashboard change a number while the robot runs. This lesson wires the elevator's gains to tunables, applies a change only when there is one, protects the elevator from bad values, and shows how to turn all of it off for matches.</p>
+      <p>The Tunables classes (<code class="inline">org.wpilib.tunable</code>) use NetworkTables' native libraries, so they are <strong>text only</strong> in this course: the code checker cannot run them. The elevator is written so that nothing in it needs them, which is also what makes it testable, and the exercise at the end runs the logic with plain Java.</p>
+      <h2>Keep the Tunable Out of the Subsystem</h2>
+      <p>The tempting version creates the tunables inside <code class="inline">Elevator</code>:</p>
+      <pre class="code"><code>private final TunableDouble kP = Tunables.addDouble("Elevator/kP", 24.0);</code></pre>
+      <p>It works, but then <code class="inline">Elevator</code> cannot be created without WPILib's NetworkTables machinery, so a test (Chapter 32) cannot build it, and the constants live in two places. Instead, the subsystem asks for its gains as <code class="inline">DoubleSupplier</code>s:</p>
+      <pre class="code"><code>public Elevator(ElevatorIO io, DoubleSupplier kP, DoubleSupplier kG)
+{
+    this.io = io;
+    this.kP = kP;
+    this.kG = kG;
+    // ...the side job and the default command, as in Lesson 44.2
+}</code></pre>
+      <p>The reason this works is in WPILib's source: <code class="inline">TunableDouble</code> <strong>is</strong> a <code class="inline">DoubleSupplier</code> (it implements <code class="inline">DoubleSupplier</code> and <code class="inline">DoubleConsumer</code>). So the code that builds the robot can pass a real tunable, and a test can pass a lambda or a variable it controls. This is the same idea as the IO layer: the subsystem depends on a small interface, not on the thing behind it.</p>
+      <h2>Applying a Change, Only When It Changes</h2>
+      <p>The subsystem reads each supplier in <code class="inline">runControl()</code>. It does <strong>not</strong> push the number into the controllers every loop. It remembers what it last applied and acts only when the supplier gives something different:</p>
+      <pre class="code"><code>private double appliedKp = Double.NaN;
+private double appliedKg = Double.NaN;
+
+// Apply a gain only when it has changed and is valid
+private void applyGains()
+{
+    double newKp = kP.getAsDouble();
+    if (newKp != appliedKp &amp;&amp; newKp &gt;= 0.0)
+    {
+        feedback.setP(newKp);
+        appliedKp = newKp;
+    }
+
+    double newKg = kG.getAsDouble();
+    if (newKg != appliedKg &amp;&amp; newKg &gt;= 0.0)
+    {
+        feedforward.setKg(newKg);
+        appliedKg = newKg;
+    }
+}</code></pre>
+      <pre class="code"><code>private void runControl()
+{
+    applyGains();
+    double feedbackVolts = feedback.calculate(inputs.positionMeters, goalMeters);
+    double feedforwardVolts = feedforward.calculate(0.0);
+    send(feedbackVolts + feedforwardVolts, true);
+}</code></pre>
+      <p>Why not just call <code class="inline">feedback.setP(kP.getAsDouble())</code> every loop? For a <code class="inline">PIDController</code> it would do no harm, but the habit is wrong for three reasons:</p>
+      <ul>
+  <li><strong>A vendor controller is different.</strong> If the gain lived in a SPARK's own closed loop (Lesson 42.3), applying it means sending a configuration over CAN. Doing that fifty times a second wastes bandwidth (Lesson 41.2) and can disturb the controller. Apply-on-change is the pattern that works for both kinds of controller.</li>
+  <li><strong>You can see changes.</strong> One <code class="inline">if</code> is the natural place to print "kP is now 30" or count changes.</li>
+  <li><strong>You never rebuild the controller.</strong> The tempting alternative, <code class="inline">feedback = new PIDController(kP.getAsDouble(), 0.0, 0.0)</code>, throws away the controller's remembered error and integral total. Use the setters. <code class="inline">PIDController.setP</code> and <code class="inline">ElevatorFeedforward.setKg</code> are documented as meant for online tuning.</li>
+</ul>
+      <p><code class="inline">appliedKp</code> starts at <code class="inline">Double.NaN</code> ("not a number") so that the very first comparison counts as a change and the starting value is applied once.</p>
+      <h2>Applying a Change Safely</h2>
+      <p>A person types these numbers on a dashboard, in the middle of a test, sometimes with a slip of the finger. The subsystem must not trust them blindly:</p>
+      <ul>
+  <li><strong>A negative gain.</strong> <code class="inline">PIDController</code> documents its gains as needing to be 0 or more, but in alpha 8 the setter <code class="inline">setP</code> does not check: only the constructor does. A negative <code class="inline">kP</code> is <strong>positive feedback</strong>: the farther the elevator is from the goal, the harder it is pushed away from it.</li>
+  <li>**<code class="inline">NaN</code>.** A bad value can arrive as "not a number". It is not greater than or equal to 0, and it is never equal to anything, so <code class="inline">newKp &gt;= 0.0</code> rejects it. Notice that <code class="inline">newKp != appliedKp</code> alone would be true for <code class="inline">NaN</code> on <strong>every</strong> loop, which is why the validity check comes with it.</li>
+  <li><strong>A huge value.</strong> Not rejected here, and it does not need to be: the private voltage method (Lesson 43.4) limits what reaches the motor to 12 V and applies the travel stops no matter what the gains say.</li>
+</ul>
+      <p>When a value is rejected, the subsystem simply keeps using the last good gain. A rejected value costs nothing, and a typo cannot break a mechanism.</p>
+      <h2>When a Dashboard Change Arrives</h2>
+      <p>WPILib applies the dashboard's changes once per loop, <strong>after</strong> <code class="inline">robotPeriodic()</code> (in the alpha 8 framework's loop, <code class="inline">TunableRegistry.update()</code> comes right after it). So a change made on the dashboard is visible to <code class="inline">get()</code> on the next loop, and <code class="inline">runControl()</code> picks it up there. You do not need to call anything to receive it.</p>
+      <p>Here is the effect on the elevator, run on the course's code checker with a lambda in place of a tunable that is changed from 24 to 48 at 1.0 s:</p>
+      <table>
+<thead><tr><th>Time</th><th><code class="inline">kP</code></th><th>Position</th></tr></thead>
+<tbody>
+<tr><td>0.5 s</td><td>24</td><td>0.302 m</td></tr>
+<tr><td>1.0 s</td><td>48</td><td>0.446 m</td></tr>
+<tr><td>1.5 s</td><td>48</td><td>0.499 m</td></tr>
+<tr><td>2.0 s</td><td>48</td><td>0.500 m</td></tr>
+</tbody>
+</table>
+      <p>With the original gain, the elevator was at 0.485 m at 1.5 s. A larger <code class="inline">kP</code> gets it there sooner. Which values are good, and when a larger one starts to hurt, is the subject of Chapter 53.</p>
+      <h2>Turning Tuning Off for Matches</h2>
+      <p>A tunable is an ordinary NetworkTables topic, so <strong>any</strong> program connected to the robot can change it (Lesson 36.3). During a match you do not want the elevator's gains to be editable by whatever is plugged in, and a tuned value does not survive a restart anyway. So <code class="inline">Robot</code> decides, once, whether the gains are tunables or plain constants:</p>
+      <pre class="code"><code>public class Robot extends OpModeRobot
+{
+    // Set to true on the practice field or the bench, never for a match
+    private static final boolean TUNING_MODE = false;
+
+    private static final double ELEVATOR_KP = 24.0;
+    private static final double ELEVATOR_KG = 0.5;
+
+    final Elevator elevator;
+
+    public Robot()
+    {
+        DoubleSupplier kP = TUNING_MODE
+            ? Tunables.addDouble("Elevator/kP", ELEVATOR_KP)
+            : () -&gt; ELEVATOR_KP;
+        DoubleSupplier kG = TUNING_MODE
+            ? Tunables.addDouble("Elevator/kG", ELEVATOR_KG)
+            : () -&gt; ELEVATOR_KG;
+
+        elevator = new Elevator(new ElevatorIOSim(), kP, kG);
+    }
+}</code></pre>
+      <p>With <code class="inline">TUNING_MODE</code> false, no tunable is ever created, so there is nothing on <code class="inline">/Tunables</code> to change, and the subsystem receives plain suppliers of the constants. The elevator's code is identical in both modes. The lesson uses the simulation IO so that it matches Lesson 43.4's wiring; the choice between real and simulation IO is the same <code class="inline">if</code> as before.</p>
+      <p>When you find numbers you like, <strong>write them into the constants</strong> and open a pull request (Lesson 29.4). A value left on the dashboard is lost at the next restart. Lesson 45.2 turns this pattern into a small reusable class, so every subsystem does not repeat the same <code class="inline">?:</code> lines.</p>
+      <h2>Another Option: Publish the Controller Itself</h2>
+      <p>WPILib's <code class="inline">PIDController</code> can be published directly:</p>
+      <pre class="code"><code>Tunables.publish("Elevator/pid", feedback);</code></pre>
+      <p>The dashboard then shows <code class="inline">p</code>, <code class="inline">i</code>, <code class="inline">d</code>, <code class="inline">izone</code> and <code class="inline">setpoint</code> under <code class="inline">/Tunables/Elevator/pid</code>, and edits go straight into the controller, with no supplier and no apply code. It is the quickest way to tune a controller on a bench. It has costs: the <strong>setpoint</strong> is editable too, so a dashboard can fight the goal your commands set; it bypasses the validity check above; it does not cover <code class="inline">kG</code>; and it publishes tunables inside the subsystem, which brings the native-library problem back. Use it for quick experiments; use suppliers for code that goes in the robot.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lesson 44.2 (do not commit these changes). This lesson uses WPILib's Tunables, which run in desktop simulation.</p>
+      <ol>
+  <li>Change the <code class="inline">Elevator</code> constructor to the one in this lesson. Remove the <code class="inline">KP_VOLTS_PER_METER</code> and <code class="inline">KG_VOLTS</code> constants, create the controllers with zero gains (<code class="inline">new PIDController(0.0, 0.0, 0.0)</code> and <code class="inline">new ElevatorFeedforward(0.0, 0.0, KV_VOLTS_PER_METER_PER_SECOND)</code>, because <code class="inline">applyGains()</code> sets the real ones), and add the fields <code class="inline">kP</code>, <code class="inline">kG</code>, <code class="inline">appliedKp</code> and <code class="inline">appliedKg</code>, the <code class="inline">applyGains()</code> method, and the call to it at the top of <code class="inline">runControl()</code>. Add the import <code class="inline">java.util.function.DoubleSupplier</code>.</li>
+  <li>In <code class="inline">Robot.java</code>, replace the line that creates the elevator with the code from this lesson, and set <code class="inline">TUNING_MODE</code> to <code class="inline">true</code>. Add the imports <code class="inline">java.util.function.DoubleSupplier</code> and <code class="inline">org.wpilib.tunable.Tunables</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. In the Simulation GUI's <strong>NetworkTables</strong> window, find <code class="inline">Tunables</code>, then <code class="inline">Elevator</code>. You should see <code class="inline">kP</code> (24.0) and <code class="inline">kG</code> (0.5). Click <strong>Teleoperated</strong>: the position settles at <code class="inline">0.50</code>.</li>
+  <li>Change <code class="inline">kG</code> to <code class="inline">0.0</code> in the NetworkTables window. The elevator sags to about <code class="inline">0.48</code> and stays, as in Lesson 44.1, but now you did not rebuild anything. Change <code class="inline">kG</code> back to <code class="inline">0.5</code> and it returns to <code class="inline">0.50</code>.</li>
+  <li>Change <code class="inline">kP</code> to <code class="inline">-5</code>. Nothing should happen, because the value is rejected, and the elevator stays where it is. Change <code class="inline">kP</code> back to <code class="inline">24</code>.</li>
+  <li>Set <code class="inline">TUNING_MODE</code> to <code class="inline">false</code> and run again. The <code class="inline">Elevator</code> entry under <code class="inline">Tunables</code> should be gone.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Reading a tunable once in the constructor.</strong> <code class=\"inline\">kP.getAsDouble()</code> must be called every control pass, or the dashboard change is never seen (Lesson 36.3).",
+      "<strong>Applying a gain every loop.</strong> It is harmless for a <code class=\"inline\">PIDController</code>, but a vendor controller's configuration is a CAN message, so apply a gain only when it changed.",
+      "**Creating a new <code class=\"inline\">PIDController</code> to change a gain.** The new controller forgets the error history and the integral total. Use <code class=\"inline\">setP</code> and the other setters.",
+      "<strong>Trusting what is typed on a dashboard.</strong> In alpha 8 the setters accept negative values, and a negative <code class=\"inline\">kP</code> pushes the elevator away from its goal. Check a value before applying it, and keep the old one if it is bad.",
+      "**Checking only <code class=\"inline\">newKp != appliedKp</code>.** <code class=\"inline\">NaN</code> is not equal to itself, so a <code class=\"inline\">NaN</code> would be \"applied\" on every loop. Check <code class=\"inline\">&gt;= 0.0</code> too.",
+      "<strong>Leaving tuning on in a match.</strong> Any program on the robot network can change a tunable. Keep a <code class=\"inline\">TUNING_MODE</code> switch and ship it <code class=\"inline\">false</code>.",
+      "<strong>Expecting a tuned number to be saved.</strong> Tunables start over at the value in the code. Write the final numbers into the constants.",
+      "<strong>Creating the tunable inside the subsystem.</strong> The subsystem then cannot be built in a test. Pass a <code class=\"inline\">DoubleSupplier</code>."
+    ],
+    takeaways: [
+      "Tunables let a dashboard change a gain without redeploying. <code class=\"inline\">TunableDouble</code> is a <code class=\"inline\">DoubleSupplier</code>, so the subsystem can take its gains as suppliers: the real robot passes tunables, and a test passes lambdas.",
+      "Read the supplier on every control pass, remember what you last applied, and call the setter only when the value changed.",
+      "Check a value before applying it. In alpha 8 the gain setters do not reject negative numbers, and <code class=\"inline\">NaN</code> never compares equal. Keep the last good value when a new one is rejected.",
+      "WPILib applies dashboard changes after <code class=\"inline\">robotPeriodic()</code> each loop, so a change reaches <code class=\"inline\">runControl()</code> on the next loop.",
+      "<code class=\"inline\">TUNING_MODE</code> decides in <code class=\"inline\">Robot</code> whether the gains are tunables or constants. Ship it <code class=\"inline\">false</code> for matches, and write good values into the constants.",
+      "<code class=\"inline\">Tunables.publish(name, pidController)</code> is a quick bench option, with the costs listed above. Tunables are text only here: the checker runs the logic with plain suppliers."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch36-networktables</code> (Lesson 36.3, <code class=\"inline\">Tunables.addDouble</code>, the pitfalls about reading once and any client changing a tunable), <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> (the private voltage method and the IO layer, whose dependency on a small interface this lesson repeats) and Lessons 44.1-44.2; <code class=\"inline\">Tunables.addDouble</code> and <code class=\"inline\">Tunables.publish</code>, <code class=\"inline\">TunableDouble</code> (implements <code class=\"inline\">DoubleSupplier</code> and <code class=\"inline\">DoubleConsumer</code>), <code class=\"inline\">PIDController.setP</code> and <code class=\"inline\">publishTunable</code>, <code class=\"inline\">ElevatorFeedforward.setKg</code>, and the <code class=\"inline\">TunableRegistry.update()</code> call after <code class=\"inline\">robotPeriodic()</code> in <code class=\"inline\">OpModeRobot</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>; the apply-when-changed logic was run on the real scheduler (alpha 8) with the course's fake clock and a lambda in place of the tunable; the <code class=\"inline\">Tunables</code> calls and the <code class=\"inline\">Robot</code> wiring could not be compiled or run, because the tunables classes are not on the code checker · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/subsystems-2.js</code>, slide 5 (\"Tunable Gains\"); the deck uses AdvantageKit's <code class=\"inline\">LoggedTunableNumber</code> and <code class=\"inline\">hasChanged(hashCode())</code> inside <code class=\"inline\">periodic()</code>, replaced here by WPILib 2027's <code class=\"inline\">Tunables</code> and a plain comparison inside <code class=\"inline\">runControl()</code>"
+  },
+  "44.4": {
+    title: "Wired for Simulation, Telemetry and the Design Workflow",
+    ref: "44.4 — Wired for Simulation, Telemetry and the Design Workflow (Ch.36.3, Ch.43, allwpilib alpha-8 simulation and telemetry source)",
+    body: `
+      <p>A closed-loop subsystem is hard to judge by watching it. Is it slow because the gain is small, or because the voltage is being limited? Did it stop because it reached the goal, or because a stop blocked it? This lesson adds the two things that answer those questions: a more realistic <strong>simulation</strong> to run the subsystem on a laptop, and <strong>telemetry</strong>, numbers the subsystem sends out so you can watch it work. It ends by putting every step of this chapter in the order you follow when you design a new subsystem.</p>
+      <p>Both the telemetry classes and WPILib's simulators need native libraries, so the code in this lesson is <strong>text only</strong>: the course's code checker cannot run it. It runs on your laptop in desktop simulation, and the Try It Yourself section is where you run it.</p>
+      <h2>Two Kinds of Simulation Implementation</h2>
+      <p>Lesson 43.3 wrote <code class="inline">ElevatorIOSim</code> from a few lines of plain physics, and Lesson 44.1 gave it gravity. That kind of simulation is quick to write, runs anywhere (it is what the course's exercises use) and is easy to understand, but its numbers are guesses. WPILib also provides <strong>physics simulators</strong> that model a motor, a gearbox and a load from their real constants. For an elevator the class is <code class="inline">ElevatorSim</code> in <code class="inline">org.wpilib.simulation</code>. An IO that uses it still implements the same <code class="inline">ElevatorIO</code>:</p>
+      <pre class="code"><code>import org.wpilib.math.system.DCMotor;
+import org.wpilib.simulation.ElevatorSim;
+
+public class ElevatorIOWpilibSim implements ElevatorIO
+{
+    private static final double LOOP_SECONDS = 0.02;
+
+    // Example values for this chapter's elevator, not Shockwave's real ones.
+    // The gear ratio and drum radius match ElevatorIOSparkMax.
+    private final ElevatorSim sim = new ElevatorSim(
+        DCMotor.getNEO(1), 10.0, 4.0, 0.02, 0.0, 1.2, true, 0.0);
+
+    private double appliedVolts = 0.0;
+
+    @Override
+    public void updateInputs(ElevatorInputs inputs)
+    {
+        sim.setInputVoltage(appliedVolts);
+        sim.update(LOOP_SECONDS);
+
+        inputs.connected = true;
+        inputs.positionMeters = sim.getPosition();
+        inputs.velocityMetersPerSecond = sim.getVelocity();
+        inputs.appliedVolts = appliedVolts;
+        inputs.currentAmps = sim.getCurrentDraw();
+    }
+
+    @Override
+    public void setVoltage(double volts)
+    {
+        appliedVolts = volts;
+    }
+
+    @Override
+    public void zeroPosition()
+    {
+        sim.setState(0.0, 0.0);
+    }
+}</code></pre>
+      <p>The <code class="inline">ElevatorSim</code> constructor takes the motor (<code class="inline">DCMotor.getNEO(1)</code>: one NEO), the <strong>gearing</strong> (10.0 means a 10:1 reduction), the carriage mass in kilograms (4.0), the drum radius in meters (0.02), the lowest and highest height (0.0 and 1.2), whether to simulate gravity (<code class="inline">true</code>) and the starting height (0.0). <code class="inline">setInputVoltage</code> and <code class="inline">update</code> advance the model by one loop, exactly the shape of the plain simulation: the subsystem does not notice any difference.</p>
+      <p>The numbers inside it are the sort of mistake a simulation hides. If the real IO says <code class="inline">GEAR_RATIO = 10.0</code> and the simulation says <code class="inline">9.0</code>, the simulated elevator is wrong in a way no log will flag, and gains tuned in simulation will be wrong on the robot. Keep the numbers the real IO and the simulation share in one place (Lesson 45.3 shows where).</p>
+      <p>With realistic physics, the elevator no longer behaves like Lesson 44.1's made-up simulation, so its gains are not the same either. Working out the voltage that holds this carriage from the motor's published constants gives roughly 0.36 V for <code class="inline">kG</code>, not 0.5, which is what the tunable gains from Lesson 44.3 are for.</p>
+      <h2>Telemetry: What the Subsystem Reports</h2>
+      <p>Lesson 36.3 introduced <code class="inline">Telemetry.log(name, value)</code>. Output goes under <code class="inline">/Telemetry</code> on NetworkTables, and only changes are sent. Where does the subsystem call it? The scheduler's <code class="inline">addPeriodic</code> documentation names logging as a good use of a side job, because logging only <strong>reads</strong>. A second side job, registered <strong>after</strong> the one that refreshes the inputs, reports the elevator:</p>
+      <pre class="code"><code>Scheduler.getDefault().addPeriodic(() -&gt; io.updateInputs(inputs));
+Scheduler.getDefault().addPeriodic(this::logTelemetry);</code></pre>
+      <pre class="code"><code>private void logTelemetry()
+{
+    Telemetry.log("Elevator/connected", inputs.connected);
+    Telemetry.log("Elevator/positionMeters", inputs.positionMeters);
+    Telemetry.log("Elevator/goalMeters", goalMeters);
+    Telemetry.log("Elevator/atGoal", atGoal());
+    Telemetry.log("Elevator/state", getState());
+    Telemetry.log("Elevator/commandedVolts", commandedVolts);
+    Telemetry.log("Elevator/appliedVolts", inputs.appliedVolts);
+    Telemetry.log("Elevator/currentAmps", inputs.currentAmps);
+}</code></pre>
+      <p><code class="inline">commandedVolts</code> is a new field. Add <code class="inline">commandedVolts = limited;</code> to the private <code class="inline">send</code> method, just before <code class="inline">io.setVoltage(limited)</code>, so that the log shows what the subsystem <strong>asked</strong> for, and <code class="inline">appliedVolts</code> shows what the motor controller actually <strong>did</strong> (Lesson 43.2). When the two differ, there is a limit or a fault to find. Here is what to notice in this list:</p>
+      <ul>
+  <li><strong>Names read like a path, with the unit last.</strong> <code class="inline">Elevator/positionMeters</code> can only mean meters. All of one subsystem's values share a prefix, so a dashboard groups them (Lesson 36.4).</li>
+  <li><strong>Goal and measurement are logged together.</strong> Graphing <code class="inline">goalMeters</code> and <code class="inline">positionMeters</code> on the same axis shows overshoot, lag and sag at a glance.</li>
+  <li><strong>The state is an enum, and it arrives as text.</strong> <code class="inline">Telemetry.log</code> turns an object it has no special support for into its <code class="inline">toString()</code>, so <code class="inline">HOLDING</code> shows up as the string <code class="inline">HOLDING</code>.</li>
+  <li><strong>Nothing is changed by logging.</strong> The method only reads. A method called <code class="inline">logTelemetry</code> that quietly updates a field is a bug that appears only when logging is on.</li>
+  <li><strong>It reports the loop's starting point.</strong> The side job runs before this loop's commands, so <code class="inline">commandedVolts</code> is the voltage sent in the <strong>previous</strong> loop. That is fine for graphs, but remember it when you compare a log line with what a command just did.</li>
+</ul>
+      <p><code class="inline">PIDController</code> can also be logged whole. It reports its gains, setpoint, measurement and error, so a graph of the controller shows what it saw:</p>
+      <pre class="code"><code>Telemetry.log("Elevator/pid", feedback);</code></pre>
+      <p>For a picture of the mechanism, WPILib's <code class="inline">Mechanism2d</code> (in <code class="inline">org.wpilib.smartdashboard</code>, which still exists in alpha 8) can be logged the same way. It draws a line whose length you update with the elevator's height:</p>
+      <pre class="code"><code>private final Mechanism2d mechanism = new Mechanism2d(1.0, 1.5);
+private final MechanismLigament2d carriage =
+    mechanism.getRoot("Elevator", 0.5, 0.0).append(new MechanismLigament2d("Carriage", 0.0, 90.0));</code></pre>
+      <pre class="code"><code>carriage.setLength(inputs.positionMeters);
+Telemetry.log("Elevator/mechanism", mechanism);</code></pre>
+      <p>You can read all of these in the Simulation GUI's NetworkTables window. Chapter 49 covers AdvantageScope, which can graph them and draw the mechanism.</p>
+      <h2>The Design Workflow, in Order</h2>
+      <p>Lesson 43.4 gave the steps for adding a subsystem. Now the list is complete, and the order matters because each step needs only what the steps before it built:</p>
+      <table>
+<thead><tr><th>Step</th><th>You build</th><th>You can check it without the robot by</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>The list of what the hardware says and accepts, in standard units</td><td>Reading it against the mechanism's design</td></tr>
+<tr><td>2</td><td>The inputs class and the IO interface</td><td>The compiler</td></tr>
+<tr><td>3</td><td>The simulation IO, with gravity or load if the mechanism has it</td><td>Running the robot program on a laptop</td></tr>
+<tr><td>4</td><td>The subsystem's facts: goal, the private voltage method with its limits, <code class="inline">atGoal()</code>, <code class="inline">getState()</code></td><td>A fake IO (Lesson 43.3)</td></tr>
+<tr><td>5</td><td>The control: <code class="inline">runControl()</code>, the controllers, gains as <code class="inline">DoubleSupplier</code>s</td><td>The simulation: does it reach the goal and hold? A fake IO: do the limits still apply?</td></tr>
+<tr><td>6</td><td>The commands, with a default command that holds</td><td>Running them in simulation</td></tr>
+<tr><td>7</td><td>The <code class="inline">Telemetry</code> side job and tunable gains, with a <code class="inline">TUNING_MODE</code> switch</td><td>Watching the telemetry in simulation, changing a gain</td></tr>
+<tr><td>8</td><td>The real IO, last</td><td>Nothing: this is the first step that needs the hardware</td></tr>
+<tr><td>9</td><td>Bring-up on the robot (Lesson 41.6): direction, IDs and encoders first, then the closed loop, with tuning on</td><td>The telemetry and tunables from step 7</td></tr>
+</tbody>
+</table>
+      <p>Steps 1 to 7 need no hardware at all, and by step 8 you have a subsystem whose logic is already checked and whose reports and tuning knobs already exist. When the real elevator misbehaves, the telemetry tells you which assumption was wrong. That is why the telemetry is built before the real IO, not after.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lesson 44.3 (do not commit these changes). This lesson uses WPILib's simulator and Telemetry, which run in desktop simulation but not on the course's code checker.</p>
+      <ol>
+  <li>Add the two imports <code class="inline">org.wpilib.telemetry.Telemetry</code> and, in <code class="inline">Elevator.java</code>, add the <code class="inline">commandedVolts</code> field, the line <code class="inline">commandedVolts = limited;</code> in <code class="inline">send</code>, the <code class="inline">logTelemetry()</code> method from this lesson and the second <code class="inline">addPeriodic</code> line in the constructor (after the refresh line).</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>, click <strong>Teleoperated</strong>, and open the <strong>NetworkTables</strong> window. Find <code class="inline">Telemetry</code>, then <code class="inline">Elevator</code>. You should see <code class="inline">positionMeters</code> rise toward <code class="inline">goalMeters</code>, <code class="inline">state</code> change from <code class="inline">MOVING</code> to <code class="inline">HOLDING</code> and <code class="inline">atGoal</code> become true.</li>
+  <li>Compare <code class="inline">commandedVolts</code> with <code class="inline">appliedVolts</code>. In the plain simulation they should match, because it applies exactly the voltage it is given.</li>
+  <li>Add <code class="inline">Telemetry.log("Elevator/pid", feedback);</code> to <code class="inline">logTelemetry()</code>. Under <code class="inline">Elevator</code>, find <code class="inline">pid</code>. You should see its gains, setpoint, measurement and error.</li>
+  <li>Create <code class="inline">ElevatorIOWpilibSim.java</code> from this lesson (same <code class="inline">package</code> line as <code class="inline">Robot.java</code>, with its imports) and use it in <code class="inline">Robot.java</code> instead of <code class="inline">ElevatorIOSim</code>. Keep <code class="inline">TUNING_MODE</code> set to <code class="inline">true</code>. Run, click <strong>Teleoperated</strong>, and watch <code class="inline">positionMeters</code>. This simulation models a real NEO, gearbox and load, so it will not behave like the plain one: the elevator may sag or be slow. Change <code class="inline">kG</code> in the <code class="inline">Tunables</code> section of the NetworkTables window and watch the position follow. The calculation in this lesson suggests that a value near <code class="inline">0.36</code> is the one that holds the carriage.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the files and lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Registering the telemetry side job before the inputs refresh.</strong> Side jobs run in the order they were added, so the log would show the previous loop's inputs. Add the refresh first.",
+      "<strong>Logging with a different name in two places.</strong> Two <code class=\"inline\">Telemetry.log</code> calls with the same name overwrite each other. Keep a subsystem's logging in one method.",
+      "<strong>Telemetry that changes state.</strong> A <code class=\"inline\">logTelemetry</code> method that updates a field makes the robot behave differently when logging is on. It must only read.",
+      "<strong>A simulation and a real IO with different numbers.</strong> A gear ratio of 9.0 in one and 10.0 in the other gives a simulation that is wrong in a way nothing reports. Share the constants.",
+      "<strong>Tuning gains in simulation and trusting them on the robot.</strong> A simulation has the numbers you gave it, not the real mass, friction or wiring. Use it to check logic and structure, and tune the real mechanism on the robot.",
+      "<strong>Logging only the measurement.</strong> Without the goal and the commanded voltage beside it, a graph cannot tell you why the elevator is where it is.",
+      "<strong>Writing the real IO first.</strong> Nothing can run until the hardware exists, and the telemetry and gains you would use to debug it do not exist yet."
+    ],
+    takeaways: [
+      "A simulation IO can be a few lines of plain physics (runs anywhere) or WPILib's <code class=\"inline\">ElevatorSim</code> (runs in desktop simulation); either one implements the same <code class=\"inline\">ElevatorIO</code>, so the subsystem does not change.",
+      "Keep the constants a simulation shares with the real IO, such as the gear ratio, in one place, and do not trust simulated gains on the real robot.",
+      "Report from a side job registered after the inputs refresh. It only reads: goal, measurement, state, commanded and applied voltage, current, with names like <code class=\"inline\">Elevator/positionMeters</code>.",
+      "<code class=\"inline\">Telemetry.log</code> sends enums as text, understands <code class=\"inline\">PIDController</code> and <code class=\"inline\">Mechanism2d</code>, and sends a value only when it changes.",
+      "The design order: hardware data, inputs and IO, simulation, the subsystem's facts and limits, control, commands, telemetry and tunables, the real IO last, then bring-up on the robot."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch36-networktables</code> (Lesson 36.3, <code class=\"inline\">Telemetry.log</code> and the <code class=\"inline\">/Telemetry</code> table), <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> (the IO layer and the design steps from Lesson 43.4) and Lessons 44.1-44.3, <code class=\"inline\">wpilib/commands-v3/11-telemetry.rst</code>; <code class=\"inline\">ElevatorSim</code> (constructor, <code class=\"inline\">setInputVoltage</code>, <code class=\"inline\">update</code>, <code class=\"inline\">getPosition</code>, <code class=\"inline\">getVelocity</code>, <code class=\"inline\">getCurrentDraw</code>, <code class=\"inline\">setState</code>), <code class=\"inline\">DCMotor.getNEO</code>, <code class=\"inline\">Models.elevatorFromPhysicalConstants</code>, <code class=\"inline\">Telemetry.log</code> and <code class=\"inline\">TelemetryTable.log</code> (enums fall back to text, <code class=\"inline\">TelemetryLoggable</code>), <code class=\"inline\">PIDController.logTo</code>, <code class=\"inline\">Mechanism2d</code> and <code class=\"inline\">MechanismLigament2d</code>, and the <code class=\"inline\">Scheduler.addPeriodic</code> documentation read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>; the 0.36 V figure is a hand calculation from <code class=\"inline\">getNEO</code>'s published constants and the gravity term in <code class=\"inline\">ElevatorSim.updateX</code>; nothing in this lesson could be compiled or run on the code checker, because the simulation and telemetry classes need native libraries · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/subsystems-2.js</code>, slides 6, 7 and 8 (\"Design Workflow\", \"Wired for Simulation\", \"Telemetry &amp; Logging\"); the deck's <code class=\"inline\">SingleJointedArmSim</code> with a Kraken, <code class=\"inline\">Logger.recordOutput</code> and AdvantageScope are replaced here by <code class=\"inline\">ElevatorSim</code> with a NEO and WPILib's <code class=\"inline\">Telemetry</code>"
+  },
+  "44.5": {
+    title: "Common Gotchas and the Pro Subsystem",
+    ref: "44.5 — Common Gotchas and the Pro Subsystem (Lessons 44.1-44.4, allwpilib alpha-8 source)",
+    body: `
+      <p>Lessons 44.1 to 44.4 added the pieces one at a time. This lesson does two jobs. It checks the four gotchas from the Team 6328 deck against WPILib 2027, together with what that deck (and most guides you will find online) gets wrong for this year, and it puts every piece into the one finished <code class="inline">Elevator</code> that you can use as a model for the team's other mechanisms.</p>
+      <h2>The Deck's Four Gotchas, Checked for 2027</h2>
+      <table>
+<thead><tr><th>Gotcha</th><th>Still true in 2027?</th><th>In this chapter</th></tr></thead>
+<tbody>
+<tr><td><strong>Standardize units early.</strong> Use meters and radians; degrees and inches lead to conversion bugs.</td><td>Yes</td><td>Every number in the inputs, the interface and the subsystem is in meters, meters per second, volts or amps, with the unit in the name (Lessons 34.3 and 43.2). Conversions live in the real IO</td></tr>
+<tr><td><strong>Simulation gear ratios.</strong> The simulation's ratio must match the gearbox exactly.</td><td>Yes</td><td><code class="inline">ElevatorSim</code> takes the gearing as a reduction greater than 1 (10.0 means 10:1). Keep numbers shared by the real IO and the simulation in one place (Lesson 44.4)</td></tr>
+<tr><td><strong>Tolerance.</strong> Never test <code class="inline">position == goal</code>.</td><td>Yes</td><td><code class="inline">atGoal()</code> uses a tolerance (Lesson 44.2). <code class="inline">PIDController.atSetpoint()</code> has a default tolerance of 0.05, which is 5 cm for an elevator measured in meters</td></tr>
+<tr><td><strong>Simulation divergence.</strong> A simulation does not model a loose bolt.</td><td>Yes</td><td>Our simulations have invented gravity and friction numbers. Use them for logic, tune on the robot (Lesson 44.4)</td></tr>
+</tbody>
+</table>
+      <p>All four hold. The deck's other advice needs more care, because it was written for 2026 and AdvantageKit.</p>
+      <h2>What Older Guides Get Wrong for 2027</h2>
+      <table>
+<thead><tr><th>What the deck (or an older guide) shows</th><th>In WPILib 2027 and this course</th></tr></thead>
+<tbody>
+<tr><td>Control runs in the subsystem's <code class="inline">periodic()</code></td><td>A Commands v3 mechanism has no <code class="inline">periodic()</code>. Control runs in commands, through a private <code class="inline">runControl()</code>, and a default command holds the goal (Lesson 44.1)</td></tr>
+<tr><td><code class="inline">Logger.processInputs(...)</code> and <code class="inline">Logger.recordOutput(...)</code></td><td>Those are AdvantageKit, which comes in Chapter 47. This chapter uses a plain inputs class and WPILib's <code class="inline">Telemetry</code> (Lesson 44.4)</td></tr>
+<tr><td><code class="inline">LoggedTunableNumber</code> and <code class="inline">kP.hasChanged(hashCode())</code></td><td>WPILib's own <code class="inline">Tunables</code>, with a plain comparison against the value last applied (Lesson 44.3). Chapter 45 builds a small class like 6328's on top of it</td></tr>
+<tr><td><code class="inline">runOnce(() -&gt; ...)</code> to set a goal</td><td>Mechanisms in Commands v3 have <code class="inline">run</code>, <code class="inline">runRepeatedly</code> and <code class="inline">idle</code>, and no <code class="inline">runOnce</code>. A command that sets a goal and waits is <code class="inline">run(coroutine -&gt; ...)</code> (Lesson 44.1)</td></tr>
+<tr><td><code class="inline">ff.calculate(goalRad, 0.0)</code> for an arm</td><td>Correct for <code class="inline">ArmFeedforward</code>, where the two numbers are the angle and the velocity. For <code class="inline">ElevatorFeedforward</code> in alpha 8 the two-number form means <em>current velocity, next velocity</em>, and older code passed velocity and acceleration (Lesson 44.1)</td></tr>
+<tr><td><code class="inline">DCMotor.getKrakenX60(1)</code> in the simulation</td><td>Shockwave's motors are REV: use <code class="inline">DCMotor.getNEO(1)</code> or <code class="inline">DCMotor.getNeoVortex(1)</code></td></tr>
+<tr><td>A profiled PID controller, with the setpoint following a motion profile</td><td><code class="inline">ProfiledPIDController</code> is still in alpha 8, but profiles and tuning are the subject of Chapters 53 and 54. This chapter stays with the plain <code class="inline">PIDController</code> and a fixed goal</td></tr>
+</tbody>
+</table>
+      <p>The deck's <code class="inline">SingleJointedArmSim</code>, <code class="inline">Mechanism2d</code> and <code class="inline">ArmFeedforward</code> all still exist in alpha 8; only the way they are wired in (<code class="inline">periodic()</code>, <code class="inline">Logger</code>, <code class="inline">LoggedTunableNumber</code>) changed.</p>
+      <h2>The Pro Subsystem</h2>
+      <p>Here is the finished elevator, with everything from the chapter in it: facts and a derived state (44.2), a goal and <code class="inline">runControl()</code> (44.1), gains from suppliers with apply-on-change and validation (44.3), and a telemetry side job (44.4). The inputs, the IO interface and its implementations are the ones you already have.</p>
+      <pre class="code"><code>public class Elevator implements Mechanism
+{
+    public enum State
+    {
+        IDLE, MOVING, HOLDING, HOMING
+    }
+
+    private static final double MIN_METERS = 0.0;
+    private static final double MAX_METERS = 1.2;
+    private static final double MAX_GOAL_METERS = 1.15;
+    private static final double TOLERANCE_METERS = 0.02;
+    private static final double MAX_VOLTS = 12.0;
+    private static final double HOMING_VOLTS = 2.0;
+    private static final double KV_VOLTS_PER_METER_PER_SECOND = 12.0;
+
+    private final ElevatorIO io;
+    private final ElevatorInputs inputs = new ElevatorInputs();
+    private final DoubleSupplier kP;
+    private final DoubleSupplier kG;
+    private final PIDController feedback = new PIDController(0.0, 0.0, 0.0);
+    private final ElevatorFeedforward feedforward =
+        new ElevatorFeedforward(0.0, 0.0, KV_VOLTS_PER_METER_PER_SECOND);
+
+    private double appliedKp = Double.NaN;
+    private double appliedKg = Double.NaN;
+    private boolean hasGoal = false;
+    private double goalMeters = 0.0;
+    private boolean homing = false;
+    private double commandedVolts = 0.0;
+
+    public Elevator(ElevatorIO io, DoubleSupplier kP, DoubleSupplier kG)
+    {
+        this.io = io;
+        this.kP = kP;
+        this.kG = kG;
+
+        Scheduler.getDefault().addPeriodic(() -&gt; io.updateInputs(inputs));
+        Scheduler.getDefault().addPeriodic(this::logTelemetry);
+        setDefaultCommand(holdCommand());
+    }
+
+    public double getPositionMeters()
+    {
+        return inputs.positionMeters;
+    }
+
+    public boolean atGoal()
+    {
+        return hasGoal
+            &amp;&amp; inputs.connected
+            &amp;&amp; Math.abs(goalMeters - inputs.positionMeters) &lt;= TOLERANCE_METERS;
+    }
+
+    public State getState()
+    {
+        if (homing)
+        {
+            return State.HOMING;
+        }
+        if (!hasGoal)
+        {
+            return State.IDLE;
+        }
+        return atGoal() ? State.HOLDING : State.MOVING;
+    }
+
+    private void setGoal(double meters)
+    {
+        goalMeters = Math.max(MIN_METERS, Math.min(MAX_GOAL_METERS, meters));
+        hasGoal = true;
+    }
+
+    // Apply a gain only when it has changed and is valid (Lesson 44.3)
+    private void applyGains()
+    {
+        double newKp = kP.getAsDouble();
+        if (newKp != appliedKp &amp;&amp; newKp &gt;= 0.0)
+        {
+            feedback.setP(newKp);
+            appliedKp = newKp;
+        }
+
+        double newKg = kG.getAsDouble();
+        if (newKg != appliedKg &amp;&amp; newKg &gt;= 0.0)
+        {
+            feedforward.setKg(newKg);
+            appliedKg = newKg;
+        }
+    }
+
+    // One pass of the control loop (Lesson 44.1)
+    private void runControl()
+    {
+        applyGains();
+        double feedbackVolts = feedback.calculate(inputs.positionMeters, goalMeters);
+        double feedforwardVolts = feedforward.calculate(0.0);
+        send(feedbackVolts + feedforwardVolts, true);
+    }
+
+    // The one private door to the IO. Homing turns the travel stops off, because the
+    // position cannot be trusted until the elevator has been zeroed.
+    private void send(double volts, boolean useTravelStops)
+    {
+        double limited = Math.max(-MAX_VOLTS, Math.min(MAX_VOLTS, volts));
+
+        if (!inputs.connected)
+        {
+            limited = 0.0;
+        }
+        if (useTravelStops &amp;&amp; inputs.positionMeters &gt;= MAX_METERS &amp;&amp; limited &gt; 0.0)
+        {
+            limited = 0.0;
+        }
+        if (useTravelStops &amp;&amp; inputs.positionMeters &lt;= MIN_METERS &amp;&amp; limited &lt; 0.0)
+        {
+            limited = 0.0;
+        }
+        commandedVolts = limited;
+        io.setVoltage(limited);
+    }
+
+    // A side job: it only reads and reports (Lesson 44.4)
+    private void logTelemetry()
+    {
+        Telemetry.log("Elevator/connected", inputs.connected);
+        Telemetry.log("Elevator/positionMeters", inputs.positionMeters);
+        Telemetry.log("Elevator/goalMeters", goalMeters);
+        Telemetry.log("Elevator/atGoal", atGoal());
+        Telemetry.log("Elevator/state", getState());
+        Telemetry.log("Elevator/commandedVolts", commandedVolts);
+        Telemetry.log("Elevator/appliedVolts", inputs.appliedVolts);
+        Telemetry.log("Elevator/currentAmps", inputs.currentAmps);
+    }
+
+    public Command holdCommand()
+    {
+        return runRepeatedly(() -&gt; {
+            if (hasGoal)
+            {
+                runControl();
+            }
+            else
+            {
+                send(0.0, true);
+            }
+        }).withPriority(Command.LOWEST_PRIORITY).named("Hold Elevator");
+    }
+
+    public Command moveToCommand(double goalMeters)
+    {
+        return run(coroutine -&gt; {
+            setGoal(goalMeters);
+            while (!atGoal())
+            {
+                runControl();
+                coroutine.yield();
+            }
+        }).named("Move Elevator To " + goalMeters + " m");
+    }
+
+    public Command homeCommand()
+    {
+        return run(coroutine -&gt; {
+            homing = true;
+            send(-HOMING_VOLTS, false);
+            coroutine.wait(Seconds.of(0.3));
+            coroutine.waitUntil(() -&gt; Math.abs(inputs.velocityMetersPerSecond) &lt; 0.01);
+            io.zeroPosition();
+            setGoal(0.0);
+        }).whenExited(() -&gt; homing = false).named("Home Elevator");
+    }
+}</code></pre>
+      <p>Every <code class="inline">Telemetry.log</code> line is from Lesson 44.4. The class needs these imports:</p>
+      <pre class="code"><code>import static org.wpilib.units.Units.Seconds;
+
+import java.util.function.DoubleSupplier;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.math.controller.ElevatorFeedforward;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.telemetry.Telemetry;</code></pre>
+      <p>Run on the course's code checker with a stand-in that has the same shape as <code class="inline">Telemetry</code> (the real class needs native libraries), the elevator is given a goal of 0.6 m at the start, and a home command at 3.2 seconds:</p>
+      <table>
+<thead><tr><th>Time</th><th>State</th><th>Position</th><th>What is happening</th></tr></thead>
+<tbody>
+<tr><td>0.02 s</td><td><code class="inline">IDLE</code></td><td>0.000 m</td><td>No goal yet, 0 V</td></tr>
+<tr><td>0.80 s</td><td><code class="inline">MOVING</code></td><td>0.475 m</td><td><code class="inline">moveToCommand(0.6)</code> is controlling</td></tr>
+<tr><td>1.60 s</td><td><code class="inline">HOLDING</code></td><td>0.585 m</td><td>Within 2 cm, and the move has ended</td></tr>
+<tr><td>2.40 s</td><td><code class="inline">HOLDING</code></td><td>0.598 m</td><td>The default command holds the goal</td></tr>
+<tr><td>3.20 s</td><td><code class="inline">HOMING</code></td><td>0.600 m</td><td><code class="inline">homeCommand()</code> has started</td></tr>
+<tr><td>4.00 s</td><td><code class="inline">HOMING</code></td><td>0.450 m</td><td>Driving down at -2 V</td></tr>
+<tr><td>5.60 s</td><td><code class="inline">HOMING</code></td><td>0.116 m</td><td>Still driving down</td></tr>
+<tr><td>6.40 s</td><td><code class="inline">HOLDING</code></td><td>0.000 m</td><td>Zeroed against the bottom, holding there</td></tr>
+</tbody>
+</table>
+      <h2>What Makes It "Pro"</h2>
+      <p>The deck's last slide says an advanced subsystem is not more code but more <strong>predictable</strong> code. Here is the checklist that the finished elevator satisfies, and that every new mechanism should:</p>
+      <ul>
+  <li><strong>Hardware access is private.</strong> Only the IO talks to a motor controller, and only the subsystem talks to the IO.</li>
+  <li><strong>One private door to the IO</strong> (<code class="inline">send</code>). The 12 V cap, the <code class="inline">connected</code> check and the travel stops are written once.</li>
+  <li><strong>Facts are stored once.</strong> The goal, <code class="inline">hasGoal</code> and <code class="inline">homing</code> are fields. The state and <code class="inline">atGoal()</code> are computed from them.</li>
+  <li><strong>Control is one private method</strong>, run by commands. A default command keeps the mechanism held.</li>
+  <li><strong>Gains come in as suppliers</strong> and are applied only when they change and are valid.</li>
+  <li><strong>Reporting only reads.</strong> A side job logs the goal, measurement, state, commanded and applied voltage, and current.</li>
+  <li><strong>Public methods are small:</strong> read the position, ask <code class="inline">atGoal()</code> or <code class="inline">getState()</code>, or get a command. Nothing else can touch the hardware.</li>
+  <li><strong>Everything but the real IO was run without the robot</strong>, so the first thing the real hardware can reveal is a wiring or configuration problem.</li>
+</ul>
+      <p>For a different mechanism, the same structure holds with different numbers. An <strong>arm</strong> uses <code class="inline">ArmFeedforward</code>, whose gravity term is multiplied by the cosine of the angle, so the holding voltage changes as the arm swings; a <strong>flywheel</strong> has a speed goal instead of a position goal, and "at goal" means "at speed" (Lesson 43.4's shooter). The pieces stay where they are.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lesson 44.4 (do not commit these changes). Keep <code class="inline">TUNING_MODE</code> set to <code class="inline">true</code> and the plain <code class="inline">ElevatorIOSim</code>, so the numbers match this lesson.</p>
+      <ol>
+  <li>Replace <code class="inline">Elevator.java</code> with the class in this lesson, and add its imports. It should already match what you built, apart from small differences.</li>
+  <li>Make sure the printing side job in <code class="inline">Robot.java</code> prints the state, as in Lesson 44.2: <code class="inline">"position " + String.format("%.2f", elevator.getPositionMeters()) + " " + elevator.getState()</code>.</li>
+  <li>Bind the home command to autonomous. Add <code class="inline">RobotModeTriggers.autonomous().onTrue(elevator.homeCommand());</code> next to the teleop binding from Lesson 43.4.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. With the robot disabled, you should see <code class="inline">position 0.00 IDLE</code>. Click <strong>Teleoperated</strong>: the position rises to <code class="inline">0.50</code> (the goal) and the state becomes <code class="inline">HOLDING</code>.</li>
+  <li>Now click <strong>Autonomous</strong>. The state should become <code class="inline">HOMING</code> while the position drops toward 0, taking roughly two and a half to three seconds. When it reaches the bottom, it should print <code class="inline">position 0.00 HOLDING</code>.</li>
+  <li>In the <strong>NetworkTables</strong> window, watch <code class="inline">Telemetry</code>, then <code class="inline">Elevator</code>: <code class="inline">state</code>, <code class="inline">positionMeters</code>, <code class="inline">commandedVolts</code> and <code class="inline">currentAmps</code> should follow what you saw printed.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "**Copying the deck's <code class=\"inline\">periodic()</code> code.** There is no <code class=\"inline\">periodic()</code> in a Commands v3 mechanism, and the code would never run.",
+      "**Using <code class=\"inline\">runOnce</code> from a 2026 example.** It is not in Commands v3. Use <code class=\"inline\">run</code> with a coroutine.",
+      "**Passing <code class=\"inline\">ElevatorFeedforward.calculate</code> a velocity and an acceleration.** In alpha 8 the two numbers are the current and next velocity.",
+      "<strong>Forgetting that the deck assumes AdvantageKit.</strong> <code class=\"inline\">Logger</code>, <code class=\"inline\">@AutoLog</code> and <code class=\"inline\">LoggedTunableNumber</code> are not WPILib classes.",
+      "**Letting a command call <code class=\"inline\">io.setVoltage</code> directly.** It skips the limits in <code class=\"inline\">send</code>.",
+      "<strong>Skipping the checklist for a \"quick\" mechanism.</strong> A small mechanism with direct motor calls is the one that cannot be tested or simulated when you need it.",
+      "<strong>Trusting the simulation's gains.</strong> Tune on the robot, with tunables on and telemetry running."
+    ],
+    takeaways: [
+      "The deck's four gotchas (standard units, simulation gear ratios, tolerances, simulation divergence) are all still true in 2027.",
+      "Older code differs in how it is wired: no <code class=\"inline\">periodic()</code>, no <code class=\"inline\">runOnce</code>, AdvantageKit's <code class=\"inline\">Logger</code> and <code class=\"inline\">LoggedTunableNumber</code> replaced by <code class=\"inline\">Telemetry</code> and <code class=\"inline\">Tunables</code>, a different <code class=\"inline\">ElevatorFeedforward.calculate</code>, and REV motors instead of Kraken.",
+      "The finished elevator keeps hardware private, sends every voltage through <code class=\"inline\">send</code>, stores facts and derives state, controls in <code class=\"inline\">runControl()</code>, takes its gains as suppliers, and reports from a read-only side job.",
+      "A new mechanism follows the same structure with its own numbers: an arm swaps in <code class=\"inline\">ArmFeedforward</code>, a flywheel controls speed.",
+      "Everything except the real IO can be written and run without the robot."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 44.1-44.4 and <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> (the pieces assembled here), <code class=\"inline\">wpilib/commands-v3/06-mechanisms.rst</code> (the mechanism's public methods, default commands); <code class=\"inline\">Mechanism</code> (<code class=\"inline\">run</code>, <code class=\"inline\">runRepeatedly</code>, <code class=\"inline\">idle</code>, no <code class=\"inline\">runOnce</code>), <code class=\"inline\">ElevatorFeedforward.calculate</code>, <code class=\"inline\">ArmFeedforward.calculate</code>, <code class=\"inline\">PIDController.atSetpoint</code>, <code class=\"inline\">ProfiledPIDController</code>, <code class=\"inline\">SingleJointedArmSim</code>, <code class=\"inline\">DCMotor.getNEO</code> and <code class=\"inline\">getNeoVortex</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>; the finished <code class=\"inline\">Elevator</code> was run on the real scheduler (alpha 8) with the course's fake clock and a stand-in for <code class=\"inline\">Telemetry</code> (the table comes from that run); the <code class=\"inline\">Telemetry</code> and <code class=\"inline\">Robot</code> wiring could not be compiled or run on the code checker · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/subsystems-2.js</code>, slides 9 and 10 (\"Common Gotchas\", \"The Pro Subsystem\"); the gotchas are checked above, and the deck's \"log everything with AdvantageKit\" is replaced by <code class=\"inline\">Telemetry</code> until Chapter 47"
+  }
+};
+
+let currentItem = "44.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
