@@ -190,7 +190,8 @@ public final class Constants
 </table>
       <p>Two details from the vendors:</p>
       <ul>
-  <li>REV's Hardware Client page for the PDH says that anyone using REV ION products with REVLib 2026 or newer must use <strong>REV Hardware Client 2</strong>, not the first Hardware Client. Use version 2 unless a mentor says otherwise.</li>
+  <li>REV's Hardware Client page for the PDH says that anyone using REV ION products with REVLib 2026 or newer must use <strong>REV Hardware Client 2</strong>, not the first Hardware Client. REV also calls the first one end-of-life and says devices need firmware 26.x or newer for version 2, so use version 2 for the SPARKs too.</li>
+  <li><strong>Neither tool runs on Linux.</strong> REV Hardware Client 2 runs on Windows and Mac; Phoenix Tuner X runs on Windows 11, Apple Silicon Macs, Android and iOS. If your laptop runs Linux, use a Windows or Mac laptop (ask a mentor) for this step.</li>
   <li>A SPARK Flex has a <strong>CAN lockout</strong>: once it has been connected to the robot's CAN bus, USB communication is locked out. To use USB again, disconnect it from the CAN bus and power-cycle it.</li>
 </ul>
       <p>Never type a bare number at a call site. Keep every ID in one place so the wiring sheet and the code cannot disagree:</p>
