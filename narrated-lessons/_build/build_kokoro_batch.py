@@ -43,6 +43,7 @@ CHAPTER_SLUGS = {
     34: 'ch34-vendor-units-and-conversions', 35: 'ch35-wpilib-timers', 36: 'ch36-networktables',
     37: 'ch37-wpilib-commands', 38: 'ch38-command-scheduler', 39: 'ch39-wpilib-triggers', 40: 'ch40-robot-alerts',
     41: 'ch41-hardware-fundamentals', 42: 'ch42-vendor-libraries-rev-spark', 43: 'ch43-subsystems-io-layer',
+    44: 'ch44-subsystems-ii-advanced', 45: 'ch45-team-utilities-i',
 }
 
 CHAPTER_NAMES = {
@@ -64,6 +65,7 @@ CHAPTER_NAMES = {
     34: 'Vendor Units & Conversions', 35: 'WPILib Timers', 36: 'NetworkTables', 37: 'WPILib Commands',
     38: 'Command Scheduler', 39: 'WPILib Triggers', 40: 'Robot Alerts',
     41: 'Hardware Fundamentals', 42: 'Vendor Libraries: REV SPARK', 43: 'Subsystems I',
+    44: 'Subsystems II: Advanced', 45: 'Team Utilities I',
 }
 
 # One voice per chapter -- see docs/kokoro-tts-process.md for the full table/rationale.
@@ -79,6 +81,7 @@ CHAPTER_VOICES = {
     32: 'af_jessica', 33: 'bm_fable',
     34: 'am_echo', 35: 'af_heart', 36: 'am_puck', 37: 'bf_emma', 38: 'bm_fable', 39: 'af_jessica', 40: 'am_echo',
     41: 'af_heart', 42: 'am_puck', 43: 'bf_emma',
+    44: 'bm_fable', 45: 'af_jessica',
 }
 
 

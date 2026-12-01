@@ -57,4 +57,4 @@ AdvantageKit, so check everything): `../mechacoder-test/src/lessons/subsystems-2
 
 ## Voices (narration, later step)
 
-Not decided yet.
+44 `bm_fable`, 45 `af_jessica` (Joe, 12-01-2026).
