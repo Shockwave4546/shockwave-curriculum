@@ -19,11 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = "/home/cjoe/dev/shockwave-curriculum"
 CHUNK = 300
 WP = "/home/cjoe/piston-data/packages/java/25.0.1/wpilib"
-WPCP = ":".join(f"{WP}/{j}" for j in [
-    "commandsv3-java-2027.0.0-alpha-7.jar", "command3-test-support.jar", "wpilibj-java-2027.0.0-alpha-7.jar",
-    "wpimath-java-2027.0.0-alpha-7.jar", "wpiunits-java-2027.0.0-alpha-7.jar", "wpiutil-java-2027.0.0-alpha-7.jar",
-    "hal-java-2027.0.0-alpha-7.jar", "ntcore-java-2027.0.0-alpha-7.jar", "datalog-java-2027.0.0-alpha-7.jar",
-    "quickbuf-runtime-1.4.jar"])
+WPCP = f"{WP}/*"   # every jar Piston has (alpha-8 since 12-01-2026)
 
 # ---------------------------------------------------------------- per-question overrides
 # ctx: harness-supplied context for questions whose program has no main (Ch.25): prefix/suffix wrap the
@@ -474,7 +470,7 @@ def main():
     sel = []
     for f in files:
         ch = re.match(r"ch(\d+)-", os.path.basename(os.path.dirname(f)))
-        if not ch or int(ch.group(1)) != 43:
+        if not ch or int(ch.group(1)) < 41:
             continue
         if "## Micro-Parsons" not in open(f).read():
             continue
