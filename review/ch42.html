@@ -166,7 +166,7 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>
   <li><strong>The command line.</strong> In the project folder run <code class="inline">./gradlew vendordep --url=&lt;the vendor JSON URL&gt;</code> (on Windows, <code class="inline">gradlew.bat</code>). The same task takes <code class="inline">FIRSTLOCAL/File.json</code> to fetch a file from the user's <code class="inline">wpilib</code> folder.</li>
 </ul>
       <p><strong>Online</strong> installs download over the internet, and WPILib warns that if you install online you must reconnect the computer to the internet and rebuild about every 30 days, or the cache clears and the library disappears from your machine. <strong>Offline</strong> installs come from a vendor installer, which also bundles the vendor's tools; WPILib says vendors recommend it.</p>
-      <p>The vendordep URLs in REV's and CTRE's pages are for 2026 (<code class="inline">REVLib-2026.json</code>, <code class="inline">Phoenix6-frc2026-latest.json</code>). <strong>Do not use them for this course.</strong> Ask a mentor how the team installs the 2027 alpha libraries, and write the answer in the team's setup notes.</p>
+      <p><strong>Shockwave installs vendor libraries with the Dependency Manager</strong>: pick REVLib and Phoenix 6 from its list. The list only shows libraries built for your WPILib version. As of 12-01-2026, WPILib's list has REVLib 2027.0.0-alpha-9 and Phoenix 6 <code class="inline">26.70.0-alpha-2</code> for WPILib alpha 7, and nothing yet for alpha 8, so if the list is empty, ask a mentor before installing anything. The vendordep URLs in REV's and CTRE's pages are for 2026 (<code class="inline">REVLib-2026.json</code>, <code class="inline">Phoenix6-frc2026-latest.json</code>): <strong>do not use them for this course.</strong></p>
       <h2>Matching Versions</h2>
       <p>Libraries are built against a particular WPILib. This course teaches <strong>REVLib 2027.0.0-alpha-9</strong>, which REV built for WPILib 2027 alpha 7, and <strong>Phoenix 6 26.70.0-alpha-2</strong>, the Phoenix version on the 2027 alpha track, running with WPILib 2027 alpha 8. Four habits keep that manageable:</p>
       <ul>
@@ -188,7 +188,7 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>
     `,
     pitfalls: [
       `<strong>Copying 2026 code from the vendor's website.</strong> REVLib 2027 changed constructors, units and method names. Check an example against the alpha before trusting it.`,
-      `<strong>Installing the 2026 vendordep URL.</strong> It adds the wrong library version. Use the 2027 alpha libraries the team has agreed on.`,
+      `<strong>Installing the 2026 vendordep URL.</strong> It adds the wrong library version. Use the Dependency Manager's list instead.`,
       `<strong>Clicking Update All mid-season.</strong> A new library version can change behavior. Update on a branch, test, and have a mentor review the pull request.`,
       `<strong>Forgetting that vendordeps belong to each project.</strong> A library installed in one project is not in another one.`,
       `<strong>Relying on an online install for months.</strong> The cache clears after about 30 days unless you reconnect and rebuild.`,
@@ -197,7 +197,7 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>
     takeaways: [
       `A vendor library is code from the device's manufacturer, added to a project by a JSON vendordep file in the <code class="inline">vendordeps</code> folder.`,
       `Shockwave uses REVLib (<code class="inline">com.revrobotics</code>) for the SPARK controllers and Phoenix 6 (<code class="inline">com.ctre.phoenix6</code>) for the Pigeon 2; both use WPILib's <code class="inline">org.wpilib</code> classes inside.`,
-      `Install vendordeps with the Dependency Manager, the command palette's Manage Vendor Libraries or <code class="inline">./gradlew vendordep --url=...</code>, and remember they are per project.`,
+      `Shockwave installs vendordeps with the Dependency Manager (the command palette and <code class="inline">./gradlew vendordep --url=...</code> also exist). Vendordeps are per project.`,
       `This course uses REVLib 2027.0.0-alpha-9 and Phoenix 6 26.70.0-alpha-2; REV's and CTRE's public pages that name 2026 libraries do not apply.`,
       `Check the <code class="inline">version</code> field in the vendordep, pin versions, match device firmware, and change versions only in a reviewed pull request.`,
       `Alphas change, so when the vendor's example does not compile, trust the alpha's own Javadoc and the compiler.`
