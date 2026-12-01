@@ -11,7 +11,8 @@ new 2027 release or Piston's WPILib jars are updated.
   enabled, teleoperated robot). All 82 Coding-exercise files passed on alpha-8 before the switch. Alpha-7 jars kept at
   `/var/lib/piston/wpilib-alpha7-jars` and in `/var/backups/piston-wpilib-alpha7-*.tar.gz`; a side-by-side test package
   `java 25.0.8` (alpha-8 + native libraries) is also installed for the native-libraries project below.
-- **Laptop's local Piston:** still alpha-7 (not updated; needs sudo).
+- **Laptop's local Piston:** alpha-8 since 12-01-2026 (82/82 Coding files pass). Alpha-7 jars kept at
+  `~/piston-data/wpilib-alpha7-jars`.
 - Exercises written for alpha-7 used `whenCanceled` instead of `whenExited`; both work now. The 25.2 Micro-Parsons
   check's `whenCanceled` swap (`tools/parsons_orders/ch19-28/`) is no longer needed.
 
