@@ -195,7 +195,7 @@ window.onFalse(Command.noRequirements(coroutine -&gt; System.out.println("fell a
       "A mechanism can publish read-only triggers (<code class=\"inline\">atTop</code>, <code class=\"inline\">tooHigh</code>) as public fields, so the rest of the robot never touches the hardware.",
       "Triggers sit on an <code class=\"inline\">EventLoop</code>; <code class=\"inline\">BooleanEvent</code> is the same idea without commands, and a custom loop must be polled by you."
 ],
-    prov: "other-reference-repo: wpilib/commands-v3/08-triggers.rst (WPILIB 27.8, creating triggers and the polling note) and wpilib/timing/02-event-based.rst (WPILIB 25.2, EventLoop and BooleanEvent); Trigger, RobotModeTriggers, RobotState, EventLoop and BooleanEvent read in allwpilib v2027.0.0-alpha-8 (the parts used here behave the same in alpha 7), and the cached values, the polling order and the first-poll behavior run on the real scheduler (alpha 7) with the course's fake clock · Deck context: mechacoder-test/src/lessons/wpilib-trig.js (Team 6328, Commands v2; not opened for this draft)"
+    prov: "other-reference-repo: wpilib/commands-v3/08-triggers.rst (WPILIB 27.8, creating triggers and the polling note) and wpilib/timing/02-event-based.rst (WPILIB 25.2, EventLoop and BooleanEvent); Trigger, RobotModeTriggers, RobotState, EventLoop and BooleanEvent read in allwpilib v2027.0.0-alpha-8 (the parts used here behave the same in alpha 7), and the cached values, the polling order and the first-poll behavior run on the real scheduler (alpha 7) with the course's fake clock · Deck context: mechacoder-test/src/lessons/wpilib-trig.js (Team 6328, Commands v2; scope checked against its slide headings only)"
   },
   "39.2": {
     title: "",
@@ -306,7 +306,7 @@ driver.rightTrigger(0.3).onTrue(Command.noRequirements(coroutine -&gt; System.ou
       "Other controllers have matching <code class=\"inline\">Command...Controller</code> classes, and <code class=\"inline\">CommandGamepad</code> names the face buttons by position (<code class=\"inline\">faceDown()</code> and so on).",
       "<code class=\"inline\">getHID().isConnected()</code> makes a good trigger for a \"controller unplugged\" warning."
 ],
-    prov: "other-reference-repo: wpilib/commands-v3/08-triggers.rst (WPILIB 27.8, the game controller and axis sections); CommandXboxController (a generated class), CommandGamepad, CommandGenericHID, CommandJoystick, XboxController and MathUtil.applyDeadband read in allwpilib v2027.0.0-alpha-8 (identical in alpha 7), and the threshold, sign and deadband behavior run on the real scheduler (alpha 7) with the controller's numbers fed in by hand, because the controller classes need WPILib's native libraries · Deck context: mechacoder-test/src/lessons/wpilib-trig.js (Team 6328, Commands v2; not opened for this draft)"
+    prov: "other-reference-repo: wpilib/commands-v3/08-triggers.rst (WPILIB 27.8, the game controller and axis sections); CommandXboxController (a generated class), CommandGamepad, CommandGenericHID, CommandJoystick, XboxController and MathUtil.applyDeadband read in allwpilib v2027.0.0-alpha-8 (identical in alpha 7), and the threshold, sign and deadband behavior run on the real scheduler (alpha 7) with the controller's numbers fed in by hand, because the controller classes need WPILib's native libraries · Deck context: mechacoder-test/src/lessons/wpilib-trig.js (Team 6328, Commands v2; scope checked against its slide headings only)"
   },
   "39.3": {
     title: "",
@@ -457,7 +457,7 @@ hysteresis.onTrue(Command.noRequirements(coroutine -&gt; hysteresisRises[0]++).n
       "Combine named triggers with <code class=\"inline\">and</code>, <code class=\"inline\">or</code> and <code class=\"inline\">negate</code>; chains are read left to right with no precedence.",
       "<code class=\"inline\">risingEdge()</code> and <code class=\"inline\">fallingEdge()</code> are one-loop pulses for <code class=\"inline\">onTrue</code>; <code class=\"inline\">multiPress</code> stays true for its whole window."
 ],
-    prov: "other-reference-repo: wpilib/commands-v3/08-triggers.rst (WPILIB 27.8, combining and modifying triggers) and wpilib/timing/02-event-based.rst (WPILIB 25.2, debounce, rising, falling); Trigger.debounce, risingEdge, fallingEdge, multiPress, Debouncer and EdgeCounterFilter read in allwpilib v2027.0.0-alpha-8 (identical in alpha 7), and the debounce traces, the hysteresis counts and the edge behavior run on the real scheduler (alpha 7) with the course's fake clock · Deck context: mechacoder-test/src/lessons/wpilib-trig.js (Team 6328, Commands v2; not opened for this draft)"
+    prov: "other-reference-repo: wpilib/commands-v3/08-triggers.rst (WPILIB 27.8, combining and modifying triggers) and wpilib/timing/02-event-based.rst (WPILIB 25.2, debounce, rising, falling); Trigger.debounce, risingEdge, fallingEdge, multiPress, Debouncer and EdgeCounterFilter read in allwpilib v2027.0.0-alpha-8 (identical in alpha 7), and the debounce traces, the hysteresis counts and the edge behavior run on the real scheduler (alpha 7) with the course's fake clock · Deck context: mechacoder-test/src/lessons/wpilib-trig.js (Team 6328, Commands v2; scope checked against its slide headings only)"
   }
 };
 
