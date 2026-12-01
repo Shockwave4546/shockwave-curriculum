@@ -74,4 +74,4 @@ TalonFX content becomes SPARK content), `subsystems-1.js` (43).
 
 ## Voices (narration, later step, after Joe picks)
 
-Not decided yet.
+41 `af_heart`, 42 `am_puck`, 43 `bf_emma` (Joe, 12-01-2026).
