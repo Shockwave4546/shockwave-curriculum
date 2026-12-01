@@ -55,4 +55,4 @@ everything): `../mechacoder-test/src/lessons/advkit-1.js` (47), `advkit-2.js` (4
 
 ## Voices (narration, later step)
 
-Not decided yet.
+47 `am_echo`, 48 `af_heart` (Joe, 12-01-2026).
