@@ -198,7 +198,7 @@ VERSION CONTROL
 DEV TOOLING & TESTING
 31  Dev Environment & Tooling               (6328 general-1)
 32  Unit Testing                            (6328 general-2)
-WPILIB DEEP DIVE
+WPILIB ESSENTIALS  (renamed from "WPILib Deep Dive", Joe 11-30-2026)
 33  WPILib Geometry                         (6328 wpilib-geo)
 34  Vendor Units & Conversions              (6328 wpilib-vendor)
 35  WPILib Timers                           (6328 wpilib-timer)
