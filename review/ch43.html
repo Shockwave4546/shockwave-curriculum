@@ -684,17 +684,12 @@ Elevator elevator = new Elevator(io);</code></pre>
       <h2>Try It Yourself</h2>
       <p>Use your project from Lessons 43.1 to 43.3 (do not commit these changes). Replace <code class="inline">Elevator.java</code> with the full class from this lesson, adding the imports <code class="inline">org.wpilib.command3.Command</code>, <code class="inline">org.wpilib.command3.Mechanism</code> and <code class="inline">org.wpilib.command3.Scheduler</code>. In <code class="inline">Robot.java</code>, make <code class="inline">elevator</code> a field as in this lesson (<code class="inline">final Elevator elevator;</code>) and replace the three lines from Lesson 43.3 with:</p>
       <pre class="code"><code>elevator = new Elevator(new ElevatorIOSim());
-Scheduler.getDefault().schedule(elevator.moveToCommand(0.5));</code></pre>
-      <p>Keep the printing side job from Lesson 43.1. A command that requires a mechanism normally cannot start while the robot is disabled (Lesson 25.1), and you want to see it work without enabling anything. For this experiment only, add this method inside <code class="inline">Elevator</code>:</p>
-      <pre class="code"><code>@Override
-public boolean controllableDuringDisabled()
-{
-    return true;
-}</code></pre>
+RobotModeTriggers.teleop().onTrue(elevator.moveToCommand(0.5));</code></pre>
+      <p>Also add the import <code class="inline">org.wpilib.command3.button.RobotModeTriggers</code>. Keep the printing side job from Lesson 43.1. A command that requires a mechanism cannot start while the robot is disabled (Lesson 25.1), so this binds the move to the moment the robot is enabled in teleop (<code class="inline">RobotModeTriggers</code>, Lesson 38.3).</p>
       <ol>
-  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">position 0.45</code>, then <code class="inline">position 0.49</code>, and <code class="inline">position 0.49</code> from then on. The command drives the simulated elevator toward 0.5 m, finishes inside the 0.02 m tolerance, and the default command (stop) takes over.</li>
-  <li>Change <code class="inline">moveToCommand(0.5)</code> to <code class="inline">moveToCommand(5.0)</code> and run again. The goal is limited to the top of the travel, so you should see <code class="inline">position 0.88</code>, then <code class="inline">position 1.18</code> from then on: the elevator stops just short of the 1.2 m top, and never goes near 5.</li>
-  <li>Delete the <code class="inline">controllableDuringDisabled</code> method. A real elevator must not move while the robot is disabled. Run again: the position stays at <code class="inline">position 0.00</code>, because the command cannot start.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. The robot starts disabled, so the output stays at <code class="inline">position 0.00</code>. In the Simulation GUI's <strong>Robot State</strong> window (Lesson 31.3), click <strong>Teleoperated</strong>. The position climbs to about <code class="inline">0.49</code> and stays there: the command drives the simulated elevator toward 0.5 m, finishes inside the 0.02 m tolerance, and the default command (stop) takes over.</li>
+  <li>Change <code class="inline">moveToCommand(0.5)</code> to <code class="inline">moveToCommand(5.0)</code>, run again and click <strong>Teleoperated</strong>. The goal is limited to the top of the travel, so the position stops at about <code class="inline">1.18</code>, just short of the 1.2 m top, and never goes near 5.</li>
+  <li>While it is moving, click <strong>Disabled</strong>. The command stops, just as on a real robot: a disabled robot must not move its mechanisms. That is why this lesson enables the robot instead of changing the mechanism's rules.</li>
   <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
 </ol>
     `,
