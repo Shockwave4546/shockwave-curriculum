@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.41 — Hardware Fundamentals (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.doc table{border-collapse:collapse;margin:0 0 20px;font-family:'Space Grotesk',sans-serif;font-size:13.5px;max-width:100%;}
+.doc th,.doc td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top;line-height:1.5;}
+.doc th{background:var(--accent-soft);font-weight:600;}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.41 — Hardware Fundamentals</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps on the robot or bench with a mentor, or in a scratch file in your WPILib robot project).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "41.1": {
+    title: `The CAN Bus`,
+    ref: `41.1 — The CAN Bus (WPILIB 29.1, 29.6-29.9, CTRE 64.9, REV 63.23-63.25)`,
+    body: `
+      <p>Every line of code in the next chapters ends up as messages on a wire. Before you write a single <code class="inline">SparkMax</code> or <code class="inline">Pigeon2</code>, you need a picture of that wire: what it is, how it is wired, and what happens to the whole robot when it is wired badly. This lesson covers the <strong>CAN bus</strong>, the network that connects the robot's controller to its motor controllers, its gyro and its power hub.</p>
+      <h2>What CAN Is</h2>
+      <p><strong>CAN</strong> (Controller Area Network) is a two-wire network where every device on the wire hears every message. Each message carries an address, and a device acts only on the messages addressed to it. The robot controller sends commands ("run this motor at 30 percent"), and the devices send status back (position, current, temperature).</p>
+      <p>WPILib's guide lists what CAN gives a robot compared with the older PWM signal wires:</p>
+      <ul>
+  <li>Devices are <strong>daisy-chained</strong> from one to the next, so the wire runs are much shorter than a separate cable from every device back to the controller.</li>
+  <li>A CAN connection carries <strong>much more data</strong>, so a CAN motor controller can offer features a PWM controller cannot, such as reporting its current or running a closed-loop controller on the motor itself.</li>
+  <li>CAN is <strong>bidirectional</strong>: the devices talk back.</li>
+</ul>
+      <p>The price is that everything shares one pair of wires. A message from the Pigeon 2 and a message to a SPARK take turns on the same bus, and a break in the bus affects every device past the break. When "everything on the robot is acting strange at once", suspect the bus before you suspect your code.</p>
+      <h2>Wiring: Colors, Daisy Chain and Termination</h2>
+      <p>CAN is wired with a <strong>yellow</strong> wire and a <strong>green</strong> wire. Yellow is <strong>CAN High</strong> (CANH) and green is <strong>CAN Low</strong> (CANL). The pair is twisted together in the cable, and you keep it that way right up to the connector. At every connection, yellow goes to yellow and green goes to green. Mixing them up is, in CTRE's words, a common failure point during hardware bring-up.</p>
+      <p>WPILib recommends a <strong>daisy-chain</strong> topology: the bus starts at the robot controller, goes into and out of each device in turn, and ends at the power distribution device. A device on a long side branch (a "stub") is not part of that recommendation.</p>
+      <pre class="code"><code>Controller ---- SPARK ---- SPARK ---- Pigeon 2 ---- PDH
+  (end 1)    yellow to yellow, green to green      (end 2, TERM switch ON)</code></pre>
+      <p>The bus must be <strong>terminated</strong> with a 120 ohm resistor at each end. WPILib's older guide says the roboRIO and the power distribution panel have these built in, and the REV Power Distribution Hub (PDH) has a switch labeled <strong>TERM</strong>, next to its CAN terminals, which WPILib's wiring guide says to set to ON. The 2027 pages we captured still describe the roboRIO and do not say how the Systemcore terminates its end, so do not assume. Measure.</p>
+      <p>With the robot <strong>powered off</strong>, put a multimeter across the yellow and green wires. Two 120 ohm resistors in parallel read about <strong>60 ohms</strong>. If you read about 120 ohms, only one terminator is in the circuit: check that both ends of the chain are really connected and that the PDH jumper or switch is in the right position.</p>
+      <p>Connectors cause most real CAN faults. CTRE's troubleshooting guide says to <strong>tug-test each crimped wire</strong>, one at a time, because a bad crimp is the most common cause of an intermittent connection. WPILib says to use the retaining clip on the connectors REV ships with its controllers.</p>
+      <h2>What Is on Shockwave's Bus</h2>
+      <table>
+<thead><tr><th>Device</th><th>Made by</th><th>What it does</th><th>Class you will use</th></tr></thead>
+<tbody>
+<tr><td>SPARK MAX / SPARK Flex</td><td>REV</td><td>Drives a NEO or NEO Vortex motor</td><td><code class="inline">SparkMax</code>, <code class="inline">SparkFlex</code></td></tr>
+<tr><td>Power Distribution Hub (PDH)</td><td>REV</td><td>Distributes battery power and reports current and voltage</td><td><code class="inline">PowerDistribution</code></td></tr>
+<tr><td>Pigeon 2</td><td>CTRE</td><td>Gyro: reports which way the robot faces</td><td><code class="inline">Pigeon2</code></td></tr>
+</tbody>
+</table>
+      <p>The controller itself, a Limelight Systemcore, is on the other end of the chain. Other teams also put CTRE TalonFX motors, CANcoders, a CANivore or the CTRE PDP on their bus. Shockwave does not use them, so this course does not teach them. Your mentor's wiring sheet lists the actual devices and where each one sits in the chain.</p>
+      <h2>More Than One Bus</h2>
+      <p>The roboRIO had one CAN bus. The Systemcore has several, and WPILib 2027 names them with an enum, <code class="inline">org.wpilib.hardware.bus.CANPort</code>: <code class="inline">CAN_S0</code> through <code class="inline">CAN_S4</code> are the Systemcore's CAN buses (the <code class="inline">D</code> ports, <code class="inline">CAN_D0</code> to <code class="inline">CAN_D19</code>, are for Motioncore, which this course does not cover). Since alpha 7, WPILib's CAN device classes take a <code class="inline">CANPort</code>, and the vendor libraries follow: you will pass the bus to the <code class="inline">SparkMax</code> constructor in Lesson 42.2.</p>
+      <p>Each bus is a separate wire with its own chain, its own two terminators and its own traffic. Put the bus in your constants so it is written down once:</p>
+      <pre class="code"><code>import org.wpilib.hardware.bus.CANPort;
+
+public final class Constants
+{
+    // The Systemcore CAN bus the devices are wired to.
+    // This value is an example; the robot's wiring decides which bus is real.
+    public static final CANPort CAN_BUS = CANPort.CAN_S0;
+}</code></pre>
+      <h2>When the Bus Breaks</h2>
+      <p>The controller sends a <strong>heartbeat</strong> on the CAN bus every 20 milliseconds, including whether the robot is enabled. WPILib's CAN specification says a device that controls an actuator must stop if the robot is disabled, and that if 100 milliseconds pass without a heartbeat, devices should act as if the robot has been disabled. So a CAN break is a safe failure: motors stop rather than run away. It is still a failed match, which is why the bus deserves careful wiring.</p>
+      <p>A loose connector in the middle of the chain takes out everything <strong>past</strong> it, not just the device it belongs to. If three devices vanish together, look for the connector between them and the controller.</p>
+      <h2>Try It Yourself</h2>
+      <p>Do this with a mentor, on the robot or a bench setup, with the <strong>power off</strong>.</p>
+      <ol>
+  <li>Find the CAN cable at the Systemcore and follow it device by device until it ends at the PDH. Write down the devices in order. You should be able to name every device, and the chain should have no branches.</li>
+  <li>At two connectors, check the colors. Yellow should meet yellow and green should meet green.</li>
+  <li>Find the <strong>TERM</strong> switch next to the PDH's CAN terminals and note whether it is ON.</li>
+  <li>Set a multimeter to measure resistance, touch the probes to the yellow and green wires at one connector, and read the value. About 60 ohms means the bus is terminated at both ends. Ask the mentor what a different reading would mean before you change anything.</li>
+  <li>In your robot project, create a scratch Java file, type <code class="inline">CANPort.</code> and look at the suggestions. You should see <code class="inline">CAN_S0</code> through <code class="inline">CAN_S4</code>, then the <code class="inline">CAN_D</code> ports. Delete the file afterward.</li>
+</ol>
+    `,
+    pitfalls: [
+      `<strong>Wiring the bus as a star or with long stubs.</strong> Run one chain from the controller, through every device, to the power distribution device.`,
+      `<strong>Mixing up yellow and green.</strong> Yellow is CANH and green is CANL at every connection, with no exceptions.`,
+      `<strong>Assuming the termination is fine.</strong> Measure with the robot off: about 60 ohms across yellow and green means two terminators, and about 120 ohms means one is missing.`,
+      `<strong>Skipping the tug test.</strong> An untested crimp is the most common cause of a device that works on the bench and drops out when the robot drives.`,
+      `<strong>Treating every glitch as a code bug.</strong> If several devices misbehave together, check the wiring before changing code.`,
+      `<strong>Forgetting that there is more than one bus.</strong> A device must be on the bus the code names, and each bus has its own chain and terminators.`
+    ],
+    takeaways: [
+      `CAN is a shared two-wire network: yellow is CANH, green is CANL, and every device hears every message.`,
+      `Wire one daisy chain from the controller through every device to the power distribution device, with a 120 ohm terminator at each end.`,
+      `With the robot off, about 60 ohms across CANH and CANL means both terminators are in the circuit.`,
+      `Shockwave's bus carries REV SPARK controllers, the REV PDH and the CTRE Pigeon 2.`,
+      `The Systemcore has several CAN buses (<code class="inline">CAN_S0</code> to <code class="inline">CAN_S4</code>), and WPILib 2027 device classes take a <code class="inline">CANPort</code> so the code names the bus.`,
+      `A broken bus stops the motors, because devices disable themselves when the heartbeat stops, and a loose connector takes out everything past it.`
+    ],
+    prov: `other-reference-repo: wpilib/hardware/01-can-wiring-basics.rst, 06-basic-robot-wiring.rst, 07-using-can-devices.rst, 08-can-addressing.rst and 09-third-party-devices.rst (WPILIB 29.1, 29.6-29.9; the 2027 pages still describe the roboRIO), ctre-phoenix6/09-troubleshooting-canbus-troubleshooting.rst (CTRE 64.9, the 60 ohm reading and tug test), rev-docs/23-ion-control-pdh-overview.md and 25-ion-control-pdh-gs-wiring.md (REV 63.23, 63.25); CANPort checked against allwpilib v2027.0.0-alpha-8 (wpilibj, org.wpilib.hardware.bus) and the "all CAN device classes now take a CANPort" note in the 2027 changelog (wpilib-docs yearly-changelog.rst); the PDH TERM switch from wpilib-docs intro-to-frc-robot-wiring.rst · Deck context: mechacoder-test/src/lessons/hardware-1.js, slides 2, 4, 5 ("The CAN Bus", "Keeping the Bus Healthy", "CANivore"); the deck is CTRE and roboRIO based, so the TalonFX and CANivore content is left out`
+  },
+  "41.2": {
+    title: `Device IDs and a Healthy Bus`,
+    ref: `41.2 — Device IDs and a Healthy Bus (WPILIB 29.8, 29.10, REV 63.18, 63.19, 63.22, 63.30, CTRE 64.4, 64.8, 64.9)`,
+    body: `
+      <p>A wire is only half of a CAN network. The other half is that every message has an address, and the address is made of the <strong>device ID</strong> you set on each device. This lesson covers how addresses work, how to set them, and how to tell whether the bus is healthy or struggling.</p>
+      <h2>How a Device Is Addressed</h2>
+      <p>FIRST's CAN specification builds each message's address from several fields: a <strong>device type</strong> (motor controller, gyro, power distribution module, and so on), a <strong>manufacturer</strong> (REV and CTRE each have their own number), the kind of message, and a <strong>device number</strong> that is 6 bits wide, so it runs from 0 to 63.</p>
+      <p>The practical rule: <strong>two devices conflict only when everything matches</strong>, meaning the same manufacturer, the same device type and the same device number on the same bus. A REV SPARK with ID 3 and a CTRE Pigeon 2 with ID 3 do not collide, because one is a motor controller and the other is a gyro. Two SPARKs with ID 3 on the same bus do collide.</p>
+      <p>Most teams go further and give every device on the robot a different number, because it makes the wiring sheet easy to read and it removes a whole class of mistakes. That is a good habit, not a requirement.</p>
+      <p>New devices ship with <strong>ID 0</strong>. REV's parameter table lists the SPARK's default CAN ID as 0, and CTRE says its devices default to 0 as well. So a box of new SPARKs all answer to the same name until you change them. The REV PDH has its own default, ID 1, which <code class="inline">PowerDistribution</code> in WPILib assumes when you do not give a number.</p>
+      <h2>Setting IDs</h2>
+      <p>Set IDs <strong>one device at a time</strong>, on the bench or with only that device connected, then label the device with its ID.</p>
+      <table>
+<thead><tr><th>Device</th><th>Tool</th><th>How</th></tr></thead>
+<tbody>
+<tr><td>SPARK MAX / SPARK Flex</td><td>REV Hardware Client (version 2)</td><td>Connect the SPARK to the laptop by USB-C, power it, and change its CAN ID</td></tr>
+<tr><td>REV Power Distribution Hub</td><td>REV Hardware Client</td><td>USB-C to the PDH; it also shows sticky faults</td></tr>
+<tr><td>Pigeon 2</td><td>Phoenix Tuner X</td><td>On the Devices page, select the device and change its ID</td></tr>
+</tbody>
+</table>
+      <p>Two details from the vendors:</p>
+      <ul>
+  <li>REV's Hardware Client page for the PDH says that anyone using REV ION products with REVLib 2026 or newer must use <strong>REV Hardware Client 2</strong>, not the first Hardware Client. Use version 2 unless a mentor says otherwise.</li>
+  <li>A SPARK Flex has a <strong>CAN lockout</strong>: once it has been connected to the robot's CAN bus, USB communication is locked out. To use USB again, disconnect it from the CAN bus and power-cycle it.</li>
+</ul>
+      <p>Never type a bare number at a call site. Keep every ID in one place so the wiring sheet and the code cannot disagree:</p>
+      <pre class="code"><code>import org.wpilib.hardware.bus.CANPort;
+
+public final class Constants
+{
+    public static final CANPort CAN_BUS = CANPort.CAN_S0;
+
+    // Example IDs. Shockwave's real list lives on the wiring sheet.
+    public static final int ELEVATOR_LEADER_ID = 10;
+    public static final int ELEVATOR_FOLLOWER_ID = 11;
+    public static final int PIGEON_ID = 20;
+}</code></pre>
+      <h2>Symptoms of a Bad ID</h2>
+      <ul>
+  <li><strong>A duplicate ID:</strong> Phoenix Tuner X shows a red device card with a message when two devices of the same model share an ID. REVLib has an error code for it, <code class="inline">REVLibError.kDuplicateCANId</code>. In practice you see two motors reacting to one command, or a device that appears and disappears.</li>
+  <li><strong>An unset ID:</strong> several new devices sit at ID 0 and fight over one name.</li>
+  <li><strong>A mismatch between code and robot:</strong> the code says ID 10 but the device is ID 12, so the device never answers, and nothing in the code looks wrong.</li>
+</ul>
+      <p>CTRE's troubleshooting guide has a method that works for REV devices too: connect the controller to <strong>one</strong> device only, find it, change its ID, label it, and repeat. Do the same for each device before you put the whole chain back together.</p>
+      <h2>Bus Utilization</h2>
+      <p>Every device on the bus sends <strong>status messages</strong> on a schedule, and every message takes a slice of the bus's time. <strong>Bus utilization</strong> is the percentage of that time the bus is busy. A bus that is too busy delays or drops messages, which shows up as laggy control and stale sensor readings.</p>
+      <p>The Driver Station's CAN/Power tab shows the utilization, and WPILib 2027 lets your code read it:</p>
+      <pre class="code"><code>import org.wpilib.hardware.hal.can.CANStatus;
+import org.wpilib.system.RobotController;
+
+CANStatus status = RobotController.getCANStatus(Constants.CAN_BUS);
+System.out.println("CAN utilization: " + status.percentBusUtilization + " percent");
+System.out.println("Bus-off count: " + status.busOffCount);</code></pre>
+      <p>What number is too high? CTRE warns that above about 90 percent the behavior becomes unpredictable. Team 6328's deck treats 80 percent as the point to start investigating, and that is a sensible working rule. Ask your mentor for Shockwave's own limit.</p>
+      <h2>Status Frames: Paying for Data You Use</h2>
+      <p>The messages a device sends are grouped into <strong>status frames</strong>, each with its own period. REVLib 2027 lets you set the period of each signal in the SPARK's config. These are the defaults from the REVLib source:</p>
+      <table>
+<thead><tr><th>What the frame carries</th><th>Default period</th></tr></thead>
+<tbody>
+<tr><td>Applied output, bus voltage, output current, motor temperature, limit switches</td><td>10 ms</td></tr>
+<tr><td>Faults and warnings</td><td>250 ms</td></tr>
+<tr><td>Primary encoder position and velocity</td><td>20 ms</td></tr>
+<tr><td>Absolute encoder position and velocity</td><td>20 ms</td></tr>
+<tr><td>Closed-loop setpoint, at-setpoint, selected slot</td><td>20 ms</td></tr>
+<tr><td>MAXMotion setpoint position and velocity</td><td>100 ms</td></tr>
+</tbody>
+</table>
+      <p>A shorter period means fresher data and more traffic. If nothing in your code reads the encoder velocity, you do not need it every 20 ms, and if a closed loop depends on a position, you may want it faster. Here is how a config slows down data that is not needed:</p>
+      <pre class="code"><code>import com.revrobotics.spark.config.SparkMaxConfig;
+
+SparkMaxConfig config = new SparkMaxConfig();
+config.signals
+    .primaryEncoderPositionPeriodMs(20)
+    .primaryEncoderVelocityPeriodMs(20)
+    .outputCurrentPeriodMs(20);</code></pre>
+      <p>Two cautions from REVLib's own documentation. If several signals in the same status frame are given different periods in one config, the <strong>smallest</strong> period is used. And a SPARK that is a <strong>leader</strong> for a follower motor should not get a very long period on its applied-output frame, because the follower uses it.</p>
+      <p>Phoenix 6 does the same for the Pigeon 2: its yaw signal defaults to 100 Hz, and <code class="inline">pigeon.optimizeBusUtilization()</code> turns off or slows every signal you have not asked for. Lesson 42.4 shows the Pigeon 2.</p>
+      <h2>What a Sick Bus Looks Like</h2>
+      <ul>
+  <li>Devices that <strong>blink or vanish</strong> in the Hardware Client or Tuner X, then come back.</li>
+  <li>A SPARK MAX showing its CAN fault blink (orange and yellow, slow) after it was once connected, or a Pigeon 2 blinking alternating red because it has no valid CAN.</li>
+  <li>Laggy joystick response and sensor values that arrive late.</li>
+  <li>Devices that disappear together, which points to a connection between them and the controller.</li>
+</ul>
+      <p>When you see these, go back to Lesson 41.1: tug-test the connectors, check that yellow meets yellow and green meets green, and measure the termination. Most "software" problems during bring-up turn out to be wiring.</p>
+      <h2>Try It Yourself</h2>
+      <p>Do this on the practice robot or a bench with a mentor.</p>
+      <ol>
+  <li>Pick one SPARK and note its CAN ID from the wiring sheet. Find the label on the device. They should match.</li>
+  <li>Open the REV Hardware Client 2 on a laptop, connect that one SPARK by USB-C, and find its CAN ID in the device's settings. It should match the label. Do not change it unless your mentor says to.</li>
+  <li>In your robot project, open <code class="inline">Constants.java</code> and add a <code class="inline">public static final int</code> for that device's ID with a comment that names the device. Do not commit it.</li>
+  <li>If a Pigeon 2 is on the robot, open Phoenix Tuner X with a mentor's help and find the Pigeon 2 on the Devices page. You should see its ID and firmware version.</li>
+  <li>In simulation, put the <code class="inline">CANStatus</code> lines above in <code class="inline">Robot</code>'s constructor. You will not see real utilization without a robot, but the project should compile. If the names are wrong, the compiler tells you which one.</li>
+  <li>Ask a mentor how many devices share each CAN bus on Shockwave's robot, and write the answer next to the wiring sheet.</li>
+</ol>
+    `,
+    pitfalls: [
+      `<strong>Leaving a new device at ID 0.</strong> Every new SPARK answers to the same name until you set its ID.`,
+      `<strong>Duplicating an ID within the same device type on one bus.</strong> Two SPARKs with ID 3 on one bus conflict, even if everything else looks right.`,
+      `<strong>Typing a bare number at a call site.</strong> One wrong digit in <code class="inline">new SparkMax(...)</code> means a device that never responds, and nothing in the code says why.`,
+      `<strong>Setting IDs with the whole chain connected.</strong> Connect one device at a time, then label it.`,
+      `<strong>Using the first REV Hardware Client with REVLib 2026 or newer.</strong> REV's PDH page says REV ION products need REV Hardware Client 2.`,
+      `<strong>Cranking every status period to the minimum.</strong> Faster data costs bus time, and a busy bus makes everything slower.`
+    ],
+    takeaways: [
+      `A device's address combines manufacturer, device type and a device number from 0 to 63, and two devices conflict only when all of those (and the bus) match.`,
+      `New devices default to ID 0, and the REV PDH defaults to ID 1, so every device needs its ID set before the bus is assembled.`,
+      `Set IDs with the REV Hardware Client 2 (SPARK, PDH) and Phoenix Tuner X (Pigeon 2), one device at a time, and keep every ID in <code class="inline">Constants</code>.`,
+      `Bus utilization is the share of time the bus is busy, and <code class="inline">RobotController.getCANStatus(bus).percentBusUtilization</code> reads it in WPILib 2027.`,
+      `Status frames have per-signal periods you can change in <code class="inline">config.signals</code>; faster data costs bus time.`,
+      `A sick bus shows up as vanishing devices, laggy control and CAN fault lights, and most of the time the cause is wiring.`
+    ],
+    prov: `other-reference-repo: wpilib/hardware/08-can-addressing.rst (WPILIB 29.8, the address fields and the 6-bit device number), wpilib/hardware/10-power-distribution-module.rst (WPILIB 29.10, the PDH default ID), ctre-phoenix6/09-troubleshooting-canbus-troubleshooting.rst (CTRE 64.9, one-device-at-a-time IDs and the Tuner X duplicate-ID card), ctre-phoenix6/04-api-reference-api-usage-status-signals.rst and 08-application-notes-canbus-latency-and-frequency.rst (CTRE 64.4, 64.8, the 90 percent warning and optimizeBusUtilization), rev-docs/18-brushless-spark-max-parameters.md (REV 63.18, default CAN ID 0), 22-brushless-spark-flex-troubleshooting.md (REV 63.22, CAN lockout, the CAN/Power tab), 30-rev-hardware-client-ion-power-distribution-hub.md (REV 63.30, Hardware Client 2), 19-brushless-spark-max-status-led.md (REV 63.19, the CAN fault blink); RobotController.getCANStatus, CANStatus and PowerDistribution checked against allwpilib v2027.0.0-alpha-8; the status-frame periods, SignalsConfig methods and REVLibError.kDuplicateCANId checked against REVLib 2027.0.0-alpha-9; the Pigeon 2 default rate checked against Phoenix 6 26.70.0-alpha-2 · Deck context: mechacoder-test/src/lessons/hardware-1.js, slides 3-4 ("Device IDs", "Keeping the Bus Healthy"); the deck uses Phoenix Tuner X and TalonFX for everything, which becomes the REV Hardware Client and SPARK here`
+  },
+  "41.3": {
+    title: `Encoders: Relative vs. Absolute`,
+    ref: `41.3 — Encoders: Relative vs. Absolute (WPILIB 29.12-29.13, REV 63.8, 63.14-63.17, 63.28-63.29)`,
+    body: `
+      <p>A robot cannot control what it cannot measure. An <strong>encoder</strong> turns the rotation of a shaft into numbers your code can read, and almost every closed-loop mechanism on a robot (an arm that holds an angle, a shooter that holds a speed, an elevator that goes to a height) depends on one. This lesson covers the two kinds of encoder you will use, what each one tells you, and which to choose.</p>
+      <h2>Relative Encoders Count Change</h2>
+      <p>A <strong>relative</strong> (also called incremental) encoder reports how far the shaft has turned <strong>since it was last reset</strong>, and it starts from zero when the robot is powered on. REV compares it to a stopwatch: it measures change, not the time of day.</p>
+      <p>Shockwave's motors are NEOs, and every NEO has a relative encoder built in. It plugs into the SPARK's <strong>encoder port</strong>, and the SPARK reads it automatically. Two rules from REV:</p>
+      <ul>
+  <li>The NEO's built-in encoder <strong>must</strong> be connected to the SPARK MAX's encoder port.</li>
+  <li>Running a brushless motor such as the NEO without its integrated encoder plugged in can damage the motor.</li>
+</ul>
+      <p>With REVLib 2027, the built-in encoder reports <strong>motor rotations</strong> for position and <strong>RPM of the motor</strong> for velocity. There are no conversion factors any more; Lesson 42.4 shows how to convert to mechanism units in your own code, using what you learned in Chapter 34.</p>
+      <p>A relative encoder is excellent for <strong>velocity</strong> (a flywheel's RPM) and for "move 3 more rotations from here". Its weakness is that after a power cycle, or a brownout that reboots the SPARK, it forgets where the mechanism is. It reads zero wherever the motor happens to be.</p>
+      <h2>Absolute Encoders Know Where They Are</h2>
+      <p>An <strong>absolute</strong> encoder reports the shaft's exact position <strong>within one rotation</strong>, including at the moment of power-on. REV compares it to a clock: it can tell you the time without having been watching. An arm with an absolute encoder knows its angle the instant the robot boots, with no homing routine.</p>
+      <p>An absolute encoder only knows its position within <strong>one turn</strong>. If the mechanism turns more than once per turn of the encoder shaft, the reading repeats, and the encoder cannot tell the turns apart. That is fine for an arm that swings through less than a turn, and it is not fine for an elevator pulley that turns many times over the travel, unless the encoder sits on a part that turns less than once.</p>
+      <h2>The REV Through Bore Encoder</h2>
+      <p>Shockwave's encoder is the <strong>REV Through Bore Encoder</strong>. It mounts around a shaft (its bore takes a hex or round shaft, with inserts for other sizes) and has two outputs:</p>
+      <ul>
+  <li>an <strong>incremental</strong> output, a quadrature signal with A, B and Index lines, and</li>
+  <li>an <strong>absolute</strong> output, a pulse-width (duty cycle) signal.</li>
+</ul>
+      <p>The V2 adds a magnetic sensor and a factory-calibrated zero position, marked by a notch in the case. REV warns that disassembling it loses that zero position, and it cannot be recalibrated. REV sells two versions, and REVLib has a different preset for each, so check which one your robot has.</p>
+      <p>On a <strong>SPARK MAX</strong>, the encoder connects through the <strong>data port</strong> on top of the controller with a small adapter and a 6-pin JST cable:</p>
+      <table>
+<thead><tr><th>You want</th><th>Adapter</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Absolute position</td><td>Absolute Encoder Adapter (REV-11-3326)</td><td>Works with the data port's default settings on current firmware</td></tr>
+<tr><td>Incremental position and velocity from the extra encoder</td><td>Alternate Encoder Adapter (REV-11-1881)</td><td>The SPARK MAX must be set to Alternate Encoder Mode, and the switch on the adapter set to "index"</td></tr>
+</tbody>
+</table>
+      <p>Three limits from REV's pages, all of which affect your design:</p>
+      <ul>
+  <li>A SPARK MAX cannot give you <strong>both</strong> the incremental and the absolute signal from one Through Bore Encoder. For both you would wire it to the controller instead.</li>
+  <li>Limit switches and the absolute encoder share the data port, and the <strong>alternate encoder cannot be used with limit switches or an absolute encoder</strong>. REVLib throws an error if you try.</li>
+  <li>The SPARK MAX alternate encoder cannot handle high RPM loads. The <strong>SPARK Flex</strong> has an "external" encoder path without these limits, which is one reason REVLib has separate <code class="inline">SparkMax</code> and <code class="inline">SparkFlex</code> classes.</li>
+</ul>
+      <p>The code side is short. This asks the SPARK to read the Through Bore Encoder's absolute signal and use it for closed-loop feedback:</p>
+      <pre class="code"><code>import com.revrobotics.spark.FeedbackSensor;
+import com.revrobotics.spark.config.AbsoluteEncoderConfig;
+import com.revrobotics.spark.config.SparkMaxConfig;
+
+SparkMaxConfig config = new SparkMaxConfig();
+config.absoluteEncoder.apply(AbsoluteEncoderConfig.Presets.REV_ThroughBoreEncoderV2);
+config.closedLoop.feedbackSensor(FeedbackSensor.kAbsoluteEncoder);</code></pre>
+      <p><code class="inline">REV_ThroughBoreEncoder</code> is the preset for the original version. Using the wrong preset gives wrong positions, because the two versions use different pulse timings. Lesson 42.2 shows the whole configuration flow.</p>
+      <h2>Choosing Between Them</h2>
+      <table>
+<thead><tr><th>Mechanism</th><th>What you need</th><th>Typical choice</th></tr></thead>
+<tbody>
+<tr><td>Shooter flywheel, intake roller</td><td>Speed, not position</td><td>Relative encoder (the NEO's own)</td></tr>
+<tr><td>Drive wheels</td><td>Speed and distance from a known start</td><td>Relative encoder, reset when needed</td></tr>
+<tr><td>Arm or wrist that must know its angle at boot</td><td>True position, within one turn</td><td>Absolute (Through Bore)</td></tr>
+<tr><td>Elevator</td><td>Height from a known stop</td><td>Relative encoder plus a limit switch or hard stop to zero it (Lesson 41.4)</td></tr>
+</tbody>
+</table>
+      <p>A common design uses <strong>both</strong>: an absolute encoder tells the code where the mechanism is at power-on, and the relative encoder, which has fine resolution, takes over for control. Lesson 41.4 covers how to line them up.</p>
+      <h2>Try It Yourself</h2>
+      <p>Do this with a mentor on a bench mechanism or the robot.</p>
+      <ol>
+  <li>Find the NEO's encoder cable on a motor, the small multi-pin cable going to the SPARK's encoder port. Confirm it is plugged in at both ends.</li>
+  <li>If a Through Bore Encoder is on the robot, find its label and write down which version it is. Ask a mentor how the team knows.</li>
+  <li>Find the data port on top of a SPARK MAX with an encoder adapter attached. Ask what the adapter is, and whether the robot uses its absolute output or its incremental output.</li>
+  <li>In your robot project, create a scratch file, type <code class="inline">AbsoluteEncoderConfig.Presets.</code> and read the suggestions. You should see <code class="inline">REV_ThroughBoreEncoder</code> and <code class="inline">REV_ThroughBoreEncoderV2</code>. Delete the file afterward.</li>
+  <li>For each mechanism on Shockwave's robot, write one line saying whether it needs speed, position-since-boot, or position-at-power-on, and which encoder that points to.</li>
+</ol>
+    `,
+    pitfalls: [
+      `<strong>Unplugging the NEO's encoder cable.</strong> REV warns that running a brushless motor without its integrated encoder connected can damage the motor.`,
+      `<strong>Trusting a relative encoder after a power cycle.</strong> It restarts at zero wherever the motor is, so the number no longer means the mechanism's position.`,
+      `<strong>Using an absolute encoder on something that turns many times.</strong> The reading repeats every turn of the encoder shaft, so it cannot tell which turn it is on.`,
+      `<strong>Using the wrong Through Bore preset.</strong> The original and V2 encoders have different presets, so check which one is on the robot.`,
+      `<strong>Expecting a SPARK MAX to read both signals from one Through Bore Encoder.</strong> It does not support that.`,
+      `<strong>Combining the alternate encoder with limit switches or an absolute encoder on a SPARK MAX.</strong> The data port cannot do both, and REVLib throws an error.`
+    ],
+    takeaways: [
+      `A relative encoder counts change since the last reset and starts from zero at power-on; an absolute encoder reports position within one rotation, including at power-on.`,
+      `The NEO's built-in relative encoder plugs into the SPARK's encoder port and reports motor rotations and motor RPM in REVLib 2027.`,
+      `The REV Through Bore Encoder has both an incremental and an absolute output, but a SPARK MAX takes only one of them from a single encoder, through the data port.`,
+      `An absolute encoder only works for a mechanism that turns less than once per turn of the encoder shaft.`,
+      `Use relative encoders for velocity and for mechanisms that can be zeroed on every boot, and absolute encoders when the mechanism must know where it is at power-on.`,
+      `Check which version of the Through Bore Encoder you have, because REVLib has a separate preset for each.`
+    ],
+    prov: `other-reference-repo: rev-docs/15-brushless-spark-max-encoders.md, 16-brushless-spark-max-encoders-absolute.md, 17-brushless-spark-max-encoders-alternate-encoder.md, 14-brushless-spark-max-specs-encoder-port.md, 08-revlib-spark-max-vs-flex.md, 28-rev-crossover-products-sensors-tbe.md and 29-rev-crossover-products-sensors-tbe-v1.md (REV 63.8, 63.14-63.17, 63.28-63.29), wpilib/hardware/12-encoders-hardware.rst and 13-encoders-software.rst (WPILIB 29.12-29.13); AbsoluteEncoderConfig.Presets, FeedbackSensor.kAbsoluteEncoder, RelativeEncoder and the native units (rotations, RPM, no conversion factors) checked against REVLib 2027.0.0-alpha-9 · Deck context: mechacoder-test/src/lessons/hardware-1.js, slides 6-7 ("Relative Encoders", "Absolute Encoders"); the deck uses the TalonFX rotor encoder and the CANcoder, which become the NEO's built-in encoder and the Through Bore Encoder here`
+  },
+  "41.4": {
+    title: `Offsets and Zeroing`,
+    ref: `41.4 — Offsets and Zeroing (WPILIB 29.13-29.14, REV 63.16, CTRE 64.5, 64.7)`,
+    body: `
+      <p>An encoder reports a number, but the number only means something once you decide where <strong>zero</strong> is. For a robot arm, zero should be a physical position everyone agrees on, such as "level" or "resting on the hard stop". This lesson covers how to tell each kind of sensor where zero is: the absolute encoder's <strong>offset</strong>, a relative encoder's <strong>zeroing</strong>, and the gyro's <strong>yaw reset</strong>.</p>
+      <h2>The Absolute Offset</h2>
+      <p>A Through Bore Encoder's absolute reading is a number from 0 up to (but not including) 1, in rotations of the encoder shaft. The factory zero is a mark on the encoder, which has nothing to do with where your arm is level. The <strong>zero offset</strong> tells the SPARK which raw reading should be reported as zero.</p>
+      <p>REVLib defines it this way: the offset is the raw position the encoder reports when the mechanism is at the position you want to call zero, measured as if the offset were 0 and the encoder were not inverted. The setting accepts values in [0, 1).</p>
+      <p>The procedure:</p>
+      <ol>
+  <li>With the offset at its default and the encoder not inverted, move the mechanism to its zero position, using a <strong>hard stop or a measured, repeatable position</strong>. Do not eyeball "level".</li>
+  <li>Read the raw absolute position (from the REV Hardware Client, or by printing <code class="inline">getAbsoluteEncoder().getPosition()</code> in code; Lesson 42.4).</li>
+  <li>Put that number in your constants, with a comment saying what the position is.</li>
+  <li>Set it in the SPARK's config:</li>
+</ol>
+      <pre class="code"><code>config.absoluteEncoder
+    .apply(AbsoluteEncoderConfig.Presets.REV_ThroughBoreEncoderV2)
+    .zeroOffset(Constants.WRIST_ZERO_OFFSET);</code></pre>
+      <ol>
+  <li>Move the mechanism to a second known position and check that the reading and its direction make sense.</li>
+</ol>
+      <p>An arm with a wrong offset does not fail politely. A closed loop will drive it toward a "zero" that is somewhere else, so a bad offset must be fixed <strong>before</strong> you let a controller move the arm.</p>
+      <h2>Wrap-Around</h2>
+      <p>Because the reading is always in [0, 1), the value <strong>wraps</strong>: moving a little past 0.99 gives 0.00, and moving a little below 0.00 gives 0.99. That is how a circle works, and it creates a trap. If your mechanism's travel crosses the wrap point, a position that is physically close to zero can read 0.98, and a controller that thinks "0.98 is a long way from 0.02" will swing the wrong way around.</p>
+      <p>The fix is to choose the zero so that the travel never crosses the wrap point. If zero is at <strong>one end</strong> of the travel and the travel is less than a full turn, the whole range reads smoothly from 0 up. With raw readings from 0.90 around to 0.18, setting the offset to 0.90 turns them into 0.00 up to 0.28.</p>
+      <p>The wrapping arithmetic is plain math. This is what a zero offset does to a raw reading, written so that the result lands in [0, 1):</p>
+      <pre class="code"><code>double reported = raw - offset;
+reported = reported - Math.floor(reported);   // wrap into [0, 1)</code></pre>
+      <p><code class="inline">Math.floor</code> rounds down, so a raw reading below the offset (a negative difference) comes out as a value just under 1. WPILib's <code class="inline">MathUtil.inputModulus(input, min, max)</code> also wraps a number into a range, but its range is **greater than <code class="inline">min</code> and up to and including <code class="inline">max</code>**, so an input of exactly <code class="inline">min</code> comes out as <code class="inline">max</code>. For a range of 0 to 1 that would turn a reading of exactly zero into 1.0, so use <code class="inline">Math.floor</code> for [0, 1).</p>
+      <p>For a mechanism that swings both sides of zero, such as a turret centered on the robot, you want a <strong>zero-centered</strong> range, so positions just on either side read as small positive and small negative numbers. REVLib's <code class="inline">rangeOffset(0.0)</code> does that: it reports in (-0.5, 0.5] instead of [0, 1). That is the same range <code class="inline">MathUtil.inputModulus(x, -0.5, 0.5)</code> produces. The older <code class="inline">zeroCentered(true)</code> still exists but is deprecated, and it is marked for removal.</p>
+      <h2>Zeroing a Relative Encoder</h2>
+      <p>A relative encoder forgets everything at power-off, so it needs to be told where it is. The usual ways:</p>
+      <ul>
+  <li><strong>Homing:</strong> drive the mechanism slowly into a hard stop or a limit switch, then tell the encoder "this is zero". In REVLib, <code class="inline">spark.getEncoder().setPosition(0.0)</code> sets the SPARK's built-in encoder to a value you choose.</li>
+  <li><strong>A limit switch inside the SPARK:</strong> <code class="inline">LimitSwitchConfig</code> has a behavior, <code class="inline">kStopMovingMotorAndSetPosition</code>, that stops the motor and loads a position you choose when the switch triggers:</li>
+</ul>
+      <pre class="code"><code>config.limitSwitch
+    .reverseLimitSwitchTriggerBehavior(LimitSwitchConfig.Behavior.kStopMovingMotorAndSetPosition)
+    .reverseLimitSwitchPosition(0.0);</code></pre>
+      <ul>
+  <li><strong>Seeding from an absolute encoder:</strong> read the absolute encoder at boot and set the relative encoder to match (multiplying by the gear ratio from Lesson 34.3). Be careful that the absolute reading is valid first; Lesson 42.4 shows how.</li>
+</ul>
+      <p>Whatever you choose, remember the zero lasts only until the SPARK reboots. A brownout, a tripped breaker or a power cycle puts the relative encoder back at zero, so a mechanism that must stay accurate needs a way to re-zero itself.</p>
+      <h2>Resetting a Gyro's Heading</h2>
+      <p>The CTRE <strong>Pigeon 2</strong> measures yaw, the robot's heading. Yaw increases counter-clockwise, which matches WPILib's <code class="inline">Rotation2d</code>, and it is <strong>continuous</strong>: if the robot spins three full turns, the raw yaw reads about 1080 degrees, not 0. <code class="inline">Rotation2d</code> wraps it back into -180 to 180 degrees for you.</p>
+      <p>Two things set what "zero heading" means:</p>
+      <ul>
+  <li><code class="inline">pigeon.setYaw(0.0)</code> (or <code class="inline">pigeon.reset()</code>, which does the same) tells the Pigeon that the robot's heading is zero <strong>right now</strong>. CTRE's own note says to use it when the gyro needs recalibrating after running a while.</li>
+  <li><code class="inline">setYaw</code> is a CAN <strong>request that waits up to 100 milliseconds</strong> for a reply by default, so never call it in a loop that runs every 20 milliseconds.</li>
+</ul>
+      <p>For a heading that you need to re-zero during a match (for example, "face away from the driver"), it is cleaner to leave the Pigeon alone and keep a <strong>software offset</strong> in a <code class="inline">Rotation2d</code>:</p>
+      <pre class="code"><code>Rotation2d zeroPoint = pigeon.getRotation2d();                 // remember "forward" now
+Rotation2d heading = pigeon.getRotation2d().minus(zeroPoint);  // heading relative to that point</code></pre>
+      <p><code class="inline">Rotation2d.minus</code> handles the wrap, so a robot whose raw yaw is 170 degrees with a zero point of -170 degrees has a heading of -20 degrees, not 340. Remember the field coordinate system from Lesson 33.1: for field-relative driving, zero heading has to mean "facing the same way the field's X axis points", so the reset belongs in a known starting pose.</p>
+      <p>CTRE also has a <strong>mount calibration</strong> in Tuner X. After the Pigeon 2 is mounted, it calculates offsets so that yaw, pitch and roll read zero when the robot is flat. Run it once the Pigeon is fixed to the robot.</p>
+      <h2>Try It Yourself</h2>
+      <p>Do this with a mentor on an arm, wrist or bench mechanism that has a Through Bore Encoder, with the motor <strong>not</strong> driven by code.</p>
+      <ol>
+  <li>Move the mechanism by hand to its zero position against a hard stop. With the REV Hardware Client or a print statement, read the raw absolute position. Write the number and the date on a piece of tape on the mechanism.</li>
+  <li>Move the mechanism to its far end by hand and read the number again. Work out the difference between the two readings. For an arm that swings 100 degrees, it should be about 0.28 rotations, as in the worked example for Lesson 41.3.</li>
+  <li>Check whether the two readings are on opposite sides of the wrap point (one near 0.9, one near 0.2). If they are, note that zero at one end of the travel avoids the jump.</li>
+  <li>In a scratch file in your robot project, write <code class="inline">double d = 0.2 - 0.9;</code> and <code class="inline">double reported = d - Math.floor(d);</code> and print <code class="inline">reported</code>. You should see about 0.3. Delete the file afterward.</li>
+  <li>If the robot has a Pigeon 2, turn the robot by hand a full turn and find the yaw value in Tuner X (ask a mentor where). Check that it increases counter-clockwise, as seen from above.</li>
+</ol>
+    `,
+    pitfalls: [
+      `<strong>Eyeballing the zero position.</strong> Use a hard stop or a measured position, and verify with a second known position.`,
+      `<strong>Choosing a zero in the middle of the travel without thinking about the wrap point.</strong> If the travel crosses 0 and 1, the reading jumps, and a closed loop can spin the wrong way around.`,
+      `**Wrapping into [0, 1) with <code class="inline">MathUtil.inputModulus(x, 0.0, 1.0)</code>.** Its range includes the maximum, so an exact zero comes out as 1.0. Use <code class="inline">x - Math.floor(x)</code> for [0, 1).`,
+      `<strong>Changing the encoder's inversion after measuring the offset.</strong> REVLib defines the offset as measured with the encoder not inverted, so measure first.`,
+      `<strong>Trusting a relative encoder's zero after a brownout.</strong> It resets to zero when the SPARK reboots, so the mechanism needs a way to find its zero again.`,
+      `**Calling <code class="inline">setYaw</code> every loop.** It waits up to 100 milliseconds for a CAN reply, which can freeze your robot loop.`,
+      `<strong>Forgetting to re-measure after the mechanism changes.</strong> A replaced encoder or a re-mounted arm has a new raw reading at zero.`
+    ],
+    takeaways: [
+      `An absolute encoder's zero offset is the raw reading at your chosen zero position, measured with the offset at 0 and the encoder not inverted, and it lies in [0, 1).`,
+      `The reading wraps at 1, so put zero at one end of the travel, or use a zero-centered range, so the mechanism never crosses the wrap point.`,
+      `Subtracting the offset and wrapping with <code class="inline">Math.floor</code> is the arithmetic behind a zero offset; <code class="inline">MathUtil.inputModulus(x, -0.5, 0.5)</code> gives the zero-centered range, which includes 0.5 and excludes -0.5.`,
+      `A relative encoder is zeroed by homing, by a limit-switch behavior in the SPARK, or by seeding from an absolute encoder, and it loses its zero on every reboot.`,
+      `<code class="inline">Pigeon2.setYaw</code> and <code class="inline">reset()</code> zero the heading but block up to 100 milliseconds; a software <code class="inline">Rotation2d</code> offset is better during a match.`,
+      `Measure with a hard stop or a known position, and check a second position before any closed loop runs.`
+    ],
+    prov: `other-reference-repo: rev-docs/16-brushless-spark-max-encoders-absolute.md (REV 63.16), wpilib/hardware/13-encoders-software.rst and 14-gyros-hardware.rst (WPILIB 29.13-29.14), ctre-phoenix6/05-hardware-reference-pigeon2-index.rst and 07-tuner-pigeon-cal.rst (CTRE 64.5, 64.7); AbsoluteEncoderConfig.zeroOffset, rangeOffset, zeroCentered (deprecated since v2027.0.0), LimitSwitchConfig.Behavior, RelativeEncoder.setPosition and the list of parameters not cleared by a reset checked against REVLib 2027.0.0-alpha-9; Pigeon2.setYaw, reset and getRotation2d and the yaw range checked against Phoenix 6 26.70.0-alpha-2; MathUtil.inputModulus (its range is greater than the minimum and up to the maximum, found by running it on Piston) and Rotation2d.minus checked against allwpilib v2027.0.0-alpha-8 · Deck context: mechacoder-test/src/lessons/hardware-1.js, slide 8 ("Offsets &amp; Zeroing"); the deck's CANcoder MagnetOffset and FusedCANcoder become the Through Bore Encoder's zeroOffset here, and the fused feature has no REV equivalent in this lesson`
+  },
+  "41.5": {
+    title: `Power: Current Limits, Brownouts and the PDH`,
+    ref: `41.5 — Power: Current Limits, Brownouts and the PDH (WPILIB 29.4, 29.10, 29.15, REV 63.18, 63.22-63.27)`,
+    body: `
+      <p>A robot runs on one battery. Every motor, the Systemcore, the radio and every sensor share it, and a battery cannot deliver unlimited current without its voltage sagging. This lesson is about the three layers that protect the robot's power system, how to set the layer you control in code (the SPARK's current limits), what a <strong>brownout</strong> is, and how to read what the <strong>Power Distribution Hub</strong> (PDH) sees.</p>
+      <h2>The Battery and the Breakers</h2>
+      <p>The robot's power is a single 12 V, 18 Ah sealed lead-acid battery. WPILib's battery guide says a charged battery can briefly supply over 180 A, but the voltage at its terminals <strong>sags</strong> as the current rises, and the sag gets worse as the battery runs down. Think of a battery as a 12 V source with a small resistor in series: the more current the motors pull, the more voltage is lost across that resistor, and the less is left for everything else.</p>
+      <p>On a standard robot the power goes through a <strong>120 A main breaker</strong> into the PDH, and each motor circuit is protected by a <strong>40 A</strong> breaker at the PDH. The PDH has 20 high-current channels (40 A maximum), three low-current channels (15 A) and one switchable low-current channel. A breaker protects the <strong>wire</strong>. It does not protect the motor from overheating, and it does nothing about battery voltage.</p>
+      <h2>Three Layers of Protection</h2>
+      <table>
+<thead><tr><th>Layer</th><th>What it protects</th><th>Who sets it</th></tr></thead>
+<tbody>
+<tr><td>Circuit breaker</td><td>The wire and the PDH channel from a short or a long overload</td><td>Hardware (the breaker you install)</td></tr>
+<tr><td>SPARK current limit</td><td>The motor and mechanism, and the battery, by capping motor current</td><td>You, in the SPARK's configuration</td></tr>
+<tr><td>Brownout protection</td><td>The controller and the radio, by cutting motor output when battery voltage collapses</td><td>The controller, with thresholds you may adjust</td></tr>
+</tbody>
+</table>
+      <p>Hardware protects against failure. The current limit and brownout settings are what keep the robot <strong>working</strong> under load.</p>
+      <h2>Current Limits on a SPARK</h2>
+      <p>Every SPARK has two current limits, and REVLib lets you set both with the config you will meet in Lesson 42.2:</p>
+      <ul>
+  <li>The <strong>smart current limit</strong> is the main one. The SPARK reduces its output to keep the motor's current from exceeding the limit. It is enabled by default for brushless motors, and REV says it is highly recommended for the NEO, because the NEO's low internal resistance allows large current spikes that can damage the motor and controller.</li>
+  <li>The <strong>secondary current limit</strong> is a simple on/off safety net: if the current goes over the limit, the controller turns the output off briefly. It is enabled by default but set higher than the default smart limit.</li>
+</ul>
+      <pre class="code"><code>SparkMaxConfig config = new SparkMaxConfig();
+config.smartCurrentLimit(40);
+config.secondaryCurrentLimit(60);</code></pre>
+      <p><code class="inline">smartCurrentLimit</code> also has a three-argument form, <code class="inline">smartCurrentLimit(stallLimit, freeLimit, limitRpm)</code>, which lets the limit change with motor speed. The limits are in <strong>amps</strong>, and they apply to the current in the <strong>motor</strong>. The current the PDH measures at the channel is the current the <strong>battery</strong> supplies to that SPARK, which is not always the same number.</p>
+      <p>REVLib's own presets show the starting points REV suggests: <code class="inline">SparkMaxConfig.Presets.REV_NEO</code> sets a smart limit of 60 A, <code class="inline">REV_NEO_550</code> sets 15 A, and <code class="inline">REV_Vortex</code> sets 80 A. A preset is an upper bound for the motor, not a good value for your mechanism.</p>
+      <p>How low should you go? WPILib's brownout guide notes that many teams gear their drivetrain to slip the wheels at 40 to 50 A per motor, and that four drive motors then use up most of the battery's sustainable current. A roller that only moves a game piece does not need anywhere near that, and a lower limit saves battery for everything else. Choose the limit from the mechanism's job, and ask your mentor for Shockwave's numbers. Whatever the numbers are, set limits <strong>before the first enable</strong>, not after the first burned motor.</p>
+      <h2>Brownouts</h2>
+      <p>When the battery voltage falls too low, the controller protects itself and the radio by cutting power to the outputs. This is a <strong>brownout</strong>, and the Driver Station shows "Voltage Brownout" when the Systemcore's brownout is triggered.</p>
+      <p>WPILib's guide describes the roboRIO's staged scheme, in which outputs are disabled below a threshold and re-enabled only after the voltage recovers to a higher one, and CAN motor controllers are sent an explicit disable command. The Systemcore has its own brownout too, and WPILib 2027 lets you set the two voltages in code:</p>
+      <pre class="code"><code>import org.wpilib.system.RobotController;
+
+// Enter brownout below 7.0 V, and recover above 7.75 V
+RobotController.setBrownoutVoltages(7.0, 7.75);
+
+boolean browned = RobotController.isBrownedOut();
+double battery = RobotController.getBatteryVoltage();</code></pre>
+      <p>The brownout voltage must be between 5 and 8 volts, and the recovery voltage must be at most 8.5 volts and at least 0.5 volts above the brownout voltage. The gap between the two (hysteresis) stops the robot from flipping in and out of brownout on every small ripple. The default values on the Systemcore are not in the pages we captured; do not copy numbers from the old roboRIO guide.</p>
+      <p>A brownout during a match shows up as a robot that <strong>stutters</strong>, motors that cut out under hard acceleration, and a Driver Station voltage reading that dives. To avoid it:</p>
+      <ul>
+  <li>Start every match with a <strong>charged, healthy battery</strong>.</li>
+  <li>Set current limits, so no one mechanism can take the whole battery.</li>
+  <li>Make a simple <strong>power budget</strong>: list the mechanisms, assign each a share of the battery's sustainable current, and check which ones can run at the same time. WPILib suggests enforcing exclusions in software, for example by limiting a mechanism's output while the drivetrain draws a lot.</li>
+  <li>Review the Driver Station log after every match for dips in battery voltage.</li>
+</ul>
+      <h2>Reading the PDH</h2>
+      <p>The REV PDH measures the voltage, the total current and the current of <strong>every channel</strong>, and reports them over CAN. In WPILib you use the <code class="inline">PowerDistribution</code> class, in <code class="inline">org.wpilib.hardware.power</code>:</p>
+      <pre class="code"><code>import org.wpilib.hardware.power.PowerDistribution;
+
+PowerDistribution pdh = new PowerDistribution(Constants.CAN_BUS);
+
+double volts = pdh.getVoltage();
+double totalAmps = pdh.getTotalCurrent();
+double elevatorAmps = pdh.getCurrent(Constants.ELEVATOR_LEADER_PDH_CHANNEL);</code></pre>
+      <p>With only the bus, the constructor detects the PDH at its default ID, 1 for REV. A PDH set to a different ID needs the longer constructor, <code class="inline">new PowerDistribution(bus, id, PowerDistribution.ModuleType.REV)</code>. A PDH has 24 channels, numbered 0 to 23 (<code class="inline">getNumChannels()</code>), and <code class="inline">getAllCurrents()</code> returns the whole set. The PDH does <strong>not</strong> report a temperature (<code class="inline">getTemperature()</code> returns 0). You do not need to create a <code class="inline">PowerDistribution</code> object for the PDH to supply power; it works regardless, and the object is only for reading.</p>
+      <p>Two warnings from REV's PDH troubleshooting page: the <strong>low-current channels, 20 to 23, wrap around</strong> and read wrongly for currents above about 16 A (20 A on one of those channels reads as roughly 4 A, and REV says every current firmware version has this issue), and a failed current-sense chip can leave a group of four channels with no current readings while still powering the robot.</p>
+      <p>Which channel feeds which motor is wiring, so the channel numbers belong in <code class="inline">Constants</code> next to the CAN IDs, with the wiring sheet as the source of truth.</p>
+      <p>Current readings are a diagnostic tool. A channel that draws far more than expected shows a stalled motor or a binding mechanism; one that draws nothing shows a dead motor or a tripped breaker. Plot the values in AdvantageScope to compare against your power budget.</p>
+      <h2>Try It Yourself</h2>
+      <p>Do this with a mentor. Use simulation for the code and the robot only for the reading steps.</p>
+      <ol>
+  <li>On the robot, find the PDH and the 120 A main breaker. Count how many of the PDH's channels have a breaker installed, and note the amp rating on one.</li>
+  <li>For three motors on the robot, find which PDH channel feeds each one and write down the channel number. Compare it with the wiring sheet.</li>
+  <li>In your robot project, put <code class="inline">config.smartCurrentLimit(40);</code> on a <code class="inline">SparkMaxConfig</code> in a scratch file, and ask the editor to show the other forms of <code class="inline">smartCurrentLimit</code>. You should see three versions, with one, two and three parameters. Do not commit the file.</li>
+  <li>In the robot's constructor, in simulation, add <code class="inline">System.out.println(RobotController.getBatteryVoltage());</code> and run. You should see a number, which in simulation is the simulated battery voltage. Delete the line afterward.</li>
+  <li>Ask a mentor what Shockwave's brownout thresholds are, and where they are set.</li>
+  <li>After the next practice session, open the Driver Station log (Lesson 31.4) and look at the battery voltage graph. Find its lowest point and note what the robot was doing then.</li>
+</ol>
+    `,
+    pitfalls: [
+      `<strong>Enabling a mechanism before its current limit is set.</strong> A NEO can draw a damaging current in a stall, and the default limits are not tuned to your mechanism.`,
+      `<strong>Treating the breaker as the motor's protection.</strong> A breaker protects the wire; the SPARK's current limit protects the motor.`,
+      `<strong>Copying a preset's number as the right value.</strong> <code class="inline">REV_NEO</code> is a ceiling for the motor, and your mechanism usually needs less.`,
+      `<strong>Using the roboRIO's brownout voltages for the Systemcore.</strong> The 2027 defaults are not in WPILib's roboRIO guide.`,
+      `<strong>Forgetting that the PDH and the SPARK report different currents.</strong> The SPARK reports the motor's current, and the PDH reports what the battery supplies to the channel.`,
+      `<strong>Trusting a reading from channels 20 to 23 above about 16 A.</strong> REV documents a wrap-around in those channels' current values.`,
+      `<strong>Never looking at the logs.</strong> A brownout may not be obvious from the driver's seat, and the Driver Station and AdvantageScope logs show it after the fact.`
+    ],
+    takeaways: [
+      `The battery's voltage sags as current rises, so every motor shares a limited current budget.`,
+      `A breaker protects the wire; the SPARK's smart and secondary current limits protect the motor and the battery, and brownout protection protects the controller.`,
+      `Set <code class="inline">smartCurrentLimit</code> and <code class="inline">secondaryCurrentLimit</code> in every SPARK's config before the first enable, and choose values from the mechanism's job.`,
+      `WPILib 2027 sets brownout thresholds with <code class="inline">RobotController.setBrownoutVoltages(brownout, recovery)</code>, with the brownout between 5 and 8 volts and the recovery at least 0.5 volts higher.`,
+      `<code class="inline">PowerDistribution</code> reads the PDH's voltage, total current and per-channel current (24 channels, 0 to 23), and the PDH defaults to CAN ID 1.`,
+      `A power budget, healthy batteries and a look at the logs after each match prevent most brownouts.`
+    ],
+    prov: `other-reference-repo: wpilib/hardware/04-robot-battery.rst, 10-power-distribution-module.rst and 15-roborio-brownouts.rst (WPILIB 29.4, 29.10, 29.15; the brownout page describes the roboRIO), wpilib/zero-to-robot/06-basic-robot-wiring.rst (WPILIB 29.6, the 120 A and 40 A breakers), rev-docs/23-ion-control-pdh-overview.md, 24-ion-control-pdh-specs.md, 27-ion-control-pdh-troubleshooting.md and 22-brushless-spark-flex-troubleshooting.md (REV 63.22-63.24, 63.27, motor current versus PDH current); smartCurrentLimit, secondaryCurrentLimit and the REV presets checked against REVLib 2027.0.0-alpha-9; PowerDistribution, RobotController.setBrownoutVoltages, isBrownedOut and getBatteryVoltage checked against allwpilib v2027.0.0-alpha-8; "Voltage Brownout" and the Systemcore from wpilib-docs first-driver-station-introduction.rst · Deck context: mechacoder-test/src/lessons/hardware-1.js, slides 9-10 ("Current Limits", "Brownout"); the deck's TalonFX stator and supply limits become the SPARK's smart and secondary limits, and its 6.75 V roboRIO 2 threshold is not used for the Systemcore`
+  },
+  "41.6": {
+    title: `The Bring-Up Checklist and Respecting the Physics`,
+    ref: `41.6 — The Bring-Up Checklist and Respecting the Physics (WPILIB 29.2-29.3, REV 63.20, 63.22, CTRE 64.9)`,
+    body: `
+      <p>Software on a laptop fails politely: it prints an error, and you fix it. Hardware fails by bending a shaft, burning a motor or hitting a student. <strong>Bring-up</strong> is the process of taking a mechanism that has never moved and getting it moving safely, one check at a time. This lesson puts Lessons 41.1 to 41.5 into an order you can follow every time, and explains why the order matters.</p>
+      <h2>The Rule Behind the Order</h2>
+      <p>Each step checks the thing the <strong>next</strong> step depends on. A closed-loop controller trusts its encoder, the encoder is only useful if the motor moves the way it expects, the motor only moves if the device is on the bus with the right ID, and none of that is safe until the wiring and power are right. If you skip ahead, a mistake in an early step shows up late, as something that looks like a tuning problem and may break a mechanism.</p>
+      <h2>The Checklist</h2>
+      <table>
+<thead><tr><th>Step</th><th>What to check</th><th>Where it is covered</th></tr></thead>
+<tbody>
+<tr><td>1. Inspect</td><td>Mechanism free to move, robot on blocks or the mechanism unloaded, battery in good shape, red/black polarity right, every breaker seated, every CAN and power connector tugged</td><td>Lessons 41.1, 41.5</td></tr>
+<tr><td>2. Power up the electronics</td><td>Controller boots, PDH shows the right voltage, no unexpected warning lights</td><td>Lesson 41.5</td></tr>
+<tr><td>3. Bus and IDs</td><td>CAN chain measures about 60 ohms (power off), every device appears, each ID is unique and labeled, firmware is current</td><td>Lessons 41.1, 41.2</td></tr>
+<tr><td>4. Configure</td><td>Motor type, idle mode, inversion, current limits set <strong>before the first enable</strong>; soft limits if the mechanism has a range</td><td>Lessons 41.5, 42.2</td></tr>
+<tr><td>5. First movement</td><td>One mechanism at a time, open loop, a low output, someone ready to stop it, direction checked against the convention</td><td>This lesson</td></tr>
+<tr><td>6. Sensors</td><td>Move the mechanism by hand and check the encoder's direction, units and zero</td><td>Lessons 41.3, 41.4</td></tr>
+<tr><td>7. Closed loop</td><td>Small gains, an output range limit, small steps, and a hand on the stop</td><td>Lesson 42.3</td></tr>
+<tr><td>8. Write it down</td><td>Constants, offsets, limits and the date, reviewed by a mentor in a pull request</td><td>Lesson 29.4</td></tr>
+</tbody>
+</table>
+      <h2>Configure Before You Enable</h2>
+      <p>The configuration step is where the code first touches the hardware. Two warnings from REV belong here:</p>
+      <ul>
+  <li><strong>Motor type is a safety setting.</strong> REV warns that operating in brushed mode with a brushless motor connected will permanently damage the motor. In REVLib the motor type is a constructor argument, so that you choose it on purpose.</li>
+  <li>REVLib warns in the Driver Station if you use the wrong class for the controller (a <code class="inline">SparkMax</code> object for a SPARK Flex, or the reverse), and some functions may not work.</li>
+</ul>
+      <p>A conservative first configuration keeps the limits low and the closed-loop output small:</p>
+      <pre class="code"><code>SparkMaxConfig config = new SparkMaxConfig();
+config.idleMode(IdleMode.kBrake);
+config.inverted(false);
+config.smartCurrentLimit(20);
+config.secondaryCurrentLimit(40);
+config.closedLoop.outputRange(-0.2, 0.2);
+config.softLimit
+    .forwardSoftLimit(Constants.ARM_MAX_ROTATIONS)
+    .forwardSoftLimitEnabled(true)
+    .reverseSoftLimit(Constants.ARM_MIN_ROTATIONS)
+    .reverseSoftLimitEnabled(true);</code></pre>
+      <p>A <strong>soft limit</strong> stops the motor from driving past a position that you choose, measured by the selected feedback sensor, which makes it a software guard for the end of the travel. It is only as good as the encoder behind it, so check the zero first (Lesson 41.4). Raise the limits and the output range once the mechanism has proven itself.</p>
+      <p>The REV Hardware Client and Phoenix Tuner X can run a device without your code, which separates a code problem from a wiring or mechanical problem. REV's troubleshooting page suggests exactly that: if a SPARK runs from the Hardware Client over USB, the motor, controller and wiring are working, and the problem is in the code or the control wiring. Remember the SPARK Flex's CAN lockout from Lesson 41.2.</p>
+      <h2>The First Movement</h2>
+      <p>Treat the first movement as an experiment with a stop button:</p>
+      <ol>
+  <li>Put the robot <strong>on blocks</strong> so the drivetrain wheels are off the ground, or free the mechanism so it cannot hit anything.</li>
+  <li>Announce that you are enabling, and keep everyone clear. Know where the <strong>emergency stop</strong> is (Lesson 31.4): on the Driver Station it is the Spacebar, and on the field it is the team station's button.</li>
+  <li>Enable in a mode meant for testing, such as the Driver Station's <strong>Utility</strong> mode (the 2027 name for what was "Test"), and command a <strong>small</strong> output such as 5 percent.</li>
+  <li>Watch the mechanism, not the screen. It should move in the <strong>positive</strong> direction your code expects. Use WPILib's convention from Lesson 33.1 (forward is +X, counter-clockwise is positive) and define "positive" for each mechanism once: "arm up", "elevator up", "intake in".</li>
+  <li>If anything moves unexpectedly, hit the <strong>emergency stop</strong>, not a polite disable.</li>
+</ol>
+      <h2>Check the Sensor Against the Motor</h2>
+      <p>With the mechanism moving, check that the encoder agrees with it. A positive output should make the encoder's position <strong>increase</strong>. If it counts the other way, closed loop control becomes <strong>positive feedback</strong>: the controller pushes the mechanism, sees the position go the wrong way, and pushes harder. The fix is the encoder's inversion or the motor's inversion, chosen once and written down.</p>
+      <p>Also check the <strong>units</strong>. Turn the mechanism by hand through one full output rotation and see whether the reading changes by about the number you expect (with REVLib 2027 the SPARK reports motor rotations, so a 25:1 gearbox gives 25 motor rotations per output turn). The same applies to the Pigeon 2: turn the robot counter-clockwise and see yaw increase.</p>
+      <p>A SPARK also tells you when it is unhappy. These calls read its fault state:</p>
+      <pre class="code"><code>SparkBase.Faults faults = spark.getFaults().get();
+boolean canFault = faults.can;
+boolean sensorFault = faults.sensor;
+boolean anyActiveFault = spark.hasActiveFault().get();</code></pre>
+      <p><code class="inline">getFaults()</code> returns a <code class="inline">Signal</code> (Lesson 42.4), and <code class="inline">.get()</code> takes its latest value. A sensor fault on a brushless NEO can mean the encoder cable is unplugged or damaged.</p>
+      <h2>Respecting the Physics</h2>
+      <ul>
+  <li>A robot is heavy and its mechanisms store energy. An arm can fall when it loses power, and a spring-loaded mechanism can fire. Never put a hand or an object in a mechanism's path while the robot has power.</li>
+  <li>Do not trust a brake. Brake mode slows a motor down but does not hold a heavy load forever. Secure a mechanism with a mechanical hold before you work on it.</li>
+  <li><strong>Software bugs reboot. Hardware bugs smoke.</strong> The only way to be sure which one you have is to isolate: run the device from its vendor tool, or with the mechanism unloaded.</li>
+  <li>Write down what you changed. The next student to touch the mechanism will inherit your wiring and your configuration, and a note on the constants (what, when, why) saves hours.</li>
+</ul>
+      <h2>Try It Yourself</h2>
+      <p>Do this with a mentor on a mechanism that is on a bench or on blocks. Do not enable anything yourself without a mentor present.</p>
+      <ol>
+  <li>Take a mechanism the team has already brought up and walk through the checklist as an audit. For each of the eight steps, write one line saying how you know the step is done, such as "ID 12 matches the label".</li>
+  <li>Find the mechanism's current limits in the code (or ask where they are set). Write down the smart current limit and compare it with the breaker rating for its PDH channel.</li>
+  <li>Ask a mentor what the "positive" direction of that mechanism is, and find where that is written down. If it is not written down, write it in the constants as a comment, in a pull request a mentor can review.</li>
+  <li>With the mechanism unpowered, move it by hand through its travel and mark the two ends with tape. Ask whether a soft limit exists for each end.</li>
+  <li>Find where the emergency stop is on the driver laptop and on the field, and say the enabling announcement your team uses.</li>
+</ol>
+    `,
+    pitfalls: [
+      `<strong>Enabling with default limits.</strong> Set the smart and secondary current limits, soft limits and the output range before the first enable.`,
+      `<strong>Testing on a robot that can drive off the table.</strong> Put the robot on blocks, with the wheels off the ground, for the first drive test.`,
+      `<strong>Starting closed loop with the encoder pointing the wrong way.</strong> The controller then pushes away from its target, so check direction in open loop first.`,
+      `<strong>Using the wrong motor type, or the wrong class for the controller.</strong> A brushless motor in brushed mode is permanently damaged.`,
+      `<strong>Calling a runaway mechanism a "tuning problem".</strong> If a mechanism misbehaves on the first enable, go back to the checklist's earlier steps (direction, units, zero) before you touch gains.`,
+      `<strong>Skipping the written record.</strong> An undocumented offset or limit is a mystery six weeks later.`
+    ],
+    takeaways: [
+      `Bring-up goes in a fixed order, because each step checks what the next one depends on: inspect, power, bus and IDs, configure, first movement, sensors, closed loop, record.`,
+      `Set the motor type, current limits, idle mode, inversion and soft limits before the first enable, and keep the first closed-loop output range small.`,
+      `The first movement is open loop at a small output, with the robot on blocks, a person at the emergency stop, and the positive direction decided in advance.`,
+      `Check that the encoder's direction and units match the motor before any closed loop runs, because a backwards encoder turns a controller into positive feedback.`,
+      `Isolate problems with the REV Hardware Client or Phoenix Tuner X, which can run a device without your code.`,
+      `Write down offsets, limits and dates in the constants, and have a mentor review the pull request.`
+    ],
+    prov: `other-reference-repo: wpilib/hardware/02-wiring-best-practices.rst and 03-preemptive-troubleshooting.rst (WPILIB 29.2, 29.3), rev-docs/20-brushless-spark-max-gs-basic-config.md and 22-brushless-spark-flex-troubleshooting.md (REV 63.20, 63.22, motor type, isolation with the Hardware Client), 08-revlib-spark-max-vs-flex.md (REV 63.8, the wrong-class warning), ctre-phoenix6/09-troubleshooting-canbus-troubleshooting.rst (CTRE 64.9); SparkBaseConfig.idleMode, inverted, smartCurrentLimit, secondaryCurrentLimit, closedLoop.outputRange, SoftLimitConfig, SparkBase.getFaults, hasActiveFault and Faults checked against REVLib 2027.0.0-alpha-9; the Driver Station "Utility" mode name from the 2027 changelog (wpilib-docs yearly-changelog.rst) · Deck context: mechacoder-test/src/lessons/hardware-1.js, slides 11-12 ("Bring-Up Checklist", "Respect the Physics"); the deck's list is CTRE-specific and has five steps, expanded here to the order Shockwave's REV hardware needs`
+  }
+};
+
+let currentItem = "41.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

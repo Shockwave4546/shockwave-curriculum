@@ -25,3 +25,21 @@ them on `java.library.path`, all of these run headless (tested on the laptop 12-
 need glibc up to 2.38 and libstdc++ `GLIBCXX_3.4.31` (Ubuntu 24.04 / Debian 13 level). Plan, later: rebuild the Piston
 container on a newer base (Debian 13), test on the laptop, swap in on the VM with a rollback. Then add real Coding
 exercises to Ch.36, 40.1 and 39.2 (controllers).
+
+## Vendor libraries shown as text (Ch.41-43, written 12-01-2026)
+
+Not on Piston (not approved there, and they need native libraries). Re-check these when REV/CTRE publish builds for
+WPILib alpha-8 or later, or a 2027 beta.
+
+- **REVLib 2027.0.0-alpha-9** (REV built it for WPILib **alpha-7**; lessons target alpha-8). Shown in 41.3-41.5,
+  42.1-42.4, 43.2-43.3. Version-sensitive: `SparkMax/SparkFlex(CANPort, id, MotorType)`; no position/velocity
+  conversion factors (motor rotations, RPM); reads return `Signal<Double>` (`get`, `isValid`); `setThrottle`/`getThrottle`;
+  `configure(config, ResetMode, PersistMode)`; `SparkClosedLoopController.setSetpoint(...)` (no `setReference`);
+  `feedForward.kS/kV/kA/kG`, `maxMotion.*`; `AbsoluteEncoderConfig.zeroOffset` in [0,1), `rangeOffset` new,
+  `zeroCentered` deprecated; `Presets.REV_ThroughBoreEncoder`/`V2`; `SparkMaxConfig.Presets` current limits;
+  `SignalsConfig` periods. 2027 vendordep URL not yet found (lessons don't give one).
+- **Phoenix 6 26.70.0-alpha-2** (Pigeon 2, 42.4): `new Pigeon2(id, CANBus)`, `new CANBus(CANPort)`, `getYaw()` as
+  `StatusSignal<Angle>`, `setYaw`, `optimizeBusUtilization`.
+- **WPILib alpha-8 hardware APIs** (41.2, 41.5): `RobotController.getCANStatus(CANPort)`, `setBrownoutVoltages`,
+  `PowerDistribution(CANPort, ...)`, `CANPort.CAN_S0..S4 / CAN_D0..D19`.
+- `DCMotorSim` needs EJML, which isn't on Piston: Ch.43's sim IO uses plain physics instead.

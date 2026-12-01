@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.43 — Subsystems I: The IO Layer (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.43 — Subsystems I: The IO Layer</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "43.1": {
+    title: "From Pattern to Subsystem",
+    ref: "43.1 — From Pattern to Subsystem (Ch.20, ADVKIT 40.8, Commands v3 alpha-8 source)",
+    body: `
+      <p>Chapter 20 taught the idea of the IO layer: keep a subsystem's hardware access in its own interface, supply one implementation for the real robot and one for simulation, choose between them once when the robot starts up, and pass the data through a shared inputs object. This chapter builds a whole subsystem that way, from the inputs class to the vendor code to the tests. You do not need to re-read Chapter 20, but you will use all of it, so this lesson draws the map: which pieces exist, who knows about what, and how the data moves in one 20 ms loop.</p>
+      <h2>The Pieces</h2>
+      <p>One mechanism becomes five small files:</p>
+      <table>
+<thead><tr><th>Piece</th><th>Elevator example</th><th>What it knows</th><th>What it must not know</th></tr></thead>
+<tbody>
+<tr><td>The subsystem</td><td><code class="inline">Elevator</code></td><td>The mechanism's behavior: limits, goals, commands</td><td>Any vendor library, any motor controller</td></tr>
+<tr><td>The inputs class</td><td><code class="inline">ElevatorInputs</code></td><td>Nothing: it is a plain holder of numbers</td><td>Everything else</td></tr>
+<tr><td>The IO interface</td><td><code class="inline">ElevatorIO</code></td><td>What the hardware reports and accepts, in standard units</td><td>How any of it is done</td></tr>
+<tr><td>The real implementation</td><td><code class="inline">ElevatorIOSparkMax</code></td><td>The REV SPARK MAX and its library</td><td>What the elevator is for</td></tr>
+<tr><td>The simulation implementation</td><td><code class="inline">ElevatorIOSim</code></td><td>A few lines of physics</td><td>The REV library, the elevator's behavior</td></tr>
+</tbody>
+</table>
+      <p>The pieces talk only through the interface: the subsystem holds an <code class="inline">ElevatorIO</code> and an <code class="inline">ElevatorInputs</code>, and neither implementation knows the subsystem exists. A quick test of whether you kept the pattern is the <code class="inline">import</code> list: <code class="inline">Elevator.java</code> should contain no import that starts with <code class="inline">com.revrobotics</code>. Only the real implementation does.</p>
+      <p>Chapter 20 used the word "subsystem" for this kind of class, and so does this chapter. In Commands v3 (Lesson 25.1) the class is a <code class="inline">Mechanism</code>: the object that commands require. It is the same idea with a different name, so <code class="inline">Elevator</code> will say <code class="inline">implements Mechanism</code>.</p>
+      <h2>What This Chapter Builds</h2>
+      <p>All four lessons build one invented mechanism, a simple <strong>elevator</strong>: a NEO motor behind a gearbox, turning a drum that pulls a carriage up and down a rail. Its numbers (gear ratio, drum size, travel) are made up for the lessons. Shockwave's real mechanisms need their own numbers, but they follow the same shape, so what you learn here applies to every one of them.</p>
+      <table>
+<thead><tr><th>Lesson</th><th>You build</th></tr></thead>
+<tbody>
+<tr><td>43.1</td><td>The map (this lesson), and the skeleton of the subsystem</td></tr>
+<tr><td>43.2</td><td><code class="inline">ElevatorInputs</code>, <code class="inline">ElevatorIO</code> and <code class="inline">ElevatorIOSparkMax</code>, the real implementation that uses a REV SPARK MAX</td></tr>
+<tr><td>43.3</td><td><code class="inline">ElevatorIOSim</code>, a fake IO for tests, and a second vendor implementation (swapping vendors without touching the subsystem)</td></tr>
+<tr><td>43.4</td><td>The finished <code class="inline">Elevator</code> with commands and safety logic, the steps for adding a new subsystem, how <code class="inline">Robot</code> chooses an implementation, and the IO-layer golden rules</td></tr>
+</tbody>
+</table>
+      <p>The real REV implementation is <strong>text only</strong>: your laptop and the course's code checker cannot run vendor code, because REV's library needs native files that only exist on the robot controller and in WPILib's own simulation tooling. Everything else, the simulation, the fake IO and the subsystem logic, is plain Java that you can run on your laptop, and the exercises in this chapter run it.</p>
+      <p>AdvantageKit, a logging framework built around this same IO shape, comes in Chapter 47 on top of exactly what you build here, so this chapter uses plain Java classes only.</p>
+      <h2>How Data Moves in One Loop</h2>
+      <p>Lesson 25.3 explained that Commands v3 mechanisms have no <code class="inline">periodic()</code> method. The scheduler's <code class="inline">run()</code> does the work each loop, in a fixed order: it runs the <strong>side jobs</strong> registered with <code class="inline">addPeriodic(...)</code> first, then polls triggers, then runs each command. The IO layer fits that order exactly:</p>
+      <ol>
+  <li>A side job asks the IO to refresh the inputs object: <code class="inline">io.updateInputs(inputs)</code>.</li>
+  <li>Commands run. They read numbers from <code class="inline">inputs</code>, decide what to do, and call the subsystem's private method that sends a voltage to the IO.</li>
+  <li>The IO passes that voltage to the hardware (the real motor controller or the simulated motor).</li>
+</ol>
+      <p>The refresh side job is <strong>data</strong>, not control, so it follows Lesson 25.3's rule that <code class="inline">addPeriodic</code> is for reading and never for moving a motor. Here is the skeleton, with only what this lesson needs:</p>
+      <pre class="code"><code>public class Elevator implements Mechanism
+{
+    private final ElevatorIO io;
+    private final ElevatorInputs inputs = new ElevatorInputs();
+
+    public Elevator(ElevatorIO io)
+    {
+        this.io = io;
+
+        // Once per loop, before any command runs, refresh the snapshot
+        Scheduler.getDefault().addPeriodic(() -&gt; io.updateInputs(inputs));
+    }
+
+    public double getPositionMeters()
+    {
+        return inputs.positionMeters;
+    }
+}</code></pre>
+      <p>Look at what <code class="inline">getPositionMeters()</code> does: it reads the <strong>cached</strong> <code class="inline">inputs</code>, and never asks the hardware again. Every command and trigger in the same loop therefore sees the same numbers, even if the real encoder moved a tiny amount in the microseconds between two reads. That consistency is what makes the subsystem repeatable: given the same inputs, it makes the same decisions, and that is what lets a test (Chapter 32) or a replay (Chapter 47) reproduce a bug.</p>
+      <h2>Where the Vendor Library Fits</h2>
+      <p>The REV library (REVLib) appears in exactly one class: <code class="inline">ElevatorIOSparkMax</code>. The motor controller object, the configuration objects, the vendor's native units (rotations and RPM) and the vendor's signal types all stay inside it. The IO translates between the vendor's world and the <strong>standard units</strong> the interface promises (meters, meters per second, volts, amps), as Lesson 34.4 foreshadowed. Chapter 42 covers installing and configuring REVLib; Lesson 43.2 shows the finished class.</p>
+      <p>If a team later changes motor controllers, only that one class changes. Lesson 43.3 shows it.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your own WPILib robot project and simulation (Lesson 31.3). Do not commit these changes. Create four files in the same folder as <code class="inline">Robot.java</code>, each starting with the same <code class="inline">package</code> line that <code class="inline">Robot.java</code> has.</p>
+      <p><code class="inline">ElevatorInputs.java</code> holds one number:</p>
+      <pre class="code"><code>public class ElevatorInputs
+{
+    public double positionMeters = 0.0;
+}</code></pre>
+      <p><code class="inline">ElevatorIO.java</code> is the contract:</p>
+      <pre class="code"><code>public interface ElevatorIO
+{
+    void updateInputs(ElevatorInputs inputs);
+}</code></pre>
+      <p><code class="inline">ElevatorIOStub.java</code> pretends to be hardware. Each time it is asked, the elevator has risen 1 cm:</p>
+      <pre class="code"><code>public class ElevatorIOStub implements ElevatorIO
+{
+    private int calls = 0;
+
+    @Override
+    public void updateInputs(ElevatorInputs inputs)
+    {
+        calls++;
+        inputs.positionMeters = calls * 0.01;
+    }
+}</code></pre>
+      <p><code class="inline">Elevator.java</code> is the skeleton from this lesson. Add <code class="inline">import org.wpilib.command3.Mechanism;</code> and <code class="inline">import org.wpilib.command3.Scheduler;</code> to it. Then, in <code class="inline">Robot.java</code>, add the imports <code class="inline">org.wpilib.command3.Scheduler</code> (if it is not there already), a field <code class="inline">private int loops = 0;</code>, and these lines at the end of the <code class="inline">Robot</code> constructor:</p>
+      <pre class="code"><code>Elevator elevator = new Elevator(new ElevatorIOStub());
+Scheduler.getDefault().addPeriodic(() -&gt; {
+    loops++;
+    if (loops % 50 == 0)
+    {
+        System.out.println("position " + String.format("%.2f", elevator.getPositionMeters()));
+    }
+});</code></pre>
+      <ol>
+  <li>Check that <code class="inline">Robot.java</code> runs the scheduler in <code class="inline">robotPeriodic()</code> (Lesson 25.7). If it does not, add <code class="inline">Scheduler.getDefault().run();</code> there.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. About once a second you should see <code class="inline">position 0.50</code>, then <code class="inline">position 1.00</code>, then <code class="inline">position 1.50</code>, and so on: 50 loops, and the stub adds 1 cm per loop.</li>
+  <li>In <code class="inline">Elevator.java</code>, change <code class="inline">getPositionMeters()</code> so that it calls <code class="inline">io.updateInputs(inputs)</code> before it returns. Run again. You should now see <code class="inline">position 0.51</code>, then <code class="inline">position 1.02</code>, then <code class="inline">position 1.53</code>: no longer round numbers, because every read of the getter also asks the stub's "hardware" for a new value, on top of the side job's own refresh. That is the "reading the hardware from the getter" mistake from the pitfalls: the answer now depends on how many times, and when, anyone asks.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or delete the files and lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Treating the IO layer as a wrapper for the subsystem's logic.</strong> The IO is the thin, \"dumb\" edge that reads and writes hardware. Decisions such as limits or goals belong in the subsystem, where a fake IO can test them.",
+      "<strong>Importing a vendor class in the subsystem.</strong> One <code class=\"inline\">import com.revrobotics...</code> in <code class=\"inline\">Elevator.java</code> quietly ties the whole subsystem back to the hardware. Check the imports.",
+      "<strong>Reading hardware directly from the subsystem's getters.</strong> Getters return values from the cached inputs, so every reader in the loop sees the same snapshot.",
+      "**Calling <code class=\"inline\">updateInputs</code> from more than one place.** Refresh the inputs once per loop, in one side job. A second refresh in the middle of a command splits the loop into two different snapshots.",
+      "**Moving a motor from the <code class=\"inline\">addPeriodic</code> side job.** Side jobs have no requirements (Lesson 25.3), so they would fight the command that owns the elevator. The refresh job only reads."
+    ],
+    takeaways: [
+      "A subsystem built on the IO layer is five small pieces: the subsystem, an inputs class, an IO interface, a real implementation and a simulation implementation. The subsystem only ever talks to the interface.",
+      "Vendor code lives only in the real implementation, so <code class=\"inline\">Elevator.java</code> has no <code class=\"inline\">com.revrobotics</code> import.",
+      "In Commands v3 there is no <code class=\"inline\">periodic()</code>: an <code class=\"inline\">addPeriodic</code> side job refreshes the inputs once per loop, before the commands run, and commands read the cached <code class=\"inline\">inputs</code>.",
+      "The interface speaks standard units; the implementation converts from whatever its vendor uses.",
+      "This chapter uses plain Java classes. Chapter 47 adds AdvantageKit on top of the same shape. The real REV implementation is text only; the simulation, fake IO and subsystem logic run on a laptop."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch20-the-io-layer-pattern</code> (the three layers, inputs object and choosing at construction, which this lesson recaps), <code class=\"inline\">advantagekit/data-flow/08-io-interfaces.md</code> (ADVKIT 40.8, background for the IO shape); the <code class=\"inline\">Mechanism</code>, <code class=\"inline\">Scheduler.addPeriodic</code> and run-order behavior read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">commandsv3</code>) and the skeleton and cached-inputs behavior run on the real scheduler (alpha 8) with the course's fake clock; REVLib named from the <code class=\"inline\">2027.0.0-alpha-9</code> sources · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/subsystems-1.js</code>, slides 2-4 (\"What is a Subsystem?\", \"Why use an IO Layer?\", \"Architecture Overview\"); the deck teaches AdvantageKit's <code class=\"inline\">@AutoLog</code> and <code class=\"inline\">SubsystemBase</code>, which this chapter replaces with plain Java and <code class=\"inline\">Mechanism</code>"
+  },
+  "43.2": {
+    title: "Defining the IO Interface and the Real Implementation",
+    ref: "43.2 — Defining the IO Interface and the Real Implementation (REVLib 2027.0.0-alpha-9 source, REV 63.x)",
+    body: `
+      <p>This lesson writes the three files that sit between the elevator's logic and its hardware: the inputs class, the IO interface and the real implementation that uses a REV SPARK MAX. The first two are plain Java. The third needs REV's library, so it is <strong>text only</strong> here: you can read it and check it against the library's source, but your laptop cannot run it without the robot's native files (the exercise at the end rebuilds its unit-conversion logic with a plain-Java stand-in).</p>
+      <h2>The Inputs Class</h2>
+      <p>Everything the subsystem needs to know about the hardware goes into one plain holder. Chapter 20 explained why its fields are <code class="inline">public</code>: it has no logic of its own, so it is the deliberate exception to the private-field rule.</p>
+      <pre class="code"><code>public class ElevatorInputs
+{
+    public boolean connected = false;
+    public double positionMeters = 0.0;
+    public double velocityMetersPerSecond = 0.0;
+    public double appliedVolts = 0.0;
+    public double currentAmps = 0.0;
+}</code></pre>
+      <p>Three habits are packed into this short class:</p>
+      <ul>
+  <li><strong>Standard units in the names.</strong> <code class="inline">positionMeters</code> can only mean meters. The subsystem never sees rotations, RPM or encoder ticks, and nobody has to remember which vendor reports what. (Lesson 34.3 did these conversions; here they have a permanent home.)</li>
+  <li><strong>Report what really happened, not what you asked for.</strong> <code class="inline">appliedVolts</code> is the voltage the controller is actually putting on the motor, not the last voltage the code requested. When the two differ, that is information: a current limit, a brownout (Lesson 41.5) or a fault.</li>
+  <li>**A <code class="inline">connected</code> flag.** A sensor that has stopped talking still has a "last known value". The flag lets the subsystem notice instead of trusting stale numbers. The default is <code class="inline">false</code>, so nothing counts as connected until an implementation says so.</li>
+</ul>
+      <p>Which values belong here? Anything the subsystem's logic (or a later test, log or dashboard) might want from the hardware: positions, velocities, voltages, currents, switch states. A value that only the vendor code needs, such as a temperature check used inside the IO, stays inside the IO.</p>
+      <h2>The IO Interface</h2>
+      <pre class="code"><code>public interface ElevatorIO
+{
+    void updateInputs(ElevatorInputs inputs);
+
+    void setVoltage(double volts);
+
+    void zeroPosition();
+}</code></pre>
+      <p>The interface has one method that <strong>reads</strong> and two that <strong>write</strong>:</p>
+      <ul>
+  <li><code class="inline">updateInputs(inputs)</code> fills in the shared holder. It does not return a new object: the same <code class="inline">ElevatorInputs</code> is reused every loop (Lesson 43.1).</li>
+  <li><code class="inline">setVoltage(volts)</code> is the elevator's output. Voltage is a good output for the IO boundary: it is in standard units, it means the same thing on every motor controller, and the controller can compensate for battery sag. How a voltage becomes motion is the implementation's business.</li>
+  <li><code class="inline">zeroPosition()</code> says "the elevator is at its bottom right now; call this position 0". Lesson 41.4 covered why a relative encoder needs this.</li>
+</ul>
+      <p>All three are abstract, with no default bodies: as in Lesson 20, each implementation genuinely needs its own version.</p>
+      <h2>The Real Implementation: A SPARK MAX</h2>
+      <p>Here is the real implementation for a NEO on a SPARK MAX, using REVLib <code class="inline">2027.0.0-alpha-9</code>. Read it in four parts.</p>
+      <pre class="code"><code>import com.revrobotics.PersistMode;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.ResetMode;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.util.Signal;
+import org.wpilib.hardware.bus.CANPort;
+
+public class ElevatorIOSparkMax implements ElevatorIO
+{
+    // Example values for this lesson's elevator, not Shockwave's real ones
+    private static final CANPort CAN_PORT = CANPort.CAN_S0;
+    private static final int CAN_ID = 10;
+    private static final double GEAR_RATIO = 10.0;
+    private static final double DRUM_RADIUS_METERS = 0.02;
+    private static final double METERS_PER_MOTOR_ROTATION =
+        2.0 * Math.PI * DRUM_RADIUS_METERS / GEAR_RATIO;
+
+    private final SparkMax motor = new SparkMax(CAN_PORT, CAN_ID, MotorType.kBrushless);
+    private final RelativeEncoder encoder = motor.getEncoder();
+
+    public ElevatorIOSparkMax()
+    {
+        SparkMaxConfig config = new SparkMaxConfig();
+        config.idleMode(IdleMode.kBrake).smartCurrentLimit(40);
+        motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    }
+
+    @Override
+    public void updateInputs(ElevatorInputs inputs)
+    {
+        Signal&lt;Double&gt; position = encoder.getPosition();
+        Signal&lt;Double&gt; velocity = encoder.getVelocity();
+
+        inputs.connected = position.isValid() &amp;&amp; velocity.isValid();
+        inputs.positionMeters = position.get() * METERS_PER_MOTOR_ROTATION;
+        inputs.velocityMetersPerSecond = velocity.get() * METERS_PER_MOTOR_ROTATION / 60.0;
+        inputs.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
+        inputs.currentAmps = motor.getOutputCurrent().get();
+    }
+
+    @Override
+    public void setVoltage(double volts)
+    {
+        motor.setVoltage(volts);
+    }
+
+    @Override
+    public void zeroPosition()
+    {
+        encoder.setPosition(0.0);
+    }
+}</code></pre>
+      <p><strong>Part 1, the device.</strong> A <code class="inline">SparkMax</code> is made from three things: the <strong>CAN port</strong> (which CAN bus it is on; <code class="inline">CANPort.CAN_S0</code> is the first of SystemCore's buses, and Lesson 41.1 covers the CAN buses), the <strong>CAN ID</strong> (Lesson 41.2) and the <strong>motor type</strong> (<code class="inline">kBrushless</code> for a NEO). The encoder object comes from the motor: a NEO's built-in encoder is a relative encoder (Lesson 41.3).</p>
+      <p><strong>Part 2, the configuration.</strong> A SPARK keeps its settings in its own memory. The constructor builds a <code class="inline">SparkMaxConfig</code>, sets brake mode (the motor resists being turned when stopped) and a 40 A smart current limit (Lesson 41.5; the right number depends on the mechanism), and sends it with <code class="inline">configure(...)</code>. <code class="inline">ResetMode.kResetSafeParameters</code> first returns the settings to a known baseline, so a motor controller that someone changed in a previous season does not surprise you. <code class="inline">PersistMode.kPersistParameters</code> saves them in the controller, so they survive a power cycle. Chapter 42 covers configuration in depth.</p>
+      <p><strong>Part 3, reading.</strong> In this version of REVLib every sensor reading is a <code class="inline">Signal&lt;Double&gt;</code>: the number plus a note about whether it is trustworthy. <code class="inline">get()</code> returns the last known value, and <code class="inline">isValid()</code> says whether that value is recent and was read without an error. The implementation does the three jobs an implementation exists for:</p>
+      <ul>
+  <li>It <strong>converts units</strong>. REVLib's encoder reports motor rotations and motor RPM. <code class="inline">METERS_PER_MOTOR_ROTATION</code> is one motor rotation divided by the gear ratio (10 motor turns per drum turn) times the drum's circumference, and the velocity also divides by 60 to turn minutes into seconds. The numbers are this lesson's examples; Lesson 34.3 has the same math.</li>
+  <li>It <strong>reports health</strong>. <code class="inline">connected</code> is true only when both encoder signals are valid.</li>
+  <li>It <strong>works out what the subsystem wants</strong>. <code class="inline">appliedVolts</code> is the controller's applied output (a fraction from -1 to 1) times the voltage it is fed, and <code class="inline">currentAmps</code> is its output current.</li>
+</ul>
+      <p><strong>Part 4, writing.</strong> <code class="inline">setVoltage</code> hands the voltage straight to the motor controller. <code class="inline">zeroPosition</code> tells the encoder its present position is 0. Neither has any decisions in it: the subsystem decides how much voltage and when.</p>
+      <p><strong>Version note (alpha):</strong> REV changed its Java library for WPILib 2027, and the alpha is still moving. In <code class="inline">2027.0.0-alpha-9</code>, a SPARK takes a <code class="inline">CANPort</code> in its constructor, sensor reads return a <code class="inline">Signal</code>, and the encoder configuration has <strong>no conversion factors</strong>: you get rotations and RPM and convert them yourself, as above. REV's own documentation pages still describe the 2026 library, where a conversion factor could be set in the configuration. If REV changes a signature before the season, only this one class changes: that is the point of the IO layer.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use the project from Lesson 43.1 (do not commit these changes). The real REV class cannot run on a laptop, so this checklist stays on plain Java.</p>
+      <ol>
+  <li>In <code class="inline">ElevatorInputs.java</code>, add the other four fields from this lesson (<code class="inline">connected</code>, <code class="inline">velocityMetersPerSecond</code>, <code class="inline">appliedVolts</code>, <code class="inline">currentAmps</code>).</li>
+  <li>In <code class="inline">ElevatorIO.java</code>, add the two methods <code class="inline">setVoltage(double volts)</code> and <code class="inline">zeroPosition()</code>. The project now fails to compile: <code class="inline">ElevatorIOStub</code> no longer implements the whole interface. Read the error. It names the missing methods, and that is the interface doing its job.</li>
+  <li>Fix it by adding both methods to <code class="inline">ElevatorIOStub</code>. Let <code class="inline">setVoltage</code> print <code class="inline">stub got 6.0 V</code> for the number it is given, using <code class="inline">System.out.println</code>, and let <code class="inline">zeroPosition</code> set <code class="inline">calls = 0</code>. In the stub's <code class="inline">updateInputs</code>, also set <code class="inline">inputs.connected = true</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> again. The earlier <code class="inline">position ...</code> lines should still appear, so adding methods to the interface did not disturb the subsystem. (Nothing calls <code class="inline">setVoltage</code> yet, so you will not see the print; Lesson 43.4 adds the commands that do.)</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Putting decisions in the IO.</strong> A line such as \"if the position is above 1.2 m, send 0 V\" belongs in the subsystem, where a fake IO can test it. The IO moves numbers and converts units.",
+      "<strong>Passing vendor units up to the subsystem.</strong> <code class=\"inline\">inputs.position = encoder.getPosition().get()</code> hands rotations to code that expects meters. Convert in the IO, and name the fields with their units.",
+      "**Reporting the commanded voltage as <code class=\"inline\">appliedVolts</code>.** The point of the field is to show what the controller really did.",
+      "**Trusting <code class=\"inline\">get()</code> without <code class=\"inline\">isValid()</code>.** <code class=\"inline\">get()</code> returns the last known value even when the sensor has stopped answering. Set <code class=\"inline\">connected</code> so the subsystem can notice.",
+      "<strong>Forgetting to configure the controller.</strong> Without the constructor's <code class=\"inline\">configure(...)</code>, the SPARK runs with whatever settings it last had, which may include the wrong current limit or idle mode.",
+      "<strong>Copying REV's 2026 examples.</strong> They use constructors and configuration calls that do not exist in the 2027 alpha. Check each call against the library's source or its Javadoc."
+    ],
+    takeaways: [
+      "The inputs class holds one snapshot of everything the subsystem needs: plain public fields with standard units in their names, a <code class=\"inline\">connected</code> flag, and what the hardware actually did (<code class=\"inline\">appliedVolts</code>).",
+      "The IO interface has one reading method, <code class=\"inline\">updateInputs</code>, and writing methods such as <code class=\"inline\">setVoltage</code> and <code class=\"inline\">zeroPosition</code>, all abstract.",
+      "The real implementation creates and configures the vendor device in its constructor, converts vendor units (rotations and RPM) to standard units, and reports whether its signals are valid.",
+      "Voltage is a good output at the IO boundary: standard units, the same meaning on every controller.",
+      "Logic stays out of the IO. It converts and reports; the subsystem decides.",
+      "REVLib 2027 is in alpha (<code class=\"inline\">2027.0.0-alpha-9</code>), and its API differs from REV's 2026 documentation. The IO layer keeps that change inside one class."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch20-the-io-layer-pattern</code> (the interface and inputs-object ideas this lesson builds on), <code class=\"inline\">rev-docs/09-revlib-spark-configuring-a-spark.md</code>, <code class=\"inline\">rev-docs/10-revlib-spark-closed-loop-units.md</code> and <code class=\"inline\">rev-docs/15-brushless-spark-max-encoders.md</code> (REV 63.x; these describe REVLib 2026, so every call here was rewritten against the <code class=\"inline\">2027.0.0-alpha-9</code> source: <code class=\"inline\">SparkMax(CANPort, int, MotorType)</code>, <code class=\"inline\">SparkBase.configure(SparkBaseConfig, ResetMode, PersistMode)</code>, <code class=\"inline\">SparkBaseConfig.idleMode</code> and <code class=\"inline\">smartCurrentLimit</code>, <code class=\"inline\">RelativeEncoder.getPosition</code>, <code class=\"inline\">getVelocity</code> and <code class=\"inline\">setPosition</code>, <code class=\"inline\">Signal.get</code> and <code class=\"inline\">isValid</code>, <code class=\"inline\">SparkBase.setVoltage</code>, <code class=\"inline\">getAppliedOutput</code>, <code class=\"inline\">getBusVoltage</code> and <code class=\"inline\">getOutputCurrent</code>; <code class=\"inline\">CANPort</code> from allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>); the vendor class is text only and was not compiled or run, and the relative encoder's native units (rotations and RPM) are stated for the absolute encoder in the source and for the relative encoder in REV's 2026 documentation · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/subsystems-1.js</code>, slides 5-6 (\"Defining the IO Interface\", \"Real Hardware Impl\"); the deck shows a CTRE TalonFX and AdvantageKit's <code class=\"inline\">@AutoLog</code>, replaced here by a REV SPARK MAX and a plain inputs class"
+  },
+  "43.3": {
+    title: "The Simulation Implementation and Vendor Independence",
+    ref: "43.3 — The Simulation Implementation and Vendor Independence (REVLib 2027.0.0-alpha-9 source, allwpilib alpha-8 simulation classes)",
+    body: `
+      <p>Lesson 43.2 wrote the real implementation. The same interface also needs implementations that run <strong>without</strong> a robot. This lesson writes two: a <strong>simulation IO</strong> that behaves like a real elevator (so you can run the whole robot program on a laptop), and a <strong>fake IO</strong> that you control completely (so you can test the subsystem's decisions). It then shows the payoff of the whole pattern: changing the motor controller without touching the subsystem.</p>
+      <h2>Why Simulation Needs Its Own Implementation</h2>
+      <p>When your program runs in desktop simulation (Lesson 31.3), nothing real is connected: no SPARK, no CAN bus, no elevator. The subsystem still calls <code class="inline">io.updateInputs(inputs)</code> and <code class="inline">io.setVoltage(volts)</code> and expects answers that make sense. A simulation IO supplies them: it accepts the voltage, calculates what a motor would do with it over one loop, and reports that as inputs. If it behaves like the real mechanism, the whole robot program (commands, triggers, an autonomous routine) can be developed and checked before the mechanism is even built.</p>
+      <p>It needs very little physics. A motor with a load does not jump to a new speed: it speeds up toward the speed the voltage asks for. That lag is a first-order response, one line of code, and the position is the sum of the speeds:</p>
+      <pre class="code"><code>public class ElevatorIOSim implements ElevatorIO
+{
+    private static final double LOOP_SECONDS = 0.02;
+    private static final double FREE_SPEED_METERS_PER_SECOND = 1.0;
+    private static final double TIME_CONSTANT_SECONDS = 0.1;
+    private static final double TRAVEL_METERS = 1.2;
+    private static final double AMPS_PER_VOLT_DIFFERENCE = 3.0;
+
+    private double positionMeters = 0.0;
+    private double velocityMetersPerSecond = 0.0;
+    private double appliedVolts = 0.0;
+
+    @Override
+    public void updateInputs(ElevatorInputs inputs)
+    {
+        double targetSpeed = appliedVolts / 12.0 * FREE_SPEED_METERS_PER_SECOND;
+        velocityMetersPerSecond += (targetSpeed - velocityMetersPerSecond) * (LOOP_SECONDS / TIME_CONSTANT_SECONDS);
+        positionMeters += velocityMetersPerSecond * LOOP_SECONDS;
+
+        if (positionMeters &lt; 0.0)
+        {
+            positionMeters = 0.0;
+            velocityMetersPerSecond = 0.0;
+        }
+        if (positionMeters &gt; TRAVEL_METERS)
+        {
+            positionMeters = TRAVEL_METERS;
+            velocityMetersPerSecond = 0.0;
+        }
+
+        double backEmfVolts = velocityMetersPerSecond / FREE_SPEED_METERS_PER_SECOND * 12.0;
+
+        inputs.connected = true;
+        inputs.positionMeters = positionMeters;
+        inputs.velocityMetersPerSecond = velocityMetersPerSecond;
+        inputs.appliedVolts = appliedVolts;
+        inputs.currentAmps = Math.abs(appliedVolts - backEmfVolts) * AMPS_PER_VOLT_DIFFERENCE;
+    }
+
+    @Override
+    public void setVoltage(double volts)
+    {
+        appliedVolts = volts;
+    }
+
+    @Override
+    public void zeroPosition()
+    {
+        positionMeters = 0.0;
+    }
+}</code></pre>
+      <p>Read it as a recipe for any simulated mechanism:</p>
+      <ul>
+  <li>**<code class="inline">setVoltage</code> only remembers.** The motion happens in <code class="inline">updateInputs</code>, one loop at a time, just as a real motor keeps moving between your calls.</li>
+  <li><strong>Each call advances exactly one loop.</strong> The simulation adds <code class="inline">LOOP_SECONDS</code> (0.02) every time and never reads a clock. That keeps it <strong>deterministic</strong>: the same voltages always produce the same positions, which is what a test needs.</li>
+  <li><strong>The hard stops are part of the model.</strong> At the bottom and the top the carriage stops and its speed is zero, like a real mechanism hitting its frame. Without stops, a bug that drives the elevator forever would send it to position 500 meters.</li>
+  <li><strong>The numbers are made up.</strong> <code class="inline">FREE_SPEED_METERS_PER_SECOND</code> is how fast the elevator would rise at 12 V with no load, the time constant is how quickly it responds, and the current is a rough guess (it is highest when the voltage is far from the motor's own back-voltage, which is how real motors behave). Tune them until the simulation feels like the real mechanism.</li>
+</ul>
+      <p>WPILib also ships <code class="inline">DCMotorSim</code> and <code class="inline">ElevatorSim</code> (in <code class="inline">org.wpilib.simulation</code>), which model a real motor from its published constants: you would call their <code class="inline">update(0.02)</code> method from <code class="inline">updateInputs</code> and read their position and velocity. They are the better choice in a real project, but they need a math library that the course's code checker does not have, so this chapter writes its own few lines of physics. The idea is the same.</p>
+      <h2>The Fake IO for Tests</h2>
+      <p>A simulation is realistic, which makes it a poor tool for tests: to put the elevator at its top limit, you would have to drive it there and wait. A test wants to say "the elevator is at 1.2 meters" and see what the subsystem does. A <strong>fake IO</strong> does exactly that. It has no behavior of its own: the test writes the inputs, and the fake records what the subsystem sent.</p>
+      <pre class="code"><code>public class FakeElevatorIO implements ElevatorIO
+{
+    public final ElevatorInputs scripted = new ElevatorInputs();
+    public double lastVoltage = 0.0;
+    public int zeroCount = 0;
+
+    public FakeElevatorIO()
+    {
+        scripted.connected = true;
+    }
+
+    @Override
+    public void updateInputs(ElevatorInputs inputs)
+    {
+        inputs.connected = scripted.connected;
+        inputs.positionMeters = scripted.positionMeters;
+        inputs.velocityMetersPerSecond = scripted.velocityMetersPerSecond;
+        inputs.appliedVolts = scripted.appliedVolts;
+        inputs.currentAmps = scripted.currentAmps;
+    }
+
+    @Override
+    public void setVoltage(double volts)
+    {
+        lastVoltage = volts;
+    }
+
+    @Override
+    public void zeroPosition()
+    {
+        zeroCount++;
+    }
+}</code></pre>
+      <p>A test sets <code class="inline">scripted.positionMeters = 1.2</code>, lets the subsystem run one loop, and then checks <code class="inline">lastVoltage</code>. This is the technique from Lesson 32.4. It can also create situations no simulation would, such as <code class="inline">scripted.connected = false</code> or a current spike, so you can see how the subsystem reacts to a failure without breaking a real elevator.</p>
+      <table>
+<thead><tr><th></th><th>Real IO</th><th>Simulation IO</th><th>Fake IO</th></tr></thead>
+<tbody>
+<tr><td>Who produces the inputs</td><td>The hardware</td><td>A small physics model</td><td>The test, line by line</td></tr>
+<tr><td>Used when</td><td>On the robot</td><td>Running the robot program on a laptop</td><td>Testing the subsystem's decisions</td></tr>
+<tr><td>Needs a vendor library</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><td>Realistic over time</td><td>Yes</td><td>Roughly</td><td>Not at all, on purpose</td></tr>
+</tbody>
+</table>
+      <h2>Swapping Vendors Without Touching the Subsystem</h2>
+      <p>Suppose the team moves the elevator to a NEO Vortex, which REV pairs with the SPARK Flex instead of the SPARK MAX. The new controller needs a new implementation, and only that:</p>
+      <pre class="code"><code>import com.revrobotics.PersistMode;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.ResetMode;
+import com.revrobotics.spark.SparkFlex;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.SparkFlexConfig;
+import com.revrobotics.util.Signal;
+import org.wpilib.hardware.bus.CANPort;
+
+public class ElevatorIOSparkFlex implements ElevatorIO
+{
+    // Example values for this lesson's elevator, not Shockwave's real ones
+    private static final CANPort CAN_PORT = CANPort.CAN_S0;
+    private static final int CAN_ID = 10;
+    private static final double GEAR_RATIO = 10.0;
+    private static final double DRUM_RADIUS_METERS = 0.02;
+    private static final double METERS_PER_MOTOR_ROTATION =
+        2.0 * Math.PI * DRUM_RADIUS_METERS / GEAR_RATIO;
+
+    private final SparkFlex motor = new SparkFlex(CAN_PORT, CAN_ID, MotorType.kBrushless);
+    private final RelativeEncoder encoder = motor.getEncoder();
+
+    public ElevatorIOSparkFlex()
+    {
+        SparkFlexConfig config = new SparkFlexConfig();
+        config.idleMode(IdleMode.kBrake).smartCurrentLimit(60);
+        motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    }
+
+    @Override
+    public void updateInputs(ElevatorInputs inputs)
+    {
+        Signal&lt;Double&gt; position = encoder.getPosition();
+        Signal&lt;Double&gt; velocity = encoder.getVelocity();
+
+        inputs.connected = position.isValid() &amp;&amp; velocity.isValid();
+        inputs.positionMeters = position.get() * METERS_PER_MOTOR_ROTATION;
+        inputs.velocityMetersPerSecond = velocity.get() * METERS_PER_MOTOR_ROTATION / 60.0;
+        inputs.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
+        inputs.currentAmps = motor.getOutputCurrent().get();
+    }
+
+    @Override
+    public void setVoltage(double volts)
+    {
+        motor.setVoltage(volts);
+    }
+
+    @Override
+    public void zeroPosition()
+    {
+        encoder.setPosition(0.0);
+    }
+}</code></pre>
+      <p>Compare it with <code class="inline">ElevatorIOSparkMax</code> from Lesson 43.2. The differences are three words (<code class="inline">SparkFlex</code> for <code class="inline">SparkMax</code>, <code class="inline">SparkFlexConfig</code> for <code class="inline">SparkMaxConfig</code>) and the current-limit number, which depends on the motor. The rest is identical because both controllers share REV's <code class="inline">SparkBase</code> class. Now think about what did <strong>not</strong> change: <code class="inline">Elevator.java</code>, <code class="inline">ElevatorIO.java</code>, <code class="inline">ElevatorInputs.java</code>, <code class="inline">ElevatorIOSim.java</code>, every test that uses <code class="inline">FakeElevatorIO</code>, and every command. The only other edit is the one line in <code class="inline">Robot</code> that says which implementation to construct (Lesson 43.4).</p>
+      <p>Other teams that use a different company's motor controllers (CTRE's TalonFX, for instance) follow the same recipe: a new class that implements <code class="inline">ElevatorIO</code> and translates that vendor's units and signal types. A Shockwave <code class="inline">GyroIO</code> would work the same way for the Pigeon 2 (Lesson 42.4): a <code class="inline">GyroIO</code> interface, a real implementation that reads the Pigeon 2, and a simulation that integrates a turn rate.</p>
+      <p>What the IO layer gives you here is not "no work when hardware changes". It gives you <strong>a known place</strong> for the work, and a compiler that checks it: change the interface (add a method), and every implementation that forgot it stops compiling, so none can drift out of step.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lessons 43.1 and 43.2 (do not commit these changes). Add <code class="inline">ElevatorIOSim.java</code> to the project from this lesson, with the same <code class="inline">package</code> line as <code class="inline">Robot.java</code>, and make sure the interface and the inputs class are the full versions from Lesson 43.2. Then, in <code class="inline">Robot.java</code>, replace the line <code class="inline">Elevator elevator = new Elevator(new ElevatorIOStub());</code> with these three lines:</p>
+      <pre class="code"><code>ElevatorIOSim io = new ElevatorIOSim();
+io.setVoltage(6.0);
+Elevator elevator = new Elevator(io);</code></pre>
+      <p>The <code class="inline">setVoltage</code> line drives the IO directly, which real code never does (only the subsystem talks to its IO). You are only poking the simulation to watch it.</p>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">position 0.46</code>, then <code class="inline">position 0.96</code>, then <code class="inline">position 1.20</code>, and <code class="inline">position 1.20</code> from then on. At 6 V the elevator settles near half a meter per second, and then the top stop holds it at the end of the 1.2 m travel.</li>
+  <li>Change <code class="inline">io.setVoltage(6.0)</code> to <code class="inline">io.setVoltage(-6.0)</code> and run again. You should see <code class="inline">position 0.00</code> every second: the bottom stop.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>A simulation with no hard stops.</strong> The carriage flies off to infinity, and every limit-related bug you hoped to catch in simulation is invisible.",
+      "<strong>A simulation that reads the clock.</strong> If <code class=\"inline\">updateInputs</code> measures real elapsed time, results change with how fast your laptop is running. Advance by one fixed loop period instead.",
+      "**A fake IO that forgets <code class=\"inline\">connected = true</code>.** If the subsystem refuses to move a disconnected mechanism (Lesson 43.4), a fake whose <code class=\"inline\">connected</code> is still <code class=\"inline\">false</code> makes every test look broken. Set the default in the constructor.",
+      "<strong>Copying logic into each implementation.</strong> If the sim and the real IO each contain \"stop at the top\", the two will drift apart. Keep decisions in the subsystem, so every implementation gets the same behavior.",
+      "<strong>Believing a passing simulation proves the real robot works.</strong> The simulation is a model with invented numbers. It checks your logic, not your wiring, your current limits or your gear ratio (Lesson 41.6 covers checking those on the real hardware).",
+      "<strong>Letting a vendor type leak out of the IO.</strong> If <code class=\"inline\">Signal&lt;Double&gt;</code> appears in <code class=\"inline\">ElevatorIO</code> or <code class=\"inline\">Elevator</code>, every other implementation now has to know REV's types."
+    ],
+    takeaways: [
+      "A simulation IO implements the same interface with a few lines of physics: <code class=\"inline\">setVoltage</code> remembers the voltage, and <code class=\"inline\">updateInputs</code> advances the model by one fixed loop period and reports the result.",
+      "Give a simulation hard stops and a fixed time step, so it is realistic enough to catch logic bugs and deterministic enough for tests.",
+      "A fake IO is controlled by the test: the test writes the inputs, and the fake records the outputs. It can also create failures, such as a disconnected sensor, on demand.",
+      "Real, simulation and fake implementations are interchangeable, because the subsystem only uses the interface.",
+      "Switching motor controllers means writing one new implementation. The subsystem, the interface, the inputs class, the simulation and the tests stay unchanged, and the compiler checks that every implementation still matches the interface.",
+      "Vendor quirks (units, configuration objects, signal types) stay inside the one class that talks to that vendor."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch20-the-io-layer-pattern</code> (one interface with several implementations), <code class=\"inline\">advantagekit/data-flow/08-io-interfaces.md</code> (ADVKIT 40.8), <code class=\"inline\">wpilib/unit-testing/</code> (WPILIB 22.1, the fake-IO testing idea from Lesson 32.4); <code class=\"inline\">DCMotorSim</code>, <code class=\"inline\">ElevatorSim</code> and <code class=\"inline\">LinearSystemSim.update</code> named from allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>, but the course's simulation IO uses plain physics because those classes need the EJML math library, which is not on the code checker (a <code class=\"inline\">DCMotorSim</code> run on it failed with a missing-class error); the simulation and fake IO run on the real scheduler (alpha 8) with the course's fake clock; <code class=\"inline\">SparkFlex(CANPort, int, MotorType)</code> and <code class=\"inline\">SparkFlexConfig</code> named from the REVLib <code class=\"inline\">2027.0.0-alpha-9</code> sources and not compiled or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/subsystems-1.js</code>, slides 7-8 (\"The Simulation Impl\", \"Vendor Independence\"); the deck's simulation uses <code class=\"inline\">DCMotorSim</code> and <code class=\"inline\">FlywheelSim</code>, and its vendor swap is TalonFX to SparkMax"
+  },
+  "43.4": {
+    title: "Adding a New Subsystem and Choosing the Right IO",
+    ref: "43.4 — Adding a New Subsystem and Choosing the Right IO (Ch.20, Ch.25, Commands v3 alpha-8 source)",
+    body: `
+      <p>You now have every piece of the elevator except the subsystem's own behavior and the line that chooses an implementation. This lesson writes both, lists the steps to follow whenever the team adds a new mechanism, and closes with the rules that keep the IO layer working as the robot grows.</p>
+      <h2>The Finished Subsystem</h2>
+      <p>Here is the complete <code class="inline">Elevator</code>. Notice what it knows: meters, volts and limits. It does not know that a SPARK MAX exists.</p>
+      <pre class="code"><code>public class Elevator implements Mechanism
+{
+    private static final double MIN_METERS = 0.0;
+    private static final double MAX_METERS = 1.2;
+    private static final double TOLERANCE_METERS = 0.02;
+    private static final double KP_VOLTS_PER_METER = 24.0;
+    private static final double MAX_VOLTS = 12.0;
+
+    private final ElevatorIO io;
+    private final ElevatorInputs inputs = new ElevatorInputs();
+
+    public Elevator(ElevatorIO io)
+    {
+        this.io = io;
+        Scheduler.getDefault().addPeriodic(() -&gt; io.updateInputs(inputs));
+        setDefaultCommand(stopCommand());
+    }
+
+    public double getPositionMeters()
+    {
+        return inputs.positionMeters;
+    }
+
+    // The only place the subsystem sends a voltage to the IO, so every limit lives here
+    private void setVoltage(double volts)
+    {
+        double limited = Math.max(-MAX_VOLTS, Math.min(MAX_VOLTS, volts));
+
+        if (!inputs.connected)
+        {
+            limited = 0.0;
+        }
+        if (inputs.positionMeters &gt;= MAX_METERS &amp;&amp; limited &gt; 0.0)
+        {
+            limited = 0.0;
+        }
+        if (inputs.positionMeters &lt;= MIN_METERS &amp;&amp; limited &lt; 0.0)
+        {
+            limited = 0.0;
+        }
+        io.setVoltage(limited);
+    }
+
+    public Command stopCommand()
+    {
+        return runRepeatedly(() -&gt; setVoltage(0.0))
+            .withPriority(Command.LOWEST_PRIORITY)
+            .named("Stop Elevator");
+    }
+
+    public Command moveToCommand(double goalMeters)
+    {
+        double goal = Math.max(MIN_METERS, Math.min(MAX_METERS, goalMeters));
+
+        return run(coroutine -&gt; {
+            while (Math.abs(goal - inputs.positionMeters) &gt; TOLERANCE_METERS)
+            {
+                setVoltage(KP_VOLTS_PER_METER * (goal - inputs.positionMeters));
+                coroutine.yield();
+            }
+            setVoltage(0.0);
+        }).whenCanceled(() -&gt; setVoltage(0.0)).named("Move Elevator To " + goal + " m");
+    }
+
+    public Command zeroCommand()
+    {
+        return run(coroutine -&gt; io.zeroPosition()).named("Zero Elevator");
+    }
+}</code></pre>
+      <p>Some details are worth a second look:</p>
+      <ul>
+  <li><strong>Hardware stays private.</strong> <code class="inline">io</code> is private and so is <code class="inline">setVoltage</code>; the rest of the robot can only ask for commands (Lesson 37.1). Reading <code class="inline">getPositionMeters()</code> is safe, so it is public.</li>
+  <li><strong>One private door to the IO.</strong> Every command goes through <code class="inline">setVoltage</code>, so the safety rules (limit to 12 V, do not move when the sensor is not <code class="inline">connected</code>, do not push past the top or bottom) are written once and cannot be forgotten by a new command. This is where <strong>decisions</strong> live, and why they are not in the IO.</li>
+  <li>**Commands read <code class="inline">inputs</code>.** <code class="inline">moveToCommand</code> reads <code class="inline">inputs.positionMeters</code>, the cached snapshot. A command's body runs after the side job in the same loop, so it always sees fresh data.</li>
+  <li><strong>The default command stops the elevator.</strong> With no other command running, the elevator gets 0 V (Lesson 25.3). A real elevator also needs a way to hold against gravity, and this simple version only works because the SPARK was configured with brake mode in Lesson 43.2 and the simulated elevator has no gravity. Holding is a control problem that later chapters solve; the structure here would not change.</li>
+  <li>**<code class="inline">zeroCommand</code> is a one-shot** (Lesson 37.1), which is fine for an instant job. It still requires the elevator, so the scheduler's conflict rules (Lesson 25.1) apply: scheduling it replaces a move that is running.</li>
+  <li><strong>The numbers are the simplest possible control</strong>: a voltage proportional to the distance left. Later chapters replace it with better control without changing any of the structure around it.</li>
+</ul>
+      <h2>Choosing the Implementation</h2>
+      <p>Which IO the subsystem receives is decided in one place: where <code class="inline">Robot</code> creates it, once, at start-up (Chapter 20's "choosing the implementation at construction"):</p>
+      <pre class="code"><code>public class Robot extends OpModeRobot
+{
+    final Elevator elevator;
+
+    public Robot()
+    {
+        if (RobotBase.isReal())
+        {
+            elevator = new Elevator(new ElevatorIOSparkMax());
+        }
+        else
+        {
+            elevator = new Elevator(new ElevatorIOSim());
+        }
+    }
+
+    @Override
+    public void robotPeriodic()
+    {
+        Scheduler.getDefault().run();
+    }
+}</code></pre>
+      <p><code class="inline">RobotBase.isReal()</code> is true only on the robot (Lesson 31.3). On a laptop in simulation, the <code class="inline">else</code> branch runs, and the REV class is never even constructed, so no vendor code runs where it cannot work. A test chooses a third implementation, <code class="inline">new Elevator(new FakeElevatorIO())</code>, with no <code class="inline">Robot</code> involved at all.</p>
+      <p>Notice that <code class="inline">Robot</code> is the <strong>only</strong> class that mentions all three implementations. It is the one place where the choice is made, which is why a swap (Lesson 43.3) is a one-line edit.</p>
+      <h2>Adding a New Subsystem, Step by Step</h2>
+      <p>When the team adds a mechanism, say a climber or a shooter, follow the same order:</p>
+      <ol>
+  <li><strong>List what the hardware tells you and what you can tell it.</strong> Position, speed, current, a limit switch? Voltage or a position target? Choose standard units for every number.</li>
+  <li><strong>Write the inputs class</strong>: one public field per reading, a unit in each name, and <code class="inline">connected</code>.</li>
+  <li><strong>Write the IO interface</strong>: <code class="inline">updateInputs(inputs)</code> plus one method per output.</li>
+  <li><strong>Write the simulation IO next</strong>, before the real one. It lets you build and run the subsystem's logic and commands while the mechanism is still being built.</li>
+  <li><strong>Write the subsystem</strong>: private hardware access, one private door to the IO, public methods that return commands.</li>
+  <li><strong>Write a fake IO and check the logic with it</strong>: the limits, the "not connected" case, the goal-reached case.</li>
+  <li><strong>Write the real IO last</strong>, once the wiring and CAN ID exist. Check it on the robot using the bring-up checklist from Lesson 41.6: direction, IDs and encoders first, closed loop later.</li>
+  <li>**Wire it in <code class="inline">Robot</code>** with the real or simulation implementation.</li>
+</ol>
+      <p>The order matters. Steps 1 to 6 need no robot. Hardware problems (Lesson 41) can only appear at step 7, and by then the logic is already tested, so a misbehaving elevator is a wiring or configuration problem, not a code problem.</p>
+      <h2>The IO-Layer Golden Rules</h2>
+      <table>
+<thead><tr><th>Rule</th><th>What it means</th><th>What breaks if you ignore it</th></tr></thead>
+<tbody>
+<tr><td><strong>Everything from hardware goes through the inputs.</strong></td><td>If it comes from a sensor or motor controller (position, current, a switch), it is a field in the inputs class.</td><td>A value read directly in the subsystem differs between real, sim and fake, and is invisible to tests and logs.</td></tr>
+<tr><td><strong>No logic in the IO.</strong></td><td>The IO reads, writes and converts units. Limits, goals and decisions are in the subsystem.</td><td>Each implementation grows its own copy of the logic, and they drift apart.</td></tr>
+<tr><td><strong>Standard units at the interface.</strong></td><td>Meters, radians, volts and amps in the inputs and the interface, whatever the vendor uses.</td><td>A rotations-versus-meters mix-up between implementations.</td></tr>
+<tr><td><strong>The subsystem depends only on the interface.</strong></td><td>No vendor import in the subsystem, and no <code class="inline">instanceof</code> checks on the IO.</td><td>A swap or a simulation run needs edits in the logic.</td></tr>
+<tr><td><strong>Be deterministic.</strong></td><td>The subsystem and the simulation read no clock and no random numbers. Time comes from the loop.</td><td>The same inputs give different results, so tests are flaky and a replay (Chapter 47) cannot match the real match.</td></tr>
+<tr><td><strong>Choose the implementation once, at construction.</strong></td><td>The decision is made in <code class="inline">Robot</code>, then forgotten.</td><td><code class="inline">if (RobotBase.isReal())</code> checks scattered through the subsystem.</td></tr>
+<tr><td><strong>Keep the real IO as small and dumb as possible.</strong></td><td>It is the one class you cannot test without the robot.</td><td>Bugs hide in the one place that is hardest to check.</td></tr>
+</tbody>
+</table>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lessons 43.1 to 43.3 (do not commit these changes). Replace <code class="inline">Elevator.java</code> with the full class from this lesson, adding the imports <code class="inline">org.wpilib.command3.Command</code>, <code class="inline">org.wpilib.command3.Mechanism</code> and <code class="inline">org.wpilib.command3.Scheduler</code>. In <code class="inline">Robot.java</code>, make <code class="inline">elevator</code> a field as in this lesson (<code class="inline">final Elevator elevator;</code>) and replace the three lines from Lesson 43.3 with:</p>
+      <pre class="code"><code>elevator = new Elevator(new ElevatorIOSim());
+Scheduler.getDefault().schedule(elevator.moveToCommand(0.5));</code></pre>
+      <p>Keep the printing side job from Lesson 43.1. A command that requires a mechanism normally cannot start while the robot is disabled (Lesson 25.1), and you want to see it work without enabling anything. For this experiment only, add this method inside <code class="inline">Elevator</code>:</p>
+      <pre class="code"><code>@Override
+public boolean controllableDuringDisabled()
+{
+    return true;
+}</code></pre>
+      <ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">position 0.45</code>, then <code class="inline">position 0.49</code>, and <code class="inline">position 0.49</code> from then on. The command drives the simulated elevator toward 0.5 m, finishes inside the 0.02 m tolerance, and the default command (stop) takes over.</li>
+  <li>Change <code class="inline">moveToCommand(0.5)</code> to <code class="inline">moveToCommand(5.0)</code> and run again. The goal is limited to the top of the travel, so you should see <code class="inline">position 0.88</code>, then <code class="inline">position 1.18</code> from then on: the elevator stops just short of the 1.2 m top, and never goes near 5.</li>
+  <li>Delete the <code class="inline">controllableDuringDisabled</code> method. A real elevator must not move while the robot is disabled. Run again: the position stays at <code class="inline">position 0.00</code>, because the command cannot start.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Skipping the fake IO because \"the simulation can test it\".</strong> A simulation shows ordinary behavior. A fake IO is the only practical way to test the top limit, a disconnected sensor or a current spike, on demand.",
+      "<strong>Writing the real IO first.</strong> You then cannot run or test anything until the hardware exists. Start from the simulation.",
+      "**Checking <code class=\"inline\">RobotBase.isReal()</code> inside the subsystem.** The subsystem should not know where it is running; the choice belongs in <code class=\"inline\">Robot</code>.",
+      "<strong>Skipping a limit because \"the real IO will handle it\".</strong> The IO is dumb on purpose. Put limits in the subsystem's single private voltage method, where one place covers every command.",
+      "<strong>Adding a method to the interface and forgetting one implementation.</strong> The compiler refuses, which is what you want. Do not \"fix\" it with a <code class=\"inline\">default</code> body that does nothing, or the omission becomes silent.",
+      "<strong>Letting a command send a voltage to the IO directly.</strong> Going around the private <code class=\"inline\">setVoltage</code> skips the safety rules."
+    ],
+    takeaways: [
+      "The finished subsystem keeps its hardware private, sends every voltage through one private method that applies the limits, and exposes only commands and safe getters.",
+      "The subsystem reads only the cached <code class=\"inline\">inputs</code>, so every command in a loop sees the same snapshot.",
+      "<code class=\"inline\">Robot</code> chooses the implementation once, with <code class=\"inline\">RobotBase.isReal()</code>: the real SPARK MAX class on the robot, the simulation class on a laptop. A test passes a fake.",
+      "To add a subsystem: list the hardware's data in standard units, then the inputs class, the IO interface, the simulation, the subsystem, a fake-IO check, the real IO last, and finally the wiring in <code class=\"inline\">Robot</code>.",
+      "The golden rules: everything from hardware goes through the inputs; no logic in the IO; standard units; the subsystem depends only on the interface; be deterministic; choose once, at construction; keep the real IO small."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch20-the-io-layer-pattern</code> (choosing the implementation at construction), <code class=\"inline\">lessons/ch25-command-based-programming</code> and <code class=\"inline\">lessons/ch37-wpilib-commands</code> (mechanisms, default commands, hardware kept private and one-shot commands, which this lesson applies), <code class=\"inline\">advantagekit/data-flow/08-io-interfaces.md</code> (ADVKIT 40.8); the full <code class=\"inline\">Elevator</code> with the simulation and fake IO was run on the real Commands v3 scheduler (alpha 8) with the course's fake clock; <code class=\"inline\">RobotBase.isReal()</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>; the <code class=\"inline\">Robot</code> wiring is not run in a real project (it also needs the REV implementation, which needs REVLib) · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/subsystems-1.js</code>, slides 9-12 (\"Reading the Subsystem\", \"Adding a New Subsystem\", \"Choosing the Correct IO\", \"IO Layer Golden Rules\"); the deck's rules are for AdvantageKit (log everything, replay), reworded here for plain Java"
+  }
+};
+
+let currentItem = "43.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
