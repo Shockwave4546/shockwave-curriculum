@@ -31,7 +31,7 @@ import urllib.error
 import urllib.request
 
 PISTON = os.environ.get("PISTON_URL", "http://localhost:2000/api/v2/execute")
-JAVA_VERSION = "25.0.1"
+JAVA_VERSION = os.environ.get("PISTON_JAVA_VERSION", "25.0.1")  # override to test a side-by-side package
 MARK = "@@TEST"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

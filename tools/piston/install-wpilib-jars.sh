@@ -30,7 +30,7 @@
 #   JAVA_PKG      Piston Java package version  (default 25.0.1)
 set -euo pipefail
 
-WPILIB_VERSION="2027.0.0-alpha-7"          # alpha: the API can still change before the final release
+WPILIB_VERSION="2027.0.0-alpha-8"          # alpha: the API can still change before the final release
 MAVEN="https://frcmaven.wpi.edu/artifactory/release/org/wpilib"
 # path-under-MAVEN   (artifact name is the last path component)
 ARTIFACTS=(
@@ -42,6 +42,9 @@ ARTIFACTS=(
   hal/hal-java
   ntcore/ntcore-java
   datalog/datalog-java
+  wpinet/wpinet-java          # alpha-8: commandsv3 depends on wpinet, tunables (and telemetry via the controllers)
+  tunables/tunables-java
+  telemetry/telemetry-java
 )
 
 QUICKBUF_URL="https://repo1.maven.org/maven2/us/hebi/quickbuf/quickbuf-runtime/1.4"
