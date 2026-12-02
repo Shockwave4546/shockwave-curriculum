@@ -74,12 +74,12 @@ BEATS = [
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Where the Field Origin Goes</h2><ul>
-      <li><span class="num">1</span><span>Option 1: the origin stays on the blue alliance side, +X away from the blue wall</span></li>
-      <li><span class="num">2</span><span>PathPlanner, Choreo, and the Glass field widget follow this style</span></li>
-      <li><span class="num">3</span><span>Option 2: the origin follows your alliance</span></li>
+      <li><span class="num">1</span><span>WPILib 2027: the origin is the center of the field</span></li>
+      <li><span class="num">2</span><span>+X points toward the blue alliance wall, +Y points left when facing +X</span></li>
+      <li><span class="num">3</span><span>2026 and earlier used a different origin, so check old numbers</span></li>
       <li><span class="num">4</span><span>Your alliance can change after the code starts, so check it again</span></li>
     </ul></div>''',
-        "speak": "Teams choose where the field origin goes. In one style, the origin always stays on the blue alliance side. Tools like Path Planner, Choreo, and the Glass field widget follow it. In the other style, the origin follows your alliance. A mentor will tell you which your team uses. Either way, your alliance can change after the code starts, so anything that depends on it must be checked again, not read once.",
+        "speak": "W P I lib twenty twenty-seven fixes the field origin for everyone. The origin is the center of the field, on the floor. Positive X points toward the blue alliance wall, and positive Y points left when you face positive X. Both alliances use the same axes. Code from twenty twenty-six and earlier used a different origin, so check old numbers. Your alliance can also change after the code starts, so check it again, not once. Chapter forty-six shows the flip for red.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Joysticks and Sensors Disagree</h2><ul>
@@ -183,12 +183,12 @@ true</code></pre>''',
     {
         "screen": '''<div class="scr-recap"><h2 class="scr-h2">Key Takeaways</h2><ul>
       <li><span class="check">&#10003;</span>X forward, Y left, counter-clockwise positive, distances in meters.</li>
-      <li><span class="check">&#10003;</span>The field frame has a fixed origin; your team decides where it goes.</li>
+      <li><span class="check">&#10003;</span>The 2027 field origin is the center of the field; +X points toward the blue wall.</li>
       <li><span class="check">&#10003;</span>Joysticks and some gyros use different conventions; flip them.</li>
       <li><span class="check">&#10003;</span>Rotation2d holds an angle in any unit and wraps it to -180..180.</li>
       <li><span class="check">&#10003;</span>It is immutable: plus, minus, unaryMinus, times return new objects.</li>
     </ul></div>''',
-        "speak": "To recap. W P I lib uses X forward, Y left, counter-clockwise positive, in meters. The field has a fixed origin, and your team decides where it goes. Joysticks and some gyros disagree, so flip their values. Rotation two D holds an angle in any unit and wraps it. And it is immutable, so plus, minus, and times return new objects, and target minus current gives the shortest turn.",
+        "speak": "To recap. W P I lib uses X forward, Y left, counter-clockwise positive, in meters. In 2027 the field origin is the center of the field, with positive X toward the blue alliance wall. Joysticks and some gyros disagree, so flip their values. Rotation two D holds an angle in any unit and wraps it. And it is immutable, so plus, minus, and times return new objects, and target minus current gives the shortest turn.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Try It Yourself</h2><ul>

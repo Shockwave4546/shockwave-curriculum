@@ -41,12 +41,12 @@ BEATS = [
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Field Frame and Robot Frame</h2><ul>
-      <li><span class="num">1</span><span>Field frame: fixed origin, +X away from the alliance wall</span></li>
+      <li><span class="num">1</span><span>Field frame: origin at field center, +X toward the blue alliance wall</span></li>
       <li><span class="num">2</span><span>Robot frame: origin at the middle of the robot, +X ahead, +Y left</span></li>
       <li><span class="num">3</span><span>The robot frame moves and turns with the robot</span></li>
       <li><span class="num">4</span><span>Real robot code has to translate between these views</span></li>
     </ul></div>''',
-        "speak": "On the field you describe the robot's pose in the field frame. The origin is the field's fixed point, and positive X points away from the alliance wall. But the robot has its own frame too. In the robot frame, the origin is the middle of the robot, positive X is straight ahead, and positive Y is to its left. It moves and turns with the robot.",
+        "speak": "On the field you describe the robot's pose in the field frame. The origin is the center of the field, and positive X points toward the blue alliance wall. But the robot has its own frame too. In the robot frame, the origin is the middle of the robot, positive X is straight ahead, and positive Y is to its left. It moves and turns with the robot.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Which Frame Fits</h2><ul>

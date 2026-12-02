@@ -122,8 +122,9 @@ const DATA = {
 </ul>
       <p>A full circle is the range from -180 to 180 degrees (that is -pi to pi radians). Turning right of straight ahead gives a negative angle, and 180 and -180 are the same direction.</p>
       <h2>Where the Field Origin Goes</h2>
-      <p>Teams choose where the field's origin is, and WPILib's guide describes two common choices. In the first, the origin stays on the blue alliance side no matter which alliance you are on, with +X pointing away from the blue alliance wall. Many of the tools teams use (PathPlanner, Choreo, and the field widget in dashboards such as Glass) follow this "always blue origin" style. In the second, the origin follows your alliance, so +X always points away from your own alliance wall.</p>
-      <p>Your team will pick one (a mentor will tell you which). One warning from the WPILib guide applies either way: your alliance can change after the robot code starts, for example when you set the alliance station in the Driver Station away from a match. Anything that depends on the alliance has to be checked again, not read once at startup.</p>
+      <p>WPILib 2027 fixes the field's origin for everyone. The <strong>origin is the center of the field</strong>, on the floor. <strong>+X points toward the blue alliance wall</strong>, <strong>+Y points left when you face +X</strong>, and a heading of 0 faces the blue wall. These are the same axes for both alliances: the field does not turn around when your alliance changes, so a red robot starting at its wall faces +X, and a blue robot starting at its wall faces -X. Chapter 46 builds this out with a worked field.</p>
+      <p>Code, tutorials and logs from 2026 and earlier used a different system: the origin at the right corner of the blue alliance wall, and +X pointing away from the blue wall. That is the 2027 system turned 180 degrees. You will meet it in older programs, and <strong>a pose sent to a dashboard or written to a log does not say which system it is in</strong>, so check before you reuse an old number.</p>
+      <p>One warning applies either way: your alliance can change after the robot code starts, for example when you set the alliance station in the Driver Station away from a match. Anything that depends on the alliance, such as flipping a target for red (Lesson 46.4), has to be checked again, not read once at startup.</p>
       <h2>Joysticks and Sensors Disagree</h2>
       <p>Not everything in the robot uses these axes, and the mismatches are a classic source of backward robots:</p>
       <ul>
@@ -198,12 +199,12 @@ true</code></pre>
     ],
     takeaways: [
       "WPILib uses +X forward, +Y left, counter-clockwise positive, with distances in meters; angle 0 points along +X and 90 degrees points left.",
-      "The field coordinate system is an absolute set of axes with a fixed origin; your team decides where the origin goes and how the alliance affects it.",
+      "In WPILib 2027 the field's origin is the center of the field, +X points toward the blue alliance wall and +Y points left when facing +X, the same for both alliances; 2026 and earlier code used a different origin and direction (Chapter 46 covers flipping for red).",
       "Joysticks (forward is negative Y) and some gyros (clockwise positive) use different conventions, so their values must be flipped before they enter WPILib's system.",
       "<code class=\"inline\">Rotation2d</code> holds an angle in any unit (<code class=\"inline\">fromDegrees</code>, <code class=\"inline\">fromRadians</code>, <code class=\"inline\">fromRotations</code>, read back with <code class=\"inline\">getDegrees</code> and friends) and always wraps it into -180 to 180 degrees.",
       "<code class=\"inline\">Rotation2d</code> is immutable: <code class=\"inline\">plus</code>, <code class=\"inline\">minus</code>, <code class=\"inline\">unaryMinus</code> and <code class=\"inline\">times</code> return new objects, and <code class=\"inline\">target.minus(current)</code> gives the shortest turn."
     ],
-    prov: "other-reference-repo: wpilib/geometry/01-coordinate-system.rst (WPILIB 23.1), wpilib/geometry/02-geometry-index.rst (WPILIB 23.2); constants and method signatures checked against org.wpilib.math.geometry.Rotation2d in allwpilib v2027.0.0-alpha-8 · Deck context: mechacoder-test/src/lessons/wpilib-geo.js, slides 3, 4 and 9 (\"The Standard Coordinate System\", \"Looking Forwards = 0\", \"Rotation2d\")"
+    prov: "other-reference-repo: wpilib/geometry/01-coordinate-system.rst (WPILIB 23.1), wpilib/geometry/02-geometry-index.rst (WPILIB 23.2); constants and method signatures checked against org.wpilib.math.geometry.Rotation2d in allwpilib v2027.0.0-alpha-8; the field-origin paragraph (rewritten 12-01-2026) follows the <code class=\"inline\">Pose2d</code> and <code class=\"inline\">Field</code> class documentation and pull request #9590 in allwpilib <code class=\"inline\">main</code> (commit <code class=\"inline\">a341871</code>), not the captured page, whose field-origin text describes 2026 and earlier · Deck context: mechacoder-test/src/lessons/wpilib-geo.js, slides 3, 4 and 9 (\"The Standard Coordinate System\", \"Looking Forwards = 0\", \"Rotation2d\")"
   },
   "33.2": {
     title: "Translation2d",
@@ -342,7 +343,7 @@ Pose2d samePose = new Pose2d(2.0, 1.0, Rotation2d.fromDegrees(90.0));</code></pr
   <li>its +X axis points the way the pose is <strong>heading</strong>;</li>
   <li>its +Y axis points to the pose's <strong>left</strong>.</li>
 </ul>
-      <p>On the field you describe the robot's pose in the <strong>field frame</strong>: the origin is the field's fixed point, and +X points away from the alliance wall. But the robot has its own frame too. In the <strong>robot frame</strong> the origin is the middle of the robot, +X is straight ahead and +Y is to its left, and it moves and turns with the robot.</p>
+      <p>On the field you describe the robot's pose in the <strong>field frame</strong>: the origin is the center of the field, and +X points toward the blue alliance wall (Lesson 33.1). But the robot has its own frame too. In the <strong>robot frame</strong> the origin is the middle of the robot, +X is straight ahead and +Y is to its left, and it moves and turns with the robot.</p>
       <p>Things on the robot are naturally written in the robot frame, because they do not change as the robot drives. A camera mounted 0.3 meters ahead of center and 0.2 meters left is <code class="inline">(0.3, 0.2)</code> in the robot frame whether the robot is parked in a corner or racing downfield. A target the camera sees comes out in the camera's frame. Something on the field, such as a game piece, is naturally written in the field frame. Real robot code has to translate between these views, and <code class="inline">Pose2d</code> is built for that.</p>
       <h2>relativeTo: Seeing Things from the Robot</h2>
       <p><code class="inline">target.relativeTo(robot)</code> re-describes <code class="inline">target</code> as seen from the robot's frame. In other words: the robot becomes the new origin, and the robot's heading becomes the new +X.</p>

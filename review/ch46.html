@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.46 — Field Constants (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.46 — Field Constants</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "46.1": {
+    title: "Why Centralize Field Geometry? and the 2027 Field Coordinate System",
+    ref: "46.1 — Why Centralize Field Geometry? and the 2027 Field Coordinate System (Ch.33, WPILib 2027 Pose2d and Field, deck teamutils-2)",
+    body: `
+      <p># Why Centralize Field Geometry? and the 2027 Field Coordinate System</p>
+      <p>Every game has places that matter: where the robot starts, where it picks up, where it scores, and where the AprilTags are stuck to the walls. Code all over the robot needs those places: autonomous routines, the turret, the vision system, the lights. This chapter is about where those numbers live, so that they are written once and agree everywhere. This first lesson gives the reason, and then teaches the coordinate system that all of those numbers are written in.</p>
+      <p>The chapter uses one <strong>made-up field</strong>, an <em>example</em> field of 16 meters by 8 meters with a few tags and scoring spots. It is not any real game. Chapter 33 taught the geometry classes (<code class="inline">Pose2d</code>, <code class="inline">Translation2d</code>, <code class="inline">Rotation2d</code>), and you will use them all through this chapter. Chapter 45 taught a central <code class="inline">Constants</code> class, and the next lessons build a sibling for the field.</p>
+      <h2>The Same Spot, Four Copies</h2>
+      <p>Picture a robot that has to aim at a scoring target. By the middle of build season the target's position has been typed into four files:</p>
+      <pre class="code"><code>// In AutoDriveCommand
+Translation2d target = new Translation2d(6.0, 1.0);
+
+// In TurretAimCommand
+double targetX = 6.0;
+double targetY = 1.0;
+
+// In LedStatus
+boolean nearTarget = robot.getX() &gt; 5.0;
+
+// In ShotSimulation
+Translation2d target = new Translation2d(6.0, 1.1);</code></pre>
+      <p>Three of the four agree, and one has a typo. The third file does not even hold the target, only a number that was true when someone measured it. When the field team re-measures the target after the first event and says "it is 0.2 meters further left", a student must find every copy. Missing one gives a robot that aims correctly in autonomous and misses in teleop, and the bug is hard to find because every file looks right on its own.</p>
+      <h2>One Source of Truth</h2>
+      <p>The cure is the same as for the gear ratios in Lesson 45.3: every fact about the field is typed <strong>once</strong>, in one place, and everything else reads it. The facts that belong there:</p>
+      <table>
+<thead><tr><th>Kind of fact</th><th>Example from our made-up field</th></tr></thead>
+<tbody>
+<tr><td>Field dimensions</td><td>16 meters long, 8 meters wide</td></tr>
+<tr><td>The AprilTag layout</td><td>Tag 1 is on the blue wall, 2 meters left of center, 1.5 meters off the floor</td></tr>
+<tr><td>Scoring spots</td><td>The scoring target for the blue alliance</td></tr>
+<tr><td>Pickup spots</td><td>Where a game piece is picked up</td></tr>
+<tr><td>Starting poses</td><td>Three places the robot may start</td></tr>
+</tbody>
+</table>
+      <p>The next lessons build this: how WPILib stores the tag layout (Lesson 46.2), a <code class="inline">FieldConstants</code> class that groups all of it (Lesson 46.3), and how to get the red alliance's version of any spot (Lesson 46.4). But every one of those numbers is a position, and a position means nothing until you know where the origin is and which way the axes point. That is this lesson's second job.</p>
+      <h2>The 2027 Field Coordinate System</h2>
+      <p>WPILib 2027 defines the field's coordinate system, and every field-relative <code class="inline">Pose2d</code> and <code class="inline">Pose3d</code> uses it:</p>
+      <ul>
+  <li>The <strong>origin</strong> is the <strong>center of the field</strong>, on the floor.</li>
+  <li><strong>+X points toward the blue alliance wall.</strong></li>
+  <li><strong>+Y points left when you face +X.</strong></li>
+  <li><strong>+Z points up.</strong></li>
+  <li>Rotation is <strong>counter-clockwise positive</strong>, and a heading of <strong>0 faces +X</strong>, toward the blue alliance wall.</li>
+</ul>
+      <p>Chapter 33 gave you the robot's axes (X forward, Y left, counter-clockwise positive). The field uses the same <em>handedness</em>, and 2027 simply fixes where the origin sits and which wall +X points at. Looking down at our example field with the blue wall on the right (the usual way WPILib's field images are drawn), it looks like this:</p>
+      <pre class="code"><code>                           +Y
+                            ^
+                            |
+        red wall            |            blue wall
+        x = -8              |            x = +8
+     +----------------------+----------------------+  y = +4
+     |                      |                      |
+     |                      |                      |
+     |                      |                      |
+ -X &lt;-----------------------O----------------------&gt; +X
+     |                   (0, 0)                    |
+     |                      |                      |
+     |                      |                      |
+     +----------------------+----------------------+  y = -4
+                            |
+                            v
+                           -Y</code></pre>
+      <p>A few places on the example field, written in this system:</p>
+      <table>
+<thead><tr><th>Place</th><th>Position (X, Y) in meters</th></tr></thead>
+<tbody>
+<tr><td>Center of the field</td><td>(0, 0)</td></tr>
+<tr><td>Middle of the blue alliance wall</td><td>(8, 0)</td></tr>
+<tr><td>Middle of the red alliance wall</td><td>(-8, 0)</td></tr>
+<tr><td>Top corner of the blue wall (in the drawing)</td><td>(8, 4)</td></tr>
+<tr><td>Bottom corner of the red wall (in the drawing)</td><td>(-8, -4)</td></tr>
+</tbody>
+</table>
+      <p>The origin is in the middle, so positions on the red half have negative X, and positions below the middle line have negative Y. The numbers are symmetric: the distance from the origin to either wall is the same, 8 meters.</p>
+      <h2>Headings on the Field</h2>
+      <p>Because heading 0 faces +X, and +X points at the blue wall, headings are measured from "facing the blue wall":</p>
+      <ul>
+  <li>A robot facing the blue wall has heading <strong>0 degrees</strong>.</li>
+  <li>A robot facing the red wall has heading <strong>180 degrees</strong>.</li>
+  <li>A robot facing +Y (toward the top of the drawing) has heading <strong>90 degrees</strong>.</li>
+</ul>
+      <p>That has a surprising consequence at the start of a match. A <strong>blue</strong> robot stands at the blue wall (large positive X) and faces <em>into</em> the field, toward the red wall, so its heading is <strong>180 degrees</strong>. A <strong>red</strong> robot stands at the red wall and faces into the field, toward the blue wall, so its heading is <strong>0 degrees</strong>. Neither is "wrong": the numbers describe the same field from two ends.</p>
+      <pre class="code"><code>Pose2d blueStart = new Pose2d(7.0, 0.0, Rotation2d.fromDegrees(180.0));
+Pose2d redStart = new Pose2d(-7.0, 0.0, Rotation2d.ZERO);
+
+double blueToBlueWall = 8.0 - blueStart.getX();
+double redToRedWall = redStart.getX() - (-8.0);
+
+System.out.println("Blue start: " + blueStart);
+System.out.println("Red start:  " + redStart);
+System.out.println("Blue robot to the blue wall: " + blueToBlueWall + " m");
+System.out.println("Red robot to the red wall:   " + redToRedWall + " m");</code></pre>
+      <pre class="code"><code>Blue start: Pose2d(Translation2d(X: 7.00, Y: 0.00), Rotation2d(Rads: 3.14, Deg: 180.00))
+Red start:  Pose2d(Translation2d(X: -7.00, Y: 0.00), Rotation2d(Rads: 0.00, Deg: 0.00))
+Blue robot to the blue wall: 1.0 m
+Red robot to the red wall:   1.0 m</code></pre>
+      <p>Both robots start 1 meter from their own wall. The coordinates differ only by a sign, and the headings differ by 180 degrees. Lesson 46.4 turns that pattern into code.</p>
+      <h2>Left and Right Depend on Which Way You Face</h2>
+      <p>"+Y is left" is true when you face +X. The blue robot faces -X, so for that robot <strong>+Y is on its right</strong>. This catches students every year, so check it once with the Lesson 33.3 <code class="inline">relativeTo</code> method. Tag 1 of our example field is at (8, 2), and the blue robot is at (7, 0) heading 180 degrees. Where is the tag from the robot's seat?</p>
+      <pre class="code"><code>Pose2d tag = new Pose2d(8.0, 2.0, Rotation2d.ZERO);
+Pose2d seenFromRobot = tag.relativeTo(blueStart);
+
+System.out.println(seenFromRobot.getTranslation());</code></pre>
+      <pre class="code"><code>Translation2d(X: -1.00, Y: -2.00)</code></pre>
+      <p>The tag has a <strong>positive</strong> Y on the field, yet from the robot it is at <strong>negative</strong> Y, which is on the robot's right. It is also at <strong>negative</strong> X in the robot's frame, because the tag is behind the robot (the robot faces away from the blue wall). Field numbers and robot numbers answer different questions, and <code class="inline">relativeTo</code> is the bridge between them.</p>
+      <h2>What Changed from 2026 and Earlier</h2>
+      <p>You will see older code, tutorials, path files and logs written for <strong>2026 and earlier</strong>. They used a different field system:</p>
+      <table>
+<thead><tr><th></th><th>2026 and earlier</th><th>WPILib 2027</th></tr></thead>
+<tbody>
+<tr><td>Origin</td><td>The right corner of the blue alliance wall (as you face into the field from the blue wall)</td><td>The center of the field</td></tr>
+<tr><td>+X points</td><td>Away from the blue wall, toward the red wall</td><td>Toward the blue wall</td></tr>
+<tr><td>+Y points</td><td>Left (when facing +X)</td><td>Left (when facing +X)</td></tr>
+<tr><td>Heading 0 faces</td><td>The red wall</td><td>The blue wall</td></tr>
+</tbody>
+</table>
+      <p>The 2027 system is the old one <strong>rotated 180 degrees</strong> (and moved to the center). The axes are not reversed one at a time: both X and Y flip direction, and so does every heading. That is why the change is dangerous. A pose that is correct in the old system is a valid-looking pose in the new one, only in the wrong place and facing the wrong way, and the program does not crash. Chapter 49 will show you how to look at poses in a viewer, and the viewer must be told which system the numbers use, because <strong>a pose published to a dashboard or logged to a file does not say which system it is in.</strong></p>
+      <p>To bring an old pose into the 2027 system, move it by the field's half dimensions and add 180 degrees. For a field of length <code class="inline">L</code> and width <code class="inline">W</code>, an old pose <code class="inline">(x, y, heading)</code> becomes <code class="inline">(L / 2 - x, W / 2 - y, heading + 180 degrees)</code>:</p>
+      <pre class="code"><code>double length = 16.0;
+double width = 8.0;
+
+Pose2d old = new Pose2d(2.0, 1.0, Rotation2d.ZERO);
+Pose2d now = new Pose2d(
+    length / 2.0 - old.getX(),
+    width / 2.0 - old.getY(),
+    old.getRotation().plus(Rotation2d.PI));
+
+System.out.println(now);</code></pre>
+      <pre class="code"><code>Pose2d(Translation2d(X: 6.00, Y: 3.00), Rotation2d(Rads: 3.14, Deg: 180.00))</code></pre>
+      <p>The old pose was 2 meters from the blue wall, 1 meter from its right corner, facing the red wall. In the new system that spot is x = 6 (2 meters from the blue wall at x = 8), y = 3 (1 meter inside the corner at y = 4), and the robot faces the red wall, which is heading 180 degrees. Everything agrees.</p>
+      <p>You rarely convert by hand. When you meet older code, find out which system it assumes <strong>before</strong> you reuse its numbers, and write a comment saying which system a file's numbers use if there is any doubt. Teams that move numbers from last year's code should treat them as untrusted until they have been checked against the real field.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use the scratch <code class="inline">GeometryPlay.java</code> file from Chapter 33 (or create a new one as in Lesson 33.1). Do not commit it.</p>
+      <ol>
+  <li>Add <code class="inline">import org.wpilib.math.geometry.Pose2d;</code> and <code class="inline">import org.wpilib.math.geometry.Rotation2d;</code> if they are missing, then paste the four-line <code class="inline">blueStart</code> and <code class="inline">redStart</code> block from this lesson (with its <code class="inline">println</code> lines) into <code class="inline">main</code>. Click <strong>Run</strong>. You should see the four lines shown in the lesson.</li>
+  <li>Add <code class="inline">Pose2d tag = new Pose2d(8.0, 2.0, Rotation2d.ZERO);</code> and print <code class="inline">tag.relativeTo(blueStart).getTranslation()</code>. You should see <code class="inline">Translation2d(X: -1.00, Y: -2.00)</code>: the tag is behind the robot and to its right.</li>
+  <li>Change <code class="inline">blueStart</code> to face the blue wall: <code class="inline">Rotation2d.ZERO</code> instead of <code class="inline">Rotation2d.fromDegrees(180.0)</code>. Run again. The tag should now be at <code class="inline">X: 1.00, Y: 2.00</code> (ahead and to the left). Change it back.</li>
+  <li>Paste the <code class="inline">old</code> and <code class="inline">now</code> conversion block, with its <code class="inline">length</code> and <code class="inline">width</code> variables, and run it. You should see <code class="inline">X: 6.00, Y: 3.00</code> and <code class="inline">Deg: 180.00</code>.</li>
+  <li>Change <code class="inline">old</code> to <code class="inline">new Pose2d(0.0, 0.0, Rotation2d.ZERO)</code>, the old origin. Before you run it, predict where that corner is in the new system (a mentor can check your answer on the drawing). You should see <code class="inline">X: 8.00, Y: 4.00</code>.</li>
+  <li>Pick one number from older code your team already has (a path point, or an old <code class="inline">FieldConstants</code>) and ask a mentor which system it was written in.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Mixing the 2026 and 2027 systems.</strong> A pose from old code, a path file or a tutorial may use the old origin. Check which system a number is in before using it, and convert it.",
+      "<strong>Forgetting that heading 0 faces the blue wall.</strong> A blue robot that starts facing the field has heading 180 degrees, not 0.",
+      "<strong>Thinking +Y is on the robot's left everywhere.</strong> It is only left when facing +X. At the blue wall, facing the field, +Y is on the robot's right.",
+      "<strong>Typing a field number in more than one place.</strong> Four copies of <code class=\"inline\">6.0, 1.0</code> become three <code class=\"inline\">6.0, 1.0</code> and one <code class=\"inline\">6.0, 1.1</code>. Write each field fact once.",
+      "<strong>Assuming a dashboard knows the system.</strong> A pose sent over NetworkTables or written to a log is just numbers. The viewer has to agree with the code.",
+      "<strong>Using feet.</strong> Field positions in WPILib are in meters, even when a drawing or a manual gives inches or feet."
+    ],
+    takeaways: [
+      "Field facts (dimensions, tag layout, scoring and pickup spots, starting poses) are typed once, in one place, and everything else reads them.",
+      "In WPILib 2027 the field origin is the center of the field on the floor, +X points toward the blue alliance wall, +Y points left when facing +X, +Z is up, and counter-clockwise is positive.",
+      "Heading 0 faces the blue wall: a blue robot starting at its wall faces the field with a heading of 180 degrees, and a red robot with a heading of 0.",
+      "\"+Y is left\" holds when facing +X; use <code class=\"inline\">relativeTo</code> (Lesson 33.3) to see a field position from the robot's seat.",
+      "The 2026 and earlier system is the 2027 one rotated 180 degrees with its origin at the blue wall's right corner; an old pose <code class=\"inline\">(x, y, heading)</code> becomes <code class=\"inline\">(L / 2 - x, W / 2 - y, heading + 180 degrees)</code>.",
+      "A pose on a dashboard or in a log does not say which system it is in, so older code and tools must be checked before their numbers are trusted."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">wpilib/geometry/01-coordinate-system.rst</code> (WPILIB 23.1, the robot axes and rotation conventions; its field-origin text and old figures describe 2026 and earlier, so they were not followed), <code class=\"inline\">lessons/ch33-wpilib-geometry</code> (Lessons 33.1 to 33.4) and <code class=\"inline\">lessons/ch45-team-utilities-i</code> (Lesson 45.3); the 2027 field coordinate system (origin at field center, +X toward the blue alliance wall, +Y left when facing +X, +Z up) read in the <code class=\"inline\">Pose2d</code> and <code class=\"inline\">Field</code> class documentation and in the description of pull request #9590 (\"Change the field coordinate system to 2027 standard\", merged 11-07-2026) of allwpilib <code class=\"inline\">main</code> (commit <code class=\"inline\">a341871</code>, checked 12-01-2026); the conversion from the old system was checked by comparing a plain-math version against <code class=\"inline\">Pose2d.relativeTo</code> and <code class=\"inline\">Pose2d.plus</code> on WPILib alpha 8 on Piston, and every code block here was run there (the made-up example field is not a real game); the Try It Yourself steps were not run in a real project · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/teamutils-2.js</code>, slides 1 and 2 (\"Mastering the Field\", \"Defining Positions\"); the deck's origin at the blue wall's right corner and its fixed <code class=\"inline\">fieldLength - x</code> flip are the 2026 and earlier system, which this lesson replaces with WPILib 2027's center origin"
+  },
+  "46.2": {
+    title: "The AprilTag Field Layout",
+    ref: "46.2 — The AprilTag Field Layout (WPILib 2027 Field class, Ch.33.3, Ch.24 Optional, deck teamutils-2)",
+    body: `
+      <p># The AprilTag Field Layout</p>
+      <p>AprilTags are black-and-white square codes stuck to the field walls, and every tag has an ID number. A camera on the robot can see a tag and measure where the tag is <em>relative to the camera</em>. To turn that into "where is the robot on the field", the robot's code also needs to know where the tag really is. That second piece of knowledge is the <strong>field layout</strong>: a table from tag ID to the tag's pose on the field. The vision math that combines the two belongs to a later chapter. This lesson is about the table: what is in it, how WPILib stores it, and how to read it.</p>
+      <p>We continue with the made-up example field of Lesson 46.1 (16 meters by 8 meters, center origin). Its tags are an example, not a real game's.</p>
+      <h2>What a Layout Is</h2>
+      <p>A layout is a list of tags. Each entry has an ID and a <strong>3D pose</strong> (<code class="inline">Pose3d</code>): a position <code class="inline">(x, y, z)</code> in meters and a 3D rotation. Three rules from WPILib's <code class="inline">Field</code> class tell you how to read the numbers:</p>
+      <ul>
+  <li>A tag's pose is the <strong>center of the tag</strong>.</li>
+  <li>A <strong>zero rotation</strong> is an upright tag <strong>facing +X</strong>, toward the blue alliance wall.</li>
+  <li>A <strong>positive yaw</strong> (turning about the vertical axis) is counter-clockwise, seen from above.</li>
+</ul>
+      <p>A tag on the blue wall faces <em>into</em> the field, which is toward the red wall, which is -X. Its yaw is therefore 180 degrees. A tag on the red wall faces +X, so its yaw is 0. Here are the six tags of the example field:</p>
+      <table>
+<thead><tr><th>ID</th><th>X</th><th>Y</th><th>Z (height)</th><th>Yaw</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>8.0</td><td>2.0</td><td>1.5</td><td>180 degrees</td><td>Blue wall, upper half of the drawing</td></tr>
+<tr><td>2</td><td>8.0</td><td>-2.0</td><td>1.5</td><td>180 degrees</td><td>Blue wall, lower half</td></tr>
+<tr><td>3</td><td>-8.0</td><td>2.0</td><td>1.5</td><td>0 degrees</td><td>Red wall, upper half</td></tr>
+<tr><td>4</td><td>-8.0</td><td>-2.0</td><td>1.5</td><td>0 degrees</td><td>Red wall, lower half</td></tr>
+<tr><td>5</td><td>0.0</td><td>4.0</td><td>1.2</td><td>-90 degrees</td><td>Side wall at +Y, facing -Y</td></tr>
+<tr><td>6</td><td>0.0</td><td>-4.0</td><td>1.2</td><td>90 degrees</td><td>Side wall at -Y, facing +Y</td></tr>
+</tbody>
+</table>
+      <p>For a real season you will <strong>not</strong> type a layout by hand. FIRST publishes the official tag positions, and WPILib ships them (see below). Typing is only for a made-up field like ours, or to understand what the file holds.</p>
+      <h2>The Layout File</h2>
+      <p>WPILib stores a field as a JSON file: the field's name, its length and width, and a list of tags. Our example field's file looks like this. The tag's rotation is stored as a <strong>quaternion</strong>, four numbers that describe a 3D rotation. You never need to compute them by hand: for a tag that only turns about the vertical axis, a yaw of 0 is <code class="inline">W 1, Z 0</code>, a yaw of 180 is <code class="inline">W 0, Z 1</code>, and a yaw of 90 or -90 is <code class="inline">W 0.7071, Z 0.7071</code> or <code class="inline">Z -0.7071</code>.</p>
+      <pre class="code"><code>{
+  "name": "Example Field",
+  "season": "example",
+  "game": "Example Game",
+  "field-dimensions": { "length": 16.0, "width": 8.0 },
+  "program": "frc",
+  "field-tags": [
+    { "ID": 1, "pose": { "translation": { "x": 8.0, "y": 2.0, "z": 1.5 }, "rotation": { "quaternion": { "W": 0.0, "X": 0.0, "Y": 0.0, "Z": 1.0 } } } },
+    { "ID": 2, "pose": { "translation": { "x": 8.0, "y": -2.0, "z": 1.5 }, "rotation": { "quaternion": { "W": 0.0, "X": 0.0, "Y": 0.0, "Z": 1.0 } } } },
+    { "ID": 3, "pose": { "translation": { "x": -8.0, "y": 2.0, "z": 1.5 }, "rotation": { "quaternion": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 } } } },
+    { "ID": 4, "pose": { "translation": { "x": -8.0, "y": -2.0, "z": 1.5 }, "rotation": { "quaternion": { "W": 1.0, "X": 0.0, "Y": 0.0, "Z": 0.0 } } } },
+    { "ID": 5, "pose": { "translation": { "x": 0.0, "y": 4.0, "z": 1.2 }, "rotation": { "quaternion": { "W": 0.7071067811865476, "X": 0.0, "Y": 0.0, "Z": -0.7071067811865476 } } } },
+    { "ID": 6, "pose": { "translation": { "x": 0.0, "y": -4.0, "z": 1.2 }, "rotation": { "quaternion": { "W": 0.7071067811865476, "X": 0.0, "Y": 0.0, "Z": 0.7071067811865476 } } } }
+  ]
+}</code></pre>
+      <p>The numbers use the 2027 field system from Lesson 46.1: origin at the center of the field. A real field file also has an optional <code class="inline">field-image</code> entry for dashboards, which our made-up field leaves out.</p>
+      <h2>WPILib's Field Class</h2>
+      <p>The class <code class="inline">org.wpilib.fields.Field</code> holds one field: its name, length and width, and its tag layout. Because it needs WPILib's library, the code in this lesson is <strong>text only</strong>: it is not something the course's code checker can run, so it was checked against WPILib's source instead. There are three ways to get a <code class="inline">Field</code>:</p>
+      <pre class="code"><code>Field official = Field.loadField(Fields.DEFAULT_FIELD);
+
+Field fromFile = Field.loadFromFile(Path.of("src/main/deploy/example-field.json"));
+
+Field fromJar = Field.loadFromResource("/example-field.json");</code></pre>
+      <ul>
+  <li><strong><code class="inline">Field.loadField(Fields.…)</code></strong> loads one of the official fields that ship inside WPILib. <code class="inline">Fields</code> is an enum with one entry per official field, and <code class="inline">Fields.DEFAULT_FIELD</code> is the default one. Some seasons come in more than one version of the field, with slightly different tag positions, so your team must pick the one that matches its events (ask a mentor).</li>
+  <li><strong><code class="inline">Field.loadFromFile(path)</code></strong> reads a JSON file from disk. A file placed in the project's <code class="inline">src/main/deploy</code> folder is copied to the robot on every deploy.</li>
+  <li><strong><code class="inline">Field.loadFromResource(path)</code></strong> reads a file packed inside the program itself.</li>
+</ul>
+      <p>The file loaders throw an <code class="inline">IOException</code> if the file is missing or damaged. A robot should <strong>load the layout once</strong>, when the class is first used, and keep it in a <code class="inline">static final</code> field. Reading and parsing a file is slow, and it must never happen in a loop that runs 50 times a second. Here is the loading code for our example field, with the deploy folder found the way WPILib's <code class="inline">Filesystem</code> class does it:</p>
+      <pre class="code"><code>import java.io.IOException;
+import java.io.UncheckedIOException;
+import org.wpilib.fields.Field;
+import org.wpilib.system.Filesystem;
+
+public final class FieldLayout
+{
+    private FieldLayout() {}
+
+    public static final Field LAYOUT = load();
+
+    private static Field load()
+    {
+        try
+        {
+            return Field.loadFromFile(
+                Filesystem.getDeployDirectory().toPath().resolve("example-field.json"));
+        }
+        catch (IOException e)
+        {
+            throw new UncheckedIOException("Could not load the field layout", e);
+        }
+    }
+}</code></pre>
+      <p>If the file cannot be read, the robot program fails right at startup with a clear message, which is far better than a robot that drives to the wrong place. The class also gives you <code class="inline">getFieldLength()</code> and <code class="inline">getFieldWidth()</code>, both in meters, so the dimensions come from the same file as the tags.</p>
+      <h2>Reading One Tag</h2>
+      <p><code class="inline">getTagPose(int)</code> looks up a tag by ID:</p>
+      <pre class="code"><code>Optional&lt;Pose3d&gt; tag = FieldLayout.LAYOUT.getTagPose(5);
+
+if (tag.isPresent())
+{
+    Pose2d onTheFloor = tag.get().toPose2d();
+}</code></pre>
+      <p>It returns an <code class="inline">Optional&lt;Pose3d&gt;</code>, not a <code class="inline">Pose3d</code>, because the ID might not exist. The camera can misread a shape as a tag, or see a tag from a different game, and the layout then has no entry for it. This is the <code class="inline">Optional</code> of Chapter 24 in a real WPILib method: check <code class="inline">isPresent()</code> (or use <code class="inline">orElse</code>) and never call <code class="inline">get()</code> blindly.</p>
+      <p><code class="inline">toPose2d()</code> flattens a 3D pose into a 2D one by dropping the height and keeping the position on the floor and the yaw. It is the call you use when the rest of your code, such as the pose estimator, works in 2D. Here is what <code class="inline">getTagPose(5)</code> gives for the example field (the 3D pose is built by hand because the <code class="inline">Field</code> class cannot run in the course's code checker, but <code class="inline">Pose3d</code> can):</p>
+      <pre class="code"><code>Pose3d tag5 = new Pose3d(0.0, 4.0, 1.2, Rotation3d.fromDegrees(0.0, 0.0, -90.0));
+Pose2d onTheFloor = tag5.toPose2d();
+
+System.out.println(onTheFloor);
+System.out.println(tag5.getZ());</code></pre>
+      <pre class="code"><code>Pose2d(Translation2d(X: 0.00, Y: 4.00), Rotation2d(Rads: -1.57, Deg: -90.00))
+1.2</code></pre>
+      <p>The tag is on the side wall at y = 4, facing -Y (heading -90 degrees), and 1.2 meters off the floor.</p>
+      <h2>The Origin Options</h2>
+      <p><code class="inline">Field</code> can hand tag poses back relative to a different origin, with <code class="inline">setOrigin</code>:</p>
+      <pre class="code"><code>field.setOrigin(Field.OriginPosition.FIELD_CENTER);</code></pre>
+      <table>
+<thead><tr><th>Origin</th><th>Where it is</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">FIELD_CENTER</code></td><td>The center of the field, +X toward the blue wall (the 2027 default)</td></tr>
+<tr><td><code class="inline">BLUE_ALLIANCE_WALL_RIGHT_SIDE</code></td><td>The right corner of the blue wall, facing into the field (the system of 2026 and earlier)</td></tr>
+<tr><td><code class="inline">RED_ALLIANCE_WALL_RIGHT_SIDE</code></td><td>The right corner of the red wall, facing into the field</td></tr>
+</tbody>
+</table>
+      <p><code class="inline">getTagPose</code> simply takes the stored pose and applies <code class="inline">relativeTo(origin)</code> (Lesson 33.3). You can see exactly what each option does by doing the same thing to tag 5 with <code class="inline">Pose2d</code>:</p>
+      <pre class="code"><code>double length = 16.0;
+double width = 8.0;
+Pose2d blueRight = new Pose2d(length / 2.0, width / 2.0, Rotation2d.PI);
+Pose2d redRight = new Pose2d(-length / 2.0, -width / 2.0, Rotation2d.ZERO);
+
+System.out.println("Field center: " + onTheFloor);
+System.out.println("Blue wall right: " + onTheFloor.relativeTo(blueRight));
+System.out.println("Red wall right: " + onTheFloor.relativeTo(redRight));</code></pre>
+      <pre class="code"><code>Field center: Pose2d(Translation2d(X: 0.00, Y: 4.00), Rotation2d(Rads: -1.57, Deg: -90.00))
+Blue wall right: Pose2d(Translation2d(X: 8.00, Y: 0.00), Rotation2d(Rads: 1.57, Deg: 90.00))
+Red wall right: Pose2d(Translation2d(X: 8.00, Y: 8.00), Rotation2d(Rads: -1.57, Deg: -90.00))</code></pre>
+      <p>The same tag has three different sets of numbers. The other origins exist so that a tool or an old program written for them can still read the layout. <strong>Leave the origin at <code class="inline">FIELD_CENTER</code>.</strong> Everything else in this chapter, and everything the course teaches from here, assumes the 2027 center origin, and a team that moves one origin and forgets another gets a robot that is accurate and wrong. <code class="inline">setOrigin</code> also changes the <code class="inline">Field</code> object itself, so every later <code class="inline">getTagPose</code> call, from every file, sees the new origin. If you ever need a tag in another system for one tool, convert that one number (Lesson 46.1) and leave the shared <code class="inline">Field</code> alone.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use the scratch <code class="inline">GeometryPlay.java</code> file again, and do not commit it.</p>
+      <ol>
+  <li>Add the imports for <code class="inline">Pose2d</code>, <code class="inline">Pose3d</code>, <code class="inline">Rotation2d</code> and <code class="inline">Rotation3d</code> (all in <code class="inline">org.wpilib.math.geometry</code>). Paste the <code class="inline">tag5</code> block into <code class="inline">main</code> and run it. You should see <code class="inline">X: 0.00, Y: 4.00, Deg: -90.00</code> and then <code class="inline">1.2</code>.</li>
+  <li>Paste the origin block (the <code class="inline">blueRight</code> and <code class="inline">redRight</code> lines and the three <code class="inline">println</code> lines) after it. You should see the three lines shown in the lesson. Check the second one against the drawing in Lesson 46.1: the blue wall's right corner is the top corner of the drawing, at (8, 4). Tag 5 is on the same side wall, 8 meters from the blue wall, so from that corner it is 8 meters out into the field and 0 meters across.</li>
+  <li>Create <code class="inline">example-field.json</code> in <code class="inline">src/main/deploy</code>, containing the example file from this lesson.</li>
+  <li>In <code class="inline">main</code>, add <code class="inline">import org.wpilib.fields.Field;</code> and <code class="inline">import java.nio.file.Path;</code>, and write <code class="inline">Field field = Field.loadFromFile(Path.of("src/main/deploy/example-field.json"));</code> (the <code class="inline">main</code> method must now say <code class="inline">throws Exception</code>). If VS Code underlines the <code class="inline">Field</code> import in red, the fields library is not in your project: ask a mentor, because this lesson does not cover that setup. Print <code class="inline">field.getTagPose(5)</code>. You should see an <code class="inline">Optional</code> holding a pose with <code class="inline">X: 0.00, Y: 4.00, Z: 1.20</code>.</li>
+  <li>Print <code class="inline">field.getTagPose(7)</code>. You should see <code class="inline">Optional.empty</code>: there is no tag 7 in the example field.</li>
+  <li>Print <code class="inline">field.getFieldLength()</code> and <code class="inline">field.getFieldWidth()</code>. You should see <code class="inline">16.0</code> and <code class="inline">8.0</code>.</li>
+  <li>Delete <code class="inline">GeometryPlay.java</code> and the JSON file, or keep them out of your commits.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Calling <code class=\"inline\">get()</code> on a missing tag.</strong> <code class=\"inline\">getTagPose</code> returns an empty <code class=\"inline\">Optional</code> for an ID that is not in the layout, and <code class=\"inline\">get()</code> on an empty <code class=\"inline\">Optional</code> throws. Check <code class=\"inline\">isPresent()</code> or use <code class=\"inline\">orElse</code>.",
+      "<strong>Loading the layout every loop.</strong> It reads and parses a file. Load it once into a <code class=\"inline\">static final</code> field.",
+      "<strong>Changing the origin and forgetting.</strong> <code class=\"inline\">setOrigin</code> affects every later caller. Leave it at <code class=\"inline\">FIELD_CENTER</code>, and convert single numbers when a tool needs another system.",
+      "<strong>Using last year's layout.</strong> Tag IDs and positions change every season. Load the layout for the current field, and the variant your events use.",
+      "<strong>Typing an official layout by hand.</strong> A typo in one tag moves the robot's whole idea of where it is. Load WPILib's file.",
+      "<strong>Reading a tag pose as a place to stand.</strong> The pose is the center of the tag, on the wall, facing out. A robot scoring in front of a tag goes to a pose some distance in front of it.",
+      "<strong>Forgetting that a layout file has a coordinate system.</strong> A file from another source may use the 2026 origin. Compare one tag with the field drawing before trusting the file."
+    ],
+    takeaways: [
+      "A field layout is a table from AprilTag ID to a <code class=\"inline\">Pose3d</code>: the tag's center, with zero rotation meaning an upright tag facing +X, and positive yaw counter-clockwise.",
+      "A tag on the blue wall faces -X (yaw 180 degrees), and a tag on the red wall faces +X (yaw 0).",
+      "<code class=\"inline\">Field.loadField(Fields…)</code> loads an official field, and <code class=\"inline\">Field.loadFromFile</code> or <code class=\"inline\">loadFromResource</code> loads your own JSON file; load it once into a <code class=\"inline\">static final</code> field.",
+      "<code class=\"inline\">getTagPose(id)</code> returns an <code class=\"inline\">Optional&lt;Pose3d&gt;</code>, empty for an unknown ID, and <code class=\"inline\">toPose2d()</code> flattens it for 2D code.",
+      "<code class=\"inline\">Field</code> returns tag poses relative to an origin: <code class=\"inline\">FIELD_CENTER</code> (the default), or the right corner of the blue or red wall. Leave it at <code class=\"inline\">FIELD_CENTER</code>.",
+      "The <code class=\"inline\">Field</code> class needs WPILib's library, so it runs on the robot or in simulation, not in the course's code checker."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch33-wpilib-geometry</code> (Lesson 33.3, <code class=\"inline\">relativeTo</code>), <code class=\"inline\">lessons/ch24-*</code> (the <code class=\"inline\">Optional</code> class, Chapter 24) and <code class=\"inline\">lessons/ch46-field-constants</code> (Lesson 46.1, the 2027 field system); the <code class=\"inline\">Field</code>, <code class=\"inline\">FieldTag</code>, <code class=\"inline\">Fields</code> and <code class=\"inline\">Filesystem</code> classes, the origin options and the tag-pose rules (a tag's pose is its center, zero rotation faces +X) read in allwpilib <code class=\"inline\">main</code> (commit <code class=\"inline\">a341871</code>, checked 12-01-2026; WPILib alpha 8 still has the old default origin and no <code class=\"inline\">FIELD_CENTER</code> option, which is why this lesson says to leave the origin at the center); the JSON layout format (<code class=\"inline\">ID</code>, <code class=\"inline\">pose.translation</code>, <code class=\"inline\">pose.rotation.quaternion</code> with <code class=\"inline\">W</code>, <code class=\"inline\">X</code>, <code class=\"inline\">Y</code>, <code class=\"inline\">Z</code>) copied from WPILib's own field files in <code class=\"inline\">main</code>; the <code class=\"inline\">Pose3d</code> and <code class=\"inline\">Pose2d</code> code was run on WPILib alpha 8 on Piston, and the <code class=\"inline\">Field</code> code (text only) and the Try It Yourself steps were not run in a real project; the example field is made up · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/teamutils-2.js</code>, slide 3 (\"AprilTag Field Layout\"); the deck uses <code class=\"inline\">AprilTagFieldLayout.loadField(AprilTagFields.k2024Crescendo)</code>, WPILib 2026's class, which WPILib 2027 replaces with <code class=\"inline\">Field</code> and <code class=\"inline\">Fields</code>"
+  },
+  "46.3": {
+    title: "Grouping and Using Field Constants",
+    ref: "46.3 — Grouping and Using Field Constants (Ch.45.3 Constants rules, Ch.34 units, Ch.33 geometry, Ch.37 commands, deck teamutils-2)",
+    body: `
+      <p># Grouping and Using Field Constants</p>
+      <p>Lesson 46.1 said that every field fact should be typed once, and Lesson 46.2 loaded the tag layout. This lesson builds the home for the rest: a <code class="inline">FieldConstants</code> class that holds the field's dimensions, the tag IDs, the scoring and pickup spots and the starting poses, and then uses it from a helper, a subsystem and a command. The rules are the ones from Lesson 45.3, so read that lesson's anatomy first if you need to; here they are applied to positions.</p>
+      <h2>A Second Constants Class</h2>
+      <p>The team already has <code class="inline">Constants</code> (Lesson 45.3) for the robot's own numbers: CAN IDs, gear ratios, limits. Field facts get a <strong>separate</strong> class, <code class="inline">FieldConstants</code>, for one practical reason: the two change on different schedules. The robot's gear ratio does not change when the game does, but every new season replaces nearly every number about the field. Keeping them apart means that at the start of a season you rewrite one file and leave the other alone. Which file a number goes in is a question for one fact: <em>does it belong to the robot, or to the field?</em> If it is a measurement of the field, it goes in <code class="inline">FieldConstants</code>.</p>
+      <h2>What Goes In</h2>
+      <p>Here is <code class="inline">FieldConstants</code> for the example field. It uses nested classes to group related numbers, just like <code class="inline">Constants</code> does, and it follows the Lesson 45.3 rules: <code class="inline">final</code> with a private constructor, <code class="inline">public static final</code> fields, ALL_CAPS names, units in the names or types, and a number derived from other numbers instead of typed again. Because it reads the layout, it needs WPILib's library, so it is text only.</p>
+      <pre class="code"><code>import static org.wpilib.units.Units.*;
+
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.units.measure.Distance;
+
+// Example field (Lesson 46.1): all positions are in meters, in the WPILib 2027 field system.
+// Everything is written for the BLUE alliance. Red's version comes from the flip (Lesson 46.4).
+public final class FieldConstants
+{
+    private FieldConstants() {}
+
+    // Which kind of field the game has (Lesson 46.4)
+    public enum Symmetry { ROTATED, MIRRORED }
+
+    public static final Symmetry SYMMETRY = Symmetry.ROTATED;
+
+    // The size comes from the layout file, so it is typed in one place only (Lesson 46.2)
+    public static final class Dimensions
+    {
+        public static final Distance LENGTH = Meters.of(FieldLayout.LAYOUT.getFieldLength());
+        public static final Distance WIDTH = Meters.of(FieldLayout.LAYOUT.getFieldWidth());
+
+        public static final double HALF_LENGTH_METERS = LENGTH.in(Meters) / 2.0;
+        public static final double HALF_WIDTH_METERS = WIDTH.in(Meters) / 2.0;
+    }
+
+    // Tag IDs, named for the job each tag does
+    public static final class Tags
+    {
+        public static final int BLUE_TARGET = 1;
+        public static final int BLUE_PICKUP = 2;
+    }
+
+    public static final class Blue
+    {
+        public static final Translation2d TARGET = new Translation2d(6.0, 1.0);
+        public static final Pose2d PICKUP = new Pose2d(6.5, -3.5, Rotation2d.fromDegrees(180.0));
+
+        // Where a blue robot may start, facing the field (as drawn in Lesson 46.1)
+        public static final class Start
+        {
+            public static final Pose2d TOP = new Pose2d(7.0, 2.5, Rotation2d.fromDegrees(180.0));
+            public static final Pose2d MIDDLE = new Pose2d(7.0, 0.0, Rotation2d.fromDegrees(180.0));
+            public static final Pose2d BOTTOM = new Pose2d(7.0, -2.5, Rotation2d.fromDegrees(180.0));
+        }
+
+        // Derived: how far the pickup is from the middle start
+        public static final double MIDDLE_START_TO_PICKUP_METERS =
+            Start.MIDDLE.getTranslation().getDistance(PICKUP.getTranslation());
+    }
+}</code></pre>
+      <p>Every part has a reason:</p>
+      <ul>
+  <li><strong>The size is read from the layout.</strong> <code class="inline">LENGTH</code> and <code class="inline">WIDTH</code> are typed in the JSON file once (Lesson 46.2). <code class="inline">HALF_LENGTH_METERS</code> is <strong>derived</strong> from <code class="inline">LENGTH</code>, so changing the file corrects both.</li>
+  <li><strong>Tag IDs have names.</strong> Nobody should have to remember that tag 1 is the one behind the blue target. <code class="inline">FieldConstants.Tags.BLUE_TARGET</code> says it, and when the game changes the IDs, one line changes.</li>
+  <li><strong>Spots are written for blue only.</strong> A red spot is never typed. It is made from the blue one by the flip in Lesson 46.4, so the two can never drift apart.</li>
+  <li><strong>The start poses are named by place.</strong> <code class="inline">TOP</code>, <code class="inline">MIDDLE</code> and <code class="inline">BOTTOM</code> are in terms of the Lesson 46.1 drawing. Notice that each one faces 180 degrees (into the field, from the blue wall).</li>
+  <li><strong>The distance is derived.</strong> <code class="inline">MIDDLE_START_TO_PICKUP_METERS</code> is computed by <code class="inline">getDistance</code> from the two positions, and printed, it is <code class="inline">3.5355339059327378</code>. If the pickup moves, it is right again.</li>
+  <li><strong>The class holds numbers, not behavior.</strong> No method here reads a robot or checks an alliance (Lesson 45.3: no logic in <code class="inline">Constants</code>). Code that <em>uses</em> these numbers lives elsewhere.</li>
+  <li><strong>The comment at the top says the unit and the system.</strong> A <code class="inline">Translation2d</code> is always in meters, and a reader should not have to guess which field system a file uses (Lesson 46.1).</li>
+</ul>
+      <p>When a number was measured in another unit, write it in that unit. The unit-taking constructors (Chapter 34) convert for you:</p>
+      <pre class="code"><code>Translation2d target = new Translation2d(Inches.of(236.22), Inches.of(39.37));
+System.out.println(target);</code></pre>
+      <pre class="code"><code>Translation2d(X: 6.00, Y: 1.00)</code></pre>
+      <p>Both lines mean the same spot as <code class="inline">new Translation2d(6.0, 1.0)</code>. As in Lesson 45.3, a spot that nobody has measured yet is a placeholder, and it gets a <code class="inline">// TODO: measure</code> comment so nobody mistakes a guess for a fact.</p>
+      <h2>Using the Constants: a Helper</h2>
+      <p>Call sites read the full name, so a reader always sees where a number comes from. Here is a small pure helper, in the <code class="inline">util</code> package of Lesson 45.1, that works out where a target is relative to the robot. It does not read the robot, the alliance or a motor, only the poses it is given, so it can be run and tested anywhere:</p>
+      <pre class="code"><code>import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+
+public final class Targeting
+{
+    private Targeting() {}
+
+    // The angle from the robot's heading to the target. Positive means the target is to the left.
+    public static Rotation2d angleToTarget(Pose2d robot, Translation2d target)
+    {
+        Translation2d toTarget = target.minus(robot.getTranslation());
+
+        // A zero-length arrow has no direction: say "no turn needed"
+        Rotation2d fieldAngle = toTarget.getAngle().orElse(robot.getRotation());
+        return fieldAngle.minus(robot.getRotation());
+    }
+
+    public static double distanceToTarget(Pose2d robot, Translation2d target)
+    {
+        return robot.getTranslation().getDistance(target);
+    }
+}</code></pre>
+      <p><code class="inline">target.minus(robot)</code> is the arrow from the robot to the target (Lesson 33.2), <code class="inline">getAngle()</code> is its direction on the <strong>field</strong> (an <code class="inline">Optional</code>, empty only if the robot is exactly on the target), and subtracting the robot's heading turns that into an angle <strong>from the robot's own front</strong> (Lesson 33.3). Try it with a robot at (3, -1) that faces the red wall:</p>
+      <pre class="code"><code>Pose2d robot = new Pose2d(3.0, -1.0, Rotation2d.fromDegrees(180.0));
+
+System.out.println(Targeting.distanceToTarget(robot, FieldConstants.Blue.TARGET));
+System.out.println(Targeting.angleToTarget(robot, FieldConstants.Blue.TARGET));</code></pre>
+      <pre class="code"><code>3.605551275463989
+Rotation2d(Rads: -2.55, Deg: -146.31)</code></pre>
+      <p>The target is 3.6 meters away. The robot faces -X and the target is on the +X side, so the target is behind the robot and to its right, which is an angle of -146.31 degrees from the robot's front. (This run used the table of numbers from <code class="inline">FieldConstants</code> typed as plain values, because <code class="inline">FieldConstants</code> itself needs the layout file.)</p>
+      <h2>Using the Constants: a Subsystem and a Command</h2>
+      <p>A turret subsystem (Lesson 43.1 and 44.1 style) needs the robot's pose, which comes from outside, and the target, which comes from <code class="inline">FieldConstants</code>. The subsystem takes the pose as a <code class="inline">Supplier&lt;Pose2d&gt;</code>, so it does not depend on the drivetrain class:</p>
+      <pre class="code"><code>import java.util.function.Supplier;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+
+public class Turret implements Mechanism
+{
+    private final Supplier&lt;Pose2d&gt; robotPose;
+
+    private Rotation2d goal = Rotation2d.ZERO;
+
+    public Turret(Supplier&lt;Pose2d&gt; robotPose)
+    {
+        this.robotPose = robotPose;
+    }
+
+    // Keeps the turret pointed at the scoring target
+    public Command aimAtTargetCommand()
+    {
+        return runRepeatedly(() -&gt; {
+            goal = Targeting.angleToTarget(robotPose.get(), FieldConstants.Blue.TARGET);
+            // The turret's own control (Lesson 44.1) turns toward the goal
+        }).named("Aim Turret At Target");
+    }
+}</code></pre>
+      <p>This turret aims at the <strong>blue</strong> target on both alliances, which is wrong for a red robot. The fix is one call from Lesson 46.4. The structure is what matters here: the number <code class="inline">6.0, 1.0</code> is nowhere in the turret, so when the field team moves the target, the turret, the autonomous routine and the lights all follow, because they read the same constant. The same goes for a starting pose:</p>
+      <pre class="code"><code>Pose2d start = FieldConstants.Blue.Start.MIDDLE;</code></pre>
+      <p>Never copy a value out of <code class="inline">FieldConstants</code> into a local number that lives on. A copy is a second source, and the whole point of the class is that there is only one.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Chapter 43 in desktop simulation (Lesson 31.3), with the <code class="inline">example-field.json</code> file from Lesson 46.2 in <code class="inline">src/main/deploy</code>. Do not commit these changes.</p>
+      <ol>
+  <li>In the same folder as <code class="inline">Robot.java</code>, create <code class="inline">FieldLayout.java</code> with the <code class="inline">package</code> line from <code class="inline">Robot.java</code> and the <code class="inline">FieldLayout</code> class from Lesson 46.2 (with its imports).</li>
+  <li>Create <code class="inline">FieldConstants.java</code> the same way, with the class from this lesson. VS Code underlines every missing import in red; add them.</li>
+  <li>Create <code class="inline">Targeting.java</code> with the class from this lesson.</li>
+  <li>In the <code class="inline">Robot</code> constructor, add <code class="inline">System.out.println(FieldConstants.Dimensions.LENGTH.in(Meters));</code> (add <code class="inline">import static org.wpilib.units.Units.Meters;</code>) and <code class="inline">System.out.println(FieldConstants.Blue.MIDDLE_START_TO_PICKUP_METERS);</code>. Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">16.0</code> and <code class="inline">3.5355339059327378</code> in the console.</li>
+  <li>Also print <code class="inline">Targeting.angleToTarget(new Pose2d(3.0, -1.0, Rotation2d.fromDegrees(180.0)), FieldConstants.Blue.TARGET)</code>. You should see <code class="inline">Deg: -146.31</code>.</li>
+  <li>Change <code class="inline">Blue.TARGET</code> to <code class="inline">new Translation2d(6.0, 3.0)</code> in <code class="inline">FieldConstants.java</code>, run again, and look at the angle: one edit in one file moved the answer for every caller. Change it back.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or delete the files and lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Typing the same spot in two places.</strong> Every use reads <code class=\"inline\">FieldConstants</code>. A pasted <code class=\"inline\">6.0, 1.0</code> is the bug this chapter exists to prevent.",
+      "<strong>Mixing field facts into <code class=\"inline\">Constants</code>.</strong> Robot facts and field facts change on different schedules. Keep them in separate classes.",
+      "<strong>Typing a red version of a spot.</strong> Red spots are computed from the blue ones (Lesson 46.4). Two typed copies drift apart.",
+      "<strong>No unit and no system.</strong> Say meters and the 2027 field system at the top of the file, and use <code class=\"inline\">Measure</code> constructors (<code class=\"inline\">Inches.of(...)</code>) when a number was measured in another unit.",
+      "<strong>Logic inside <code class=\"inline\">FieldConstants</code>.</strong> It holds numbers and names. Anything that reads the robot or the alliance belongs in a subsystem or a helper.",
+      "<strong>A guess that looks like a fact.</strong> An unmeasured spot is marked <code class=\"inline\">// TODO: measure</code>.",
+      "<strong>Forgetting <code class=\"inline\">getAngle()</code> can be empty.</strong> A zero-length arrow has no direction. Use <code class=\"inline\">orElse</code>, as <code class=\"inline\">Targeting</code> does."
+    ],
+    takeaways: [
+      "Field facts live in a <code class=\"inline\">FieldConstants</code> class, separate from the robot's <code class=\"inline\">Constants</code>, because a new game replaces the field's numbers and leaves the robot's alone.",
+      "It follows Lesson 45.3: <code class=\"inline\">final</code> with a private constructor, <code class=\"inline\">public static final</code> fields, ALL_CAPS names, nested classes for groups (<code class=\"inline\">Dimensions</code>, <code class=\"inline\">Tags</code>, <code class=\"inline\">Blue</code>, <code class=\"inline\">Start</code>), and units in names or types.",
+      "Dimensions come from the layout file, tag IDs get names, spots are written for the blue alliance only, and dependent numbers are derived (<code class=\"inline\">HALF_LENGTH_METERS</code>, <code class=\"inline\">MIDDLE_START_TO_PICKUP_METERS</code>).",
+      "Code that uses the constants (a pure helper like <code class=\"inline\">Targeting</code>, a subsystem, a command) reads them by full name and never copies a value.",
+      "<code class=\"inline\">angleToTarget</code> subtracts the robot's heading from the arrow's field angle to get a turret angle, and handles the empty <code class=\"inline\">getAngle()</code> with <code class=\"inline\">orElse</code>.",
+      "A turret that reads <code class=\"inline\">FieldConstants.Blue.TARGET</code> aims at the blue target on both alliances until the flip of Lesson 46.4 is added."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch45-team-utilities-i</code> (Lesson 45.3, the <code class=\"inline\">Constants</code> rules and the nested-class layout; Lesson 45.1, the <code class=\"inline\">util</code> package), <code class=\"inline\">lessons/ch33-wpilib-geometry</code> (Lessons 33.2 and 33.3, <code class=\"inline\">minus</code>, <code class=\"inline\">getAngle</code>, <code class=\"inline\">getDistance</code>), <code class=\"inline\">lessons/ch34-vendor-units-and-conversions</code> (Lesson 34.2, <code class=\"inline\">Inches.of</code>), <code class=\"inline\">lessons/ch43-subsystems-io-layer</code> and <code class=\"inline\">lessons/ch44-subsystems-ii-advanced</code> (the <code class=\"inline\">Mechanism</code> and <code class=\"inline\">runRepeatedly(...).named(...)</code> shape of a subsystem command); <code class=\"inline\">Translation2d(Distance, Distance)</code>, <code class=\"inline\">Translation2d.getAngle</code> (returns an <code class=\"inline\">Optional</code>), <code class=\"inline\">Field.getFieldLength</code> and <code class=\"inline\">getFieldWidth</code> read in allwpilib <code class=\"inline\">main</code> (commit <code class=\"inline\">a341871</code>, checked 12-01-2026) and <code class=\"inline\">Mechanism</code> and <code class=\"inline\">Command</code> in <code class=\"inline\">commandsv3</code> of the alpha 8 source; the plain-math parts (the nested constants with plain numbers, the <code class=\"inline\">Targeting</code> class, and the unit constructors) were run on WPILib alpha 8 on Piston, and the <code class=\"inline\">FieldConstants</code> that reads the layout and the <code class=\"inline\">Turret</code> (text only) were compiled on WPILib alpha 8 on Piston, with a stand-in for the <code class=\"inline\">Field</code> class, but not run, and the Try It Yourself steps were not run in a real project; the example field is made up · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/teamutils-2.js</code>, slides 4 and 6 (\"Grouping Field Constants\", \"Using Constants in Code\"); the deck's <code class=\"inline\">fieldLength</code> and <code class=\"inline\">ampPose</code> are lower-case and typed, and its blue-origin numbers are the 2026 system, which this lesson replaces with the 2027 field system and ALL_CAPS names"
+  },
+  "46.4": {
+    title: "The Alliance Flip",
+    ref: "46.4 — The Alliance Flip (Ch.33 geometry, Ch.32 testing, Ch.24 Optional, deck teamutils-2)",
+    body: `
+      <p># The Alliance Flip</p>
+      <p>Lesson 46.3 wrote every field spot <strong>once, for the blue alliance</strong>. A red robot needs the same spots as seen from the red side: its target is at the other end of the field, and its starting pose faces the other way. Instead of typing a second copy, we compute the red version from the blue one. That computation is the <strong>alliance flip</strong>, and with the 2027 center-origin coordinate system it is a few sign changes. This lesson teaches what the flip is, the two kinds of fields it depends on, the code, and when to use it.</p>
+      <h2>Two Kinds of Field</h2>
+      <p>Fields are built so that the two alliances have a fair, matching half. There are two ways to do that, and the flip is different for each:</p>
+      <ul>
+  <li><strong>Rotated.</strong> Red's half is blue's half <strong>turned 180 degrees</strong> about the center of the field. A thing at the upper right of the blue half has its partner at the lower left of the red half.</li>
+  <li><strong>Mirrored.</strong> Red's half is blue's half <strong>reflected across the center line</strong> (the line <code class="inline">x = 0</code>). A thing at the upper right of the blue half has its partner at the upper left of the red half.</li>
+</ul>
+      <p>Which one a game uses is a fact about that game's field, and it is on the field drawing in the game manual. To see it for yourself, find one matching pair of tags. Our example field's tags 1 and 4 are such a pair. Tag 1 is at (8, 2) on the blue wall, and tag 4 is at (-8, -2) on the red wall. Turn (8, 2) half a turn about the center and you get (-8, -2), so the example field is <strong>rotated</strong>. If the partner had been at (-8, 2), the field would have been mirrored. That is why <code class="inline">FieldConstants</code> has the one-line <code class="inline">SYMMETRY</code> setting from Lesson 46.3: the team writes down the kind of field once, and the flip reads it.</p>
+      <h2>Flipping with a Center Origin</h2>
+      <p>In the 2027 system the origin is the center of the field, so both flips are pure sign changes. They need no field length or width. For a blue pose <code class="inline">(x, y, heading)</code>:</p>
+      <table>
+<thead><tr><th>Kind of field</th><th>Red's version</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Rotated</td><td><code class="inline">(-x, -y, heading + 180 degrees)</code></td><td>A half turn flips both coordinates, and turns the robot around</td></tr>
+<tr><td>Mirrored</td><td><code class="inline">(-x, y, 180 degrees - heading)</code></td><td>A reflection flips only X, and reflects the direction the robot faces</td></tr>
+</tbody>
+</table>
+      <p>The mirrored heading is the one that surprises people. A reflection across the vertical center line turns a robot facing +X (0 degrees) into one facing -X (180 degrees), and leaves a robot facing +Y (90 degrees) still facing +Y (180 minus 90 is 90). So the heading is <strong>not</strong> just "plus 180".</p>
+      <p>Here is the flip as code. It is a pure function: the answer depends only on the arguments, and nothing reads the robot or the Driver Station, so it can be run and tested anywhere. The <code class="inline">Symmetry</code> enum is the one from <code class="inline">FieldConstants</code>:</p>
+      <pre class="code"><code>import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+
+public final class AllianceFlip
+{
+    private AllianceFlip() {}
+
+    public static Translation2d flip(Translation2d blue, FieldConstants.Symmetry symmetry)
+    {
+        return switch (symmetry)
+        {
+            case ROTATED -&gt; blue.unaryMinus();
+            case MIRRORED -&gt; new Translation2d(-blue.getX(), blue.getY());
+        };
+    }
+
+    public static Rotation2d flip(Rotation2d blue, FieldConstants.Symmetry symmetry)
+    {
+        return switch (symmetry)
+        {
+            case ROTATED -&gt; blue.plus(Rotation2d.PI);
+            case MIRRORED -&gt; Rotation2d.PI.minus(blue);
+        };
+    }
+
+    public static Pose2d flip(Pose2d blue, FieldConstants.Symmetry symmetry)
+    {
+        return new Pose2d(flip(blue.getTranslation(), symmetry), flip(blue.getRotation(), symmetry));
+    }
+
+    // The red version of a blue pose if red is true, and the pose itself if not
+    public static Pose2d apply(Pose2d blue, boolean red, FieldConstants.Symmetry symmetry)
+    {
+        return red ? flip(blue, symmetry) : blue;
+    }
+}</code></pre>
+      <p>The <code class="inline">switch</code> expression over an enum (Lesson 5.12 and Chapter 11) makes the compiler check that both kinds of field are handled: if a third kind were ever added to the <code class="inline">Symmetry</code> enum, this code would stop compiling instead of quietly doing the wrong thing. Now flip the blue pickup pose from Lesson 46.3, which is at (6.5, -3.5) facing 180 degrees, both ways:</p>
+      <pre class="code"><code>Pose2d bluePickup = new Pose2d(6.5, -3.5, Rotation2d.fromDegrees(180.0));
+
+System.out.println("Rotated:  " + AllianceFlip.flip(bluePickup, FieldConstants.Symmetry.ROTATED));
+System.out.println("Mirrored: " + AllianceFlip.flip(bluePickup, FieldConstants.Symmetry.MIRRORED));</code></pre>
+      <pre class="code"><code>Rotated:  Pose2d(Translation2d(X: -6.50, Y: 3.50), Rotation2d(Rads: -0.00, Deg: -0.00))
+Mirrored: Pose2d(Translation2d(X: -6.50, Y: -3.50), Rotation2d(Rads: 0.00, Deg: 0.00))</code></pre>
+      <p>The rotated flip moves the pickup to the opposite corner (X and Y both change sign). The mirrored flip moves it across the center line only (Y stays). In both cases the robot now faces the field from the red wall, heading 0. The <code class="inline">-0.00</code> in the first line is a tiny negative number left over from adding 180 degrees to 180 degrees and wrapping. It is zero degrees; this is why Lesson 33.1 told you to compare rotations with <code class="inline">equals</code>, never by reading the printed text.</p>
+      <p>For a <strong>rotated</strong> field there is also a one-call version, because a flip is just a half turn about the origin, and <code class="inline">Pose2d.rotateBy</code> turns both the position and the heading about the origin (0, 0), which is now the middle of the field:</p>
+      <pre class="code"><code>Pose2d red = bluePickup.rotateBy(Rotation2d.PI);</code></pre>
+      <p>It gives the same pose as the rotated line above. Keep <code class="inline">AllianceFlip</code> anyway: it also covers a mirrored field, and the team's one <code class="inline">SYMMETRY</code> setting decides which applies. A good check of any flip is that flipping twice gives the original back, because the red alliance's red alliance is blue:</p>
+      <pre class="code"><code>Pose2d twice = AllianceFlip.flip(
+    AllianceFlip.flip(bluePickup, FieldConstants.Symmetry.MIRRORED), FieldConstants.Symmetry.MIRRORED);
+
+System.out.println(twice.equals(bluePickup));</code></pre>
+      <pre class="code"><code>true</code></pre>
+      <h2>Asking for the Alliance</h2>
+      <p>The flip needs to know whether the robot is red. WPILib 2027 reports that through <code class="inline">MatchState.getAlliance()</code>, which returns an <code class="inline">Optional&lt;Alliance&gt;</code>. The <code class="inline">Alliance</code> enum is <code class="inline">Alliance.RED</code> or <code class="inline">Alliance.BLUE</code>. The <code class="inline">Optional</code> is <strong>empty</strong> when the Driver Station has not said which alliance the robot is on, for example before it connects. Because this needs the Driver Station's library, this code is <strong>text only</strong>. Add it to <code class="inline">AllianceFlip</code>:</p>
+      <pre class="code"><code>import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchState;
+
+// Add to AllianceFlip. Whether we are red RIGHT NOW. If the alliance is not known yet, assume blue.
+public static boolean isRed()
+{
+    return MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED;
+}
+
+public static Translation2d apply(Translation2d blue)
+{
+    return isRed() ? flip(blue, FieldConstants.SYMMETRY) : blue;
+}
+
+public static Pose2d apply(Pose2d blue)
+{
+    return apply(blue, isRed(), FieldConstants.SYMMETRY);
+}</code></pre>
+      <p>Two decisions are inside <code class="inline">isRed()</code>, and the team should make them on purpose. First, <strong>what to do when the alliance is unknown.</strong> <code class="inline">orElse(Alliance.BLUE)</code> picks blue so that the code always has an answer; a mentor may prefer a different rule, such as refusing to run an autonomous routine. Second, <strong>the answer is not stored anywhere.</strong> <code class="inline">isRed()</code> asks every time it is called.</p>
+      <h2>When to Flip</h2>
+      <p>Lesson 33.1 warned that the alliance can change after the robot code starts, for example when someone sets the alliance station in the Driver Station before a match. So the rule is: <strong>flip at the moment you use a spot, and never keep the result.</strong></p>
+      <pre class="code"><code>// Wrong: decided once, when the class loads, before the Driver Station has said anything
+private static final Translation2d MY_TARGET = AllianceFlip.apply(FieldConstants.Blue.TARGET);
+
+// Right: asked each time, so a change of alliance takes effect
+Translation2d target = AllianceFlip.apply(FieldConstants.Blue.TARGET);</code></pre>
+      <p>The first line freezes whatever alliance was true at startup. The second reads the alliance when the code runs. Here is the turret from Lesson 46.3 with the fix, one line:</p>
+      <pre class="code"><code>public Command aimAtTargetCommand()
+{
+    return runRepeatedly(() -&gt; {
+        Translation2d target = AllianceFlip.apply(FieldConstants.Blue.TARGET);
+
+        goal = Targeting.angleToTarget(robotPose.get(), target);
+    }).named("Aim Turret At Target");
+}</code></pre>
+      <p>For an autonomous routine, the same rule means: build the poses <strong>when the routine runs</strong> (inside the command), not when the <code class="inline">Robot</code> is constructed. A routine that was built at startup keeps the poses of whatever alliance was set at startup.</p>
+      <p>Two things are never flipped:</p>
+      <ul>
+  <li><strong>Anything that was measured.</strong> The robot's pose from the pose estimator already says where the robot really is. Flipping it would move the robot to the wrong end of the field.</li>
+  <li><strong>Tag poses from the layout.</strong> Lesson 46.2's layout lists the tags of <strong>both</strong> alliances at their real positions. Tag 4 is on the red wall because it is on the red wall. The flip is only for things you wrote down once, for blue.</li>
+</ul>
+      <p>Field-oriented driving has a related question (which way is "away from the driver" for each alliance) that is answered by asking the same <code class="inline">isRed()</code> at the moment you need it, never by storing it.</p>
+      <h2>Testing the Flip</h2>
+      <p>Because <code class="inline">flip</code> is a pure function, a unit test (Chapter 32) is cheap and catches the mistakes that are hardest to see by eye:</p>
+      <pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+
+class AllianceFlipTest
+{
+    @Test
+    void rotatedFlipTurnsThePoseAHalfTurn()
+    {
+        Pose2d blue = new Pose2d(6.5, -3.5, Rotation2d.fromDegrees(180.0));
+        Pose2d expected = new Pose2d(-6.5, 3.5, Rotation2d.ZERO);
+
+        assertEquals(expected, AllianceFlip.flip(blue, FieldConstants.Symmetry.ROTATED));
+    }
+
+    @Test
+    void flippingTwiceGivesTheOriginalBack()
+    {
+        Pose2d blue = new Pose2d(7.0, 2.5, Rotation2d.fromDegrees(180.0));
+
+        for (FieldConstants.Symmetry symmetry : FieldConstants.Symmetry.values())
+        {
+            Pose2d twice = AllianceFlip.flip(AllianceFlip.flip(blue, symmetry), symmetry);
+            assertEquals(blue, twice);
+        }
+    }
+}</code></pre>
+      <p><code class="inline">Pose2d</code> compares with <code class="inline">equals</code>, which allows for rounding, so <code class="inline">assertEquals(expected, actual)</code> works on poses. (A test of <code class="inline">FieldConstants</code> itself would load the layout file; keep tests of pure functions like this one separate.)</p>
+      <h2>Try It Yourself</h2>
+      <p>Use your project from Lesson 46.3 in desktop simulation (Lesson 31.3). Do not commit these changes.</p>
+      <ol>
+  <li>In the folder with <code class="inline">Robot.java</code>, create <code class="inline">AllianceFlip.java</code> with the same <code class="inline">package</code> line and the <code class="inline">AllianceFlip</code> class from this lesson (the pure part first, with its imports).</li>
+  <li>In the <code class="inline">Robot</code> constructor, print <code class="inline">AllianceFlip.flip(FieldConstants.Blue.PICKUP, FieldConstants.Symmetry.ROTATED)</code> and the same with <code class="inline">MIRRORED</code>. Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">X: -6.50, Y: 3.50, ... Deg: -0.00</code> and then <code class="inline">X: -6.50, Y: -3.50, ... Deg: 0.00</code>.</li>
+  <li>In <code class="inline">FieldConstants.java</code>, change <code class="inline">SYMMETRY</code> to <code class="inline">Symmetry.MIRRORED</code>. Add the alliance part (the <code class="inline">isRed()</code> and <code class="inline">apply</code> methods and their imports) to <code class="inline">AllianceFlip</code>. In the <code class="inline">Robot</code> constructor add <code class="inline">Scheduler.getDefault().addPeriodic(() -&gt; System.out.println(AllianceFlip.apply(FieldConstants.Blue.TARGET)));</code> (it prints every loop, which is fine for this check). Run the simulation and click <strong>Teleoperated</strong> in the Robot State window, as in Lesson 43.4.</li>
+  <li>In the Simulation GUI, open the <strong>FMS</strong> window and look for the alliance station choice (Red 1 through Blue 3). WPILib's simulation starts with the alliance at Red 1, so you should see the <strong>red</strong> target: <code class="inline">X: -6.00, Y: 1.00</code> for a mirrored field. Ask a mentor if you cannot find the setting.</li>
+  <li>While it runs, change the alliance station to <strong>Blue 1</strong>. The printed lines should switch to <code class="inline">X: 6.00, Y: 1.00</code>: the alliance can change while the program runs, and the answer follows because nothing was stored. Change it back to <strong>Red 1</strong>.</li>
+  <li>Stop the simulation, change <code class="inline">SYMMETRY</code> back to <code class="inline">ROTATED</code>, and run again as Red 1. You should see <code class="inline">X: -6.00, Y: -1.00</code>.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or delete the files and lines.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Using the rotated formula on a mirrored field, or the reverse.</strong> Check one matching pair of tags on the field drawing and record the answer once, in <code class=\"inline\">FieldConstants.SYMMETRY</code>.",
+      "<strong>Adding 180 degrees to a mirrored heading.</strong> A mirrored heading is <code class=\"inline\">180 degrees - heading</code>. A robot facing +Y stays facing +Y.",
+      "<strong>Reading the alliance once and storing it.</strong> The alliance can change after startup. Ask every time you use a spot, and never keep the answer in a field or a <code class=\"inline\">static final</code>.",
+      "<strong>Calling <code class=\"inline\">get()</code> on the alliance <code class=\"inline\">Optional</code>.</strong> It is empty before the Driver Station has said anything. Use <code class=\"inline\">orElse</code>, and let the team decide what the fallback should be.",
+      "<strong>Flipping something that is already real.</strong> A measured robot pose and the tag poses of the layout are real positions on the field. Only constants written for blue are flipped.",
+      "<strong>Flipping twice.</strong> A pose that was already flipped by one method and is flipped again by the next lands back on the blue side, with no error message.",
+      "<strong>Comparing flipped poses by printed text.</strong> <code class=\"inline\">-0.00</code> and <code class=\"inline\">0.00</code> are the same heading. Use <code class=\"inline\">equals</code>."
+    ],
+    takeaways: [
+      "The alliance flip turns a spot written for blue into the red alliance's version, so each spot is typed once.",
+      "A <strong>rotated</strong> field turns blue's half by 180 degrees about the center; a <strong>mirrored</strong> field reflects it across the line <code class=\"inline\">x = 0</code>. The game's field drawing says which, and <code class=\"inline\">FieldConstants.SYMMETRY</code> records it.",
+      "With the center origin the flip is sign changes: rotated is <code class=\"inline\">(-x, -y, heading + 180 degrees)</code>, mirrored is <code class=\"inline\">(-x, y, 180 degrees - heading)</code>. For a rotated field, <code class=\"inline\">pose.rotateBy(Rotation2d.PI)</code> does the same.",
+      "A pure <code class=\"inline\">flip</code> function with a <code class=\"inline\">switch</code> over the <code class=\"inline\">Symmetry</code> enum can be run and unit-tested anywhere; flipping twice must return the original.",
+      "<code class=\"inline\">MatchState.getAlliance()</code> returns an <code class=\"inline\">Optional&lt;Alliance&gt;</code> (<code class=\"inline\">RED</code> or <code class=\"inline\">BLUE</code>), empty when the Driver Station has not said; the team decides the fallback.",
+      "Flip at the moment of use and never store the result, because the alliance can change after startup. Never flip a measured pose or a tag pose from the layout."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch33-wpilib-geometry</code> (Lessons 33.1 and 33.3: the alliance-can-change warning, <code class=\"inline\">relativeTo</code>, <code class=\"inline\">equals</code>), <code class=\"inline\">lessons/ch32-unit-testing</code> (JUnit 5 tests of pure logic), <code class=\"inline\">lessons/ch24-*</code> (<code class=\"inline\">Optional</code>), <code class=\"inline\">lessons/ch46-field-constants</code> (Lessons 46.1 to 46.3); <code class=\"inline\">MatchState.getAlliance()</code> (returns an <code class=\"inline\">Optional&lt;Alliance&gt;</code>), <code class=\"inline\">Alliance</code> (<code class=\"inline\">RED</code>, <code class=\"inline\">BLUE</code>), <code class=\"inline\">Pose2d.rotateBy</code> and <code class=\"inline\">Translation2d.unaryMinus</code> read in allwpilib <code class=\"inline\">main</code> (commit <code class=\"inline\">a341871</code>, checked 12-01-2026) and in the alpha 8 source (where <code class=\"inline\">MatchState.getAlliance()</code> also exists); the rotated and mirrored flip formulas, the <code class=\"inline\">AllianceFlip</code> pure functions, the <code class=\"inline\">rotateBy</code> version and the flip-twice check were run on WPILib alpha 8 on Piston, and the code that reads the alliance (<code class=\"inline\">MatchState</code>, <code class=\"inline\">Alliance</code>, text only) was compiled but not run (it needs the Driver Station's library), while the JUnit test class (JUnit is not on Piston) and the Try It Yourself steps (including the simulation's default of Red 1, from the simulation GUI source) were not run; the example field is made up · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/teamutils-2.js</code>, slides 5 and 6 (\"The Alliance Flip\", \"Using Constants in Code\"); the deck flips X with <code class=\"inline\">fieldLength - x</code> (the 2026 corner-origin system) and adds 180 degrees to the heading, which is not the mirrored heading rule (<code class=\"inline\">180 degrees - heading</code>), and it calls <code class=\"inline\">DriverStation.getAlliance()</code>, which WPILib 2027 replaces with <code class=\"inline\">MatchState.getAlliance()</code>"
+  }
+};
+
+let currentItem = "46.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

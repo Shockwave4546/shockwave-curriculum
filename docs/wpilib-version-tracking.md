@@ -75,3 +75,12 @@ setReplaySource/hasReplaySource`, `@AutoLog`/`@AutoLogOutput` (`AutoLogOutputMan
 configured), `WPILOGWriter` (robot default `/U/logs`, waits 15 s for a drive), `WPILOGReader`, `LogFileUtil.findReplayLog/
 addPathSuffix`, `ReplayWatch` / `replayWatch` task. WPILib 2027 `Tunables`/`Selectable` are NOT logged or replayed by
 AdvantageKit (only `LoggedNetwork*`). AdvantageKit's 2026 docs are wrong on several of these (see Ch.47-48 provenance).
+
+## 2027 field coordinate system (Ch.33.1, 33.3, Ch.46; 12-01-2026)
+
+Lessons teach the 2027 standard: origin at field center, +X toward the blue alliance wall (allwpilib PR #9590, merged
+11-07-2026, **after alpha-8**; `main` at a341871). Piston's alpha-8 `org.wpilib.fields.Field` still uses the old
+blue-wall-corner origin (`OriginPosition` has no `FIELD_CENTER`), so `Field`/layout loading in Ch.46 is text only,
+checked against `main`. WPILib's `coordinate-system.rst` docs page still shows the old system. Re-check when the next
+WPILib release ships. Also used: `MatchState.getAlliance()` (Optional<Alliance> RED/BLUE), `Fields.DEFAULT_FIELD`,
+`Field.loadField/loadFromFile/getTagPose/setOrigin`.

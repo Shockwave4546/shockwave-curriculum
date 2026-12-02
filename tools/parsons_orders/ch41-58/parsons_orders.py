@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = "/home/cjoe/dev/shockwave-curriculum"
 CHUNK = 300
 WP = "/home/cjoe/piston-data/packages/java/25.0.1/wpilib"
-WPCP = f"{WP}/*"   # every jar Piston has (alpha-8 since 12-01-2026)
+WPCP = ":".join(sorted(glob.glob(f"{WP}/*.jar")))   # every jar Piston has, listed (Runner's in-process compiler does not expand dir/*)
 
 # ---------------------------------------------------------------- per-question overrides
 # ctx: harness-supplied context for questions whose program has no main (Ch.25): prefix/suffix wrap the
@@ -342,7 +342,7 @@ def process(path, mode):
                         mainname = m.group(1)
                         break
                 break
-    cp = c.get("cp", "") if c else ""
+    cp = (c.get("cp", "") if c else "") or WPCP   # default: Piston's jars, so questions that import org.wpilib compile
     stdin = c.get("stdin") if c else None
     pos = {l: i for i, l in enumerate(q["answer"])}
     ref_c = {"0": build(q, key, q["answer"], off, start, n)}
