@@ -140,10 +140,10 @@ pushedForward.<span class="me">whileTrue</span>(intake.<span class="me">runComma
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Buttons While Disabled</h2><ul>
       <li><span class="num">1</span><span>Buttons can be pressed while the robot is disabled</span></li>
       <li><span class="num">2</span><span>The trigger fires, but mechanism commands cannot run</span></li>
-      <li><span class="num">3</span><span>Lesson 37.4: what alpha 8 does when scheduled while disabled</span></li>
+      <li><span class="num">3</span><span>Lesson 37.4: what 2027 does when scheduled while disabled</span></li>
       <li><span class="num">4</span><span>A binding that does nothing in the pit: enable the robot</span></li>
     </ul></div>''',
-        "speak": "Buttons can be pressed while the robot is disabled; the Driver Station keeps sending them. But commands on mechanisms still cannot run then. Lesson 37.4 explains what alpha eight does when a command is scheduled while disabled. So a binding that does nothing in the pit usually just needs the robot enabled.",
+        "speak": "Buttons can be pressed while the robot is disabled; the Driver Station keeps sending them. But commands on mechanisms still cannot run then. Lesson 37.4 explains what W P I lib 2027 does when a command is scheduled while disabled. So a binding that does nothing in the pit usually just needs the robot enabled.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Common Pitfalls</h2><ul>

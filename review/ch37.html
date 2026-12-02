@@ -93,7 +93,7 @@ pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-
 const DATA = {
   "37.1": {
     title: "Creating Commands",
-    ref: "37.1 — Creating Commands (WPILIB 27.3-5, Commands v3 alpha-8 source)",
+    ref: "37.1 — Creating Commands (WPILIB 27.3-5, Commands v3 source)",
     body: `
       <p>Lesson 25.2 showed how one command body reads, and Lesson 25.7 listed three places a reusable command can live. This lesson goes deeper on the part you will do most often in a build season: <strong>creating</strong> commands well. You will see how to pick between the three ways, how to keep a mechanism safe by exposing only commands, how to give a command parameters, what a lambda really does inside a builder, why a command that never yields is dangerous near hardware, and how to write a command as a class of your own.</p>
       <h2>The Three Ways, and Which to Pick</h2>
@@ -216,7 +216,7 @@ public Command deployWrist()
 <tr><td><code class="inline">requirements()</code></td><td>A <code class="inline">Set&lt;Mechanism&gt;</code> of <strong>every</strong> mechanism the command controls.</td></tr>
 </tbody>
 </table>
-      <p>Optional extras are <code class="inline">priority()</code> (default <code class="inline">Command.DEFAULT_PRIORITY</code>), <code class="inline">onCancel()</code> and, in 2027 alpha 8, <code class="inline">onExit()</code>, the same hooks as <code class="inline">whenCanceled(...)</code> and <code class="inline">whenExited(...)</code>.</p>
+      <p>Optional extras are <code class="inline">priority()</code> (default <code class="inline">Command.DEFAULT_PRIORITY</code>), <code class="inline">onCancel()</code> and <code class="inline">onExit()</code>, the same hooks as <code class="inline">whenCanceled(...)</code> and <code class="inline">whenExited(...)</code>.</p>
       <p>To keep the mechanism's hardware private, declare the class <strong>inside</strong> the mechanism. A non-static nested class (Ch.22 called it an inner class) belongs to one mechanism object and can use its private methods. The mechanism then returns it from a public factory, like any other command:</p>
       <pre class="code"><code>public class Intake implements Mechanism
 {
@@ -300,7 +300,7 @@ public Command deployWrist()
   },
   "37.2": {
     title: "Compositions in Depth",
-    ref: "37.2 — Compositions in Depth (WPILIB 27.3, 27.5, Commands v3 alpha-8 source)",
+    ref: "37.2 — Compositions in Depth (WPILIB 27.3, 27.5, Commands v3 source)",
     body: `
       <p>Lesson 25.2 introduced three shapes (sequence, parallel, race) and two decorators (<code class="inline">until</code>, <code class="inline">withTimeout</code>). That is enough to start, but an autonomous routine (Lesson 37.3) needs more precision: a <strong>fourth</strong> shape, exact rules for when a group ends, what happens when one member is canceled, what a timeout really does, and which mechanisms a group holds while it runs. This lesson fills those in.</p>
       <h2>Four Shapes, Decided by Who Ends the Group</h2>
@@ -411,7 +411,7 @@ Scheduler.getDefault().schedule(group);</code></pre>
   },
   "37.3": {
     title: "Building an Autonomous Routine from Smaller Commands",
-    ref: "37.3 — Building an Autonomous Routine from Smaller Commands (WPILIB 27.3, 27.5, 27.10, Commands v3 alpha-8 source)",
+    ref: "37.3 — Building an Autonomous Routine from Smaller Commands (WPILIB 27.3, 27.5, 27.10, Commands v3 source)",
     body: `
       <p>An autonomous routine is the best test of everything in this chapter. It runs for a short, fixed time with nobody holding a joystick, it touches several mechanisms, and it has to cope with a jammed wrist or a sensor that never fires, because the robot cannot ask for help. The good news is that a routine is <strong>not</strong> one big piece of code. It is a handful of small commands, each written and tested on its own, joined by the compositions from Lesson 37.2. This lesson walks through building one.</p>
       <h2>From Sentences to Commands</h2>
@@ -546,7 +546,7 @@ if (result.timedOut())
   },
   "37.4": {
     title: "Command Telemetry and Troubleshooting",
-    ref: "37.4 — Command Telemetry and Troubleshooting (WPILIB 27.11-12, Commands v3 alpha-8 source)",
+    ref: "37.4 — Command Telemetry and Troubleshooting (WPILIB 27.11-12, Commands v3 source)",
     body: `
       <p>"The elevator stopped halfway up and nobody pressed anything." Nearly every command-based team hears a sentence like that in build season, and the scheduler knows the answer: it knows which commands ran, which mechanisms they owned, and exactly why each one stopped. This lesson shows how to ask it. You will learn the scheduler's <strong>events</strong>, how to listen to them and log them, how to read the log, and a checklist of the commands-related errors that come up most.</p>
       <h2>Two Views: a Snapshot and a Timeline</h2>
@@ -568,7 +568,7 @@ if (result.timedOut())
 <tr><td><code class="inline">CompletedWithError</code></td><td>A command's body threw an exception. The event carries the error.</td></tr>
 <tr><td><code class="inline">Interrupted</code></td><td>A command lost its mechanism to another command. It names the <code class="inline">interrupter</code>.</td></tr>
 <tr><td><code class="inline">Canceled</code></td><td>A command was removed without finishing.</td></tr>
-<tr><td><code class="inline">ForkFailure</code></td><td>A parent command tried to start a child that could not be scheduled. (2027 alpha 8 only.)</td></tr>
+<tr><td><code class="inline">ForkFailure</code></td><td>A parent command tried to start a child that could not be scheduled.</td></tr>
 </tbody>
 </table>
       <p>The order of events follows a few fixed rules, and they are what makes a log readable:</p>
@@ -635,7 +635,7 @@ t=2.5 s  scheduled   Hold</code></pre>
 <tr><td>The whole robot freezes: no controller input, no commands, nothing</td><td>A <code class="inline">while</code> loop in a command body that never yields</td><td>Call <code class="inline">coroutine.yield()</code>, <code class="inline">wait</code>, <code class="inline">waitUntil</code>, <code class="inline">await</code> or <code class="inline">park</code> in every loop. WPILib's compiler plugin also reports <strong>Missing call to <code class="inline">coroutine.yield()</code></strong> at the <code class="inline">while</code> statement.</td></tr>
 <tr><td>A command stops by itself</td><td>Another command took one of its mechanisms</td><td>Find <code class="inline">Interrupted</code> in the log, and check the requirements and priorities of both commands. If the interrupter is a default command, check its priority.</td></tr>
 <tr><td>A command never starts</td><td><code class="inline">schedule</code> was refused because another command with a higher priority owns the mechanism, or the same command object is already running</td><td>Look at the <code class="inline">ScheduleResult</code> that <code class="inline">schedule</code> returns (below). No <code class="inline">Scheduled</code> line in the log means nothing was queued.</td></tr>
-<tr><td>A command never starts while the robot is disabled</td><td>In 2027 alpha 8, a mechanism cannot be commanded while disabled unless it opts in with <code class="inline">controllableDuringDisabled()</code></td><td>Enable the robot, or override the method on mechanisms that should move while disabled.</td></tr>
+<tr><td>A command never starts while the robot is disabled</td><td>In WPILib 2027, a mechanism cannot be commanded while disabled unless it opts in with <code class="inline">controllableDuringDisabled()</code></td><td>Enable the robot, or override the method on mechanisms that should move while disabled.</td></tr>
 <tr><td>The second press of a button does nothing</td><td>The same command object is still running, or <code class="inline">onTrue</code> is waiting for the condition to go false and true again</td><td>Build a fresh command, or use <code class="inline">retryWhileTrue</code> deliberately (Lesson 25.6).</td></tr>
 <tr><td>Compiler error: the result is a "builder stage", not a <code class="inline">Command</code></td><td>A missing <code class="inline">.named("...")</code> at the end of the builder chain</td><td>Add <code class="inline">.named(...)</code>. Do not cast.</td></tr>
 <tr><td>Compiler error about a coroutine <strong>not in scope</strong> or <strong>stored in a field</strong></td><td>A command body used another command's coroutine, or kept its own in a field</td><td>Use the coroutine that was passed to <em>this</em> body, and give nested coroutines different names (<code class="inline">parentCoroutine</code>, <code class="inline">childCoroutine</code>).</td></tr>
@@ -695,7 +695,7 @@ Scheduler.getDefault().schedule(wait);</code></pre>
     ],
     takeaways: [
       "A snapshot shows what is running now; a stream of events shows what happened and why. \"Why did it stop?\" needs the events.",
-      "Scheduler events are <code class=\"inline\">Scheduled</code>, <code class=\"inline\">Mounted</code>, <code class=\"inline\">Yielded</code>, <code class=\"inline\">Completed</code>, <code class=\"inline\">CompletedWithError</code>, <code class=\"inline\">Interrupted</code>, <code class=\"inline\">Canceled</code> and (alpha 8) <code class=\"inline\">ForkFailure</code>. An interruption emits <code class=\"inline\">Interrupted</code> right before <code class=\"inline\">Canceled</code>; a natural finish emits only <code class=\"inline\">Completed</code>.",
+      "Scheduler events are <code class=\"inline\">Scheduled</code>, <code class=\"inline\">Mounted</code>, <code class=\"inline\">Yielded</code>, <code class=\"inline\">Completed</code>, <code class=\"inline\">CompletedWithError</code>, <code class=\"inline\">Interrupted</code>, <code class=\"inline\">Canceled</code> and <code class=\"inline\">ForkFailure</code>. An interruption emits <code class=\"inline\">Interrupted</code> right before <code class=\"inline\">Canceled</code>; a natural finish emits only <code class=\"inline\">Completed</code>.",
       "Register a listener with <code class=\"inline\">Scheduler.getDefault().addEventListener(...)</code>. Keep it short, never schedule or cancel from it, and skip the every-loop events.",
       "Log events to the data log with a <code class=\"inline\">StringLogEntry</code> and the scheduler snapshot with <code class=\"inline\">Telemetry</code>, so a match can be reviewed afterwards. One-shot commands appear only in events.",
       "Most command bugs come from a short list: a loop that never yields, a requirement or priority conflict, a missing <code class=\"inline\">.named(...)</code>, a missing cleanup, or hardware reached around the scheduler.",

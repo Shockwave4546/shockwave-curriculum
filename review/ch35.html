@@ -208,7 +208,7 @@ if (loopCount % 50 == 0)
   },
   "35.2": {
     title: "The Timer Class",
-    ref: "35.2 — The Timer Class (WPILIB Timer.java, alpha-8 source)",
+    ref: "35.2 — The Timer Class (WPILIB Timer.java)",
     body: `
       <p>Lesson 35.1 gave the rule: never wait, record when something started and check again next loop. WPILib's <code class="inline">Timer</code> is that record. It is a <strong>stopwatch that never blocks</strong>: you start it, and any time you ask, it tells you how many seconds have passed. It lives in <code class="inline">org.wpilib.system</code>, so add <code class="inline">import org.wpilib.system.Timer;</code>. (WPILib's documentation site has no page for this class, so everything here comes from its source code.)</p>
       <h2>Start It and Read It</h2>
@@ -325,7 +325,7 @@ public void update()
   },
   "35.3": {
     title: "Timing Patterns",
-    ref: "35.3 — Timing Patterns (WPILIB Timer.java, alpha-8 source)",
+    ref: "35.3 — Timing Patterns (WPILIB Timer.java)",
     body: `
       <p>With <code class="inline">start</code>, <code class="inline">get</code>, <code class="inline">hasElapsed</code> and <code class="inline">restart</code> from Lesson 35.2 you can build almost any timing behavior without ever blocking. This lesson shows the two that robot code needs most often: doing something <strong>every N seconds</strong> (pulsing), and acting only on a signal that has been <strong>stable for N seconds</strong>.</p>
       <h2>Pattern 1: Pulsing</h2>

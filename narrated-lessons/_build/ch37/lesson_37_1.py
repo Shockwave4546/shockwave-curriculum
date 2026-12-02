@@ -188,9 +188,9 @@ BEATS = [
       <li><span class="num">1</span><span>run(Coroutine coroutine): the body</span></li>
       <li><span class="num">2</span><span>name(): the command name</span></li>
       <li><span class="num">3</span><span>requirements(): a Set of EVERY mechanism it controls</span></li>
-      <li><span class="num">4</span><span>Optional: priority(), onCancel(), and in alpha 8 onExit()</span></li>
+      <li><span class="num">4</span><span>Optional: priority(), onCancel(), and onExit()</span></li>
     </ul></div>''',
-        "speak": "When a command needs its own fields or unusually complex logic, write a class that implements Command. The interface asks for three things. Run, which is the body and reads like a builder body. Name. And requirements, a set of every mechanism the command controls. Optional extras are priority, on cancel, and, in 2027 alpha 8, on exit.",
+        "speak": "When a command needs its own fields or unusually complex logic, write a class that implements Command. The interface asks for three things. Run, which is the body and reads like a builder body. Name. And requirements, a set of every mechanism the command controls. Optional extras are priority, on cancel, and on exit.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">A Command Class Inside the Mechanism</div>

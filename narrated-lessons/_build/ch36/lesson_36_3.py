@@ -15,17 +15,17 @@ BEATS = [
       <li><span class="num">4</span><span>Telemetry: sending data out</span></li>
       <li><span class="num">5</span><span>Struct topics, and which tool for which job</span></li>
     </ul></div>''',
-        "speak": "Here's the plan. What changed in 2027. Tunables, which a dashboard can change. Choosers with Selectable. Telemetry, for sending data out. Then struct topics, and which tool to use for which job. One alpha note: Tunables and Telemetry are part of the 2027 alpha library, so details may still shift before the season.",
+        "speak": "Here's the plan. What changed in 2027. Tunables, which a dashboard can change. Choosers with Selectable. Telemetry, for sending data out. Then struct topics, and which tool to use for which job.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">What Changed in 2027</h2><ul>
       <li><span class="num">1</span><span>2026: SmartDashboard.putNumber, getNumber, SendableChooser</span></li>
-      <li><span class="num">2</span><span>2027 alpha 8: those classes are gone</span></li>
+      <li><span class="num">2</span><span>2027: those classes are gone</span></li>
       <li><span class="num">3</span><span>Tunables: values a dashboard can change; information goes in</span></li>
       <li><span class="num">4</span><span>Telemetry: data your code sends out; output only</span></li>
       <li><span class="num">5</span><span>WPILib connects both to NetworkTables for you</span></li>
     </ul></div>''',
-        "speak": "In 2026 and earlier, teams used Smart Dashboard put Number to show a value, get Number to read one back, and Sendable Chooser for a drop-down. Most guides, and Team 6328's deck, still teach that. In the 2027 alpha 8 library those classes are gone. W P I lib replaced them with two small tools built on Network Tables. Tunables are values a dashboard can change; information goes in. Telemetry is output only. W P I lib connects both for you.",
+        "speak": "In 2026 and earlier, teams used Smart Dashboard put Number to show a value, get Number to read one back, and Sendable Chooser for a drop-down. Most guides, and Team 6328's deck, still teach that. In WPILib 2027 those classes are gone. W P I lib replaced them with two small tools built on Network Tables. Tunables are values a dashboard can change; information goes in. Telemetry is output only. W P I lib connects both for you.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Tunables: Imports and Class</div>
@@ -174,7 +174,7 @@ posePub.<span class="me">set</span>(<span class="k">new</span> <span class="t">P
       <li><span class="check">!</span>A double[] for a pose</li>
       <li><span class="check">!</span>Letting any client change anything</li>
     </ul></div>''',
-        "speak": 'Six pitfalls. Copying Smart Dashboard code from a 2026 guide; it is not in alpha 8. Not keeping the tunable; read it with get every loop, since reading once never sees a change. Expecting a tuned value to survive a restart. A chooser with no default. A double array for a pose. And letting any client change anything: any dashboard can change a tunable, so keep match-critical settings in code.',
+        "speak": 'Six pitfalls. Copying Smart Dashboard code from a 2026 guide; it is not in 2027. Not keeping the tunable; read it with get every loop, since reading once never sees a change. Expecting a tuned value to survive a restart. A chooser with no default. A double array for a pose. And letting any client change anything: any dashboard can change a tunable, so keep match-critical settings in code.',
     },
     {
         "screen": '''<div class="scr-recap"><h2 class="scr-h2">Key Takeaways</h2><ul>

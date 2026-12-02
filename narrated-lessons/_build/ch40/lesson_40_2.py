@@ -132,10 +132,10 @@ BEATS = [
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Where Do Groups Show Up?</h2><ul>
       <li><span class="num">1</span><span>Simulation GUI: alerts listed under their group's name</span></li>
       <li><span class="num">2</span><span>Docs say groups are published to NetworkTables</span></li>
-      <li><span class="num">3</span><span>Only found in the documentation, not in alpha-8 source</span></li>
+      <li><span class="num">3</span><span>Only found in the documentation, not in WPILib's source</span></li>
       <li><span class="num">4</span><span>Check where your own dashboard shows them</span></li>
     </ul></div>''',
-        "speak": "One caution. W P I lib's documentation says groups are published to Network Tables. We found that statement only in the documentation. In the 2027 alpha eight source, Alert hands alerts to W P I lib's alert system, which the Driver Station and the Simulation GUI read. Check where your own dashboard shows them, rather than assuming.",
+        "speak": "One caution. W P I lib's documentation says groups are published to Network Tables. We found that statement only in the documentation. In W P I lib's source, Alert hands alerts to W P I lib's alert system, which the Driver Station and the Simulation GUI read. Check where your own dashboard shows them, rather than assuming.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Best Practice: Latch Faults That Flicker</div>

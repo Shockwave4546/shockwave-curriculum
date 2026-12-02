@@ -35,9 +35,9 @@ BEATS = [
       <li><span class="num">4</span><span>CompletedWithError: the body threw an exception</span></li>
       <li><span class="num">5</span><span>Interrupted: lost its mechanism; names the interrupter</span></li>
       <li><span class="num">6</span><span>Canceled: removed without finishing</span></li>
-      <li><span class="num">7</span><span>ForkFailure: a child could not be scheduled (alpha 8 only)</span></li>
+      <li><span class="num">7</span><span>ForkFailure: a child could not be scheduled</span></li>
     </ul></div>''',
-        "speak": "Every event has a timestamp, and the types are nested inside Scheduler Event. Scheduled means queued, not yet running. Mounted and Yielded fire every loop for every running command. Completed means the body returned. Completed with error means it threw. Interrupted means it lost a mechanism, and names the interrupter. Canceled means removed without finishing. And Fork Failure, in alpha 8 only, means a child could not be scheduled.",
+        "speak": "Every event has a timestamp, and the types are nested inside Scheduler Event. Scheduled means queued, not yet running. Mounted and Yielded fire every loop for every running command. Completed means the body returned. Completed with error means it threw. Interrupted means it lost a mechanism, and names the interrupter. Canceled means removed without finishing. And Fork Failure means a child could not be scheduled.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Event Order Rules</h2><ul>
@@ -143,11 +143,11 @@ t=2.5 s  scheduled   Hold</code></pre>''',
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Checklist: Never Starts</h2><ul>
       <li><span class="num">1</span><span>Never starts: schedule was refused, or the same object is already running</span></li>
-      <li><span class="num">2</span><span>Not while disabled: alpha 8 needs controllableDuringDisabled()</span></li>
+      <li><span class="num">2</span><span>Not while disabled: a mechanism needs controllableDuringDisabled()</span></li>
       <li><span class="num">3</span><span>Second button press does nothing: same object running, or onTrue needs a false-then-true edge</span></li>
       <li><span class="num">4</span><span>Use retryWhileTrue deliberately (Lesson 25.6)</span></li>
     </ul></div>''',
-        "speak": "If a command never starts, schedule may have been refused because a higher priority command owns the mechanism, or the same object is already running. If it never starts while disabled, in alpha 8 a mechanism cannot be commanded while disabled unless it opts in with controllable during disabled. If the second button press does nothing, build a fresh command, or use retry while true deliberately.",
+        "speak": "If a command never starts, schedule may have been refused because a higher priority command owns the mechanism, or the same object is already running. If it never starts while disabled, in WPILib 2027 a mechanism cannot be commanded while disabled unless it opts in with controllable during disabled. If the second button press does nothing, build a fresh command, or use retry while true deliberately.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Checklist: Compiler and Crashes</h2><ul>

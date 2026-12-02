@@ -17,13 +17,13 @@ BEATS = [
         "speak": "Here's the plan for the chapter. This lesson is the toolbox. Lesson 31.2 builds and deploys code. 31.3 runs it in simulation on your laptop. And 31.4 covers the driver laptop, dashboards, and the robot's network.",
     },
     {
-        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">WPILib 2027 (alpha 8)</h2><ul>
-      <li><span class="num">1</span><span>Released 10-30-2026</span></li>
+        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">WPILib 2027</h2><ul>
+      <li><span class="num">1</span><span>Written using the preview releases from late 2026</span></li>
       <li><span class="num">2</span><span>Needs a Systemcore with image 14 or newer</span></li>
-      <li><span class="num">3</span><span>Needs FIRST Driver Station alpha 7 or newer</span></li>
+      <li><span class="num">3</span><span>Needs the 2027 FIRST Driver Station</span></li>
       <li><span class="num">4</span><span>Older guides (roboRIO, NI Driver Station, 2026 WPILib VS Code) do not apply</span></li>
     </ul></div>''',
-        "speak": "This course uses W P I lib twenty twenty-seven, which is currently an alpha release, alpha eight. It needs a Systemcore with image fourteen or newer, and the FIRST Driver Station alpha seven or newer. Alpha software changes, so if your screen doesn't match the lesson, tell a mentor.",
+        "speak": "This course was written for W P I lib twenty twenty-seven using its preview releases from late twenty twenty-six. Some details can change before the season, so a mentor confirms the version the team uses. It needs a Systemcore with image fourteen or newer, and the 2027 FIRST Driver Station. If your screen doesn't match the lesson, tell a mentor.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">The Toolbox Contents</h2><ul>

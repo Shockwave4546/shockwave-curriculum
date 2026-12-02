@@ -12,11 +12,11 @@ BEATS = [
       <li><span class="num">1</span><span>What a scope is for</span></li>
       <li><span class="num">2</span><span>The command scope</span></li>
       <li><span class="num">3</span><span>The opmode scope</span></li>
-      <li><span class="num">4</span><span>Robot-mode scopes (alpha 8)</span></li>
+      <li><span class="num">4</span><span>Robot-mode scopes</span></li>
       <li><span class="num">5</span><span>The global scope</span></li>
       <li><span class="num">6</span><span>Which scope am I in?</span></li>
     </ul></div>''',
-        "speak": "Here's the plan. What a scope is for. Then the four scopes from narrowest to widest: the command scope, the opmode scope, the new robot-mode scopes in alpha eight, and the global scope. Finally, a quick way to tell which one your code is in.",
+        "speak": "Here's the plan. What a scope is for. Then the four scopes from narrowest to widest: the command scope, the opmode scope, the robot-mode scopes, and the global scope. Finally, a quick way to tell which one your code is in.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">What a Scope Is For</h2><ul>
@@ -85,13 +85,13 @@ BEATS = [
         "speak": "Lesson 25.7 started the routine from start. Binding it to the autonomous trigger is another way, and it needs no start at all. Its siblings are teleop, utility and disabled. Either way the routine is in the opmode scope, so when the opmode ends, the routine is canceled with no cleanup from you. But the constructor runs when the opmode is selected, while the robot is still disabled, so scheduling a command that moves a mechanism there does not work. Lesson 38.4 explains.",
     },
     {
-        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Robot-Mode Scopes (Alpha 8)</h2><ul>
+        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Robot-Mode Scopes</h2><ul>
       <li><span class="num">1</span><span>Projects built on TimedRobot have no opmode selected</span></li>
-      <li><span class="num">2</span><span>From alpha 8: autonomous, teleop and utility scopes</span></li>
+      <li><span class="num">2</span><span>Autonomous, teleop and utility scopes</span></li>
       <li><span class="num">3</span><span>Code outside commands gets the current robot mode scope</span></li>
       <li><span class="num">4</span><span>Disabled has no scope: code there is global</span></li>
     </ul></div>''',
-        "speak": "Not every project uses opmodes. A program built on timed robot still has autonomous init, teleop init and friends, but no opmode is selected, so there is no opmode scope. From alpha eight, the scheduler fills that gap with three robot-mode scopes: autonomous, teleop and utility. Code that runs with no opmode selected, outside a command, gets the scope of the current robot mode.",
+        "speak": "Not every project uses opmodes. A program built on timed robot still has autonomous init, teleop init and friends, but no opmode is selected, so there is no opmode scope. In WPILib 2027, the scheduler fills that gap with three robot-mode scopes: autonomous, teleop and utility. Code that runs with no opmode selected, outside a command, gets the scope of the current robot mode.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Robot-Mode Scopes in Code</div>
@@ -128,13 +128,13 @@ BEATS = [
         "speak": "In autonomous init, the scheduled routine is in the autonomous scope, so the scheduler cancels it when autonomous ends. In teleop init, the binding is in the teleop scope, so it only works in teleop.",
     },
     {
-        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Alpha 7 Versus Alpha 8</h2><ul>
-      <li><span class="num">1</span><span>Alpha 7: no mode scopes; both lines land in the global scope</span></li>
+        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Earlier 2027 Previews</h2><ul>
+      <li><span class="num">1</span><span>Earlier previews: no mode scopes; both lines land in the global scope</span></li>
       <li><span class="num">2</span><span>The autonomous routine had to be canceled by hand</span></li>
       <li><span class="num">3</span><span>The teleop binding stayed active in every mode</span></li>
       <li><span class="num">4</span><span>A trigger object in a mode scope stays alive; its bindings use the mode scope</span></li>
     </ul></div>''',
-        "speak": "In alpha seven, the same code had no mode scopes. Both lines would land in the global scope, so the autonomous routine had to be canceled by hand, and the teleop binding stayed active in every mode afterward. Disabled has no scope of its own, because it would collide with the global one. A trigger object created in a robot-mode scope is kept alive like a global, but its bindings still use the mode scope.",
+        "speak": "In earlier 2027 previews, the same code had no mode scopes. Both lines would land in the global scope, so the autonomous routine had to be canceled by hand, and the teleop binding stayed active in every mode afterward. Disabled has no scope of its own, because it would collide with the global one. A trigger object created in a robot-mode scope is kept alive like a global, but its bindings still use the mode scope.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">The Global Scope</h2><ul>
@@ -170,11 +170,11 @@ BEATS = [
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Which Scope Am I In?</h2><ul>
       <li><span class="num">1</span><span>Inside a command body: that command</span></li>
       <li><span class="num">2</span><span>Opmode constructor, start or periodic, outside a command: that opmode</span></li>
-      <li><span class="num">3</span><span>Alpha 8, robot mode method, no opmode: autonomous, teleop or utility</span></li>
+      <li><span class="num">3</span><span>Robot mode method, no opmode: autonomous, teleop or utility</span></li>
       <li><span class="num">4</span><span>Robot constructor and field initializers: global</span></li>
       <li><span class="num">5</span><span>Disabled, no opmode selected: global</span></li>
     </ul></div>''',
-        "speak": "Inside a command's body, you are in that command. In an opmode's constructor, start or periodic, outside a command, you are in that opmode. In alpha eight, in a robot mode method with no opmode selected, you are in that robot mode. In the Robot constructor and field initializers, you are global. And while disabled with no opmode selected, you are also global.",
+        "speak": "Inside a command's body, you are in that command. In an opmode's constructor, start or periodic, outside a command, you are in that opmode. In a robot mode method with no opmode selected, you are in that robot mode. In the Robot constructor and field initializers, you are global. And while disabled with no opmode selected, you are also global.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Common Pitfalls</h2><ul>
@@ -184,18 +184,18 @@ BEATS = [
       <li><span class="num">4</span><span>Expecting robot-mode scopes in an older project</span></li>
       <li><span class="num">5</span><span>Expecting a scope for disabled</span></li>
     </ul></div>''',
-        "speak": "Pitfalls. A command that only creates a binding and returns ends at once, and the binding goes with it. Mode-specific behavior in the Robot constructor is global, so it affects every mode. Bindings in robot periodic may or may not survive a mode change. Alpha seven projects have no robot-mode scopes. And disabled has no scope; code there is global.",
+        "speak": "Pitfalls. A command that only creates a binding and returns ends at once, and the binding goes with it. Mode-specific behavior in the Robot constructor is global, so it affects every mode. Bindings in robot periodic may or may not survive a mode change. Projects on earlier 2027 previews have no robot-mode scopes. And disabled has no scope; code there is global.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Key Takeaways</h2><ul>
       <li><span class="num">1</span><span>A scope decides when something your code creates stops existing</span></li>
-      <li><span class="num">2</span><span>Narrowest first: command, opmode, robot mode (alpha 8), global</span></li>
+      <li><span class="num">2</span><span>Narrowest first: command, opmode, robot mode, global</span></li>
       <li><span class="num">3</span><span>A binding made inside a command lives only while it runs</span></li>
       <li><span class="num">4</span><span>Opmode code is canceled when the opmode ends</span></li>
-      <li><span class="num">5</span><span>Alpha 8 adds autonomous, teleop and utility; disabled has none</span></li>
+      <li><span class="num">5</span><span>Robot modes add autonomous, teleop and utility scopes; disabled has none</span></li>
       <li><span class="num">6</span><span>Global is guaranteed only in the Robot constructor and field initializers</span></li>
     </ul></div>''',
-        "speak": "Key takeaways. A scope decides when something your code creates stops existing. The scheduler uses the narrowest scope available: command, then opmode, then, in alpha eight, robot mode, then global. A binding made inside a command lives only while the command runs. A routine scheduled in an opmode is canceled when the opmode ends. And global is guaranteed only in the Robot constructor and field initializers, which is where default commands and driver controls belong.",
+        "speak": "Key takeaways. A scope decides when something your code creates stops existing. The scheduler uses the narrowest scope available: command, then opmode, then robot mode, then global. A binding made inside a command lives only while the command runs. A routine scheduled in an opmode is canceled when the opmode ends. And global is guaranteed only in the Robot constructor and field initializers, which is where default commands and driver controls belong.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Try It Yourself: Binding Demo</div>

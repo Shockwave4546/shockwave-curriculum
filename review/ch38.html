@@ -96,7 +96,7 @@ pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-
 const DATA = {
   "38.1": {
     title: "",
-    ref: "38.1 — How the Scheduler Runs Commands (WPILIB 27.2, allwpilib commandsv3 Scheduler and Coroutine, alpha-8 source)",
+    ref: "38.1 — How the Scheduler Runs Commands (WPILIB 27.2, allwpilib commandsv3 Scheduler and Coroutine)",
     body: `
       <p># How the Scheduler Runs Commands</p>
       <p>Lesson 25.3 listed the six steps of one <code class="inline">Scheduler.getDefault().run()</code> call. This lesson zooms in on the last step, "run every running command", and on the trick that makes it possible: a command is a method that can <strong>pause in the middle and continue later</strong>. Everything in this chapter builds on that.</p>
@@ -205,7 +205,7 @@ double totalMs = scheduler.totalRuntimeMs(command);             // all its turns
   },
   "38.2": {
     title: "",
-    ref: "38.2 — Requirements, Priorities, Interruption and Default Commands in Depth (WPILIB 27.2, 27.6, 27.12, allwpilib commandsv3 Scheduler/Mechanism/Command, alpha-8 source)",
+    ref: "38.2 — Requirements, Priorities, Interruption and Default Commands in Depth (WPILIB 27.2, 27.6, 27.12, allwpilib commandsv3 Scheduler/Mechanism/Command)",
     body: `
       <p># Requirements, Priorities, Interruption and Default Commands in Depth</p>
       <p>Lesson 25.3 gave the short version: the higher (or equal) priority wins, and a default command runs when nothing else does. This lesson fills in what the scheduler really does when commands collide, including cases that surprise teams the first time: a refused command that never says so, a routine that a lower-priority button cannot break, and a canceled step that takes its whole routine with it.</p>
@@ -227,7 +227,7 @@ if (result instanceof Scheduler.ScheduleResult.LowerPriorityThanRunningCommand r
 {
     System.out.println("eject would be refused by " + refused.alreadyRunning().name());
 }</code></pre>
-      <p>The refusals are the types <code class="inline">LowerPriorityThanRunningCommand</code> (the other command is already running), <code class="inline">LowerPriorityThanQueuedCommand</code> (the other command is queued for this loop) and, new in alpha 8, <code class="inline">RequiresUnsafeMechanisms</code> (Lesson 38.4). They are all <code class="inline">Scheduler.ScheduleResult.Failure</code>. A command that is already scheduled or running gives an <code class="inline">AlreadyRunning</code> result and nothing changes. You will mostly use this in tests and while debugging; if a button seems dead, a refusal is the first thing to suspect.</p>
+      <p>The refusals are the types <code class="inline">LowerPriorityThanRunningCommand</code> (the other command is already running), <code class="inline">LowerPriorityThanQueuedCommand</code> (the other command is queued for this loop) and <code class="inline">RequiresUnsafeMechanisms</code> (Lesson 38.4). They are all <code class="inline">Scheduler.ScheduleResult.Failure</code>. A command that is already scheduled or running gives an <code class="inline">AlreadyRunning</code> result and nothing changes. You will mostly use this in tests and while debugging; if a button seems dead, a refusal is the first thing to suspect.</p>
       <h2>Effective Priority: A Parent's Priority Protects Its Children</h2>
       <p>Lesson 25.2 showed commands that <strong>await</strong> other commands. A child command started that way is not judged by its own priority alone: its <strong>effective priority</strong> is the highest priority among the child and all of its parents. A newcomer that conflicts with the child has to match that number.</p>
       <pre class="code"><code>Command hold = arm.run(coroutine -&gt; coroutine.park()).named("Hold");
@@ -252,7 +252,7 @@ Command guarded = Command.noRequirements(coroutine -&gt; coroutine.await(hold))
         coroutine.park();
     }).whenCanceled(() -&gt; flywheel.setThrottle(0.0)).withPriority(5).named("Shoot");
 }</code></pre>
-      <p>An interruption is a <strong>cancellation</strong>, so <code class="inline">whenCanceled</code> runs. (In alpha 8, <code class="inline">whenExited</code> also runs, and it runs first; Lesson 25.2 explains the difference.) The hook is a plain <code class="inline">Runnable</code>: it cannot yield, so it should only do one quick thing, like setting a motor to zero.</p>
+      <p>An interruption is a <strong>cancellation</strong>, so <code class="inline">whenCanceled</code> runs. (<code class="inline">whenExited</code> also runs, and it runs first; Lesson 25.2 explains the difference.) The hook is a plain <code class="inline">Runnable</code>: it cannot yield, so it should only do one quick thing, like setting a motor to zero.</p>
       <p>Two more rules matter when the loser is part of something bigger:</p>
       <ul>
   <li><strong>Children never outlive their parent.</strong> When a command is canceled, every command it started is canceled too.</li>
@@ -335,7 +335,7 @@ public Command fastCommand()
   },
   "38.3": {
     title: "",
-    ref: "38.3 — Scopes, including Robot-Mode Scopes (WPILIB 27.7, allwpilib commandsv3 BindingScope/Scheduler/Trigger, alpha-8 source)",
+    ref: "38.3 — Scopes, including Robot-Mode Scopes (WPILIB 27.7, allwpilib commandsv3 BindingScope/Scheduler/Trigger)",
     body: `
       <p># Scopes, Including Robot-Mode Scopes</p>
       <p>Lesson 25.3 gave the idea in one paragraph: the scheduler cancels a command or binding automatically when the place it was created has ended. This lesson shows exactly what a <strong>scope</strong> is, which four exist, which one your code is in at any moment, and what goes wrong when you guess.</p>
@@ -375,8 +375,8 @@ public class DriveThenShoot implements OpMode
     }
 }</code></pre>
       <p>Lesson 25.7 started the routine from <code class="inline">start()</code>; binding it to <code class="inline">RobotModeTriggers.autonomous()</code> (true while autonomous is enabled; its siblings are <code class="inline">teleop()</code>, <code class="inline">utility()</code> and <code class="inline">disabled()</code>) is another way, and it needs no <code class="inline">start()</code> at all. Either way the routine is in the opmode scope, so when the opmode ends, the routine is canceled with no cleanup code from you. The opmode constructor runs when the opmode is <strong>selected</strong> on the Driver Station, while the robot is still disabled, so scheduling a command that moves a mechanism directly in the constructor does not work (Lesson 38.4).</p>
-      <h2>Robot-Mode Scopes (Alpha 8)</h2>
-      <p>Not every project uses opmodes. A program built on <code class="inline">TimedRobot</code> still has <code class="inline">autonomousInit()</code>, <code class="inline">teleopInit()</code> and friends, but the Driver Station has not selected an opmode, so the opmode scope does not exist. <strong>From alpha 8 on</strong>, the scheduler fills that gap with three <strong>robot-mode scopes</strong>: <strong>autonomous</strong>, <strong>teleop</strong> and <strong>utility</strong>. Code that runs when no opmode is selected, and that is not inside a command, gets the scope of the robot's current mode:</p>
+      <h2>Robot-Mode Scopes</h2>
+      <p>Not every project uses opmodes. A program built on <code class="inline">TimedRobot</code> still has <code class="inline">autonomousInit()</code>, <code class="inline">teleopInit()</code> and friends, but the Driver Station has not selected an opmode, so the opmode scope does not exist. In WPILib 2027, the scheduler fills that gap with three <strong>robot-mode scopes</strong>: <strong>autonomous</strong>, <strong>teleop</strong> and <strong>utility</strong>. Code that runs when no opmode is selected, and that is not inside a command, gets the scope of the robot's current mode:</p>
       <pre class="code"><code>public class Robot extends TimedRobot
 {
     private final CommandGamepad driver = new CommandGamepad(0);
@@ -403,7 +403,7 @@ public class DriveThenShoot implements OpMode
         driver.faceDown().onTrue(shooter.shootCommand());
     }
 }</code></pre>
-      <p>In <strong>alpha 7</strong>, the same code had no mode scopes: both lines would land in the global scope, so the autonomous routine had to be canceled by hand and the teleop binding stayed active in every mode afterward. Disabled has <strong>no</strong> scope of its own, because it would collide with the global scope; code that runs while disabled and outside any opmode is global. A trigger <strong>object</strong> created in a robot-mode scope is kept alive like a global (a trigger cached in <code class="inline">autonomousInit()</code> and reused in <code class="inline">teleopInit()</code> keeps working), while its <strong>bindings</strong> still use the mode scope.</p>
+      <p>In earlier 2027 previews, the same code had no mode scopes: both lines would land in the global scope, so the autonomous routine had to be canceled by hand and the teleop binding stayed active in every mode afterward. Disabled has <strong>no</strong> scope of its own, because it would collide with the global scope; code that runs while disabled and outside any opmode is global. A trigger <strong>object</strong> created in a robot-mode scope is kept alive like a global (a trigger cached in <code class="inline">autonomousInit()</code> and reused in <code class="inline">teleopInit()</code> keeps working), while its <strong>bindings</strong> still use the mode scope.</p>
       <h2>The Global Scope</h2>
       <p>The widest scope is <strong>global</strong>: always active, and never cleaned up by the scheduler. WPILib guarantees you are in it only in the <code class="inline">Robot</code> class's <strong>constructor and field initializers</strong>, and in the code they call (such as your mechanism constructors). Put in the global scope only what should always exist: default commands, driver controls and basic safety bindings.</p>
       <pre class="code"><code>public class Robot extends OpModeRobot
@@ -421,7 +421,7 @@ public class DriveThenShoot implements OpMode
 <tr><th>Where the line runs</th><th>Scope</th></tr>
 <tr><td>Inside a command's body</td><td>That command</td></tr>
 <tr><td>An opmode's constructor, <code class="inline">start()</code> or <code class="inline">periodic()</code>, outside a command</td><td>That opmode</td></tr>
-<tr><td>(Alpha 8) A robot mode method such as <code class="inline">autonomousInit()</code>, with no opmode selected</td><td>That robot mode: autonomous, teleop or utility</td></tr>
+<tr><td>A robot mode method such as <code class="inline">autonomousInit()</code>, with no opmode selected</td><td>That robot mode: autonomous, teleop or utility</td></tr>
 <tr><td>The <code class="inline">Robot</code> constructor and field initializers</td><td>Global</td></tr>
 <tr><td>Disabled, with no opmode selected</td><td>Global</td></tr>
 </table>
@@ -445,24 +445,24 @@ public class DriveThenShoot implements OpMode
     `,
     pitfalls: [
       "<strong>Making a long-lived binding inside a short-lived command.</strong> A command that only creates a binding and returns ends at once, and the binding is removed with it. Create lasting bindings in the robot or opmode setup, or keep the command alive with <code class=\"inline\">coroutine.park()</code> for as long as the binding should exist.",
-      "<strong>Putting mode-specific behavior in the <code class=\"inline\">Robot</code> constructor.</strong> It is global, so it is never cleaned up and affects every mode; mode-specific setup belongs in the opmode (or, from alpha 8, in the robot-mode method).",
+      "<strong>Putting mode-specific behavior in the <code class=\"inline\">Robot</code> constructor.</strong> It is global, so it is never cleaned up and affects every mode; mode-specific setup belongs in the opmode (or in the robot-mode method).",
       "<strong>Creating bindings in <code class=\"inline\">robotPeriodic()</code> and assuming a scope.</strong> Depending on timing it may be global or an opmode, so the binding may or may not survive the next mode change.",
-      "<strong>Expecting alpha 8's robot-mode scopes in an older project.</strong> In alpha 7, code outside commands and opmodes was global, so autonomous routines and teleop bindings were not cleaned up when the mode ended.",
+      "<strong>Expecting robot-mode scopes in an older project.</strong> In earlier 2027 previews, code outside commands and opmodes was global, so autonomous routines and teleop bindings were not cleaned up when the mode ended.",
       "<strong>Expecting a scope for disabled.</strong> There is none; code that runs while disabled with no opmode is global."
     ],
     takeaways: [
       "A scope decides when something created by your code stops existing: the scheduler cancels commands, bindings, triggers, default commands and side jobs when their scope ends.",
-      "The scheduler uses the narrowest scope available: command, then opmode, then (alpha 8) robot mode, then global.",
+      "The scheduler uses the narrowest scope available: command, then opmode, then robot mode, then global.",
       "A binding made inside a command's body lives only while the command runs, and a default command set there is restored when it exits.",
       "An opmode's constructor, <code class=\"inline\">start()</code> and <code class=\"inline\">periodic()</code> are in the opmode scope, so a routine scheduled there is canceled when the opmode ends; <code class=\"inline\">RobotModeTriggers.autonomous()</code> and its siblings tell you the enabled mode.",
-      "From alpha 8, projects without opmodes get autonomous, teleop and utility scopes; disabled has none, and code there is global.",
+      "Projects without opmodes get autonomous, teleop and utility scopes; disabled has none, and code there is global.",
       "Global is guaranteed only in the <code class=\"inline\">Robot</code> constructor and field initializers, and is where default commands and basic driver controls belong."
     ],
     prov: "other-reference-repo: wpilib/commands-v3/07-scopes.rst (WPILIB 27.7), 12-troubleshooting.rst (WPILIB 27.12, a binding that goes away); behavior and names checked against allwpilib v2027.0.0-alpha-8 (commandsv3/…/command3/BindingScope.java, Scheduler.java, Trigger.java, button/RobotModeTriggers.java) and v2027.0.0-alpha-7; the captured page uses RobotModeTriggers.enabled(), which does not exist in the source, so autonomous() is used here; the robot-mode scopes (autonomous, teleop and utility) exist only in alpha 8 · Deck context: none (the 6328 deck has no scopes slide; Commands v2 had no scopes)"
   },
   "38.4": {
     title: "",
-    ref: "38.4 — Scheduler Gotchas (WPILIB 27.12, allwpilib commandsv3 Scheduler/Mechanism/Trigger/Coroutine, alpha-8 source)",
+    ref: "38.4 — Scheduler Gotchas (WPILIB 27.12, allwpilib commandsv3 Scheduler/Mechanism/Trigger/Coroutine)",
     body: `
       <p># Scheduler Gotchas</p>
       <p>Lessons 38.1 to 38.3 explained how the scheduler works. This lesson is a field guide to the ways that knowledge fails in practice: five behaviors that each look like a bug the first time you meet them, with the symptom, the cause and the fix. (Lesson 37.4 shows how to watch the scheduler's events while you debug; the gotchas about missing yields, unnamed commands and wrong coroutines are in Lessons 25.2 and 38.1.)</p>
@@ -490,8 +490,8 @@ public Command moveTo(double target)
 }</code></pre>
       <p>If the mechanism was already at the old setpoint, the trigger's saved answer is <code class="inline">true</code>, <code class="inline">waitUntil</code> sees it before the trigger is polled again, and the command ends instantly without moving. The fix is to wait on a plain <code class="inline">BooleanSupplier</code> that is evaluated right now (or on a trigger that reads a real sensor instead of a variable your own command just changed):</p>
       <pre class="code"><code>coroutine.waitUntil(() -&gt; Math.abs(getPosition() - setpoint) &lt;= 0.01);</code></pre>
-      <h2>Gotcha 3: A Disabled Robot Refuses Most Mechanisms (Alpha 8)</h2>
-      <p><strong>From alpha 8 on</strong>, the scheduler will not let a mechanism move while the robot is disabled unless the mechanism says it may. <code class="inline">Mechanism</code> has a method <code class="inline">controllableDuringDisabled()</code> that returns <code class="inline">false</code> by default. While the robot is disabled:</p>
+      <h2>Gotcha 3: A Disabled Robot Refuses Most Mechanisms</h2>
+      <p>In WPILib 2027, the scheduler will not let a mechanism move while the robot is disabled unless the mechanism says it may. <code class="inline">Mechanism</code> has a method <code class="inline">controllableDuringDisabled()</code> that returns <code class="inline">false</code> by default. While the robot is disabled:</p>
       <ul>
   <li>scheduling a command that requires such a mechanism is <strong>refused</strong> (the result is a <code class="inline">RequiresUnsafeMechanisms</code> failure, Lesson 38.2);</li>
   <li>a running command that requires one is <strong>canceled</strong> when the robot becomes disabled;</li>
@@ -506,7 +506,7 @@ public Command moveTo(double target)
         return true; // LEDs may show the robot's state even while disabled
     }
 }</code></pre>
-      <p>In <strong>alpha 7</strong>, commands could run while disabled. Teams that took the safe default should not override this method for anything with a motor.</p>
+      <p>In earlier 2027 previews, commands could run while disabled. Teams that took the safe default should not override this method for anything with a motor.</p>
       <h2>Gotcha 4: Calling <code class="inline">schedule</code> Every Loop</h2>
       <p><code class="inline">Scheduler.getDefault().schedule(command)</code> queues a command <em>now</em>. It is not a binding. If you put it in code that runs every loop (a periodic method, a side job), it is called every loop:</p>
       <pre class="code"><code>public void teleopPeriodic()
@@ -563,14 +563,14 @@ second.onTrue(Command.noRequirements(coroutine -&gt; Scheduler.getDefault().canc
       <ol>
   <li>Run <strong>WPILib: Simulate Robot Code</strong> and enable the robot. Press <code class="inline">first</code>. You should see <code class="inline">spin start</code>. Press <code class="inline">first</code> again: nothing prints, because the same instance is still running.</li>
   <li>Press <code class="inline">second</code>. You should see <code class="inline">spin canceled</code>. Press <code class="inline">first</code> again: <code class="inline">spin start</code> prints again, because a canceled instance can be scheduled again.</li>
-  <li>If your project uses WPILib 2027 alpha 8 or newer, set the robot to <strong>Disabled</strong> in the Simulation GUI (Lesson 31.3) and press <code class="inline">first</code> again. Nothing should print: the command requires a mechanism that is not controllable while disabled, so it is refused. Enable the robot and press again to see it start.</li>
+  <li>Set the robot to <strong>Disabled</strong> in the Simulation GUI (Lesson 31.3) and press <code class="inline">first</code> again. Nothing should print: the command requires a mechanism that is not controllable while disabled, so it is refused. Enable the robot and press again to see it start.</li>
   <li>Undo your changes.</li>
 </ol>
     `,
     pitfalls: [
       "<strong>Reusing one long-running <code class=\"inline\">Command</code> object and expecting each press to restart it.</strong> While it is running, scheduling it again does nothing.",
       "<strong>Waiting on a <code class=\"inline\">Trigger</code> that reads state your own command just changed.</strong> Triggers are cached for the loop; use a plain <code class=\"inline\">BooleanSupplier</code> for that check.",
-      "<strong>Scheduling commands from a constructor while the robot is disabled.</strong> From alpha 8, a command that needs a mechanism that is not controllable while disabled is refused.",
+      "<strong>Scheduling commands from a constructor while the robot is disabled.</strong> A command that needs a mechanism that is not controllable while disabled is refused.",
       "<strong>Overriding <code class=\"inline\">controllableDuringDisabled()</code> to make a refusal go away.</strong> The refusal is a safety rule; only mechanisms that are harmless while disabled should opt in.",
       "<strong>Calling <code class=\"inline\">schedule(...)</code> from periodic code instead of binding a trigger.</strong> A one-shot command will be started again every loop.",
       "<strong>Mixing schedulers in tests.</strong> The mechanism and triggers must register with the scheduler that the test runs."
@@ -578,7 +578,7 @@ second.onTrue(Command.noRequirements(coroutine -&gt; Scheduler.getDefault().canc
     takeaways: [
       "Scheduling an instance that is already scheduled or running has no effect; once it ends, the same instance can be scheduled again, and a factory method gives a fresh one.",
       "Triggers are read once per loop and cached, so a command must not wait on a trigger whose input it has just changed.",
-      "From alpha 8, commands that require a mechanism that is not <code class=\"inline\">controllableDuringDisabled()</code> cannot be scheduled while the robot is disabled, are canceled when it becomes disabled, and do not get their default command.",
+      "Commands that require a mechanism that is not <code class=\"inline\">controllableDuringDisabled()</code> cannot be scheduled while the robot is disabled, are canceled when it becomes disabled, and do not get their default command.",
       "<code class=\"inline\">schedule(...)</code> is a one-time request, not a binding: call it from a loop and it fires every loop. Bind a trigger instead.",
       "Mechanisms and triggers belong to one scheduler; tests that use an independent scheduler must pass it to both.",
       "When something does not run, check in order: refused, disabled, binding scope, same instance, cached trigger."

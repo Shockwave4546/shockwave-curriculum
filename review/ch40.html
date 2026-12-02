@@ -93,7 +93,7 @@ pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-
 const DATA = {
   "40.1": {
     title: "Alerts and Severity Levels",
-    ref: "40.1 — Alerts and Severity Levels (WPILIB 28.1, Alert.java alpha-8 source)",
+    ref: "40.1 — Alerts and Severity Levels (WPILIB 28.1, Alert.java source)",
     body: `
       <p>Chapter 35 taught the robot to watch the clock. This chapter is about how the robot <strong>tells people that something is wrong</strong>: an encoder unplugged itself, a motor is overheating, the autonomous file failed to load. The obvious tool is <code class="inline">System.out.println("encoder disconnected")</code>. It prints once, into a console that scrolls, and in a match nobody is reading the console. WPILib's own documentation says the Driver Station console is for instantaneous messages, and that the risk of missing important ones makes it a poor way to report a fault that <strong>persists</strong>. For that, WPILib has the <code class="inline">Alert</code> class.</p>
       <h2>What an Alert Is</h2>
@@ -192,7 +192,7 @@ demoHigh.set(demoTimer.hasElapsed(10.0));</code></pre>
   },
   "40.2": {
     title: "Alert Lifecycle, Changing Text, Groups and Best Practices",
-    ref: "40.2 — Alert Lifecycle, Changing Text, Groups and Best Practices (WPILIB 28.1, Alert.java and AlertSim.java alpha-8 source)",
+    ref: "40.2 — Alert Lifecycle, Changing Text, Groups and Best Practices (WPILIB 28.1, Alert.java and AlertSim.java source)",
     body: `
       <p>Lesson 40.1 created an alert and switched it with <code class="inline">set</code>. This lesson covers the rest of an alert's life: when it is created and when it ends, how to change its message, how to sort alerts into groups, and the habits that make alerts useful instead of noisy.</p>
       <h2>Create Once, Set Many Times</h2>
@@ -250,7 +250,7 @@ demoHigh.set(demoTimer.hasElapsed(10.0));</code></pre>
         new Alert(GROUP, "shooterJam", "Shooter is jammed", Alert.Level.HIGH);
 }</code></pre>
       <p>The order of the four arguments is <code class="inline">group</code>, <code class="inline">id</code>, <code class="inline">text</code>, <code class="inline">level</code>. Putting each subsystem's alerts in a group keeps the list organized, and in the Simulation GUI's Alerts window the alerts under each level are listed under their group's name. WPILib's documentation also describes groups as the way to display separate sets of alerts, such as an "Auto" set and a "Teleop" set, on separate dashboard widgets. A group is just a string, so <code class="inline">"Shooter"</code> and <code class="inline">"shooter"</code> are <strong>two different groups</strong>. Put the name in one constant, as above.</p>
-      <p>(WPILib's documentation says groups are published to NetworkTables. We found that statement only in the documentation. In the 2027 alpha-8 source, <code class="inline">Alert</code> hands alerts to WPILib's alert system, which the Driver Station and the Simulation GUI read. Check where your own dashboard shows them rather than assuming.)</p>
+      <p>(WPILib's documentation says groups are published to NetworkTables. We found that statement only in the documentation. In WPILib's source, <code class="inline">Alert</code> hands alerts to WPILib's alert system, which the Driver Station and the Simulation GUI read. Check where your own dashboard shows them rather than assuming.)</p>
       <h2>Best Practices</h2>
       <p><strong>Latch faults that flicker.</strong> A loose connector can drop out for a few loops and come back. An alert that follows the condition exactly would blink on and off, and nobody would see it. Use a <code class="inline">Timer</code> (Lesson 35.2) to <strong>hold</strong> the alert on for a few seconds after the last time the fault was seen:</p>
       <pre class="code"><code>private final Timer sinceFault = new Timer();

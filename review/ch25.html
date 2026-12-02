@@ -102,7 +102,7 @@ const DATA = {
       <h2>The Big Payoff of Everything So Far</h2>
       <p>Every idea from Ch.17-24 — inheritance, interfaces, lambdas, the IO-Layer Pattern, static factories, builders — leads here. <strong>Command-based programming</strong> is WPILib's own official architecture pattern for structuring an entire robot's code. It's not the only way to write a robot program, but it's the one WPILib itself provides deep library support for, and the one most competitive FRC codebases are built around.</p>
       <p>This chapter teaches <strong>Commands v3</strong>, the version of the framework built for WPILib 2027 (package <code class="inline">org.wpilib.command3</code>). Its older sibling, <strong>Commands v2</strong>, is what most existing team code — including older code of our own — still uses. You'll write v3, but you'll read plenty of v2, so Lesson 25.7 ends with a short guide to recognizing it.</p>
-      <p>Commands v3 is still in alpha testing, so a few details may change before the season; the lessons flag the parts that are changing most. <strong>On Java 17:</strong> Commands v3 doesn't run at all — it's built on a JDK feature (continuations) that Java 17 doesn't have.</p>
+      <p>Commands v3 is new for 2027, so a few details may change before the season. <strong>On Java 17:</strong> Commands v3 doesn't run at all — it's built on a JDK feature (continuations) that Java 17 doesn't have.</p>
       <h2>Declarative, Not Imperative</h2>
       <p>Command-based is a <strong>declarative</strong> paradigm: you describe <em>what</em> should happen under what condition, and the library handles checking that condition every single loop, on your behalf. Compare these two ways of saying "extend the piston when a condition becomes true":</p>
       <pre class="code"><code><span class="c">// Declarative (command-based): say what should happen, once</span>
@@ -220,7 +220,6 @@ intake.<span class="me">idle</span>();                                          
         coroutine.<span class="me">park</span>();             <span class="c">// keep spinning until something stops this command</span>
     }).<span class="me">whenExited</span>(() -&gt; motor.<span class="me">setThrottle</span>(<span class="n">0.0</span>)).<span class="me">named</span>(<span class="s">"Spin Shooter"</span>);
 }</code></pre>
-      <p><em>Alpha note:</em> <code class="inline">whenExited</code> (and the <code class="inline">onExit()</code> hook behind it) was added to v3 in September 2026 — re-check it against the current WPILib docs before the season.</p>
       <h2>Units: Durations Are Time Values, Not Plain Numbers</h2>
       <p>Every v3 method that takes a duration takes a <code class="inline">Time</code> (from <code class="inline">org.wpilib.units.measure</code>), not a <code class="inline">double</code>. You make one from a unit constant in WPILib's <code class="inline">Units</code> class, usually brought in with a static import (Lesson 3.3):</p>
       <pre class="code"><code><span class="k">import static</span> org.wpilib.units.Units.Milliseconds;
@@ -324,7 +323,6 @@ raise.<span class="me">withTimeout</span>(<span class="t">Seconds</span>.<span c
       <div class="sidebar-note"><div class="lbl">In v2 code you'll see</div>a single <code class="inline">end(boolean interrupted)</code> method doing both jobs.</div>
       <h2>Scopes: Commands That Clean Up After Themselves</h2>
       <p>v3 tracks the <strong>scope</strong> a command or trigger binding was created in, and cancels it automatically when that scope ends. A command scheduled during autonomous is canceled when autonomous ends; a trigger binding created inside an opmode (Lesson 25.7) only works while that opmode is selected; a command started by another command never outlives it. So there's no "remember to cancel the autonomous command when teleop starts" step to forget.</p>
-      <p><em>Alpha note:</em> scopes are one of the newest parts of v3 (the robot-mode scopes landed in September 2026), so the exact rules may still change.</p>
       <h2>Periodic Side Jobs: addPeriodic Is for Data, Not Motors</h2>
       <p>v3 mechanisms have no <code class="inline">periodic()</code> method. A mechanism's getters usually just read their sensor when called, so a command always sees a fresh value. For work that has to happen every loop but doesn't <em>control</em> anything — updating odometry, logging, filling an LED data buffer — register a side job once during setup:</p>
       <pre class="code"><code><span class="t">Scheduler</span>.<span class="me">getDefault</span>().<span class="me">addPeriodic</span>(() -&gt; drive.<span class="me">updateOdometry</span>());</code></pre>
@@ -487,7 +485,7 @@ raise.<span class="me">withTimeout</span>(<span class="t">Seconds</span>.<span c
         .<span class="me">named</span>(<span class="s">"Intake State Machine"</span>);
 }</code></pre>
       <p>During setup (Lesson 25.7 shows where), it's installed once with <code class="inline">intake.setDefaultCommand(intake.stateMachineCommand());</code>. The lowest priority means any other command that requires the intake — say, a manual "eject" button for a stuck piece — can take over. While it does, <code class="inline">update()</code> doesn't run, but <code class="inline">currentState</code> is an ordinary field, so it keeps its value; when the other command ends, the default command starts again and the machine picks up in the state it was in.</p>
-      <h2>Sidebar: v3's Built-In StateMachine (Alpha)</h2>
+      <h2>Sidebar: v3's Built-In StateMachine</h2>
       <p>Commands v3 also includes a <code class="inline">StateMachine</code> class, where each state is a whole command and transitions are declared with methods like <code class="inline">switchTo(...).when(...)</code>. It was added in May 2026 and changed again in September 2026, so it's still settling; this course teaches the enum-and-switch pattern above, which works the same in any version and is what the later subsystem chapters build on.</p>
     `,
     pitfalls: [
@@ -501,7 +499,7 @@ raise.<span class="me">withTimeout</span>(<span class="t">Seconds</span>.<span c
       "Every row of the transition table becomes one <code class=\"inline\">if</code> in its \"From\" state's case; routing transitions through one <code class=\"inline\">enter(...)</code> method gives entry actions (like logging) a single home.",
       "The machine leaves its start state when a guard fed by an outside input — like a driver's button — becomes true; outside code feeds guards, it doesn't assign the state.",
       "In Commands v3, the switch runs every loop as the mechanism's default command: <code class=\"inline\">runRepeatedly(this::update).withPriority(Command.LOWEST_PRIORITY).named(...)</code>.",
-      "v3's built-in <code class=\"inline\">StateMachine</code> class exists but is alpha; the enum-and-switch pattern is the one this course builds on."
+      "v3's built-in <code class=\"inline\">StateMachine</code> class exists but is still settling; the enum-and-switch pattern is the one this course builds on."
     ],
     prov: "other-reference-repo: team-5817-training/subsystems/02-state-based-servo-subsystems.md, 03-state-based-roller-subsystems.md (T5817 31.1-4); v3 default-command placement and StateMachine sidebar from allwpilib main (commandsv3/…/command3/Mechanism.java, StateMachine.java)"
   },
@@ -516,7 +514,7 @@ raise.<span class="me">withTimeout</span>(<span class="t">Seconds</span>.<span c
 
 <span class="c">// From an arbitrary condition — any BooleanSupplier (Lesson 19.1) works</span>
 <span class="t">Trigger</span> loaded = <span class="k">new</span> <span class="t">Trigger</span>(intake::isLoaded);</code></pre>
-      <p>In this chapter <code class="inline">driverController</code> is a <code class="inline">CommandXboxController</code>, from <code class="inline">org.wpilib.command3.button</code>: its methods <code class="inline">a()</code>, <code class="inline">b()</code>, <code class="inline">x()</code>, <code class="inline">y()</code>, <code class="inline">leftBumper()</code>, <code class="inline">rightBumper()</code> and so on each return a <code class="inline">Trigger</code> for that button. (WPILib 2027 also has a generic <code class="inline">CommandGamepad</code>, which names the four face buttons by position — <code class="inline">faceDown()</code>, <code class="inline">faceRight()</code>, <code class="inline">faceLeft()</code>, <code class="inline">faceUp()</code> — so the same code fits any gamepad. Those names were changed in May 2026, one sign this API is still alpha.) A <code class="inline">Trigger</code> is itself a <code class="inline">BooleanSupplier</code>, so it can be passed anywhere a condition is expected.</p>
+      <p>In this chapter <code class="inline">driverController</code> is a <code class="inline">CommandXboxController</code>, from <code class="inline">org.wpilib.command3.button</code>: its methods <code class="inline">a()</code>, <code class="inline">b()</code>, <code class="inline">x()</code>, <code class="inline">y()</code>, <code class="inline">leftBumper()</code>, <code class="inline">rightBumper()</code> and so on each return a <code class="inline">Trigger</code> for that button. (WPILib 2027 also has a generic <code class="inline">CommandGamepad</code>, which names the four face buttons by position — <code class="inline">faceDown()</code>, <code class="inline">faceRight()</code>, <code class="inline">faceLeft()</code>, <code class="inline">faceUp()</code> — so the same code fits any gamepad.) A <code class="inline">Trigger</code> is itself a <code class="inline">BooleanSupplier</code>, so it can be passed anywhere a condition is expected.</p>
       <h2>The Core Bindings</h2>
       <p>Each binding schedules a command in response to a specific kind of state change:</p>
       <pre class="code"><code><span class="c">// Schedules once, the instant the trigger becomes true (e.g. the button is first pressed)</span>
@@ -553,7 +551,6 @@ driverController.<span class="me">x</span>().<span class="me">and</span>(driverC
         <li><code class="inline">multiPress(2, Seconds.of(0.5))</code> — a new trigger that becomes true on a double-press within half a second.</li>
         <li><strong>Command-scoped bindings</strong> — a binding made <em>inside</em> a command's body only exists while that command runs, and anything it scheduled is canceled when that command ends. It's a clean way to say "while aiming, fire whenever the turret is on target."</li>
       </ul>
-      <p><em>Alpha note:</em> <code class="inline">multiPress</code> (May 2026) and <code class="inline">ifTrue(command)</code> — which schedules the command on every loop the condition is true (September 2026) — are among the newest v3 additions and may still change.</p>
     `,
     pitfalls: [
       "Expecting <code class=\"inline\">onTrue</code> to re-fire while a button stays held. It only fires once, on the transition from false to true — for continuous behavior while held, use <code class=\"inline\">whileTrue</code>.",
@@ -583,7 +580,6 @@ ExampleTeleop.java  <span class="c">a teleop opmode, marked @Teleop</span>
 constants/          <span class="c">one small constants class per topic, like DriverConstants</span>
 mechanisms/         <span class="c">one file per mechanism, like ExampleMechanism</span></code></pre>
       <p>An <strong>opmode</strong> is one selectable mode of robot behavior — "Score and Back Up" or "Two-Piece Auto" for autonomous, "Driver Teleop" for teleop. The drive team picks one on the Driver Station before enabling. Package names are lowercase (<code class="inline">constants</code>, <code class="inline">mechanisms</code>), like every Java package.</p>
-      <p><em>Alpha note:</em> this <code class="inline">OpModeRobot</code> framework is new for 2027 (it's been in the template since June 2026), so details may still shift before the season.</p>
       <h2>Robot: Deliberately Thin</h2>
       <p><code class="inline">Robot</code> extends WPILib's <code class="inline">OpModeRobot</code>. It creates the mechanisms and controllers, sets the default commands that apply in every mode, and runs the scheduler — and almost nothing else:</p>
       <pre class="code"><code><span class="k">public class</span> <span class="t">Robot</span> <span class="k">extends</span> <span class="t">OpModeRobot</span>

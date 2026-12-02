@@ -93,7 +93,7 @@ pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-
 const DATA = {
   "39.1": {
     title: "",
-    ref: "39.1 — Triggers from Sensors and Suppliers (WPILIB 27.8, 25.2, Commands v3 alpha-8 source)",
+    ref: "39.1 — Triggers from Sensors and Suppliers (WPILIB 27.8, 25.2, Commands v3 source)",
     body: `
       <p># Triggers from Sensors and Suppliers</p>
       <p>Lesson 25.6 showed what a <code class="inline">Trigger</code> is for and how to bind commands to one with <code class="inline">onTrue</code>, <code class="inline">whileTrue</code> and friends, mostly using controller buttons. This lesson is about the other half: <strong>where the true or false comes from</strong>, and <strong>when it is read</strong>. A robot is full of conditions that are not buttons: a limit switch, a beam-break, an elevator height, "the Driver Station is connected". Each one can become a trigger, and a few facts about how triggers are polled explain most of the strange behavior students meet.</p>
@@ -119,7 +119,7 @@ Trigger canIntake = button.and(pieceIn.negate());          // polled last: reads
 <tr><td><code class="inline">false</code></td><td><code class="inline">onFalse</code> and <code class="inline">whileFalse</code> bindings start their commands</td></tr>
 </tbody>
 </table>
-      <p>So <code class="inline">onFalse(command)</code> on a sensor that happens to read <code class="inline">false</code> when the robot boots runs <code class="inline">command</code> once, in the very first loop, even though nothing changed. This is real behavior of the Commands v3 alpha (and the reason the Ch.25 exercises run one idle loop before they start feeding inputs). Two habits keep it from surprising you:</p>
+      <p>So <code class="inline">onFalse(command)</code> on a sensor that happens to read <code class="inline">false</code> when the robot boots runs <code class="inline">command</code> once, in the very first loop, even though nothing changed. This is real behavior of Commands v3 (and the reason the Ch.25 exercises run one idle loop before they start feeding inputs). Two habits keep it from surprising you:</p>
       <ul>
   <li>Bind <code class="inline">onFalse</code> and <code class="inline">whileFalse</code> only where "false at startup" is a fine reason to run the command, or where the command is harmless.</li>
   <li>Think about what each binding does at boot <strong>before</strong> the first match, not during it. Trigger bindings made in the <code class="inline">Robot</code> constructor are global, so they are polled from the first loop on; Lesson 38.3 covers the other binding lifetimes.</li>
@@ -199,7 +199,7 @@ window.onFalse(Command.noRequirements(coroutine -&gt; System.out.println("fell a
   },
   "39.2": {
     title: "",
-    ref: "39.2 — Joystick Axes as Triggers and the Xbox-Controller Helpers (WPILIB 27.8, Commands v3 alpha-8 source)",
+    ref: "39.2 — Joystick Axes as Triggers and the Xbox-Controller Helpers (WPILIB 27.8, Commands v3 source)",
     body: `
       <p># Joystick Axes as Triggers and the Xbox-Controller Helpers</p>
       <p>Lesson 25.6 used a handful of buttons (<code class="inline">a()</code>, <code class="inline">b()</code>, <code class="inline">rightBumper()</code>). A gamepad has more than that: two sticks, two analog triggers, a d-pad, and a menu button or two. Buttons are already on or off, but a stick or an analog trigger reports a <strong>number</strong>, so turning one into a trigger means choosing a threshold. This lesson covers the full set of controller helpers, how axis triggers work, and one trap that catches almost every team: the deadband.</p>
@@ -274,7 +274,7 @@ pushedForward.whileTrue(intake.runCommand());</code></pre>
       <p>The d-pad buttons are triggers like any other. A flight stick, <code class="inline">CommandJoystick</code>, has <code class="inline">trigger()</code> and <code class="inline">top()</code> for its two main buttons and getters such as <code class="inline">getX()</code>, <code class="inline">getY()</code>, <code class="inline">getTwist()</code> and <code class="inline">getThrottle()</code>; a generic device (<code class="inline">CommandGenericHID</code>) offers <code class="inline">button(int)</code>, the eight <code class="inline">pov</code> directions and the three axis triggers above.</p>
       <p><code class="inline">CommandGenericHID</code> can also tell you whether the Driver Station has the device at all, with <code class="inline">isConnected()</code>. That makes a handy trigger for a warning light, because a loose USB cable at an event is a common problem:</p>
       <pre class="code"><code>new Trigger(() -&gt; !driver.getHID().isConnected()).whileTrue(leds.controllerWarningCommand());</code></pre>
-      <p>Buttons can be pressed while the robot is <strong>disabled</strong>; the Driver Station keeps sending them. Commands on mechanisms still cannot run then (Lesson 37.4 explains what alpha 8 does when a command is scheduled while disabled), so a binding that "does nothing" in the pit usually just needs the robot enabled.</p>
+      <p>Buttons can be pressed while the robot is <strong>disabled</strong>; the Driver Station keeps sending them. Commands on mechanisms still cannot run then (Lesson 37.4 explains what WPILib 2027 does when a command is scheduled while disabled), so a binding that "does nothing" in the pit usually just needs the robot enabled.</p>
       <h2>Try It Yourself</h2>
       <p>Use your robot project in simulation (Lesson 31.3) with a gamepad plugged into your laptop, or a keyboard entry from <strong>System Joysticks</strong> (Lesson 31.3). Do not commit these changes. Add <code class="inline">import org.wpilib.command3.Command;</code>, <code class="inline">import org.wpilib.command3.button.CommandXboxController;</code> and <code class="inline">import org.wpilib.driverstation.XboxController;</code> to <code class="inline">Robot.java</code>, and put this at the end of the <code class="inline">Robot</code> constructor:</p>
       <pre class="code"><code>CommandXboxController driver = new CommandXboxController(0);
@@ -310,7 +310,7 @@ driver.rightTrigger(0.3).onTrue(Command.noRequirements(coroutine -&gt; System.ou
   },
   "39.3": {
     title: "",
-    ref: "39.3 — Debouncing, Hysteresis and Combining Triggers (WPILIB 27.8, 25.2, Commands v3 alpha-8 source)",
+    ref: "39.3 — Debouncing, Hysteresis and Combining Triggers (WPILIB 27.8, 25.2, Commands v3 source)",
     body: `
       <p># Debouncing, Hysteresis and Combining Triggers</p>
       <p>Real sensors are noisy. A limit switch bounces for a few milliseconds when it closes, a flywheel speed hovers around its target, a stick drifts. A trigger built straight on such a signal fires at the wrong moments. Lesson 25.6 introduced <code class="inline">debounce(...)</code> in a few lines; this lesson explains exactly what it does, what it costs, and adds the second tool for noisy numbers, <strong>hysteresis</strong>. It ends with the rules for combining triggers into bigger conditions.</p>
@@ -360,7 +360,7 @@ public boolean isJammed()
       <pre class="code"><code>value        4400   4700   4850   4790   4810   4790   4690   4810
 single&gt;=4800 false  false  true   false  true   false  false  true
 hysteresis   false  false  true   true   true   true   false  true</code></pre>
-      <p>(With a lower threshold of 4,700 and an upper one of 4,800.) The single threshold flickers on the hover; hysteresis stays on until the speed really drops. WPILib 2027 has no hysteresis class (checked in the alpha 8 source), so it is a short class you write:</p>
+      <p>(With a lower threshold of 4,700 and an upper one of 4,800.) The single threshold flickers on the hover; hysteresis stays on until the speed really drops. WPILib 2027 has no hysteresis class, so it is a short class you write:</p>
       <pre class="code"><code>public class Hysteresis
 {
     private final double lower;

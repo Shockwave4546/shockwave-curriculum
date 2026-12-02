@@ -102,7 +102,7 @@ hysteresis   false  false  true   true   true   true   false  true</code></pre>'
         this.upper = upper;
     }
 </code></pre>''',
-        "speak": "W P I lib 2027 has no hysteresis class; the alpha eight source was checked. So it is a short class you write. It keeps a lower threshold, an upper threshold, and a state that starts false. The constructor stores both thresholds.",
+        "speak": "W P I lib 2027 has no hysteresis class, so it is a short class you write. It keeps a lower threshold, an upper threshold, and a state that starts false. The constructor stores both thresholds.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">A Hysteresis Class, Continued</div>

@@ -321,9 +321,8 @@ double rpm = targetRpm.get();</code></pre>
     body: `
       <p># Dashboard Inputs, Choosers and Struct Topics</p>
       <p>Lesson 36.2 published numbers and read them back. Two more jobs come up on every team. The drive team or a programmer wants to <strong>send a choice to the robot</strong> from a dashboard: a speed limit, a gain to tune, a drive style. And the robot wants to <strong>show richer things</strong> than a single number, such as its whole position on the field. This lesson covers both, and it starts with something you will find confusing in older code.</p>
-      <p>Alpha note: the two classes this lesson relies on, <code class="inline">Tunables</code> and <code class="inline">Telemetry</code>, are part of the 2027 alpha library, so details may still shift before the season.</p>
       <h2>What Changed in 2027</h2>
-      <p>In 2026 and earlier, teams used <code class="inline">SmartDashboard.putNumber(...)</code> to show a value, <code class="inline">SmartDashboard.getNumber(...)</code> to read one back, and <code class="inline">SendableChooser</code> for a drop-down such as an autonomous choice. Most guides, and Team 6328's deck, still teach that. In the 2027 alpha 8 library, those classes are gone. WPILib replaced them with two small, separate tools, both built on NetworkTables:</p>
+      <p>In 2026 and earlier, teams used <code class="inline">SmartDashboard.putNumber(...)</code> to show a value, <code class="inline">SmartDashboard.getNumber(...)</code> to read one back, and <code class="inline">SendableChooser</code> for a drop-down such as an autonomous choice. Most guides, and Team 6328's deck, still teach that. In WPILib 2027, those classes are gone. WPILib replaced them with two small, separate tools, both built on NetworkTables:</p>
       <ul>
   <li><strong>Tunables</strong> are values a dashboard can change. Information goes <strong>in</strong> to the robot.</li>
   <li><strong>Telemetry</strong> is data your code sends out. It is <strong>output only</strong>.</li>
@@ -421,7 +420,7 @@ Pose2d latest = poseSub.get();</code></pre>
 </ol>
     `,
     pitfalls: [
-      "<strong>Copying <code class=\"inline\">SmartDashboard</code> code from a 2026 guide.</strong> The class is not in the 2027 alpha 8 library. Use <code class=\"inline\">Telemetry</code> for output and <code class=\"inline\">Tunables</code> for input.",
+      "<strong>Copying <code class=\"inline\">SmartDashboard</code> code from a 2026 guide.</strong> The class is not in WPILib 2027. Use <code class=\"inline\">Telemetry</code> for output and <code class=\"inline\">Tunables</code> for input.",
       "<strong>Forgetting to keep the tunable.</strong> Store the object <code class=\"inline\">Tunables.addDouble</code> returns in a field and call <code class=\"inline\">get()</code> every loop. Reading it once in a constructor never sees a dashboard change.",
       "<strong>Expecting a tuned value to survive a restart.</strong> It goes back to the initial value in your code. Write the final number into your code.",
       "<strong>A chooser with no default.</strong> <code class=\"inline\">getSelected()</code> returns <code class=\"inline\">null</code> until something is selected. Add at least one option with <code class=\"inline\">addDefault</code>.",

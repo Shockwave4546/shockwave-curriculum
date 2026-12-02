@@ -60,10 +60,10 @@ BEATS = [
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Refusal Types</h2><ul>
       <li><span class="num">1</span><span>LowerPriorityThanRunningCommand: the other is already running</span></li>
       <li><span class="num">2</span><span>LowerPriorityThanQueuedCommand: the other is queued this loop</span></li>
-      <li><span class="num">3</span><span>RequiresUnsafeMechanisms: new in alpha 8, Lesson 38.4</span></li>
+      <li><span class="num">3</span><span>RequiresUnsafeMechanisms: Lesson 38.4</span></li>
       <li><span class="num">4</span><span>AlreadyRunning: nothing changes</span></li>
     </ul></div>''',
-        "speak": "The refusals are lower priority than running command, lower priority than queued command, and, new in alpha 8, requires unsafe mechanisms, which lesson 38.4 covers. A command that is already scheduled or running gives an already running result, and nothing changes. You will use this mostly in tests and debugging. If a button seems dead, a refusal is the first thing to suspect.",
+        "speak": "The refusals are lower priority than running command, lower priority than queued command, and requires unsafe mechanisms, which lesson 38.4 covers. A command that is already scheduled or running gives an already running result, and nothing changes. You will use this mostly in tests and debugging. If a button seems dead, a refusal is the first thing to suspect.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Effective Priority</h2><ul>
@@ -108,7 +108,7 @@ BEATS = [
         coroutine.<span class="me">park</span>();
     }).<span class="me">whenCanceled</span>(() -&gt; flywheel.<span class="me">setThrottle</span>(<span class="n">0.0</span>)).<span class="me">withPriority</span>(<span class="n">5</span>).<span class="me">named</span>(<span class="s">"Shoot"</span>);
 }</code></pre>''',
-        "speak": "The shoot command spins the flywheel and parks. An interruption is a cancellation, so the when canceled hook runs and stops the flywheel. In alpha 8, when exited also runs, and it runs first; lesson 25.2 explains the difference.",
+        "speak": "The shoot command spins the flywheel and parks. An interruption is a cancellation, so the when canceled hook runs and stops the flywheel. When exited also runs, and it runs first; lesson 25.2 explains the difference.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Bigger Than One Command</h2><ul>

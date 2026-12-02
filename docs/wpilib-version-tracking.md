@@ -84,3 +84,17 @@ blue-wall-corner origin (`OriginPosition` has no `FIELD_CENTER`), so `Field`/lay
 checked against `main`. WPILib's `coordinate-system.rst` docs page still shows the old system. Re-check when the next
 WPILib release ships. Also used: `MatchState.getAlliance()` (Optional<Alliance> RED/BLUE), `Fields.DEFAULT_FIELD`,
 `Field.loadField/loadFromFile/getTagPose/setOrigin`.
+
+## Alpha caveats moved out of student text (alpha-wording sweep, 12-01-2026)
+
+Students now read "WPILib 2027" only (Lesson 31.1 has the one course-wide versions note). Mentor-facing caveats removed
+from lessons, kept here to re-check at the release:
+
+- Commands v3 is new for 2027 and was still changing in the alphas: scopes and robot-mode scopes (Sep 2026, 25.3, 38.3),
+  `multiPress` (May 2026) and `ifTrue` (Sep 2026) (25.6), the `CommandGamepad` face-button rename (May 2026, 25.6),
+  the `OpModeRobot` template (since Jun 2026, 25.7, 31.1), the built-in `StateMachine` (25.5, "still settling").
+- `whenExited` / `onExit()` arrived in alpha-8 (10-30-2026); older 2027 alphas only had `whenCanceled(...)` (25.2).
+  38.3 / 38.4 still mention "earlier 2027 previews" where students may meet older code.
+- `Tunables` / `Telemetry` (36.3) were alpha APIs that may shift.
+- 31.1 used to say WPILib 2027 alpha-8 (10-30-2026) needs Systemcore image 14+ and **FIRST Driver Station alpha 7 or
+  newer**; students now read "the 2027 FIRST Driver Station". Re-check the Driver Station requirement at release.

@@ -53,23 +53,23 @@ first.<span class="me">onTrue</span>(spin);</code></pre>''',
         "speak": "The fix is to wait on a plain boolean supplier that is evaluated right now, or on a trigger that reads a real sensor instead of a variable your own command just changed.",
     },
     {
-        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Gotcha 3: A Disabled Robot (Alpha 8)</h2><ul>
+        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Gotcha 3: A Disabled Robot</h2><ul>
       <li><span class="num">1</span><span>Mechanism has controllableDuringDisabled, false by default</span></li>
       <li><span class="num">2</span><span>Scheduling a command that requires one is refused</span></li>
       <li><span class="num">3</span><span>A running command that requires one is canceled at disable</span></li>
       <li><span class="num">4</span><span>Its default command is not queued</span></li>
       <li><span class="num">5</span><span>Safety: a stray command cannot spin a motor in the pit</span></li>
     </ul></div>''',
-        "speak": "From alpha eight, the scheduler will not let a mechanism move while the robot is disabled, unless the mechanism says it may. The method controllable during disabled returns false by default. While disabled, scheduling a command that requires such a mechanism is refused. A running one is canceled when the robot becomes disabled. And its default command is not queued. It is a safety feature: a stray command cannot spin a motor in the pit.",
+        "speak": "In WPILib 2027, the scheduler will not let a mechanism move while the robot is disabled, unless the mechanism says it may. The method controllable during disabled returns false by default. While disabled, scheduling a command that requires such a mechanism is refused. A running one is canceled when the robot becomes disabled. And its default command is not queued. It is a safety feature: a stray command cannot spin a motor in the pit.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">A Confusing Symptom</h2><ul>
       <li><span class="num">1</span><span>A command bound in an opmode constructor never starts</span></li>
       <li><span class="num">2</span><span>The constructor runs while the robot is still disabled</span></li>
       <li><span class="num">3</span><span>Schedule from start, or from a trigger on the enabled mode</span></li>
-      <li><span class="num">4</span><span>In alpha 7, commands could run while disabled</span></li>
+      <li><span class="num">4</span><span>In earlier 2027 previews, commands could run while disabled</span></li>
     </ul></div>''',
-        "speak": "It also explains a confusing symptom: a command bound in an opmode's constructor, which runs while the robot is still disabled, never starts. Schedule it from start, or from a trigger on the enabled mode, as in lesson 38.3. In alpha seven, commands could run while disabled.",
+        "speak": "It also explains a confusing symptom: a command bound in an opmode's constructor, which runs while the robot is still disabled, never starts. Schedule it from start, or from a trigger on the enabled mode, as in lesson 38.3. In earlier 2027 previews, commands could run while disabled.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Opting In: Harmless Mechanisms</div>
@@ -163,12 +163,12 @@ first.<span class="me">onTrue</span>(spin);</code></pre>''',
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Key Takeaways</h2><ul>
       <li><span class="num">1</span><span>An instance already scheduled or running is ignored; a factory gives a fresh one</span></li>
       <li><span class="num">2</span><span>Triggers are read once per loop: use a plain supplier</span></li>
-      <li><span class="num">3</span><span>Alpha 8: not controllable during disabled means refused, canceled, no default</span></li>
+      <li><span class="num">3</span><span>Not controllable during disabled means refused, canceled, no default</span></li>
       <li><span class="num">4</span><span>schedule is a request, not a binding</span></li>
       <li><span class="num">5</span><span>Mechanisms and triggers belong to one scheduler</span></li>
       <li><span class="num">6</span><span>Debug order: refused, disabled, binding scope, same instance, cached trigger</span></li>
     </ul></div>''',
-        "speak": "Key takeaways. Scheduling an instance already running has no effect, and a factory method gives a fresh one. Triggers are cached per loop. From alpha eight, commands for mechanisms that are not controllable during disabled are refused, canceled, and get no default. Schedule is a request, not a binding. Mechanisms and triggers belong to one scheduler. And when something does not run, check in order: refused, disabled, binding scope, same instance, cached trigger.",
+        "speak": "Key takeaways. Scheduling an instance already running has no effect, and a factory method gives a fresh one. Triggers are cached per loop. Commands for mechanisms that are not controllable during disabled are refused, canceled, and get no default. Schedule is a request, not a binding. Mechanisms and triggers belong to one scheduler. And when something does not run, check in order: refused, disabled, binding scope, same instance, cached trigger.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Try It Yourself: Spin Command</div>
@@ -192,9 +192,9 @@ second.<span class="me">onTrue</span>(<span class="t">Command</span>.<span class
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Try It Yourself</h2><ul>
       <li><span class="num">1</span><span>Press first: spin start. Press first again: nothing, same instance</span></li>
       <li><span class="num">2</span><span>Press second: spin canceled. Press first: spin start again</span></li>
-      <li><span class="num">3</span><span>Alpha 8 only: set the robot to Disabled and press first: nothing prints</span></li>
+      <li><span class="num">3</span><span>Set the robot to Disabled and press first: nothing prints</span></li>
       <li><span class="num">4</span><span>Undo everything; do not commit</span></li>
     </ul></div>''',
-        "speak": "Press first, and spin start prints. Press it again, and nothing prints, because the same instance is still running. Press second, and spin canceled prints; press first again, and spin start prints, because a canceled instance can be scheduled again. On alpha eight or newer, disable the robot and press first: nothing prints, because the command is refused. Then undo your changes. That is chapter thirty-eight. Next up, chapter thirty-nine: triggers.",
+        "speak": "Press first, and spin start prints. Press it again, and nothing prints, because the same instance is still running. Press second, and spin canceled prints; press first again, and spin start prints, because a canceled instance can be scheduled again. Disable the robot and press first: nothing prints, because the command is refused. Then undo your changes. That is chapter thirty-eight. Next up, chapter thirty-nine: triggers.",
     },
 ]
