@@ -260,7 +260,7 @@ const BEATS = [
         .named(<span class="s">"Intake State Machine"</span>);
 }</code></pre>`,
     speak: "A state machine has to be checked every loop, and in Commands v3 anything that controls a mechanism every loop belongs in a command. The natural fit is the mechanism's default command, built with runRepeatedly so update runs once per loop, at the lowest priority so any ordinary command, say a manual eject button, can take over whenever it needs to." },
-  { screen: `<div class="scr-h2" style="text-align:center;">Sidebar: v3's Built-In StateMachine (Alpha)</div>`,
+  { screen: `<div class="scr-h2" style="text-align:center;">Sidebar: v3's Built-In StateMachine</div>`,
     speak: "One more thing worth knowing about: Commands v3 also includes a built-in StateMachine class, where each state is a whole command and transitions are declared with methods like switchTo dot when. It was added in May 2026 and changed again in September 2026, so it's still settling. This course teaches the enum-and-switch pattern instead, since it works the same in any version, and it's what the later subsystem chapters build on." },
   { screen: `<div class="scr-recap"><h2 class="scr-h2">Common Pitfalls</h2><ul>
       <li><span class="check">!</span>Putting transition logic in the wrong case.</li>
@@ -272,7 +272,7 @@ const BEATS = [
       <li><span class="check">&#10003;</span>An arrow-form switch, one case per state, runs the state action and checks that state's guards.</li>
       <li><span class="check">&#10003;</span>Routing transitions through one enter(...) method gives entry actions a single home.</li>
       <li><span class="check">&#10003;</span>In v3, the switch runs as the mechanism's default command, at LOWEST_PRIORITY.</li>
-      <li><span class="check">&#10003;</span>The built-in StateMachine class exists, but it's alpha; the enum-and-switch pattern is what this course builds on.</li>
+      <li><span class="check">&#10003;</span>The built-in StateMachine class exists, but it's still settling; the enum-and-switch pattern is what this course builds on.</li>
     </ul></div>`,
     speak: "So: one arrow-form switch, one case per state, running that state's action and checking only that state's guards. Route every transition through one enter method so entry actions have a single home. In Commands v3, the whole thing runs as the mechanism's default command, at the lowest priority, so anything else can take over when it needs to. Next time, we wire up buttons and sensors to actually drive commands. See you in Lesson 25.6." }
 ];
