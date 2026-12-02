@@ -61,9 +61,9 @@ double volts = feedforward.calculate(0.0);</code></pre>''',
       <li><span class="num">3</span><span>kV: volts for each meter per second of speed</span></li>
       <li><span class="num">4</span><span>calculate(0.0): velocity zero gives exactly kG</span></li>
       <li><span class="num">5</span><span>The two outputs add together: feedback corrects what feedforward missed</span></li>
-      <li><span class="num">6</span><span>Alpha 8 version note: two numbers mean current velocity and next velocity; use the one-number form</span></li>
+      <li><span class="num">6</span><span>Version note: two numbers mean current velocity and next velocity; use the one-number form</span></li>
     </ul></div>''',
-        "speak": "The three gains: K S, volts to overcome friction. K G, volts to hold the carriage up against gravity. K V, volts for each meter per second of speed. For an elevator that should stay still, the velocity is zero, and the answer is exactly K G. The two outputs add together. A version note: in alpha eight, the two-number form means current velocity and next velocity, so older velocity and acceleration code means something else. Use the one-number form.",
+        "speak": "The three gains: K S, volts to overcome friction. K G, volts to hold the carriage up against gravity. K V, volts for each meter per second of speed. For an elevator that should stay still, the velocity is zero, and the answer is exactly K G. The two outputs add together. A version note: in W P I lib twenty twenty-seven, the two-number form means current velocity and next velocity, so older velocity and acceleration code means something else. Use the one-number form.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">The Elevator, Now With a Goal: Part 1</div>

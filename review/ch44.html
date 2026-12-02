@@ -119,7 +119,7 @@ double volts = feedback.calculate(positionMeters, goalMeters);</code></pre>
 double volts = feedforward.calculate(0.0);</code></pre>
       <p>Its three gains are <code class="inline">kS</code> (volts to overcome friction), <code class="inline">kG</code> (volts to hold the carriage up against gravity) and <code class="inline">kV</code> (volts for each meter per second of speed). The argument of <code class="inline">calculate</code> is the <strong>velocity</strong> we want. For an elevator that should stay still, the velocity is 0.0, and the answer is exactly <code class="inline">kG</code>: the voltage that holds the carriage against gravity. Later chapters feed it a velocity from a motion profile, and then <code class="inline">kV</code> matters too.</p>
       <p>The two add together: feedback corrects what feedforward missed, and feedforward means feedback does not have to wait for an error to appear before holding the elevator up.</p>
-      <p><strong>Version note (alpha):</strong> in WPILib 2027 alpha 8, <code class="inline">ElevatorFeedforward.calculate(a, b)</code> with two numbers means <em>current velocity, next velocity</em>. Older code and guides call <code class="inline">calculate(velocity, acceleration)</code>, which still compiles but means something else. Use the one-number form until you have a reason not to.</p>
+      <p><strong>Version note:</strong> in WPILib 2027, <code class="inline">ElevatorFeedforward.calculate(a, b)</code> with two numbers means <em>current velocity, next velocity</em>. Older code and guides call <code class="inline">calculate(velocity, acceleration)</code>, which still compiles but means something else. Use the one-number form until you have a reason not to.</p>
       <h2>The Elevator, Now With a Goal</h2>
       <p>Here is the elevator from Lesson 43.4 with its control moved into <code class="inline">runControl()</code>. The inputs, the IO interface and the real IO from Lessons 43.2 and 43.3 do not change.</p>
       <pre class="code"><code>public class Elevator implements Mechanism
@@ -253,7 +253,7 @@ double volts = feedforward.calculate(0.0);</code></pre>
       "**Putting the control loop in an <code class=\"inline\">addPeriodic</code> side job.** Side jobs have no requirements, so the loop would send voltages while a command thinks it owns the elevator. Control runs in commands (including a default command); the side job only reads.",
       "<strong>Writing a separate control loop in every command.</strong> The copies drift apart, and the elevator is uncontrolled the moment a command ends. Put the loop in one private method.",
       "**Swapping the arguments of <code class=\"inline\">PIDController.calculate</code>.** The measurement comes first and the setpoint second. With them swapped, the error has the wrong sign and the elevator runs away from its goal.",
-      "**Calling the two-number <code class=\"inline\">ElevatorFeedforward.calculate</code> with old arguments.** In alpha 8 the two numbers are the current and next velocity. Code from older guides that passes velocity and acceleration compiles but gives the wrong voltage.",
+      "**Calling the two-number <code class=\"inline\">ElevatorFeedforward.calculate</code> with old arguments.** In WPILib 2027 the two numbers are the current and next velocity. Code from older guides that passes velocity and acceleration compiles but gives the wrong voltage.",
       "<strong>Skipping feedforward for a mechanism that fights gravity.</strong> Feedback alone settles short of the goal by about <code class=\"inline\">kG / kP</code>, so an \"at goal\" check can fail forever.",
       "<strong>Sending the control output around the private voltage method.</strong> <code class=\"inline\">runControl()</code> must call <code class=\"inline\">setVoltage</code>, or the limits and the <code class=\"inline\">connected</code> check no longer apply.",
       "<strong>Setting a goal exactly at a travel stop.</strong> The stop blocks the small voltage that holds the carriage. Keep goals a little inside the stops."
@@ -493,13 +493,13 @@ private void applyGains()
       <h2>Applying a Change Safely</h2>
       <p>A person types these numbers on a dashboard, in the middle of a test, sometimes with a slip of the finger. The subsystem must not trust them blindly:</p>
       <ul>
-  <li><strong>A negative gain.</strong> <code class="inline">PIDController</code> documents its gains as needing to be 0 or more, but in alpha 8 the setter <code class="inline">setP</code> does not check: only the constructor does. A negative <code class="inline">kP</code> is <strong>positive feedback</strong>: the farther the elevator is from the goal, the harder it is pushed away from it.</li>
+  <li><strong>A negative gain.</strong> <code class="inline">PIDController</code> documents its gains as needing to be 0 or more, but in WPILib 2027 the setter <code class="inline">setP</code> does not check: only the constructor does. A negative <code class="inline">kP</code> is <strong>positive feedback</strong>: the farther the elevator is from the goal, the harder it is pushed away from it.</li>
   <li>**<code class="inline">NaN</code>.** A bad value can arrive as "not a number". It is not greater than or equal to 0, and it is never equal to anything, so <code class="inline">newKp &gt;= 0.0</code> rejects it. Notice that <code class="inline">newKp != appliedKp</code> alone would be true for <code class="inline">NaN</code> on <strong>every</strong> loop, which is why the validity check comes with it.</li>
   <li><strong>A huge value.</strong> Not rejected here, and it does not need to be: the private voltage method (Lesson 43.4) limits what reaches the motor to 12 V and applies the travel stops no matter what the gains say.</li>
 </ul>
       <p>When a value is rejected, the subsystem simply keeps using the last good gain. A rejected value costs nothing, and a typo cannot break a mechanism.</p>
       <h2>When a Dashboard Change Arrives</h2>
-      <p>WPILib applies the dashboard's changes once per loop, <strong>after</strong> <code class="inline">robotPeriodic()</code> (in the alpha 8 framework's loop, <code class="inline">TunableRegistry.update()</code> comes right after it). So a change made on the dashboard is visible to <code class="inline">get()</code> on the next loop, and <code class="inline">runControl()</code> picks it up there. You do not need to call anything to receive it.</p>
+      <p>WPILib applies the dashboard's changes once per loop, <strong>after</strong> <code class="inline">robotPeriodic()</code> (in WPILib's framework loop, <code class="inline">TunableRegistry.update()</code> comes right after it). So a change made on the dashboard is visible to <code class="inline">get()</code> on the next loop, and <code class="inline">runControl()</code> picks it up there. You do not need to call anything to receive it.</p>
       <p>Here is the effect on the elevator, run on the course's code checker with a lambda in place of a tunable that is changed from 24 to 48 at 1.0 s:</p>
       <table>
 <thead><tr><th>Time</th><th><code class="inline">kP</code></th><th>Position</th></tr></thead>
@@ -557,7 +557,7 @@ private void applyGains()
       "<strong>Reading a tunable once in the constructor.</strong> <code class=\"inline\">kP.getAsDouble()</code> must be called every control pass, or the dashboard change is never seen (Lesson 36.3).",
       "<strong>Applying a gain every loop.</strong> It is harmless for a <code class=\"inline\">PIDController</code>, but a vendor controller's configuration is a CAN message, so apply a gain only when it changed.",
       "**Creating a new <code class=\"inline\">PIDController</code> to change a gain.** The new controller forgets the error history and the integral total. Use <code class=\"inline\">setP</code> and the other setters.",
-      "<strong>Trusting what is typed on a dashboard.</strong> In alpha 8 the setters accept negative values, and a negative <code class=\"inline\">kP</code> pushes the elevator away from its goal. Check a value before applying it, and keep the old one if it is bad.",
+      "<strong>Trusting what is typed on a dashboard.</strong> In WPILib 2027 the setters accept negative values, and a negative <code class=\"inline\">kP</code> pushes the elevator away from its goal. Check a value before applying it, and keep the old one if it is bad.",
       "**Checking only <code class=\"inline\">newKp != appliedKp</code>.** <code class=\"inline\">NaN</code> is not equal to itself, so a <code class=\"inline\">NaN</code> would be \"applied\" on every loop. Check <code class=\"inline\">&gt;= 0.0</code> too.",
       "<strong>Leaving tuning on in a match.</strong> Any program on the robot network can change a tunable. Keep a <code class=\"inline\">TUNING_MODE</code> switch and ship it <code class=\"inline\">false</code>.",
       "<strong>Expecting a tuned number to be saved.</strong> Tunables start over at the value in the code. Write the final numbers into the constants.",
@@ -566,7 +566,7 @@ private void applyGains()
     takeaways: [
       "Tunables let a dashboard change a gain without redeploying. <code class=\"inline\">TunableDouble</code> is a <code class=\"inline\">DoubleSupplier</code>, so the subsystem can take its gains as suppliers: the real robot passes tunables, and a test passes lambdas.",
       "Read the supplier on every control pass, remember what you last applied, and call the setter only when the value changed.",
-      "Check a value before applying it. In alpha 8 the gain setters do not reject negative numbers, and <code class=\"inline\">NaN</code> never compares equal. Keep the last good value when a new one is rejected.",
+      "Check a value before applying it. In WPILib 2027 the gain setters do not reject negative numbers, and <code class=\"inline\">NaN</code> never compares equal. Keep the last good value when a new one is rejected.",
       "WPILib applies dashboard changes after <code class=\"inline\">robotPeriodic()</code> each loop, so a change reaches <code class=\"inline\">runControl()</code> on the next loop.",
       "<code class=\"inline\">TUNING_MODE</code> decides in <code class=\"inline\">Robot</code> whether the gains are tunables or constants. Ship it <code class=\"inline\">false</code> for matches, and write good values into the constants.",
       "<code class=\"inline\">Tunables.publish(name, pidController)</code> is a quick bench option, with the costs listed above. Tunables are text only here: the checker runs the logic with plain suppliers."
@@ -648,7 +648,7 @@ Scheduler.getDefault().addPeriodic(this::logTelemetry);</code></pre>
 </ul>
       <p><code class="inline">PIDController</code> can also be logged whole. It reports its gains, setpoint, measurement and error, so a graph of the controller shows what it saw:</p>
       <pre class="code"><code>Telemetry.log("Elevator/pid", feedback);</code></pre>
-      <p>For a picture of the mechanism, WPILib's <code class="inline">Mechanism2d</code> (in <code class="inline">org.wpilib.smartdashboard</code>, which still exists in alpha 8) can be logged the same way. It draws a line whose length you update with the elevator's height:</p>
+      <p>For a picture of the mechanism, WPILib's <code class="inline">Mechanism2d</code> (in <code class="inline">org.wpilib.smartdashboard</code>, which still exists in WPILib 2027) can be logged the same way. It draws a line whose length you update with the elevator's height:</p>
       <pre class="code"><code>private final Mechanism2d mechanism = new Mechanism2d(1.0, 1.5);
 private final MechanismLigament2d carriage =
     mechanism.getRoot("Elevator", 0.5, 0.0).append(new MechanismLigament2d("Carriage", 0.0, 90.0));</code></pre>
@@ -725,12 +725,12 @@ Telemetry.log("Elevator/mechanism", mechanism);</code></pre>
 <tr><td><code class="inline">Logger.processInputs(...)</code> and <code class="inline">Logger.recordOutput(...)</code></td><td>Those are AdvantageKit, which comes in Chapter 47. This chapter uses a plain inputs class and WPILib's <code class="inline">Telemetry</code> (Lesson 44.4)</td></tr>
 <tr><td><code class="inline">LoggedTunableNumber</code> and <code class="inline">kP.hasChanged(hashCode())</code></td><td>WPILib's own <code class="inline">Tunables</code>, with a plain comparison against the value last applied (Lesson 44.3). Chapter 45 builds a small class like 6328's on top of it</td></tr>
 <tr><td><code class="inline">runOnce(() -&gt; ...)</code> to set a goal</td><td>Mechanisms in Commands v3 have <code class="inline">run</code>, <code class="inline">runRepeatedly</code> and <code class="inline">idle</code>, and no <code class="inline">runOnce</code>. A command that sets a goal and waits is <code class="inline">run(coroutine -&gt; ...)</code> (Lesson 44.1)</td></tr>
-<tr><td><code class="inline">ff.calculate(goalRad, 0.0)</code> for an arm</td><td>Correct for <code class="inline">ArmFeedforward</code>, where the two numbers are the angle and the velocity. For <code class="inline">ElevatorFeedforward</code> in alpha 8 the two-number form means <em>current velocity, next velocity</em>, and older code passed velocity and acceleration (Lesson 44.1)</td></tr>
+<tr><td><code class="inline">ff.calculate(goalRad, 0.0)</code> for an arm</td><td>Correct for <code class="inline">ArmFeedforward</code>, where the two numbers are the angle and the velocity. For <code class="inline">ElevatorFeedforward</code> in WPILib 2027 the two-number form means <em>current velocity, next velocity</em>, and older code passed velocity and acceleration (Lesson 44.1)</td></tr>
 <tr><td><code class="inline">DCMotor.getKrakenX60(1)</code> in the simulation</td><td>Shockwave's motors are REV: use <code class="inline">DCMotor.getNEO(1)</code> or <code class="inline">DCMotor.getNeoVortex(1)</code></td></tr>
-<tr><td>A profiled PID controller, with the setpoint following a motion profile</td><td><code class="inline">ProfiledPIDController</code> is still in alpha 8, but profiles and tuning are the subject of Chapters 53 and 54. This chapter stays with the plain <code class="inline">PIDController</code> and a fixed goal</td></tr>
+<tr><td>A profiled PID controller, with the setpoint following a motion profile</td><td><code class="inline">ProfiledPIDController</code> is still in WPILib 2027, but profiles and tuning are the subject of Chapters 53 and 54. This chapter stays with the plain <code class="inline">PIDController</code> and a fixed goal</td></tr>
 </tbody>
 </table>
-      <p>The deck's <code class="inline">SingleJointedArmSim</code>, <code class="inline">Mechanism2d</code> and <code class="inline">ArmFeedforward</code> all still exist in alpha 8; only the way they are wired in (<code class="inline">periodic()</code>, <code class="inline">Logger</code>, <code class="inline">LoggedTunableNumber</code>) changed.</p>
+      <p>The deck's <code class="inline">SingleJointedArmSim</code>, <code class="inline">Mechanism2d</code> and <code class="inline">ArmFeedforward</code> all still exist in WPILib 2027; only the way they are wired in (<code class="inline">periodic()</code>, <code class="inline">Logger</code>, <code class="inline">LoggedTunableNumber</code>) changed.</p>
       <h2>The Pro Subsystem</h2>
       <p>Here is the finished elevator, with everything from the chapter in it: facts and a derived state (44.2), a goal and <code class="inline">runControl()</code> (44.1), gains from suppliers with apply-on-change and validation (44.3), and a telemetry side job (44.4). The inputs, the IO interface and its implementations are the ones you already have.</p>
       <pre class="code"><code>public class Elevator implements Mechanism
@@ -957,7 +957,7 @@ import org.wpilib.telemetry.Telemetry;</code></pre>
     pitfalls: [
       "**Copying the deck's <code class=\"inline\">periodic()</code> code.** There is no <code class=\"inline\">periodic()</code> in a Commands v3 mechanism, and the code would never run.",
       "**Using <code class=\"inline\">runOnce</code> from a 2026 example.** It is not in Commands v3. Use <code class=\"inline\">run</code> with a coroutine.",
-      "**Passing <code class=\"inline\">ElevatorFeedforward.calculate</code> a velocity and an acceleration.** In alpha 8 the two numbers are the current and next velocity.",
+      "**Passing <code class=\"inline\">ElevatorFeedforward.calculate</code> a velocity and an acceleration.** In WPILib 2027 the two numbers are the current and next velocity.",
       "<strong>Forgetting that the deck assumes AdvantageKit.</strong> <code class=\"inline\">Logger</code>, <code class=\"inline\">@AutoLog</code> and <code class=\"inline\">LoggedTunableNumber</code> are not WPILib classes.",
       "**Letting a command call <code class=\"inline\">io.setVoltage</code> directly.** It skips the limits in <code class=\"inline\">send</code>.",
       "<strong>Skipping the checklist for a \"quick\" mechanism.</strong> A small mechanism with direct motor calls is the one that cannot be tested or simulated when you need it.",

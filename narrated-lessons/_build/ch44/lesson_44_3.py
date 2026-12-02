@@ -85,11 +85,11 @@ private void applyGains()
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Applying a Change Safely</h2><ul>
-      <li><span class="num">1</span><span>A negative gain: in alpha 8 the setter setP does not check, only the constructor does. A negative kP is positive feedback and pushes the elevator away from its goal</span></li>
+      <li><span class="num">1</span><span>A negative gain: in WPILib 2027 the setter setP does not check, only the constructor does. A negative kP is positive feedback and pushes the elevator away from its goal</span></li>
       <li><span class="num">2</span><span>NaN: not greater than or equal to 0, and never equal to anything, so the &gt;= 0.0 check rejects it; != alone would be true on every loop</span></li>
       <li><span class="num">3</span><span>A huge value: not rejected, because the private voltage method still limits what reaches the motor to 12 V</span></li>
     </ul></div>''',
-        "speak": "A person types these numbers on a dashboard, sometimes with a slip of the finger. A negative gain: in alpha eight the setter does not check, so a negative K P is positive feedback, and pushes the elevator away from its goal. Not a number: it fails the greater-or-equal-zero test, and not-equal alone would be true on every loop. A huge value: the private voltage method still caps what reaches the motor at twelve volts.",
+        "speak": "A person types these numbers on a dashboard, sometimes with a slip of the finger. A negative gain: in W P I lib twenty twenty-seven the setter does not check, so a negative K P is positive feedback, and pushes the elevator away from its goal. Not a number: it fails the greater-or-equal-zero test, and not-equal alone would be true on every loop. A huge value: the private voltage method still caps what reaches the motor at twelve volts.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Keep the Last Good Gain</h2><ul>
@@ -100,7 +100,7 @@ private void applyGains()
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">When a Dashboard Change Arrives</h2><ul>
-      <li><span class="num">1</span><span>WPILib applies dashboard changes once per loop, after robotPeriodic (TunableRegistry.update in alpha 8)</span></li>
+      <li><span class="num">1</span><span>WPILib applies dashboard changes once per loop, after robotPeriodic (TunableRegistry.update)</span></li>
       <li><span class="num">2</span><span>A change is visible to get() on the next loop, and runControl picks it up there</span></li>
       <li><span class="num">3</span><span>Run with kP changed from 24 to 48 at 1.0 s: 0.302 m at 0.5 s, 0.446 m at 1.0 s, 0.499 m at 1.5 s, 0.500 m at 2.0 s</span></li>
       <li><span class="num">4</span><span>With the original gain it was 0.485 m at 1.5 s; which values are good is chapter 53</span></li>

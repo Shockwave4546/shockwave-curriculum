@@ -67,12 +67,12 @@ BEATS = [
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Commands v3 Is Already Safe</h2><ul>
-      <li><span class="num">1</span><span>In the alpha 8 source, coroutine.wait(...) computes its deadline from RobotController.getTime()</span></li>
+      <li><span class="num">1</span><span>In WPILib's source, coroutine.wait(...) computes its deadline from RobotController.getTime()</span></li>
       <li><span class="num">2</span><span>So does the timeout in waitUntil(condition, timeout), and so does a Timer object</span></li>
       <li><span class="num">3</span><span>A command that waits 0.3 seconds waits 0.3 log seconds in replay</span></li>
       <li><span class="num">4</span><span>So the Chapter 44 elevator's homeCommand replays correctly, even when replay runs many times faster</span></li>
     </ul></div>''',
-        "speak": "Commands version three is already on the safe side. In the alpha eight source, coroutine wait, and the timeout in wait until, compute their deadlines from get time, and a timer object reads get time too. A command that waits point three seconds waits point three log seconds in replay. That is why the chapter forty-four elevator's home command replays correctly, even when replay runs many times faster than the match.",
+        "speak": "Commands version three is already on the safe side. In W P I lib's source, coroutine wait, and the timeout in wait until, compute their deadlines from get time, and a timer object reads get time too. A command that waits point three seconds waits point three log seconds in replay. That is why the chapter forty-four elevator's home command replays correctly, even when replay runs many times faster than the match.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Rules 3 and 4</h2><ul>

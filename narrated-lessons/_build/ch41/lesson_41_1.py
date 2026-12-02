@@ -131,7 +131,7 @@ BEATS = [
       <li><span class="num">4</span><span>CAN_D0 to CAN_D19 are for Motioncore: not covered here</span></li>
       <li><span class="num">5</span><span>Each bus: its own chain, two terminators, its own traffic</span></li>
     </ul></div>''',
-        "speak": "Each bus is a separate wire with its own chain, its own two terminators, and its own traffic. Since alpha seven, the device classes take a can port, and you will pass the bus to the spark max constructor in Lesson 42.2.",
+        "speak": "Each bus is a separate wire with its own chain, its own two terminators, and its own traffic. In W P I lib twenty twenty-seven, the device classes take a can port, and you will pass the bus to the spark max constructor in Lesson 42.2.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Name the Bus Once</div>

@@ -97,7 +97,7 @@ public class ElevatorIOSparkMax implements ElevatorIO
         motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
     }
 </code></pre>''',
-        "speak": "Here is the real implementation for a knee-oh on a spark max, using rev lib alpha nine. Part one is the device. A spark max is made from the can port, the can I D and the motor type, brushless for a knee-oh. The encoder object comes from the motor. Part two is the configuration. The constructor builds a config, sets brake mode and a forty amp smart current limit, and sends it with configure, resetting safe parameters and persisting.",
+        "speak": "Here is the real implementation for a knee-oh on a spark max, using rev lib twenty twenty-seven. Part one is the device. A spark max is made from the can port, the can I D and the motor type, brushless for a knee-oh. The encoder object comes from the motor. Part two is the configuration. The constructor builds a config, sets brake mode and a forty amp smart current limit, and sends it with configure, resetting safe parameters and persisting.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Real Implementation: Part 3 and 4</div>
@@ -147,13 +147,13 @@ public class ElevatorIOSparkMax implements ElevatorIO
         "speak": "Part three does the three jobs an implementation exists for. It converts units. Rev lib's encoder reports motor rotations and motor R P M, so meters per motor rotation is the drum's circumference divided by the gear ratio, ten motor turns per drum turn, and velocity also divides by sixty to turn minutes into seconds. It reports health: connected is true only when both signals are valid. And it works out what the subsystem wants, applied volts being the applied output fraction times the voltage it is fed.",
     },
     {
-        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Version Note: Alpha</h2><ul>
-      <li><span class="num">1</span><span>REV changed its Java library for WPILib 2027, and the alpha is still moving</span></li>
-      <li><span class="num">2</span><span>In alpha-9: a SPARK takes a CANPort, reads return a Signal, no conversion factors</span></li>
+        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Version Note</h2><ul>
+      <li><span class="num">1</span><span>REV changed its Java library for WPILib 2027, and it may change again before the season</span></li>
+      <li><span class="num">2</span><span>In REVLib 2027: a SPARK takes a CANPort, reads return a Signal, no conversion factors</span></li>
       <li><span class="num">3</span><span>REV documentation pages still describe the 2026 library</span></li>
       <li><span class="num">4</span><span>If REV changes a signature, only this one class changes</span></li>
     </ul></div>''',
-        "speak": "A version note. Rev changed its Java library for W P I lib twenty twenty-seven, and the alpha is still moving. In alpha nine, a spark takes a can port in its constructor, sensor reads return a signal, and the encoder configuration has no conversion factors: you get rotations and R P M and convert them yourself, as above. Rev's own documentation still describes the twenty twenty-six library. If rev changes a signature before the season, only this one class changes. That is the point of the I O layer.",
+        "speak": "A version note. Rev changed its Java library for W P I lib twenty twenty-seven, and it may change again. In twenty twenty-seven, a spark takes a can port in its constructor, sensor reads return a signal, and the encoder configuration has no conversion factors: you get rotations and R P M and convert them yourself, as above. Rev's own documentation still describes the twenty twenty-six library. If rev changes a signature before the season, only this one class changes. That is the point of the I O layer.",
     },
     {
         "screen": '''<div class="scr-recap"><h2 class="scr-h2">Common Pitfalls</h2><ul>
@@ -164,7 +164,7 @@ public class ElevatorIOSparkMax implements ElevatorIO
       <li><span class="check">!</span>Forgetting to configure the controller</li>
       <li><span class="check">!</span>Copying REV 2026 examples</li>
     </ul></div>''',
-        "speak": "Six pitfalls. Putting decisions in the I O: a line like if the position is above one point two meters, send zero volts, belongs in the subsystem. Passing vendor units up to the subsystem. Reporting the commanded voltage as applied volts. Trusting get without is valid, since get returns the last known value even when the sensor has stopped answering. Forgetting to configure the controller. And copying rev's twenty twenty-six examples, which use calls that do not exist in the alpha.",
+        "speak": "Six pitfalls. Putting decisions in the I O: a line like if the position is above one point two meters, send zero volts, belongs in the subsystem. Passing vendor units up to the subsystem. Reporting the commanded voltage as applied volts. Trusting get without is valid, since get returns the last known value even when the sensor has stopped answering. Forgetting to configure the controller. And copying rev's twenty twenty-six examples, which use calls that do not exist in rev lib twenty twenty-seven.",
     },
     {
         "screen": '''<div class="scr-recap"><h2 class="scr-h2">Key Takeaways</h2><ul>
@@ -173,9 +173,9 @@ public class ElevatorIOSparkMax implements ElevatorIO
       <li><span class="check">&#10003;</span>The real implementation configures the device, converts units and reports validity</li>
       <li><span class="check">&#10003;</span>Voltage is a good output at the IO boundary</li>
       <li><span class="check">&#10003;</span>Logic stays out of the IO: it converts and reports; the subsystem decides</li>
-      <li><span class="check">&#10003;</span>REVLib 2027 is alpha; the IO layer keeps its changes inside one class</li>
+      <li><span class="check">&#10003;</span>REVLib 2027's API differs; the IO layer keeps its changes inside one class</li>
     </ul></div>''',
-        "speak": "To recap. The inputs class holds one snapshot: public fields with units in their names, a connected flag, and what the hardware actually did. The I O interface has one reading method and writing methods, all abstract. The real implementation creates and configures the vendor device, converts units, and reports whether its signals are valid. Voltage is a good output at the boundary. Logic stays out of the I O. And rev lib twenty twenty-seven is in alpha, so the I O layer keeps its changes inside one class.",
+        "speak": "To recap. The inputs class holds one snapshot: public fields with units in their names, a connected flag, and what the hardware actually did. The I O interface has one reading method and writing methods, all abstract. The real implementation creates and configures the vendor device, converts units, and reports whether its signals are valid. Voltage is a good output at the boundary. Logic stays out of the I O. And rev lib twenty twenty-seven's A P I differs, so the I O layer keeps its changes inside one class.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Try It Yourself</h2><ul>

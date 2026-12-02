@@ -248,7 +248,7 @@ Scheduler.getDefault().addPeriodic(() -&gt; {
 </ul>
       <p>All three are abstract, with no default bodies: as in Lesson 20, each implementation genuinely needs its own version.</p>
       <h2>The Real Implementation: A SPARK MAX</h2>
-      <p>Here is the real implementation for a NEO on a SPARK MAX, using REVLib <code class="inline">2027.0.0-alpha-9</code>. Read it in four parts.</p>
+      <p>Here is the real implementation for a NEO on a SPARK MAX, using REVLib 2027. Read it in four parts.</p>
       <pre class="code"><code>import com.revrobotics.PersistMode;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
@@ -313,7 +313,7 @@ public class ElevatorIOSparkMax implements ElevatorIO
   <li>It <strong>works out what the subsystem wants</strong>. <code class="inline">appliedVolts</code> is the controller's applied output (a fraction from -1 to 1) times the voltage it is fed, and <code class="inline">currentAmps</code> is its output current.</li>
 </ul>
       <p><strong>Part 4, writing.</strong> <code class="inline">setVoltage</code> hands the voltage straight to the motor controller. <code class="inline">zeroPosition</code> tells the encoder its present position is 0. Neither has any decisions in it: the subsystem decides how much voltage and when.</p>
-      <p><strong>Version note (alpha):</strong> REV changed its Java library for WPILib 2027, and the alpha is still moving. In <code class="inline">2027.0.0-alpha-9</code>, a SPARK takes a <code class="inline">CANPort</code> in its constructor, sensor reads return a <code class="inline">Signal</code>, and the encoder configuration has <strong>no conversion factors</strong>: you get rotations and RPM and convert them yourself, as above. REV's own documentation pages still describe the 2026 library, where a conversion factor could be set in the configuration. If REV changes a signature before the season, only this one class changes: that is the point of the IO layer.</p>
+      <p><strong>Version note:</strong> REV changed its Java library for WPILib 2027, and it may change again before the season. In REVLib 2027, a SPARK takes a <code class="inline">CANPort</code> in its constructor, sensor reads return a <code class="inline">Signal</code>, and the encoder configuration has <strong>no conversion factors</strong>: you get rotations and RPM and convert them yourself, as above. REV's own documentation pages still describe the 2026 library, where a conversion factor could be set in the configuration. If REV changes a signature before the season, only this one class changes: that is the point of the IO layer.</p>
       <h2>Try It Yourself</h2>
       <p>Use the project from Lesson 43.1 (do not commit these changes). The real REV class cannot run on a laptop, so this checklist stays on plain Java.</p>
       <ol>
@@ -330,7 +330,7 @@ public class ElevatorIOSparkMax implements ElevatorIO
       "**Reporting the commanded voltage as <code class=\"inline\">appliedVolts</code>.** The point of the field is to show what the controller really did.",
       "**Trusting <code class=\"inline\">get()</code> without <code class=\"inline\">isValid()</code>.** <code class=\"inline\">get()</code> returns the last known value even when the sensor has stopped answering. Set <code class=\"inline\">connected</code> so the subsystem can notice.",
       "<strong>Forgetting to configure the controller.</strong> Without the constructor's <code class=\"inline\">configure(...)</code>, the SPARK runs with whatever settings it last had, which may include the wrong current limit or idle mode.",
-      "<strong>Copying REV's 2026 examples.</strong> They use constructors and configuration calls that do not exist in the 2027 alpha. Check each call against the library's source or its Javadoc."
+      "<strong>Copying REV's 2026 examples.</strong> They use constructors and configuration calls that do not exist in REVLib 2027. Check each call against the library's source or its Javadoc."
     ],
     takeaways: [
       "The inputs class holds one snapshot of everything the subsystem needs: plain public fields with standard units in their names, a <code class=\"inline\">connected</code> flag, and what the hardware actually did (<code class=\"inline\">appliedVolts</code>).",
@@ -338,7 +338,7 @@ public class ElevatorIOSparkMax implements ElevatorIO
       "The real implementation creates and configures the vendor device in its constructor, converts vendor units (rotations and RPM) to standard units, and reports whether its signals are valid.",
       "Voltage is a good output at the IO boundary: standard units, the same meaning on every controller.",
       "Logic stays out of the IO. It converts and reports; the subsystem decides.",
-      "REVLib 2027 is in alpha (<code class=\"inline\">2027.0.0-alpha-9</code>), and its API differs from REV's 2026 documentation. The IO layer keeps that change inside one class."
+      "REVLib 2027's API differs from REV's 2026 documentation. The IO layer keeps that change inside one class."
     ],
     prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">lessons/ch20-the-io-layer-pattern</code> (the interface and inputs-object ideas this lesson builds on), <code class=\"inline\">rev-docs/09-revlib-spark-configuring-a-spark.md</code>, <code class=\"inline\">rev-docs/10-revlib-spark-closed-loop-units.md</code> and <code class=\"inline\">rev-docs/15-brushless-spark-max-encoders.md</code> (REV 63.x; these describe REVLib 2026, so every call here was rewritten against the <code class=\"inline\">2027.0.0-alpha-9</code> source: <code class=\"inline\">SparkMax(CANPort, int, MotorType)</code>, <code class=\"inline\">SparkBase.configure(SparkBaseConfig, ResetMode, PersistMode)</code>, <code class=\"inline\">SparkBaseConfig.idleMode</code> and <code class=\"inline\">smartCurrentLimit</code>, <code class=\"inline\">RelativeEncoder.getPosition</code>, <code class=\"inline\">getVelocity</code> and <code class=\"inline\">setPosition</code>, <code class=\"inline\">Signal.get</code> and <code class=\"inline\">isValid</code>, <code class=\"inline\">SparkBase.setVoltage</code>, <code class=\"inline\">getAppliedOutput</code>, <code class=\"inline\">getBusVoltage</code> and <code class=\"inline\">getOutputCurrent</code>; <code class=\"inline\">CANPort</code> from allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>); the vendor class is text only and was not compiled or run, and the relative encoder's native units (rotations and RPM) are stated for the absolute encoder in the source and for the relative encoder in REV's 2026 documentation · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/subsystems-1.js</code>, slides 5-6 (\"Defining the IO Interface\", \"Real Hardware Impl\"); the deck shows a CTRE TalonFX and AdvantageKit's <code class=\"inline\">@AutoLog</code>, replaced here by a REV SPARK MAX and a plain inputs class"
   },

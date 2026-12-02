@@ -21,7 +21,7 @@ BEATS = [
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Text Only, Checked Against Source</h2><ul>
       <li><span class="num">1</span><span>Advantage kit is text only in this course</span></li>
       <li><span class="num">2</span><span>Its library needs W P I lib's native files, so the code checker cannot run it</span></li>
-      <li><span class="num">3</span><span>Checked against the source, version 27.0.0-alpha-7</span></li>
+      <li><span class="num">3</span><span>Checked against the source, the 2027 version</span></li>
       <li><span class="num">4</span><span>The worked examples use plain-Java stand-ins for the logging classes</span></li>
     </ul></div>''',
         "speak": "Advantage kit is text only in this course. Its library needs W P I lib's native files, so the course's code checker cannot run it. Everything here is checked against the advantage kit source, and each lesson ends with a try it yourself for your own laptop. The worked examples use small plain Java stand-ins, so the idea itself can run.",
@@ -119,7 +119,7 @@ public final class Constants
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">The Safety</h2><ul>
       <li><span class="num">1</span><span>On a real robot, RobotBase.isReal() is true, so CURRENT_MODE is REAL</span></li>
       <li><span class="num">2</span><span>SIM_MODE is never consulted on the robot</span></li>
-      <li><span class="num">3</span><span>Logger.setReplaySource only does anything in simulation (alpha 7 source)</span></li>
+      <li><span class="num">3</span><span>Logger.setReplaySource only does anything in simulation (AdvantageKit's source)</span></li>
       <li><span class="num">4</span><span>So even a wrong mode could not make a robot replay a log</span></li>
       <li><span class="num">5</span><span>Replay is a laptop-only activity; the robot is always in real mode</span></li>
     </ul></div>''',

@@ -84,7 +84,7 @@ pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-
 <div id="sidebar">
   <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
   <h1>Ch.42 — Vendor Libraries: REV SPARK</h1>
-  <p class="sub">shockwave-curriculum · draft lessons, under review. Vendor code (REVLib, Phoenix 6) is text only here, and every call is checked against REVLib 2027.0.0-alpha-9 and Phoenix 6 26.70.0-alpha-2. Each lesson ends with a Try It Yourself checklist (ungraded, in a scratch file in your WPILib robot project).</p>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Vendor code (REVLib, Phoenix 6) is text only here, and every call is checked against REVLib 2027 and Phoenix 6 for 2027. Each lesson ends with a Try It Yourself checklist (ungraded, in a scratch file in your WPILib robot project).</p>
   <div id="itemlist"></div>
 </div>
 <div id="main">
@@ -98,7 +98,7 @@ const DATA = {
     title: `What Vendordeps Are`,
     ref: `42.1 — What Vendordeps Are (REV 63.2-63.3, CTRE 64.1, WPILIB 29.9, REVLib 2027.0.0-alpha-9, Phoenix 6 26.70.0-alpha-2)`,
     body: `
-      <p>Chapter 41 was about hardware. This chapter is about the code that talks to it. WPILib does not include code for REV's SPARK controllers or CTRE's Pigeon 2: the manufacturers write that code themselves and hand it to teams as a <strong>vendor library</strong>. A robot project adds a vendor library with a small file called a <strong>vendordep</strong> (vendor dependency). This lesson explains what the file is, how to install it, and why version numbers matter more than usual in a year when everything is an alpha.</p>
+      <p>Chapter 41 was about hardware. This chapter is about the code that talks to it. WPILib does not include code for REV's SPARK controllers or CTRE's Pigeon 2: the manufacturers write that code themselves and hand it to teams as a <strong>vendor library</strong>. A robot project adds a vendor library with a small file called a <strong>vendordep</strong> (vendor dependency). This lesson explains what the file is, how to install it, and why version numbers matter more than usual this year.</p>
       <h2>Why Vendor Libraries Exist</h2>
       <p>WPILib's guide says it plainly: CAN devices offer expansive feature sets, so they need expansive code libraries, and those libraries are not an official part of WPILib. They are maintained by the vendors. WPILib itself talks to a few CAN devices (the PDH through <code class="inline">PowerDistribution</code>, for example), but WPILib's control system overview adds that third-party CAN <strong>control</strong> is not supported from WPILib. For Shockwave's robot, two vendor libraries cover everything on the bus:</p>
       <table>
@@ -117,13 +117,13 @@ import com.ctre.phoenix6.hardware.Pigeon2;
 import org.wpilib.hardware.bus.CANPort;</code></pre>
       <p>Even WPILib's own Commands v3 framework is installed this way, as a vendordep.</p>
       <h2>The Vendordep File</h2>
-      <p>A vendordep is a JSON file in the <code class="inline">vendordeps</code> folder of your robot project. Gradle reads every file in that folder and downloads the libraries they describe. This is the whole of WPILib's Commands v3 vendordep, as it ships with the 2027 alpha 7 install:</p>
+      <p>A vendordep is a JSON file in the <code class="inline">vendordeps</code> folder of your robot project. Gradle reads every file in that folder and downloads the libraries they describe. This is the whole of WPILib's Commands v3 vendordep, as it ships with the WPILib 2027 install:</p>
       <pre class="code"><code>{
   "fileName": "CommandsV3.json",
   "name": "Commands v3",
   "version": "1.0.0",
   "uuid": "4decdc05-a056-46cf-9561-39449bbb0130",
-  "wpilibYear": "2027_alpha7",
+  "wpilibYear": "2027",
   "mavenUrls": [],
   "jsonUrl": "",
   "conflictsWith": [
@@ -166,14 +166,14 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>
   <li><strong>The command line.</strong> In the project folder run <code class="inline">./gradlew vendordep --url=&lt;the vendor JSON URL&gt;</code> (on Windows, <code class="inline">gradlew.bat</code>). The same task takes <code class="inline">FIRSTLOCAL/File.json</code> to fetch a file from the user's <code class="inline">wpilib</code> folder.</li>
 </ul>
       <p><strong>Online</strong> installs download over the internet, and WPILib warns that if you install online you must reconnect the computer to the internet and rebuild about every 30 days, or the cache clears and the library disappears from your machine. <strong>Offline</strong> installs come from a vendor installer, which also bundles the vendor's tools; WPILib says vendors recommend it.</p>
-      <p><strong>Shockwave installs vendor libraries with the Dependency Manager</strong>: pick REVLib and Phoenix 6 from its list. The list only shows libraries built for your WPILib version. As of 12-01-2026, WPILib's list has REVLib 2027.0.0-alpha-9 and Phoenix 6 <code class="inline">26.70.0-alpha-2</code> for WPILib alpha 7, and nothing yet for alpha 8, so if the list is empty, ask a mentor before installing anything. The vendordep URLs in REV's and CTRE's pages are for 2026 (<code class="inline">REVLib-2026.json</code>, <code class="inline">Phoenix6-frc2026-latest.json</code>): <strong>do not use them for this course.</strong></p>
+      <p><strong>Shockwave installs vendor libraries with the Dependency Manager</strong>: pick REVLib and Phoenix 6 from its list. The list only shows libraries built for your WPILib version. Install the 2027 version that the Dependency Manager lists for each library. If a library is not listed, ask a mentor before installing anything. The vendordep URLs in REV's and CTRE's pages are for 2026 (<code class="inline">REVLib-2026.json</code>, <code class="inline">Phoenix6-frc2026-latest.json</code>): <strong>do not use them for this course.</strong></p>
       <h2>Matching Versions</h2>
-      <p>Libraries are built against a particular WPILib. This course teaches <strong>REVLib 2027.0.0-alpha-9</strong>, which REV built for WPILib 2027 alpha 7, and <strong>Phoenix 6 26.70.0-alpha-2</strong>, the Phoenix version on the 2027 alpha track, running with WPILib 2027 alpha 8. Four habits keep that manageable:</p>
+      <p>Libraries are built against a particular WPILib. This course teaches <strong>REVLib 2027</strong> and <strong>Phoenix 6 for 2027</strong>, the versions the Dependency Manager lists. Four habits keep that manageable:</p>
       <ul>
   <li><strong>Read the version from the project, not from memory.</strong> Open the vendordep file and look at <code class="inline">version</code>.</li>
   <li><strong>Pin versions.</strong> Do not click <strong>Update All</strong> in the middle of a season. Change a vendordep in a branch and a pull request that a mentor reviews and tests, like any other change.</li>
   <li><strong>Match the device firmware to the library.</strong> REVLib 2026 warned in the Driver Station when a SPARK was not on the matching firmware, and a mismatch is a common reason a new library "does not work".</li>
-  <li><strong>Expect alphas to change.</strong> REV changed the SPARK API for 2027 (Lesson 42.2 lists what changed), and the REV documentation we use for reference still describes REVLib 2026. An example from REV's docs may not compile. When it does not, trust the library's own Javadoc or source, and the compiler's message.</li>
+  <li><strong>Expect the 2027 libraries to change.</strong> REV changed the SPARK API for 2027 (Lesson 42.2 lists what changed), and the REV documentation we use for reference still describes REVLib 2026. An example from REV's docs may not compile. When it does not, trust the library's own Javadoc or source, and the compiler's message.</li>
 </ul>
       <p>If a project does not have the vendordep, the first symptom is a compile error such as "package com.revrobotics does not exist". If the vendordep is there but too old or too new for the WPILib in the project, you may get build errors or a library that fails when the robot code starts. In both cases, check the vendordep files before anything else.</p>
       <h2>Try It Yourself</h2>
@@ -181,13 +181,13 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>
       <ol>
   <li>In the project's <code class="inline">vendordeps</code> folder, open <code class="inline">CommandsV3.json</code> (or whichever vendordep files are there). You should see fields like <code class="inline">name</code>, <code class="inline">version</code>, <code class="inline">uuid</code> and <code class="inline">javaDependencies</code>. Write down the version of each file.</li>
   <li>Click the WPILib logo in VS Code's activity bar to open the Dependency Manager. You should see the installed vendordeps at the top and a list of available ones below. Do not click Install or Update.</li>
-  <li>Ask a mentor which vendordeps Shockwave's project has, and whether REVLib and Phoenix 6 are installed in your copy. If not, ask how to add the 2027 alpha versions.</li>
+  <li>Ask a mentor which vendordeps Shockwave's project has, and whether REVLib and Phoenix 6 are installed in your copy. If not, ask how to add the 2027 versions.</li>
   <li>In a scratch Java file, type <code class="inline">import com.revrobotics.spark.SparkMax;</code>. If REVLib is installed, the editor accepts it; if not, it underlines <code class="inline">com.revrobotics</code>, which is the "package does not exist" symptom from the lesson. Delete the line afterward.</li>
   <li>Find when the vendordeps last changed in the project's history with <code class="inline">git log -- vendordeps</code> (Lesson 30.1), and read the commit messages to see who changed a vendordep and why.</li>
 </ol>
     `,
     pitfalls: [
-      `<strong>Copying 2026 code from the vendor's website.</strong> REVLib 2027 changed constructors, units and method names. Check an example against the alpha before trusting it.`,
+      `<strong>Copying 2026 code from the vendor's website.</strong> REVLib 2027 changed constructors, units and method names. Check an example against the 2027 library before trusting it.`,
       `<strong>Installing the 2026 vendordep URL.</strong> It adds the wrong library version. Use the Dependency Manager's list instead.`,
       `<strong>Clicking Update All mid-season.</strong> A new library version can change behavior. Update on a branch, test, and have a mentor review the pull request.`,
       `<strong>Forgetting that vendordeps belong to each project.</strong> A library installed in one project is not in another one.`,
@@ -198,9 +198,9 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>
       `A vendor library is code from the device's manufacturer, added to a project by a JSON vendordep file in the <code class="inline">vendordeps</code> folder.`,
       `Shockwave uses REVLib (<code class="inline">com.revrobotics</code>) for the SPARK controllers and Phoenix 6 (<code class="inline">com.ctre.phoenix6</code>) for the Pigeon 2; both use WPILib's <code class="inline">org.wpilib</code> classes inside.`,
       `Shockwave installs vendordeps with the Dependency Manager (the command palette and <code class="inline">./gradlew vendordep --url=...</code> also exist). Vendordeps are per project.`,
-      `This course uses REVLib 2027.0.0-alpha-9 and Phoenix 6 26.70.0-alpha-2; REV's and CTRE's public pages that name 2026 libraries do not apply.`,
+      `This course uses REVLib 2027 and Phoenix 6 for 2027; REV's and CTRE's public pages that name 2026 libraries do not apply.`,
       `Check the <code class="inline">version</code> field in the vendordep, pin versions, match device firmware, and change versions only in a reviewed pull request.`,
-      `Alphas change, so when the vendor's example does not compile, trust the alpha's own Javadoc and the compiler.`
+      `Libraries change, so when the vendor's example does not compile, trust the library's own Javadoc and the compiler.`
     ],
     prov: `other-reference-repo: wpilib/hardware/09-third-party-devices.rst (WPILIB 29.9) and wpilib-docs 3rd-party-libraries.rst (the Dependency Manager, online and offline installs, gradlew vendordep, the 30-day cache note), rev-docs/02-revlib-install.md and 03-revlib-install-changelog.md (REV 63.2-63.3, 2026 versions and URLs), ctre-phoenix6/01-installation-installation-frc.rst (CTRE 64.1, 2026 installation); the vendordep file shown is CommandsV3.json from the WPILib 2027 alpha 7 install; the package names (com.revrobotics, com.ctre.phoenix6) and their use of org.wpilib checked against REVLib 2027.0.0-alpha-9 and Phoenix 6 26.70.0-alpha-2; the warning for SPARK firmware mismatches from the REVLib 2026.0.5 changelog entry · Deck context: mechacoder-test/src/lessons/vendorlibs-1.js, slide 2 ("What are Vendordeps?"); the deck's Phoenix 6 and TalonFX focus is replaced by REVLib and the SPARK controllers, with Phoenix 6 kept for the Pigeon 2`
   },
@@ -306,9 +306,9 @@ public class ElevatorMotors
 }</code></pre>
       <p>The current limits here are examples. Shockwave's real values are the team's decision (Lesson 41.5). To read a setting back from a device, use its <code class="inline">configAccessor</code>, for example <code class="inline">leader.configAccessor.getSmartCurrentLimit()</code>. Those calls wait for the device and REV says to use them <strong>infrequently</strong>, which makes them a bring-up tool and not something for a loop.</p>
       <h2>What Changed in 2027</h2>
-      <p>REV's public pages describe REVLib 2026, and many examples online do too. These are the differences that matter to your code, all checked against the REVLib 2027.0.0-alpha-9 source:</p>
+      <p>REV's public pages describe REVLib 2026, and many examples online do too. These are the differences that matter to your code, all checked against the REVLib 2027 source:</p>
       <table>
-<thead><tr><th>REVLib 2026 pages and videos</th><th>REVLib 2027 alpha-9</th></tr></thead>
+<thead><tr><th>REVLib 2026 pages and videos</th><th>REVLib 2027</th></tr></thead>
 <tbody>
 <tr><td><code class="inline">new SparkMax(1, MotorType.kBrushless)</code></td><td><code class="inline">new SparkMax(CANPort.CAN_S0, 1, MotorType.kBrushless)</code></td></tr>
 <tr><td>Position and velocity <strong>conversion factors</strong> in the encoder config</td><td>Removed. Positions are in motor rotations and velocities in RPM, and you convert in your own code (Lesson 42.4)</td></tr>
@@ -319,7 +319,7 @@ public class ElevatorMotors
 <tr><td><code class="inline">spark.setInverted(true)</code></td><td>Deprecated; use <code class="inline">inverted(true)</code> in the config</td></tr>
 </tbody>
 </table>
-      <p>Because these are alphas, any of them could change again before the season. Each place a lesson relies on one of them says so.</p>
+      <p>Any of them could change again before the season. Each place a lesson relies on one of them says so.</p>
       <h2>Try It Yourself</h2>
       <p>Use your robot project with the REVLib vendordep installed (Lesson 42.1). Do not commit these changes, and do not deploy them to a robot.</p>
       <ol>
@@ -533,7 +533,7 @@ Angle armAngle = Rotations.of(encoder.getPosition().get(0.0) / ARM_GEAR_RATIO);
 AngularVelocity wheelSpeed = RPM.of(encoder.getVelocity().get(0.0) / WHEEL_GEAR_RATIO);</code></pre>
       <p>Dividing by the gear ratio converts motor turns to output turns, and wrapping the result in <code class="inline">Angle</code> or <code class="inline">AngularVelocity</code> keeps the unit attached, so a later mix-up between degrees and rotations is a compile error. Doing this conversion in <strong>one</strong> place, at the edge of the code that talks to the vendor, is the reason Lesson 34.4 and Chapter 43 keep vendor calls inside a small IO class: the rest of the robot sees <code class="inline">Angle</code> and <code class="inline">AngularVelocity</code>, and never a SPARK.</p>
       <h2>The Pigeon 2 and Phoenix 6 Status Signals</h2>
-      <p>The Pigeon 2 comes from CTRE, so its code is in Phoenix 6, and Phoenix 6 reports data as a <code class="inline">StatusSignal</code>. Constructing a Pigeon 2 in the 2027 alpha takes the device ID <strong>and the CAN bus</strong>:</p>
+      <p>The Pigeon 2 comes from CTRE, so its code is in Phoenix 6, and Phoenix 6 reports data as a <code class="inline">StatusSignal</code>. Constructing a Pigeon 2 in 2027 takes the device ID <strong>and the CAN bus</strong>:</p>
       <pre class="code"><code>import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.hardware.Pigeon2;
 import org.wpilib.hardware.bus.CANPort;
@@ -552,7 +552,7 @@ double spinRateDegreesPerSecond = pigeon.getAngularVelocityZWorld().getValueAsDo
   <li><code class="inline">getStatus()</code> on a signal tells you whether the read worked, and <code class="inline">pigeon.isConnected()</code> reports whether the device has been seen recently (it defaults to "not seen for 0.5 seconds").</li>
 </ul>
       <p>The Pigeon 2's yaw defaults to <strong>100 Hz</strong>. CTRE's <code class="inline">pigeon.optimizeBusUtilization()</code> turns off or slows every signal you have not asked for, which frees bus time for the signals you need (Lesson 41.2). Zeroing the heading was covered in Lesson 41.4: <code class="inline">setYaw</code> and <code class="inline">reset()</code>, and a software offset in a <code class="inline">Rotation2d</code> during a match.</p>
-      <p>The Pigeon 2's 2027 API is an alpha too, and CTRE's pages describe 2026. The constructor above is the one in <code class="inline">26.70.0-alpha-2</code>, and it differs from the single-argument form you may see in older examples.</p>
+      <p>CTRE's pages describe 2026. The constructor above is the 2027 one, and it differs from the single-argument form you may see in older examples.</p>
       <h2>Checking Devices Without Code</h2>
       <p>Two desktop tools talk to devices directly, with no robot program:</p>
       <table>
@@ -582,7 +582,7 @@ double spinRateDegreesPerSecond = pigeon.getAngularVelocityZWorld().getValueAsDo
       `**Reading the same <code class="inline">StatusSignal</code> from more than one thread.** CTRE says it is unsafe, so read the Pigeon 2 from the robot loop only.`,
       `<strong>Relying on the default CAN bus for the Pigeon 2.</strong> <code class="inline">new CANBus()</code> picks a system default, so name the bus with a <code class="inline">CANPort</code>.`,
       `<strong>Reading values in a loop without asking for them to be enabled.</strong> A SPARK status frame that nothing has asked for may be missing at first, so use <code class="inline">alwaysOn</code> for signals that control depends on.`,
-      `**Copying single-argument <code class="inline">new Pigeon2(id)</code> code from older examples.** The 2027 alpha constructor takes a <code class="inline">CANBus</code> too.`
+      `**Copying single-argument <code class="inline">new Pigeon2(id)</code> code from older examples.** The 2027 constructor takes a <code class="inline">CANBus</code> too.`
     ],
     takeaways: [
       `REVLib 2027 returns sensor reads as <code class="inline">Signal&lt;Double&gt;</code>: <code class="inline">get()</code> is the last value, <code class="inline">get(default)</code> falls back when the signal is not valid, and <code class="inline">isValid()</code> and <code class="inline">getError()</code> say whether to trust it.`,

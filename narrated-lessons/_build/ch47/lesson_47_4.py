@@ -22,16 +22,16 @@ BEATS = [
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Install the Vendordep</h2><ul>
       <li><span class="num">1</span><span>AdvantageKit is a vendor library, installed as in Lesson 42.1</span></li>
       <li><span class="num">2</span><span>Use the Dependency Manager, the WPILib logo in VS Code, and click Install. It lists only libraries built for your WPILib version</span></li>
-      <li><span class="num">3</span><span>27.0.0-alpha-7 was built for WPILib 2027 alpha 7, wpilibYear 2027_alpha7. The course uses alpha 8, so it may be missing from the list</span></li>
-      <li><span class="num">4</span><span>If it is, ask a mentor before installing from a web address. The "latest" link is not necessarily the version this course teaches</span></li>
+      <li><span class="num">3</span><span>Install the 2027 version that the Dependency Manager lists (Lesson 42.1)</span></li>
+      <li><span class="num">4</span><span>If it is not listed, ask a mentor before installing from a web address. The "latest" link is not necessarily the version this course teaches</span></li>
     </ul></div>''',
-        "speak": "Advantage kit is a vendor library, installed the way lesson forty-two point one describes. Use the dependency manager, the W P I lib logo in V S Code's activity bar, and click install. Version twenty-seven point zero point zero, alpha seven, was built for W P I lib twenty twenty-seven alpha seven. The course uses alpha eight, so it may be missing from the list. If it is, ask a mentor before installing it from a web address.",
+        "speak": "Advantage kit is a vendor library, installed the way lesson forty-two point one describes. Use the dependency manager, the W P I lib logo in V S Code's activity bar, and click install. Install the twenty twenty-seven version that the dependency manager lists. If it is not listed, ask a mentor before installing it from a web address.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">The Vendordep Fields</h2><ul>
-      <li><span class="num">1</span><span>name: AdvantageKit. version: 27.0.0-alpha-7. Check this field when something breaks</span></li>
+      <li><span class="num">1</span><span>name: AdvantageKit. version: the 2027 release. Check this field when something breaks</span></li>
       <li><span class="num">2</span><span>uuid: d820cc26-74e3-11ec-90d6-0242ac120003, AdvantageKit's fixed ID</span></li>
-      <li><span class="num">3</span><span>wpilibYear: 2027_alpha7, the WPILib release it was built for</span></li>
+      <li><span class="num">3</span><span>wpilibYear: 2027, the WPILib release it was built for</span></li>
       <li><span class="num">4</span><span>mavenUrls: https://frcmaven.wpi.edu/artifactory/littletonrobotics-mvn-release/</span></li>
       <li><span class="num">5</span><span>javaDependencies: akit-java (group org.littletonrobotics.akit)</span></li>
       <li><span class="num">6</span><span>jniDependencies: akit-wpilibio, native libraries for the Systemcore and desktop simulation</span></li>
@@ -264,23 +264,23 @@ import org.wpilib.framework.RobotBase;</code></pre>''',
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Configuring the PDH</div>
     <pre class="code"><code>LoggedPowerDistribution.getInstance(CANPort.CAN_S0.value, 1, PowerDistribution.ModuleType.REV);</code></pre>''',
-        "speak": "The P D H's data is not automatic in this version. The twenty twenty-six documentation says it works by default, but in the alpha seven source nothing is logged until you configure it, with the C A N bus, the P D H's C A N I D and its type, before logger start. This example assumes a P D H on the first C A N bus at its default I D, one. Use the values from your wiring sheet.",
+        "speak": "The P D H's data is not automatic in this version. The twenty twenty-six documentation says it works by default, but in the advantage kit twenty twenty-seven source nothing is logged until you configure it, with the C A N bus, the P D H's C A N I D and its type, before logger start. This example assumes a P D H on the first C A N bus at its default I D, one. Use the values from your wiring sheet.",
     },
     {
-        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Version Notes for the Alpha</h2><ul>
-      <li><span class="num">1</span><span>Version and WPILib year: built for 2027_alpha7, the course targets alpha 8. A mentor confirms the project builds and runs</span></li>
+        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Version Notes</h2><ul>
+      <li><span class="num">1</span><span>Version and WPILib year: the vendordep names the WPILib year it was built for. A mentor confirms the project builds and runs</span></li>
       <li><span class="num">2</span><span>Timing keys: the docs say LoggedRobot/..., the source writes LoggedOpModeRobot/...</span></li>
       <li><span class="num">3</span><span>The PDH: the docs say logged by default, with a two-argument getInstance. The source needs three arguments, and ModuleType.REV</span></li>
       <li><span class="num">4</span><span>The USB drive: the docs describe FAT32 in a roboRIO port. The source mentions Systemcore drives and gives up after 15 seconds</span></li>
     </ul></div>''',
-        "speak": "This chapter follows the source, and the source differs from the documentation in these places. The library was built for alpha seven and the course targets alpha eight, so a mentor should confirm that the project builds and runs. The timing keys are logged op mode robot in the source, not logged robot. The P D H needs three arguments and the type is rev, not the documented two. And the U S B drive section differs, as covered earlier.",
+        "speak": "This chapter follows the source, and the source differs from the documentation in these places. The vendor dep names the W P I lib year it was built for, and a mentor should confirm that the project builds and runs. The timing keys are logged op mode robot in the source, not logged robot. The P D H needs three arguments and the type is rev, not the documented two. And the U S B drive section differs, as covered earlier.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">More Version Notes</h2><ul>
-      <li><span class="num">1</span><span>Templates: the installation page says template projects are not available for the 2027 alphas, while the source tree still has them, written for LoggedRobot and Commands v2</span></li>
+      <li><span class="num">1</span><span>Templates: the installation page says template projects are not available for 2027, while the source tree still has them, written for LoggedRobot and Commands v2</span></li>
       <li><span class="num">2</span><span>Names in examples: some snippets use older WPILib names, including a misspelled getFPGATimstamp and SmartDashboard. Use Timer.getTimestamp() and the classes from this course</span></li>
     </ul></div>''',
-        "speak": "Two more. The installation page says template projects are not available for the twenty twenty-seven alphas, while the source tree still contains them, written for logged robot and commands version two. And some documentation snippets use older W P I lib names, including a misspelled timestamp call and smart dashboard. Use the timer's get timestamp and the classes from this course.",
+        "speak": "Two more. The installation page says template projects are not available for twenty twenty-seven, while the source tree still contains them, written for logged robot and commands version two. And some documentation snippets use older W P I lib names, including a misspelled timestamp call and smart dashboard. Use the timer's get timestamp and the classes from this course.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Common Pitfalls</h2><ul>
@@ -302,7 +302,7 @@ import org.wpilib.framework.RobotBase;</code></pre>''',
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Key Takeaways</h2><ul>
-      <li><span class="num">1</span><span>Install the 27.0.0-alpha-7 vendordep with the Dependency Manager and add the annotationProcessor line. Ask a mentor if it is not in the list</span></li>
+      <li><span class="num">1</span><span>Install the 2027 AdvantageKit vendordep with the Dependency Manager and add the annotationProcessor line. Ask a mentor if it is not in the list</span></li>
       <li><span class="num">2</span><span>Robot extends LoggedOpModeRobot. No custom periodic callbacks</span></li>
       <li><span class="num">3</span><span>Order: metadata and receivers, then Logger.start(), then subsystems</span></li>
       <li><span class="num">4</span><span>Record the Git commit and dirty flag as metadata. gversion needs the mentors</span></li>
@@ -313,7 +313,7 @@ import org.wpilib.framework.RobotBase;</code></pre>''',
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Try It Yourself: Setup</h2><ul>
       <li><span class="num">1</span><span>Create a branch: git switch -c try-advantagekit</span></li>
-      <li><span class="num">2</span><span>Install AdvantageKit with the Dependency Manager. Check vendordeps/AdvantageKit.json says 27.0.0-alpha-7</span></li>
+      <li><span class="num">2</span><span>Install AdvantageKit with the Dependency Manager. Check vendordeps/AdvantageKit.json shows the 2027 release</span></li>
       <li><span class="num">3</span><span>Add the annotationProcessor lines to build.gradle</span></li>
       <li><span class="num">4</span><span>Make the edits from Lessons 47.2 and 47.3</span></li>
       <li><span class="num">5</span><span>Replace Robot.java with the class in this lesson. Build. If it cannot find ElevatorIOInputsAutoLogged, check step 3</span></li>

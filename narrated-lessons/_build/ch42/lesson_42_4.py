@@ -105,7 +105,7 @@ import com.ctre.phoenix6.hardware.Pigeon2;
 import org.wpilib.hardware.bus.CANPort;
 
 Pigeon2 pigeon = new Pigeon2(Constants.PIGEON_ID, new CANBus(CANPort.CAN_S0));</code></pre>''',
-        "speak": "The pigeon two comes from C T R E, so its code is in phoenix six, and phoenix six reports data as a status signal. Constructing a pigeon two in the twenty twenty-seven alpha takes the device I D and the can bus. New can bus with a can port builds a bus object for one of the Systemcore's buses. New can bus with no argument picks a system default, can S two, so name the bus. The I D is the one you set in Phoenix Tuner X.",
+        "speak": "The pigeon two comes from C T R E, so its code is in phoenix six, and phoenix six reports data as a status signal. Constructing a pigeon two in twenty twenty-seven takes the device I D and the can bus. New can bus with a can port builds a bus object for one of the Systemcore's buses. New can bus with no argument picks a system default, can S two, so name the bus. The I D is the one you set in Phoenix Tuner X.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Reading the Heading</div>
@@ -130,7 +130,7 @@ double spinRateDegreesPerSecond = pigeon.getAngularVelocityZWorld().getValueAsDo
       <li><span class="num">3</span><span>Zeroing the heading: setYaw and reset(), and a software offset in a Rotation2d (Lesson 41.4)</span></li>
       <li><span class="num">4</span><span>The 2027 constructor differs from the single-argument form in older examples</span></li>
     </ul></div>''',
-        "speak": "The pigeon two's yaw defaults to one hundred hertz. C T R E's optimize bus utilization turns off or slows every signal you have not asked for, which frees bus time. Zeroing the heading was covered in lesson forty-one point four. The pigeon two's twenty twenty-seven A P I is an alpha too, and C T R E's pages describe twenty twenty-six. The constructor above is the one in alpha two, and it differs from the single argument form you may see in older examples.",
+        "speak": "The pigeon two's yaw defaults to one hundred hertz. C T R E's optimize bus utilization turns off or slows every signal you have not asked for, which frees bus time. Zeroing the heading was covered in lesson forty-one point four. C T R E's pages describe twenty twenty-six. The constructor above is the twenty twenty-seven one, and it differs from the single argument form you may see in older examples.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Checking Devices Without Code</h2><ul>

@@ -36,18 +36,18 @@ BEATS = [
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Older Guides: Commands and Math</h2><ul>
       <li><span class="num">1</span><span>runOnce(() -&gt; ...) to set a goal: Commands v3 mechanisms have run, runRepeatedly and idle, and no runOnce; use run(coroutine -&gt; ...)</span></li>
-      <li><span class="num">2</span><span>ff.calculate(goalRad, 0.0) for an arm: correct for ArmFeedforward, but for ElevatorFeedforward in alpha 8 two numbers mean current and next velocity</span></li>
+      <li><span class="num">2</span><span>ff.calculate(goalRad, 0.0) for an arm: correct for ArmFeedforward, but for ElevatorFeedforward in WPILib 2027 two numbers mean current and next velocity</span></li>
       <li><span class="num">3</span><span>DCMotor.getKrakenX60(1): Shockwave's motors are REV, so use DCMotor.getNEO(1) or getNeoVortex(1)</span></li>
-      <li><span class="num">4</span><span>A profiled PID controller: ProfiledPIDController is still in alpha 8, but profiles are chapters 53 and 54</span></li>
+      <li><span class="num">4</span><span>A profiled PID controller: ProfiledPIDController is still in WPILib 2027, but profiles are chapters 53 and 54</span></li>
     </ul></div>''',
-        "speak": "Run once to set a goal: Commands version three mechanisms have run, run repeatedly and idle, and no run once, so use run with a coroutine. Feedforward with a goal and zero: right for an arm, but for the elevator feedforward in alpha eight, two numbers mean current and next velocity. The Kraken motor in the simulation: Shockwave's motors are rev, so use the knee-oh or the neo vortex. And a profiled controller: that waits for chapters fifty-three and fifty-four.",
+        "speak": "Run once to set a goal: Commands version three mechanisms have run, run repeatedly and idle, and no run once, so use run with a coroutine. Feedforward with a goal and zero: right for an arm, but for the elevator feedforward in W P I lib twenty twenty-seven, two numbers mean current and next velocity. The Kraken motor in the simulation: Shockwave's motors are rev, so use the knee-oh or the neo vortex. And a profiled controller: that waits for chapters fifty-three and fifty-four.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">What Still Exists</h2><ul>
-      <li><span class="num">1</span><span>SingleJointedArmSim, Mechanism2d and ArmFeedforward all still exist in alpha 8</span></li>
+      <li><span class="num">1</span><span>SingleJointedArmSim, Mechanism2d and ArmFeedforward all still exist in WPILib 2027</span></li>
       <li><span class="num">2</span><span>Only the way they are wired in changed: periodic(), Logger, LoggedTunableNumber</span></li>
     </ul></div>''',
-        "speak": "The deck's single jointed arm sim, mechanism two D and arm feedforward all still exist in alpha eight. Only the way they are wired in changed: the periodic method, the logger, and logged tunable numbers.",
+        "speak": "The deck's single jointed arm sim, mechanism two D and arm feedforward all still exist in W P I lib twenty twenty-seven. Only the way they are wired in changed: the periodic method, the logger, and logged tunable numbers.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">The Pro Subsystem: Part 1</div>

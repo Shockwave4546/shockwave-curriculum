@@ -57,9 +57,9 @@ Logger.start();</code></pre>''',
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Imports and Order</h2><ul>
       <li><span class="num">1</span><span>Imports: LogFileUtil, Logger, NT4Publisher, WPILOGReader and WPILOGWriter, plus LoggedOpModeRobot</span></li>
       <li><span class="num">2</span><span>Everything before Logger.start() is setup</span></li>
-      <li><span class="num">3</span><span>After the logger starts, setReplaySource and addDataReceiver are ignored (alpha 7 source)</span></li>
+      <li><span class="num">3</span><span>After the logger starts, setReplaySource and addDataReceiver are ignored (AdvantageKit's source)</span></li>
     </ul></div>''',
-        "speak": "The imports come from the advantage kit package, plus logged op mode robot, the base class from lesson forty-seven point four. Everything before logger start is setup. Once the logger has started, set replay source and add data receiver are ignored. The alpha seven source checks that the logger is not running yet. So do all the setup first.",
+        "speak": "The imports come from the advantage kit package, plus logged op mode robot, the base class from lesson forty-seven point four. Everything before logger start is setup. Once the logger has started, set replay source and add data receiver are ignored. Advantage kit's source checks that the logger is not running yet. So do all the setup first.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">setUseTiming(false)</h2><ul>

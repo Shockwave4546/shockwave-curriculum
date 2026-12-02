@@ -183,7 +183,7 @@ public class ElevatorMotors
       <li><span class="num">6</span><span>zeroCentered(true) is deprecated: use rangeOffset(0.0)</span></li>
       <li><span class="num">7</span><span>spark.setInverted(true) is deprecated: use inverted(true) in the config</span></li>
     </ul></div>''',
-        "speak": "Rev's public pages describe rev lib twenty twenty-six, and many examples online do too. The differences that matter, all checked against alpha nine. The constructor gains the can port as its first argument. Conversion factors are removed: positions are in motor rotations and velocities in R P M. Set and get become set throttle and get throttle. Encoder reads return a signal. Set reference is gone; only set setpoint exists. Zero centered is deprecated for range offset. And set inverted is deprecated for inverted in the config.",
+        "speak": "Rev's public pages describe rev lib twenty twenty-six, and many examples online do too. The differences that matter, all checked against the source. The constructor gains the can port as its first argument. Conversion factors are removed: positions are in motor rotations and velocities in R P M. Set and get become set throttle and get throttle. Encoder reads return a signal. Set reference is gone; only set setpoint exists. Zero centered is deprecated for range offset. And set inverted is deprecated for inverted in the config.",
     },
     {
         "screen": '''<div class="scr-recap"><h2 class="scr-h2">Common Pitfalls</h2><ul>

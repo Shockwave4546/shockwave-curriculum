@@ -5,7 +5,7 @@ BEATS = [
       <h1>What Vendordeps Are</h1>
       <p class="scr-sub">The code that talks to the hardware, and how a robot project gets it.</p>
     </div>''',
-        "speak": "Chapter forty-one was about hardware. This chapter is about the code that talks to it. W P I lib does not include code for rev's spark controllers or the pigeon two. The manufacturers write that code themselves and hand it to teams as a vendor library. Lesson forty-two point one explains the small file that adds one to a project, how to install it, and why version numbers matter in a year when everything is an alpha.",
+        "speak": "Chapter forty-one was about hardware. This chapter is about the code that talks to it. W P I lib does not include code for rev's spark controllers or the pigeon two. The manufacturers write that code themselves and hand it to teams as a vendor library. Lesson forty-two point one explains the small file that adds one to a project, how to install it, and why version numbers matter this year.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">The Road Ahead</h2><ul>
@@ -42,7 +42,7 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>''',
   "name": "Commands v3",
   "version": "1.0.0",
   "uuid": "4decdc05-a056-46cf-9561-39449bbb0130",
-  "wpilibYear": "2027_alpha7",
+  "wpilibYear": "2027",
   "mavenUrls": [],
   "jsonUrl": "",
   "conflictsWith": [
@@ -62,7 +62,7 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>''',
   "jniDependencies": [],
   "cppDependencies": []
 }</code></pre>''',
-        "speak": "A vendor dep is a jason file in the vendor deps folder of your robot project. Gradle reads every file in that folder and downloads the libraries they describe. This is the whole of Commands version three's vendor dep, as it ships with the twenty twenty-seven alpha seven install. Notice the name and version at the top, the conflicts with entry, and the java dependencies list.",
+        "speak": "A vendor dep is a jason file in the vendor deps folder of your robot project. Gradle reads every file in that folder and downloads the libraries they describe. This is the whole of Commands version three's vendor dep, as it ships with the W P I lib twenty twenty-seven install. Notice the name and version at the top, the conflicts with entry, and the java dependencies list.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">The Fields That Matter</h2><ul>
@@ -106,13 +106,13 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>''',
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Matching Versions</h2><ul>
-      <li><span class="num">1</span><span>This course: REVLib 2027.0.0-alpha-9 and Phoenix 6 26.70.0-alpha-2</span></li>
+      <li><span class="num">1</span><span>This course: REVLib 2027 and Phoenix 6 for 2027</span></li>
       <li><span class="num">2</span><span>Read the version from the project, not from memory</span></li>
       <li><span class="num">3</span><span>Pin versions: change a vendordep on a branch, through a reviewed pull request</span></li>
       <li><span class="num">4</span><span>Match the device firmware to the library</span></li>
-      <li><span class="num">5</span><span>Expect alphas to change: trust the Javadoc and the compiler</span></li>
+      <li><span class="num">5</span><span>Expect the 2027 libraries to change: trust the Javadoc and the compiler</span></li>
     </ul></div>''',
-        "speak": "This course teaches rev lib twenty twenty-seven point zero point zero, alpha nine, and phoenix six twenty-six point seventy, alpha two. Four habits keep that manageable. Read the version from the project's vendor dep file. Pin versions, and change them on a branch with a mentor reviewing. Match the device firmware to the library. And expect alphas to change: when an example does not compile, trust the library's own Javadoc and the compiler's message.",
+        "speak": "This course teaches rev lib twenty twenty-seven and phoenix six for twenty twenty-seven, the versions the Dependency Manager lists. Four habits keep that manageable. Read the version from the project's vendor dep file. Pin versions, and change them on a branch with a mentor reviewing. Match the device firmware to the library. And expect the twenty twenty-seven libraries to change: when an example does not compile, trust the library's own Javadoc and the compiler's message.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">When a Vendordep Is Missing or Wrong</h2><ul>
@@ -138,11 +138,11 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>''',
       <li><span class="check">&#10003;</span>A vendor library is code from the device maker, added by a JSON vendordep in the vendordeps folder</li>
       <li><span class="check">&#10003;</span>Shockwave uses REVLib for the SPARK controllers and Phoenix 6 for the Pigeon 2</li>
       <li><span class="check">&#10003;</span>Install with the Dependency Manager; vendordeps are per project</li>
-      <li><span class="check">&#10003;</span>This course uses REVLib 2027.0.0-alpha-9 and Phoenix 6 26.70.0-alpha-2</li>
+      <li><span class="check">&#10003;</span>This course uses REVLib 2027 and Phoenix 6 for 2027</li>
       <li><span class="check">&#10003;</span>Check the version, pin it, match firmware, change it only in a reviewed pull request</li>
-      <li><span class="check">&#10003;</span>Alphas change: trust the Javadoc and the compiler</li>
+      <li><span class="check">&#10003;</span>Libraries change: trust the Javadoc and the compiler</li>
     </ul></div>''',
-        "speak": "To recap. A vendor library is code from the device's maker, added by a json vendor dep. Shockwave uses rev lib for the spark controllers and phoenix six for the pigeon two. Install with the Dependency Manager, per project. This course uses rev lib alpha nine and phoenix six alpha two, not the twenty twenty-six pages. Check the version, pin it, match firmware, and change it only in a reviewed pull request. And when an alpha surprises you, trust the Javadoc and the compiler.",
+        "speak": "To recap. A vendor library is code from the device's maker, added by a json vendor dep. Shockwave uses rev lib for the spark controllers and phoenix six for the pigeon two. Install with the Dependency Manager, per project. This course uses rev lib and phoenix six for twenty twenty-seven, not the twenty twenty-six pages. Check the version, pin it, match firmware, and change it only in a reviewed pull request. And when a library surprises you, trust the Javadoc and the compiler.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Try It Yourself</h2><ul>

@@ -98,3 +98,8 @@ from lessons, kept here to re-check at the release:
 - `Tunables` / `Telemetry` (36.3) were alpha APIs that may shift.
 - 31.1 used to say WPILib 2027 alpha-8 (10-30-2026) needs Systemcore image 14+ and **FIRST Driver Station alpha 7 or
   newer**; students now read "the 2027 FIRST Driver Station". Re-check the Driver Station requirement at release.
+- Vendor versions students no longer see (42.1, 42.4, 47.1, 47.4, 48.1): REVLib 2027.0.0-alpha-9 (built for WPILib
+  alpha-7), Phoenix 6 26.70.0-alpha-2 (Pigeon 2 constructor from that version), AdvantageKit 27.0.0-alpha-7 (10-23-2026,
+  `wpilibYear 2027_alpha7`; not tested with alpha-8 here). Lessons now say "the 2027 version the Dependency Manager
+  lists; ask a mentor if it isn't listed". As of 12-01-2026 the Dependency Manager has nothing for WPILib alpha-8.
+  Vendordep displays in 42.1/47.4 now show `"wpilibYear": "2027"` (the expected release value).

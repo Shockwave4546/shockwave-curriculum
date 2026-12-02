@@ -129,7 +129,7 @@ Scheduler.getDefault().addPeriodic(this::logTelemetry);</code></pre>''',
     <pre class="code"><code>private final Mechanism2d mechanism = new Mechanism2d(1.0, 1.5);
 private final MechanismLigament2d carriage =
     mechanism.getRoot("Elevator", 0.5, 0.0).append(new MechanismLigament2d("Carriage", 0.0, 90.0));</code></pre>''',
-        "speak": "For a picture of the mechanism, W P I lib's mechanism two D, which still exists in alpha eight, can be logged the same way. It draws a line whose length you update with the elevator's height. Here is its setup: a mechanism, and one ligament called the carriage, rooted in the middle at the bottom.",
+        "speak": "For a picture of the mechanism, W P I lib's mechanism two D, which still exists in W P I lib twenty twenty-seven, can be logged the same way. It draws a line whose length you update with the elevator's height. Here is its setup: a mechanism, and one ligament called the carriage, rooted in the middle at the bottom.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">A Picture of the Mechanism: Updating It</div>

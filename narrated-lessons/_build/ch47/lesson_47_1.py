@@ -98,11 +98,11 @@ BEATS = [
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Why Shockwave Uses It</h2><ul>
       <li><span class="num">1</span><span>Shockwave's 2027 robot code uses AdvantageKit, which is why this course teaches it</span></li>
-      <li><span class="num">2</span><span>Version: AdvantageKit 27.0.0-alpha-7, released 10-23-2026</span></li>
-      <li><span class="num">3</span><span>Built for WPILib 2027 alpha 7. The course targets alpha 8</span></li>
+      <li><span class="num">2</span><span>Version: AdvantageKit 2027</span></li>
+      <li><span class="num">3</span><span>Details may change before the season, as with REVLib</span></li>
       <li><span class="num">4</span><span>Its documentation is from 2026. Where it and the source disagree, this chapter follows the source</span></li>
     </ul></div>''',
-        "speak": "Shockwave's twenty twenty-seven robot code uses advantage kit, which is why this course teaches it. The version is twenty-seven point zero point zero, alpha seven, built for W P I lib twenty twenty-seven alpha seven, while the course targets alpha eight. It is an alpha, so details may change, and a mentor checks it before the season. Its online documentation is from twenty twenty-six, so where it and the source disagree, this chapter follows the source.",
+        "speak": "Shockwave's twenty twenty-seven robot code uses advantage kit, which is why this course teaches it. This chapter uses advantage kit twenty twenty-seven. Details may change before the season, as with rev lib in chapter forty-two, and a mentor confirms the version the team uses. Its online documentation is from twenty twenty-six, so where it and the source disagree, this chapter follows the source.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">What Will Change</h2><ul>
@@ -128,7 +128,7 @@ BEATS = [
       <li><span class="num">1</span><span>Thinking AdvantageKit replaces WPILib. It adds to it</span></li>
       <li><span class="num">2</span><span>Logging with both Telemetry and AdvantageKit. A Telemetry value never reaches the log file</span></li>
       <li><span class="num">3</span><span>Believing saved inputs alone guarantee a perfect replay. The code must be deterministic</span></li>
-      <li><span class="num">4</span><span>Copying 2026 examples. Check each name against the 27.0.0-alpha-7 source</span></li>
+      <li><span class="num">4</span><span>Copying 2026 examples. Check each name against the AdvantageKit 2027 source</span></li>
       <li><span class="num">5</span><span>Waiting until a bug happens to start logging</span></li>
     </ul></div>''',
         "speak": "Some pitfalls. Advantage kit does not replace W P I lib, it adds to it. A value sent through telemetry does not reach advantage kit's log file, so use the logger for anything you want saved. Saved inputs give a perfect replay only when the code is deterministic. Old twenty twenty-six examples use older names. And inputs not recorded during the match cannot be recovered, so logging has to be on before the bug.",
@@ -139,7 +139,7 @@ BEATS = [
       <li><span class="num">2</span><span>A vendor library from Team 6328, not part of WPILib. Writes to a file and/or NetworkTables, and makes replay possible</span></li>
       <li><span class="num">3</span><span>Telemetry has no file and no replay. In an AdvantageKit project, use Logger</span></li>
       <li><span class="num">4</span><span>Chapter 47 changes the inputs class, refresh job, tunable number, outputs and base class, and leaves the logic alone</span></li>
-      <li><span class="num">5</span><span>Version 27.0.0-alpha-7. The source is the authority</span></li>
+      <li><span class="num">5</span><span>AdvantageKit 2027. The source is the authority</span></li>
     </ul></div>''',
         "speak": "Key takeaways. Normal logging saves a hand-picked subset. Advantage kit saves every input, so any output can be worked out again. It is a vendor library from team six three two eight that writes to a file, network tables, or both, and makes replay possible. In an advantage kit project, data goes through the logger. Chapter forty-seven changes the inputs, the refresh job, the tunable number, the outputs and the base class, and leaves the logic alone.",
     },
