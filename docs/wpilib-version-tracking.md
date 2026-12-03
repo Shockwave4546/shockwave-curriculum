@@ -103,3 +103,18 @@ from lessons, kept here to re-check at the release:
   `wpilibYear 2027_alpha7`; not tested with alpha-8 here). Lessons now say "the 2027 version the Dependency Manager
   lists; ask a mentor if it isn't listed". As of 12-01-2026 the Dependency Manager has nothing for WPILib alpha-8.
   Vendordep displays in 42.1/47.4 now show `"wpilibYear": "2027"` (the expected release value).
+
+## AdvantageScope 27.0.0-beta-1 (Ch.49-50, written 12-03-2026; text only)
+
+First 2027 beta (11-25-2026); students read "AdvantageScope 2027". Defaults and labels were taken from its docs and
+`en-US.yaml`, never run. Re-check at the stable release: default robot address `robot.local` (simulator `127.0.0.1`);
+"Robot Log Path" default `/U/logs` (Systemcore `DataLogManager` writes `/home/systemcore/logs`, so confirm which path
+"Download Logs..." should use); "Center/Red (Systemcore)" is the default coordinate system for 2027 fields (older
+fields: "Blue Wall", with a "Legacy Coordinate System" alert); `SwerveModuleState` renamed `SwerveModuleVelocity`;
+field tabs accept only struct pose types; tuning mode "NetworkTables (AdvantageKit)" only sees `/AdvantageKit/` and
+`/Tuning/` (WPILib `Tunables` need plain "NetworkTables" mode); playback speeds 25%-800%; Lite in the Driver Station has
+only Line Graph, Table, Console, Statistics, Joysticks; custom-asset folder prefixes `Field2d_`, `Field3d_`, `Robot_`,
+`Joystick_`, model files `model.glb`/`model_N.glb`, config keys `rotations`, `position`, `cameras`, `components`
+(`zeroedRotations`, `zeroedPosition`), `disableSimplification`, `isFTC`, `coordinateSystem` (`center-red`, `wall-blue`);
+asset reload about every 5 s; Lite address `http://localhost:6768/ascope`. Unconfirmed in the app: developer-console menu
+label, Lite asset-zip layout, exact click path for the Component object type, several icon names.

@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.49 — AdvantageScope I: Visualization (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.49 — AdvantageScope I: Visualization</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps in your WPILib robot project, run in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "49.1": {
+    title: "What Is AdvantageScope, and Connecting to Data",
+    ref: "49.1 — What Is AdvantageScope, and Connecting to Data (ADVSCOPE v27-beta-1 overview, live sources, log files, navigation, AdvantageScope Lite; Ch.31.3-31.4, Ch.47.4, Ch.48.2)",
+    body: `
+      <p>Chapters 47 and 48 taught the robot to write down everything it does. This chapter is about reading it back. <strong>AdvantageScope</strong> is the program that turns a log file, or a robot that is running right now, into graphs, tables, and a picture of the robot on a field. It is made by Team 6328, it reads logs from any WPILib project, and it is the tool that Lessons 47.1 and 48.2 kept pointing to. AdvantageKit is <strong>not</strong> required: AdvantageScope reads WPILib's own logs too, and this chapter uses both kinds.</p>
+      <p>This lesson covers what the program is for, how data gets into it, and how to move around. Lesson 49.2 draws the first graphs, 49.3 is about what your code should log, 49.4 is the field views, and 49.5 uses all of it to work out what happened in a match. The chapter was written for <strong>AdvantageScope 2027</strong>. Menus and labels can still change before the season, so if your screen does not match this lesson, tell a mentor.</p>
+      <h2>What AdvantageScope Is For</h2>
+      <p>A robot is hard to watch. It moves fast, it runs for two and a half minutes at a time, and the thing you care about (the elevator stopped 5 centimeters short, the robot turned the wrong way in autonomous) happened a few seconds ago, somewhere in the middle. <code class="inline">System.out.println</code> can tell you something, but only if you guessed beforehand what to print.</p>
+      <p>AdvantageScope helps in three situations:</p>
+      <ul>
+  <li><strong>While the robot runs.</strong> Connect to it, and graphs and field views update live. This is how you tune and check a mechanism on the bench.</li>
+  <li><strong>After a match or practice.</strong> Open the log file, scrub back to the moment something went wrong, and look at every number the robot recorded at that moment, in many views at once.</li>
+  <li><strong>After a change.</strong> Open two logs, or a robot log and a Driver Station log, side by side. With AdvantageKit's replay (Chapter 48), compare what the robot did with what the changed code would have done.</li>
+</ul>
+      <p>All the views share one <strong>selected time</strong>. Click a moment on a graph, and the field view, the table and the console all jump to that moment. That is the main idea of the program: one timeline, many windows onto it.</p>
+      <h2>Two Ways to Get Data</h2>
+      <p>Every view in AdvantageScope can take its data from either source:</p>
+      <table>
+<thead><tr><th></th><th>Live source</th><th>Log file</th></tr></thead>
+<tbody>
+<tr><td><strong>What it is</strong></td><td>A robot or simulation that is running now, connected over the network</td><td>A file saved earlier</td></tr>
+<tr><td><strong>Best for</strong></td><td>Tuning, bench testing, checking that a new log key shows up</td><td>Reviewing a match, comparing runs, anything you need to look at more than once</td></tr>
+<tr><td><strong>Can you go back in time?</strong></td><td>Yes, but only as far back as AdvantageScope has kept (20 minutes by default)</td><td>Always, the whole file</td></tr>
+<tr><td><strong>Menu</strong></td><td><strong>File</strong>, then <strong>Connect to Robot</strong> or <strong>Connect to Simulator</strong></td><td><strong>File</strong>, then <strong>Open Log(s)...</strong></td></tr>
+</tbody>
+</table>
+      <p>If something happens in a match, a live connection is not enough: nobody is connected to the robot on the field. Matches are reviewed from log files, which is why Chapters 47 and 48 spent so long on making sure the right data gets into one.</p>
+      <h2>Getting AdvantageScope</h2>
+      <p>AdvantageScope is available for Windows, macOS and Linux. There are two normal ways to get it:</p>
+      <ul>
+  <li><strong>With WPILib.</strong> The WPILib installer (Lesson 31.1) includes AdvantageScope. The version it includes can be a little older than the newest one.</li>
+  <li><strong>Directly from Team 6328.</strong> Their releases page on GitHub has the newest version, and the program tells you when a newer one is available. Their download also includes a collection of 6328's own recent robot models for the 3D field (Lesson 49.4).</li>
+</ul>
+      <p>To start the WPILib copy, press Ctrl+Shift+P in WPILib's VS Code, choose <strong>WPILib: Start Tool</strong>, and pick AdvantageScope from the list (Lesson 31.3). To see which version you have, open the program's <strong>About</strong> window from its app menu. Ask a mentor which version the team has agreed to use, so everyone's screens look alike.</p>
+      <h2>The Window</h2>
+      <p>The main window has four parts, and the program's own documentation uses these names:</p>
+      <ul>
+  <li><strong>The sidebar</strong> (left) lists every field in the log or live source, as a tree. Fields you can use are shown in <em>italics</em>. Tables that WPILib or AdvantageKit create themselves are shown with an underline. Click an arrow to expand a table. <strong>Drag</strong> a field out of the sidebar to use it; hold Ctrl (Cmd on macOS) and click to pick several, then drag them together. The search box above the tree finds a field by name.</li>
+  <li><strong>The tab bar</strong> (top) holds one tab per view. The <strong>plus button</strong> adds a tab (its tooltip is "Add tab"), the <strong>window button</strong> pops a tab out into its own window, <strong>X</strong> closes it, and the <strong>play button</strong> starts and stops playback.</li>
+  <li><strong>The viewer pane</strong> shows the data for the tab you are on.</li>
+  <li><strong>The control pane</strong> is where you choose what the view shows, by dragging fields into its lists.</li>
+</ul>
+      <p>You can resize or hide the sidebar and the control pane by dragging their edges, and double-click an edge to hide or show them. <strong>File</strong>, then <strong>New Window</strong> opens a second window, so two logs can be open at once. Tabs can be dragged to reorder them and right-clicked to <strong>Rename Tab</strong>.</p>
+      <p>Right-click the play button to choose the playback speed (from 25% up to 800%) or to loop the visible range.</p>
+      <h2>Connecting Live</h2>
+      <p>To connect, use the <strong>File</strong> menu:</p>
+      <ul>
+  <li><strong>Connect to Robot</strong> connects to the robot.</li>
+  <li><strong>Connect to Simulator</strong> connects to the program running on your own laptop in desktop simulation (Lesson 31.3). It uses the laptop's own address, so it needs no setup.</li>
+  <li><strong>Connect to Driver Station</strong> connects to the FIRST Driver Station running on the <strong>same laptop</strong> and shows its state: match state, battery voltage, joystick inputs, and communication numbers. It needs no setup.</li>
+</ul>
+      <p>The first two have a submenu: <strong>Default</strong>, or a specific live source from the next section. The window's title shows the address and the word <strong>Searching</strong> until the connection is made, and AdvantageScope reconnects by itself if the connection drops. The shortcuts are Ctrl+K for the robot and Ctrl+Shift+K for the simulator (Cmd instead of Ctrl on macOS).</p>
+      <p>The robot's address is in the preferences window (<strong>App</strong>, then <strong>Show Preferences...</strong> on Windows and Linux, <strong>AdvantageScope</strong>, then <strong>Settings...</strong> on macOS). Its <strong>Robot Address</strong> setting is <code class="inline">robot.local</code> by default, which finds a Systemcore without a team number. When your laptop is plugged into the Systemcore with USB, or joined to its own Wi-Fi network, choose <strong>File</strong>, then <strong>Use Systemcore USB Address</strong> or <strong>Use Systemcore Wi-Fi Address</strong> for the correct fixed address.</p>
+      <p>When you are connected, all the tabs follow the <strong>current time</strong>: graphs scroll along, and the field view shows where the robot is now. Scroll left on a graph and it stops following (a red arrow shows this); scroll all the way right, press the red arrow, or press L, and it follows again. The preferences window also has two settings for live data:</p>
+      <ul>
+  <li><strong>Live Mode: Low Bandwidth</strong> (the default) only asks the robot for the fields that a tab is using right now. Data published before you picked a field is not available. <strong>Logging</strong> asks for every field, so you can go back and look at any of them, but it uses much more of the network, so use it on the bench and not when bandwidth is limited.</li>
+  <li><strong>Discard Live Data</strong> says how long AdvantageScope keeps what it received: 20 minutes by default, to stop it using too much memory.</li>
+</ul>
+      <h2>The Live Sources</h2>
+      <p>"Live source" means <em>what kind of data the robot is sending</em>. The program supports several, and the connection menus list them:</p>
+      <table>
+<thead><tr><th>Live source</th><th>Use it when</th></tr></thead>
+<tbody>
+<tr><td><strong>NetworkTables</strong></td><td>The robot code publishes to NetworkTables itself, for example with <code class="inline">Telemetry.log</code> (Lesson 36.3). Fields appear with an <code class="inline">NT:</code> in front, such as <code class="inline">NT:/Telemetry/Elevator/state</code></td></tr>
+<tr><td><strong>NetworkTables (AdvantageKit)</strong></td><td>The robot runs AdvantageKit, which publishes everything in one table named <code class="inline">AdvantageKit</code> (Lesson 47.4)</td></tr>
+<tr><td><strong>Systemcore Diagnostics</strong></td><td>You want to see the robot's own state and its hardware IO, with <strong>no code</strong> of your own. It reads a NetworkTables server that the Systemcore's operating system provides</td></tr>
+<tr><td><strong>Phoenix Diagnostics</strong></td><td>You have CTRE devices (Phoenix 6) that you want to graph. Shockwave's motors are REV, so you will not need this</td></tr>
+<tr><td><strong>RLOG Server</strong>, <strong>FTC Dashboard</strong></td><td>Older AdvantageKit logging, and FTC robots. Not used in this course</td></tr>
+</tbody>
+</table>
+      <p>If you pick <strong>NetworkTables (AdvantageKit)</strong> while connected to a robot that is not running AdvantageKit, AdvantageScope shows a "Problem with NetworkTables connection" message saying that no fields were received and asking whether the server has AdvantageKit. Switch to <strong>NetworkTables</strong>.</p>
+      <p>Joystick data does not come through a plain NetworkTables connection with stock WPILib. It is in WPILib's log files (when joystick logging is on), in AdvantageKit's logs and live data, and in the Driver Station's data (Lesson 49.2).</p>
+      <h2>Where Logs Come From</h2>
+      <p>A log file is made by one of three things, and which one decides what keys you will find in it:</p>
+      <table>
+<thead><tr><th>Log</th><th>Made by</th><th>Where it is saved</th><th>What the sidebar shows</th></tr></thead>
+<tbody>
+<tr><td><strong>WPILib data log</strong></td><td><code class="inline">DataLogManager</code>, started by your robot code</td><td>On a USB drive's <code class="inline">logs</code> folder if one is plugged into the Systemcore, otherwise <code class="inline">/home/systemcore/logs</code>. In desktop simulation, a <code class="inline">logs</code> folder in the project</td><td>NetworkTables values under <code class="inline">NT:</code> (for example <code class="inline">NT:/Telemetry/...</code>), plus the console as <code class="inline">messages</code></td></tr>
+<tr><td><strong>AdvantageKit log</strong></td><td><code class="inline">WPILOGWriter</code> (Lesson 47.4)</td><td><code class="inline">/U/logs</code> on a USB drive on the robot, and a <code class="inline">logs</code> folder in the project in simulation</td><td>Inputs under their own names (<code class="inline">Elevator/...</code>), <code class="inline">RealOutputs/...</code>, <code class="inline">DriverStation/...</code>, <code class="inline">SystemStats/...</code></td></tr>
+<tr><td><strong>Driver Station log</strong></td><td>The FIRST Driver Station on the driver laptop (Lesson 31.4)</td><td>The Driver Station's logs folder</td><td>Fields starting <code class="inline">DS:/Dscomm/...</code>, including the console</td></tr>
+</tbody>
+</table>
+      <p>All three are <code class="inline">.wpilog</code> files. WPILib's data log is started in <code class="inline">Robot</code> like this (an AdvantageKit project does not need it: AdvantageKit records the Driver Station itself):</p>
+      <pre class="code"><code>public Robot()
+{
+    // Record NetworkTables values and the console to a log file
+    DataLogManager.start();
+
+    // Also record Driver Station data, including the joysticks
+    DriverStation.startDataLog(DataLogManager.getLog());
+}</code></pre>
+      <p>The classes are <code class="inline">org.wpilib.system.DataLogManager</code> and <code class="inline">org.wpilib.driverstation.DriverStation</code>. This code runs on the robot and in simulation, so it is <strong>text only</strong> on the course's code checker. Two facts from WPILib's own description of <code class="inline">DataLogManager</code>: it names the file <code class="inline">WPILIB_</code> plus the date and time (in UTC) once the Driver Station has connected, and until then it uses a name starting <code class="inline">WPILIB_TBD_</code>, and <strong>deletes</strong> every <code class="inline">WPILIB_TBD_</code> file the next time the program starts. A log that still has that name was never renamed, so copy it before you run again. Also, at start-up, when the storage is nearly full, it deletes the oldest logs that are not match logs, so copy the logs you care about.</p>
+      <p>If you would like to merge other devices' logs into the same file, 2027 has a feature called universal logging, which can also carry REV's <code class="inline">.revlog</code> data inside a WPILOG. It is experimental, so this course does not use it.</p>
+      <h2>Opening, Adding and Downloading Logs</h2>
+      <p><strong>To open a log</strong>, choose <strong>File</strong>, then <strong>Open Log(s)...</strong> (Ctrl+O), or drag the file onto the window. The sidebar then shows how many fields it has and how long the log is. AdvantageScope also opens CSV files, CTRE's <code class="inline">.hoot</code> files, REV's <code class="inline">.revlog</code> files, and older Driver Station logs.</p>
+      <p>If you open <strong>several files at once</strong>, AdvantageScope lines up their timestamps by itself. To add a log to one that is already open, choose <strong>File</strong>, then <strong>Add New Log(s)...</strong> (Ctrl+Shift+O). The fields of each file go in tables called <code class="inline">Log0</code>, <code class="inline">Log1</code>, and so on. This is how you put the robot's own log next to the Driver Station's log, and see whether a robot problem happened when the radio dropped.</p>
+      <p><strong>To get logs off the robot</strong>, connect your laptop to the robot's network and choose <strong>File</strong>, then <strong>Download Logs...</strong> (Ctrl+D). The window lists the logs on the robot, newest first. Select the ones you want (Shift-click for a range, Ctrl+A for all), click the arrow pointing down, and choose where to save them. Logs that are already in the folder you pick are skipped. Another way is to take the USB drive out of the Systemcore and copy the files from it: a log is only a file.</p>
+      <p>The place the downloader looks is the <strong>Robot Log Path</strong> setting in the preferences window, and its starting value is <code class="inline">/U/logs</code>. If the window reports that it cannot open the log folder at some path, that folder does not exist on the robot, and the setting has to match the place your robot code really writes. Ask a mentor which path our robot uses.</p>
+      <p>If you open a log made by the FIRST Driver Station on a desktop, AdvantageScope offers to open it in a new window with a <strong>Driver Station layout</strong>: tabs for the console, communication numbers, battery voltage, CPU use and the joysticks. <strong>File</strong>, then <strong>Reset to DS Layout</strong> switches any window to it.</p>
+      <h2>AdvantageScope Lite</h2>
+      <p><strong>AdvantageScope Lite</strong> is a version that runs in a web browser, with nothing to install. It has most of the main program's features, but fewer tabs and fewer file formats.</p>
+      <ul>
+  <li>In the <strong>FIRST Driver Station</strong>, open its settings (the gear icon) and choose <strong>Open Log Viewer in Browser</strong>, or go to <code class="inline">http://localhost:6768/ascope</code> on the driver laptop (Lesson 31.4). There it can open Driver Station logs and connect live. That version has the Line Graph, Table, Console, Statistics and Joysticks tabs.</li>
+  <li>On the Systemcore, it is installed as a package from the Systemcore's web interface and is reached from there. Custom robot models can be uploaded to it (Chapter 50).</li>
+</ul>
+      <p>Use the desktop program when you can, and Lite when you only have a browser, for example to look at a Driver Station log at an event.</p>
+      <h2>Moving Around</h2>
+      <p>A few things work the same in every tab:</p>
+      <ul>
+  <li><strong>Selected time.</strong> Click on a graph or the timeline to select a time, and right-click to deselect it. Every tab shows the data at that time. If nothing is selected, a tab shows the time under your cursor.</li>
+  <li><strong>Zoom and scroll the timeline.</strong> Scroll up or down over it to zoom, hold Shift and drag to pick a range, and drag or scroll sideways to move. Ctrl+backslash zooms to the part of the log where the robot was enabled.</li>
+  <li><strong>Step and play.</strong> Space starts and stops playback, and the Left and Right arrow keys step.</li>
+</ul>
+      <p>These shortcuts save a lot of clicking (Cmd instead of Ctrl on macOS, and Alt where this table says Option):</p>
+      <table>
+<thead><tr><th>Keys</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Ctrl+O, Ctrl+Shift+O</td><td>Open log files, add log files to the current view</td></tr>
+<tr><td>Ctrl+K, Ctrl+Shift+K</td><td>Connect to the robot, connect to the simulator</td></tr>
+<tr><td>Ctrl+D</td><td>Download logs from the robot</td></tr>
+<tr><td>Ctrl+T</td><td>Add a new tab</td></tr>
+<tr><td>Option+G, Option+2, Option+3</td><td>New Line Graph, 2D Field, 3D Field tab</td></tr>
+<tr><td>Option+T, Option+C, Option+S</td><td>New Table, Console, Statistics tab</td></tr>
+<tr><td>Space, Left and Right, L</td><td>Play or pause, step, lock to live time</td></tr>
+</tbody>
+</table>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project on your own laptop (Windows, macOS or Linux) with the AdvantageKit changes from Chapter 47, and a log made in Lesson 47.4 or 48.2. These steps were not run when this lesson was written; if something does not match, tell a mentor.</p>
+      <ol>
+  <li>Start AdvantageScope (Ctrl+Shift+P in WPILib's VS Code, then <strong>WPILib: Start Tool</strong>, then AdvantageScope). Open its <strong>About</strong> window and note the version.</li>
+  <li>Choose <strong>File</strong>, then <strong>Open Log(s)...</strong>, and pick the <code class="inline">.wpilog</code> file in your project's <code class="inline">logs</code> folder. The sidebar should fill with a tree and say how many fields and how many seconds the log has.</li>
+  <li>Expand the tree. Find the underlined tables, such as <code class="inline">RealOutputs</code>, and the table for your elevator's inputs. Type <code class="inline">State</code> in the search box and watch the matching field get highlighted.</li>
+  <li>Open the preferences window and read the <strong>Robot Address</strong> and <strong>Robot Log Path</strong> settings. Do not change them. Write down their values.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and click <strong>Teleoperated</strong> in the Simulation GUI. In AdvantageScope choose <strong>File</strong>, then <strong>Connect to Simulator</strong>, then <strong>NetworkTables (AdvantageKit)</strong>. The window title should show an address and <strong>Searching</strong>, then the sidebar should fill.</li>
+  <li>Scroll the timeline left, and notice that the graph stops following. Press L to follow again.</li>
+  <li>Close the simulation, and use <strong>File</strong>, then <strong>Open Log(s)...</strong> to open the new log that the simulation wrote. Press the Space bar to play it back.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Connecting with the wrong live source.</strong> An AdvantageKit robot needs <strong>NetworkTables (AdvantageKit)</strong>, and a robot that only uses <code class=\"inline\">Telemetry</code> needs <strong>NetworkTables</strong>. If the sidebar stays empty, try the other one.",
+      "<strong>Expecting a live connection to explain a match.</strong> Nobody is connected to the robot on the field. Review matches from log files.",
+      "<strong>Losing a log that was never renamed.</strong> A WPILib log still named <code class=\"inline\">WPILIB_TBD_...</code> is deleted the next time the robot program starts. Copy logs off the robot after each match or practice.",
+      "<strong>Using Logging mode on a busy network.</strong> It requests every field. Use the default <strong>Low Bandwidth</strong> unless you are on the bench.",
+      "**Assuming the robot's log path is <code class=\"inline\">/U/logs</code>.<strong> That is only the setting's starting value. If </strong>Download Logs...** cannot find the folder, ask a mentor where our robot writes its logs.",
+      "<strong>Mixing up which log you opened.</strong> A WPILib log has <code class=\"inline\">NT:</code> fields, an AdvantageKit log has <code class=\"inline\">RealOutputs</code>, and a Driver Station log has <code class=\"inline\">DS:</code>. Look at the sidebar before you look for a key that is in a different kind of log."
+    ],
+    takeaways: [
+      "AdvantageScope shows data from a <strong>live source</strong> (a robot or simulation that is running) or a <strong>log file</strong>, in many views that share one selected time.",
+      "It reads WPILib logs and AdvantageKit logs. AdvantageKit is not required.",
+      "The window has a sidebar of fields, a tab bar, a viewer pane and a control pane. You drag fields from the sidebar into the control pane.",
+      "Connect with <strong>File</strong>, then <strong>Connect to Robot</strong> or <strong>Connect to Simulator</strong>, using <strong>NetworkTables</strong> for <code class=\"inline\">Telemetry</code> and <strong>NetworkTables (AdvantageKit)</strong> for AdvantageKit. The default robot address is <code class=\"inline\">robot.local</code>.",
+      "Open logs with <strong>File</strong>, then <strong>Open Log(s)...</strong>, add a second log with <strong>Add New Log(s)...</strong> to line it up with the first, and get logs off the robot with <strong>Download Logs...</strong>.",
+      "Logs come from <code class=\"inline\">DataLogManager</code> (<code class=\"inline\">NT:</code> keys), AdvantageKit (<code class=\"inline\">RealOutputs</code> and the inputs) and the Driver Station (<code class=\"inline\">DS:</code> keys). A log that is not copied off the robot can be deleted.",
+      "AdvantageScope Lite runs in a browser, from the Driver Station or the Systemcore, with fewer tabs."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagescope/v27-beta-1/01-index.md</code>, <code class=\"inline\">02-whats-new.md</code>, <code class=\"inline\">03-overview-installation.md</code>, <code class=\"inline\">05-overview-navigation-index.md</code>, <code class=\"inline\">06-overview-navigation-keyboard.md</code>, <code class=\"inline\">07-overview-live-sources-index.md</code>, <code class=\"inline\">12-overview-log-files-index.md</code>, <code class=\"inline\">13-tutorials-hello-telemetry.md</code>, <code class=\"inline\">14-tutorials-taking-control.md</code> and <code class=\"inline\">30-more-features-advantagescope-lite.md</code> (ADVSCOPE for AdvantageScope v27.0.0-beta-1, captured 12-03-2026), Lessons 31.3, 31.4, 36.3, 47.4 and 48.2; menu names, the live-source names, the <code class=\"inline\">robot.local</code> and <code class=\"inline\">/U/logs</code> defaults, the simulator address, the playback speeds and the tooltips checked in the AdvantageScope <code class=\"inline\">v27.0.0-beta-1</code> source (<code class=\"inline\">en-US.yaml</code>, <code class=\"inline\">Preferences.ts</code>, <code class=\"inline\">NT4Source.ts</code>, <code class=\"inline\">NT4Tuner.ts</code>, <code class=\"inline\">dsLayout.ts</code>); <code class=\"inline\">DataLogManager</code> (storage locations, <code class=\"inline\">WPILIB_</code> and <code class=\"inline\">WPILIB_TBD_</code> names, deletion rules, <code class=\"inline\">startDataLog</code>) read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>; none of the Try It Yourself steps were run, and AdvantageScope was not installed or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advscope-1.js</code>, slides 2-3 (\"What is AdvantageScope?\", \"Connecting to Data\"); the deck says live data comes \"via NT4 at 10.TE.AM.2 or localhost\", which does not match the 2027 default address <code class=\"inline\">robot.local</code>"
+  },
+  "49.2": {
+    title: "Visualizing Variables",
+    ref: "49.2 — Visualizing Variables (ADVSCOPE v27-beta-1 line graph, units, table, statistics, console, metadata, joysticks; Ch.34, Ch.47.3)",
+    body: `
+      <p>Lesson 49.1 got data into AdvantageScope. Now you look at it. Most debugging starts with plain numbers over time: where the elevator was, where it was supposed to be, what voltage it was sent. This lesson covers the tabs for numbers and text: the <strong>Line Graph</strong>, <strong>Table</strong>, <strong>Statistics</strong>, <strong>Console</strong>, <strong>Metadata</strong> and <strong>Joysticks</strong> tabs. The field and mechanism views come in Lesson 49.4.</p>
+      <p>Every tab is made the same way, which is the one thing to learn well: <strong>find a field in the sidebar, drag it into the control pane.</strong> The control pane has named areas, and which area you drop it in decides how the field is drawn.</p>
+      <h2>Choosing a Tab</h2>
+      <p>Click the plus button in the tab bar and choose a tab, or use the shortcut. Picking the right one is half the job:</p>
+      <table>
+<thead><tr><th>Your question</th><th>Tab</th></tr></thead>
+<tbody>
+<tr><td>How did a number change over time? Did two numbers move together?</td><td><strong>Line Graph</strong></td></tr>
+<tr><td>What was the exact sequence of changes? What did the robot state do?</td><td><strong>Table</strong></td></tr>
+<tr><td>How is a number spread over a whole match? What was its average or worst value?</td><td><strong>Statistics</strong></td></tr>
+<tr><td>What did the robot print? Were there errors?</td><td><strong>Console</strong></td></tr>
+<tr><td>Which robot and which code made this log?</td><td><strong>Metadata</strong></td></tr>
+<tr><td>What was the driver pressing?</td><td><strong>Joysticks</strong></td></tr>
+</tbody>
+</table>
+      <h2>The Line Graph</h2>
+      <p>The <strong>Line Graph</strong> is the first tab AdvantageScope opens with. Its control pane has three areas:</p>
+      <ul>
+  <li><strong>Left Axis</strong> and <strong>Right Axis</strong> are for numbers. Each axis has its own scale, so put numbers with different sizes or units on different axes: the elevator's position (up to about 1 meter) on the left, and its current (up to tens of amps) on the right.</li>
+  <li><strong>Discrete Fields</strong> is for values that change between a few settings: booleans, and text such as a state name. They are drawn as colored bands under the graph and do not need a scale.</li>
+</ul>
+      <p>Drag a field to an area to add it. Once it is there, the field has these controls:</p>
+      <ul>
+  <li>The <strong>colored icon</strong> (or a right-click on the name) opens the field's style: the color, the thickness, and the <strong>type</strong>. Numbers can be <strong>Stepped</strong> (a flat line that jumps when the value changes, which is how the robot really saw it), <strong>Smooth</strong> (lines between samples) or <strong>Points</strong>. Discrete fields can be <strong>Stripes</strong> or <strong>Graph</strong>; a group of WPILib alerts (Chapter 40) can be added as <strong>Alerts</strong>.</li>
+  <li>The <strong>eye</strong> hides the field without removing it, and the <strong>X</strong> removes it. Fields can be dragged to reorder them. The three dots next to an area's title open a menu with <strong>Clear All</strong>.</li>
+</ul>
+      <p>To read the graph:</p>
+      <ul>
+  <li><strong>Zoom</strong> by scrolling up or down over it. Hold Shift and drag to pick a time range. Drag, or scroll sideways, to move. Press Ctrl+backslash to zoom to the time the robot was enabled.</li>
+  <li><strong>Click</strong> on the graph to select a time. The legend then shows each field's value at that time. Right-click to deselect.</li>
+  <li>The difference in time between the selected time and the time under your cursor is shown on the graph, which makes it easy to measure how long something took.</li>
+  <li>For a match, open the three dots next to <strong>Discrete Fields</strong> and choose <strong>Show Robot Mode</strong>. A colored bar then marks the autonomous, teleoperated and utility periods, so you can tell where in the match you are.</li>
+</ul>
+      <h2>Axes, Integrating and Differentiating</h2>
+      <p>By default each axis fits itself to the data you can see. The three dots next to an axis title open its menu:</p>
+      <ul>
+  <li><strong>Lock Axis</strong> stops the range from changing, which keeps two graphs comparable. <strong>Edit Range...</strong> lets you type the minimum and maximum.</li>
+  <li><strong>Differentiate</strong> and <strong>Integrate</strong> replace the field with its rate of change or its running total. Time is always measured in seconds, derivatives use the difference between neighbouring samples, and integrals use the trapezoid rule.</li>
+</ul>
+      <p>This is a useful check on a mechanism. Differentiate the elevator's <code class="inline">PositionMeters</code> and the line should look like <code class="inline">VelocityMetersPerSecond</code>. Integrate the velocity and you should get back to the position. If they do not agree, the logged position, the logged velocity, or the encoder conversion from Lesson 34.3 is wrong. While this is on, the axis title says <strong>Differentiated</strong> or <strong>Integrated</strong>.</p>
+      <h2>Units</h2>
+      <p>The Line Graph knows about units. When it knows a field's unit, the axis and the legend show it, and two fields on the same axis with compatible units are converted to the same unit automatically (meters and inches become one scale). The three dots on an axis can switch it to another compatible unit, and show <strong>Differentiate</strong> results with the right unit too (meters per second).</p>
+      <p>It finds the unit in three ways, in this order. Lesson 49.3 shows how to give your logs units that it can find:</p>
+      <ol>
+  <li><strong>Struct fields</strong> such as a <code class="inline">Rotation2d</code> or a <code class="inline">Translation3d</code> have fixed units, and AdvantageScope uses them. This is always the best way.</li>
+  <li><strong>Metadata</strong> stored with the field. <code class="inline">Telemetry.log</code> of a <code class="inline">Measure</code> records one, and AdvantageKit's <code class="inline">recordOutput</code> can take a unit. Hover over a field in the sidebar to see it.</li>
+  <li><strong>The field's name.</strong> If the name ends in a unit, such as <code class="inline">PositionMeters</code> or <code class="inline">AppliedVolts</code>, AdvantageScope reads that.</li>
+</ol>
+      <p>If the unit is wrong or missing, open the three dots on the axis and choose <strong>Manual Units</strong>. <strong>Edit Conversion...</strong> lets you choose the type of unit, the unit to convert from and to, and an <strong>Extra Factor</strong> to multiply by, for example a gear ratio. <strong>Disable Automatic Units</strong> switches the unit logic off for that axis. A quick check that a unit was understood: it should appear on the axis when you add the field.</p>
+      <h2>The Table</h2>
+      <p>The <strong>Table</strong> tab is for the exact order of events. Drag fields into it and it makes <strong>one row for every change in any of the displayed fields</strong>, with the time of the change. Rows that would repeat are left out. If you drag in the elevator's state and the at-goal flag, you get a clean list of when the state changed and when the flag flipped.</p>
+      <p>Click a row to select that time in every tab. Hover over a row to preview that time in any pop-out window that is open. The box and arrow at the top (tooltip: "Go to timestamp") jump to a time you type. Use the Table when the Line Graph is too crowded to tell which of two events came first.</p>
+      <h2>Statistics</h2>
+      <p>The <strong>Statistics</strong> tab answers questions about a whole stretch of the log instead of one moment. Drag fields into <strong>Measurements</strong>. The tab draws a <strong>histogram</strong> (how many samples fell into each range of values) and a table of numbers about each field:</p>
+      <ul>
+  <li><strong>Summary:</strong> Count, Min, Max.</li>
+  <li><strong>Center:</strong> Mean, Median, Mode (and three more means for special cases).</li>
+  <li><strong>Spread:</strong> Standard Deviation, Median Absolute Deviation, Interquartile Range, Skewness.</li>
+  <li><strong>Percentiles:</strong> from the 1st to the 99th. The 50th is the median.</li>
+</ul>
+      <p>Three settings shape it. <strong>Time Range</strong> picks what part of the log is used: <strong>Visible Range</strong>, <strong>Full Log</strong>, <strong>Enabled</strong>, <strong>Auto</strong>, <strong>Teleop</strong>, or, on a live connection, the last 10 or 30 seconds. <strong>Data Range</strong> is the smallest and largest value the histogram shows (data outside it is not drawn, but still counts in the numbers). <strong>Step Size</strong> is the width of each bar.</p>
+      <p>To measure how far one number is from another, set a field to <strong>Reference</strong> and drag other fields onto it as children. A child can be <strong>Relative Error</strong> or <strong>Absolute Error</strong>. Put the elevator's goal as the reference and its position as the child, set <strong>Time Range</strong> to <strong>Teleop</strong>, and the table tells you how far the elevator usually was from where it was told to go. A small standard deviation means it was steady, and a large Max shows the worst case.</p>
+      <h2>The Console</h2>
+      <p>The <strong>Console</strong> tab shows text that the robot printed. It reads one text field, and there are four common ones:</p>
+      <table>
+<thead><tr><th>Field</th><th>Saved by</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">DS:/Dscomm/Console</code></td><td>The FIRST Driver Station</td></tr>
+<tr><td><code class="inline">messages</code></td><td>WPILib's <code class="inline">DataLogManager</code></td></tr>
+<tr><td><code class="inline">/RealOutputs/Console</code></td><td>AdvantageKit, while the robot runs</td></tr>
+<tr><td><code class="inline">/ReplayOutputs/Console</code></td><td>AdvantageKit, during a replay</td></tr>
+</tbody>
+</table>
+      <p>Drag the field in. Each row is one message with its time. Click a row to jump every tab to that moment, which is how you find out what the robot was doing when "Loop overrun" was printed. The <strong>Filter</strong> box (or Ctrl+F) shows only the rows that contain your text, and starting the filter with <code class="inline">!</code> hides matching rows instead. The palette icon highlights messages that contain "warning" or "error". The save icon exports the console to a text file.</p>
+      <h2>Metadata</h2>
+      <p>The <strong>Metadata</strong> tab shows the values that the robot code recorded about itself, such as <code class="inline">ProjectName</code>, as a list of keys and their values. With AdvantageKit the columns are <strong>Real</strong> and <strong>Replay</strong>, so you can see that a replay used the same code as the match (Lesson 47.4 recorded the Git commit for this). If the tab says no metadata was found, the code never recorded any. With WPILib's own logging, metadata is text that you put in a table named <code class="inline">Metadata</code>:</p>
+      <pre class="code"><code>TelemetryTable metadata = Telemetry.getTable("Metadata");
+metadata.log("RobotName", "Practice");
+metadata.log("Branch", "elevator-tuning");</code></pre>
+      <p>These are made-up values, and the code is text only (it runs on the robot). Record anything you would want to know about a log a month from now: the robot, the code version, the event.</p>
+      <h2>The Joysticks Tab</h2>
+      <p>The <strong>Joysticks</strong> tab draws up to six controllers, and each button lights up when it was pressed. Choose a layout for each joystick number from 0 to 5 in the table at the bottom, for example an Xbox controller, a PS4 controller, or <strong>Generic Joystick</strong> (every button and axis in a grid). The numbers are the Driver Station's controller numbers, the same ones WPILib uses. Use it to answer "did the driver press the button?", which settles many arguments.</p>
+      <p>The data has to be in the source. AdvantageKit logs and live data include it. WPILib logs include it when <code class="inline">DriverStation.startDataLog</code> is on (Lesson 49.1). A plain NetworkTables connection <strong>does not</strong> carry joystick data with stock WPILib, and a Driver Station log or the live Driver Station connection does.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use the log from Lesson 49.1. These steps were not run when this lesson was written.</p>
+      <ol>
+  <li>Open the log. Press Option+G (Alt+G on Windows and Linux) to add a <strong>Line Graph</strong> tab. Drag the elevator's <code class="inline">PositionMeters</code> onto <strong>Left Axis</strong> and <code class="inline">GoalMeters</code> (under <code class="inline">RealOutputs</code>, Lesson 47.3) onto the same axis. The axis should say meters.</li>
+  <li>Drag the elevator's <code class="inline">CurrentAmps</code> onto <strong>Right Axis</strong>. Drag <code class="inline">State</code> onto <strong>Discrete Fields</strong>. You should see the position, the goal, the current, and colored bands for the states.</li>
+  <li>Click the three dots next to <strong>Discrete Fields</strong> and choose <strong>Show Robot Mode</strong>. Press Ctrl+backslash to zoom to the time the robot was enabled.</li>
+  <li>Click the graph where the elevator is moving. Read the position and the goal in the legend.</li>
+  <li>Click the three dots on the <strong>Left Axis</strong> and choose <strong>Differentiate</strong>. Compare the result with the elevator's <code class="inline">VelocityMetersPerSecond</code>. Turn it off again.</li>
+  <li>Add a <strong>Table</strong> tab and drag in <code class="inline">State</code> and <code class="inline">AtGoal</code>. Click the row where <code class="inline">State</code> changes to <code class="inline">HOLDING</code>, and look at the graph tab: the selected time should have moved.</li>
+  <li>Add a <strong>Statistics</strong> tab. Drag <code class="inline">PositionMeters</code> into <strong>Measurements</strong>, set <strong>Time Range</strong> to <strong>Enabled</strong>, and read the Min, Max and Mean.</li>
+  <li>Add a <strong>Console</strong> tab and drag <code class="inline">/RealOutputs/Console</code> in. Find the line that AdvantageKit printed when the logger started.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Putting two numbers with different sizes on one axis.</strong> A current of 40 amps flattens a position of 0.6 meters into a line at zero. Put one on the <strong>Right Axis</strong>.",
+      "<strong>Reading a graph without a selected time.</strong> The legend shows values at the selected time. Click the graph first, or you will read the wrong moment.",
+      "<strong>Trusting a unit that was not read.</strong> If no unit is on the axis, AdvantageScope did not understand the name. Check the axis before you compare numbers.",
+      "<strong>Zooming out and missing a short event.</strong> A two-loop glitch is invisible on a whole-match graph. Zoom in to the enabled range, then to the moment.",
+      "<strong>Reading Statistics over the whole log.</strong> Time spent disabled drags the average toward zero. Set <strong>Time Range</strong> to <strong>Enabled</strong>, <strong>Auto</strong> or <strong>Teleop</strong>.",
+      "<strong>Looking for joystick data over plain NetworkTables.</strong> It is not there. Use a log, AdvantageKit, or the Driver Station.",
+      "<strong>Leaving the Console unfiltered.</strong> Hundreds of lines hide the one that matters. Filter for \"error\" or the subsystem name."
+    ],
+    takeaways: [
+      "Every tab works the same way: drag fields from the sidebar into the control pane, and the area you drop it in decides how it is drawn.",
+      "The <strong>Line Graph</strong> has a <strong>Left Axis</strong>, a <strong>Right Axis</strong> and <strong>Discrete Fields</strong>. Click to select a time, scroll to zoom, and use <strong>Show Robot Mode</strong> to see autonomous and teleoperated periods.",
+      "Axis menus lock or edit the range, and <strong>Differentiate</strong> and <strong>Integrate</strong> let you check a velocity against a position.",
+      "Units are found from struct types, then metadata, then the field's name. Use <strong>Manual Units</strong> when they are missing.",
+      "The <strong>Table</strong> lists every change in order, <strong>Statistics</strong> summarizes a chosen time range with a histogram (and compares fields with Reference and error modes), and the <strong>Console</strong> shows what the robot printed.",
+      "<strong>Metadata</strong> says which robot and code made a log, and the <strong>Joysticks</strong> tab shows what the driver pressed, if the data was logged."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagescope/v27-beta-1/28-tab-reference-line-graph-index.md</code>, <code class=\"inline\">29-tab-reference-line-graph-units.md</code>, <code class=\"inline\">24-tab-reference-table.md</code>, <code class=\"inline\">22-tab-reference-statistics.md</code>, <code class=\"inline\">17-tab-reference-console.md</code>, <code class=\"inline\">20-tab-reference-metadata.md</code>, <code class=\"inline\">18-tab-reference-joysticks.md</code>, <code class=\"inline\">13-tutorials-hello-telemetry.md</code> and <code class=\"inline\">14-tutorials-taking-control.md</code> (ADVSCOPE for AdvantageScope v27.0.0-beta-1, captured 12-03-2026), Lessons 34.3, 47.3 and 47.4; the tab and area names, graph types and menu items checked in the AdvantageScope <code class=\"inline\">v27.0.0-beta-1</code> source (<code class=\"inline\">en-US.yaml</code>, <code class=\"inline\">LineGraphController_Config.ts</code>, <code class=\"inline\">units.ts</code>); not run, and AdvantageScope was not installed or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advscope-1.js</code>, slides 4, 9 and 10 (\"Visualizing Variables\", \"Mastering the Timeline\", \"Powerful Visualization Tabs\"); the deck says to \"use multiple Y-axes\" (there are two: left and right), and a \"step-wise\" line for states, which is the <strong>Stepped</strong> type, or <strong>Stripes</strong> for discrete values"
+  },
+  "49.3": {
+    title: "Logging What You Need to See",
+    ref: "49.3 — Logging What You Need to See (ADVSCOPE v27-beta-1 data formats and unit support; Ch.36.3, Ch.44.4, Ch.47.3)",
+    body: `
+      <p>AdvantageScope can only draw what the robot wrote down. A tab that stays empty, a robot that appears in the wrong place, a graph with no unit on its axis: most of these are not problems with the program but with what the robot code logged, and how. This lesson is about the robot-code side of Chapter 49: what to log, what shape the data should have so that AdvantageScope understands it, and how to name it.</p>
+      <p>Lesson 47.3 chose <em>what</em> an AdvantageKit subsystem should log: goals, states, commanded voltages, intermediate values. This lesson adds the rules AdvantageScope cares about. They apply to both ways of logging in this course, WPILib's <code class="inline">Telemetry</code> (Lesson 36.3) and AdvantageKit's <code class="inline">Logger.recordOutput</code> (Lesson 47.3). The code here runs on the robot, so it is <strong>text only</strong> on the course's code checker; the exercises rebuild two of the rules in plain Java.</p>
+      <h2>Log It Before You Need It</h2>
+      <p>The most important rule about logging is about time. You will not know which number you need until after something goes wrong, and by then the match is over. A value that was not logged <strong>cannot be looked at</strong>.</p>
+      <ul>
+  <li>With <strong>WPILib's own log</strong>, nothing can be added later. If the elevator's current was not logged, no amount of work recovers it.</li>
+  <li>With <strong>AdvantageKit</strong>, a missing <em>output</em> can be added later and the match replayed (Chapter 48), but a missing <em>input</em> cannot, which is why Lesson 47.2 logs every input.</li>
+</ul>
+      <p>So log generously at the start of the season, while the robot is on the bench and a bigger file does not matter, and trim later. Log the things that explain a decision: the goal the robot was given, the state it was in, the voltage it commanded, the pose it believed it had. Lesson 47.3's table says which values those are.</p>
+      <h2>What AdvantageScope Can Draw</h2>
+      <p>Each view reads particular <strong>types</strong>. The control pane's help button (a <code class="inline">?</code> icon) lists the exact types for each object, but here is the summary, and it is worth knowing because the type, not the name, decides whether a field can be drawn:</p>
+      <table>
+<thead><tr><th>View and object</th><th>It reads</th></tr></thead>
+<tbody>
+<tr><td>Line Graph</td><td>Numbers (continuous), and booleans, text, numbers or arrays as discrete fields</td></tr>
+<tr><td>2D and 3D Field: <strong>Robot</strong>, <strong>Ghost</strong></td><td><code class="inline">Pose2d</code>, <code class="inline">Pose3d</code>, and arrays of them</td></tr>
+<tr><td>2D and 3D Field: <strong>Vision Target</strong></td><td>Poses, and <code class="inline">Translation2d</code> and <code class="inline">Translation3d</code> (and arrays)</td></tr>
+<tr><td>2D and 3D Field: <strong>Trajectory</strong></td><td>Arrays of poses or translations</td></tr>
+<tr><td>2D and 3D Field: <strong>Rotation Override</strong></td><td><code class="inline">Rotation2d</code> or <code class="inline">Rotation3d</code></td></tr>
+<tr><td>3D Field: <strong>Mechanism</strong>, <strong>Component</strong></td><td><code class="inline">Mechanism2d</code>; <code class="inline">Pose3d</code> and <code class="inline">Pose3d</code> arrays (Chapter 50 covers components)</td></tr>
+<tr><td>3D Field: <strong>AprilTag</strong>, <strong>Game Piece</strong>, <strong>Camera Override</strong></td><td><code class="inline">Pose3d</code>, <code class="inline">Pose3d[]</code>; the camera override is one <code class="inline">Pose3d</code></td></tr>
+<tr><td>Points tab</td><td><code class="inline">Translation2d[]</code></td></tr>
+<tr><td>Mechanism tab</td><td><code class="inline">Mechanism2d</code></td></tr>
+<tr><td>Swerve tab, and swerve objects on the fields</td><td><code class="inline">SwerveModuleVelocity[]</code> (the 2027 name: older logs say <code class="inline">SwerveModuleState</code>, which AdvantageScope still reads), <code class="inline">ChassisVelocities</code>, <code class="inline">Rotation2d</code></td></tr>
+</tbody>
+</table>
+      <p>Look at what is <strong>not</strong> in the table: a plain array of numbers is not an accepted pose. (The one exception is the list of IDs that goes with AprilTags.) That brings us to the most useful rule in this lesson.</p>
+      <h2>Structs, Not Loose Numbers</h2>
+      <p>Log geometry as the WPILib classes themselves: <code class="inline">Pose2d</code>, <code class="inline">Pose3d</code>, <code class="inline">Translation2d</code>, <code class="inline">Rotation2d</code>, and arrays of them. They are stored in the log as <strong>structs</strong>, a compact binary form that carries its own description. That has three advantages over three loose numbers:</p>
+      <ul>
+  <li>AdvantageScope <strong>recognizes the type</strong> and offers it to the field and mechanism views. In the sidebar, geometry fields are labeled with their type, and you can expand one to see its X, Y and rotation.</li>
+  <li>The <strong>units are built in.</strong> A <code class="inline">Rotation2d</code> is radians and a <code class="inline">Translation3d</code> is meters, and AdvantageScope knows it. Nobody has to guess whether the heading was degrees or radians.</li>
+  <li><strong>Nothing depends on a convention.</strong> A <code class="inline">double[]</code> of <code class="inline">{x, y, heading}</code> makes the reader guess the order and the units. Lesson 36.3 warned about the same thing for NetworkTables.</li>
+</ul>
+      <p>The classes WPILib and AdvantageKit already log as structs are the ones in Chapter 33, so there is nothing to set up.</p>
+      <h2>Logging Poses and Arrays</h2>
+      <p>With WPILib's <code class="inline">Telemetry</code>, one line logs a pose, and another logs an array of poses (a planned path, or several vision estimates):</p>
+      <pre class="code"><code>Pose2d robotPose = new Pose2d(1.0, 2.0, Rotation2d.fromDegrees(90.0));
+Pose2d startPose = new Pose2d(0.0, 0.0, Rotation2d.ZERO);
+Pose2d goalPose = new Pose2d(3.0, 1.0, Rotation2d.ZERO);
+
+Telemetry.log("Odometry/Robot", robotPose);
+Telemetry.log("Odometry/Path", new Pose2d[] {startPose, goalPose});
+Telemetry.log("Vision/Targets", new Translation2d[] {new Translation2d(4.0, 1.0), new Translation2d(4.0, 2.0)});</code></pre>
+      <p>AdvantageKit's version is the same, with <code class="inline">Logger.recordOutput</code> (Lesson 47.3), and it also takes the poses one after another instead of in an array:</p>
+      <pre class="code"><code>Logger.recordOutput("Odometry/Robot", robotPose);
+Logger.recordOutput("Odometry/Path", startPose, goalPose);
+Logger.recordOutput("Odometry/Path", new Pose2d[] {startPose, goalPose});</code></pre>
+      <p>These numbers are made up. Chapter 56 covers where a robot's real pose estimate comes from; for now, any <code class="inline">Pose2d</code> your code has can be logged. Three details help:</p>
+      <ul>
+  <li><strong>An array can change length.</strong> A list of the tags the camera sees can have zero, one or four entries on different loops. An empty array simply draws nothing.</li>
+  <li><strong>A 2D pose works on the 3D field.</strong> AdvantageScope puts it on the floor. A <code class="inline">Pose3d</code> adds height and tilt, which matters for a vision system or a gyro that measures pitch and roll: <code class="inline">new Pose3d(x, y, 0.0, new Rotation3d(0.0, 0.0, headingRadians))</code> is a robot on the floor, and <code class="inline">Rotation3d</code> takes roll, pitch and yaw in that order, in radians.</li>
+  <li><strong>Field positions use the 2027 system.</strong> The numbers in the pose are in meters in the field coordinate system of Lesson 46.1. The viewer has to be using the same system (Lesson 49.4).</li>
+</ul>
+      <h2>Names That Work</h2>
+      <p>The name you give a field becomes its place in the sidebar tree, and the tree is how you find it at 11 p.m. before a match.</p>
+      <ul>
+  <li><strong>Slashes make a tree.</strong> <code class="inline">Odometry/Robot</code> and <code class="inline">Odometry/Path</code> sit together under <code class="inline">Odometry</code>, like the NetworkTables paths of Lesson 36.1. Group by subsystem: everything about the elevator under <code class="inline">Elevator</code>.</li>
+  <li><strong>Be consistent.</strong> Lesson 47.3 capitalizes each part of a key, the way AdvantageKit's own documentation does (<code class="inline">Elevator/GoalMeters</code>). A team that mixes <code class="inline">Elevator/goal</code>, <code class="inline">elevator/Goal</code> and <code class="inline">ElevatorGoal</code> has three groups in the sidebar instead of one. Pick a style and keep it.</li>
+  <li><strong>One key, one type.</strong> If the code logs a number under a key on one loop and text under the same key later, AdvantageScope marks the field with a "Conflicting types" alert, and only the values of the first type can be viewed and exported. Give each value its own key.</li>
+  <li><strong>Names can use any language.</strong> Keys can contain accents and non-Latin letters. Plain English keeps the team's logs readable for everyone.</li>
+</ul>
+      <h2>Units in the Name</h2>
+      <p>AdvantageScope only knows the unit of a number if it can find it (Lesson 49.2). For a plain number there are two ways: <strong>metadata</strong> (log a <code class="inline">Measure</code> with <code class="inline">Telemetry.log</code>, or pass a unit to <code class="inline">Logger.recordOutput</code>, as Lesson 47.3 shows) and <strong>the name</strong>. The name is the one that costs nothing, and it is the habit of Lesson 43.2: put the unit at the end of the name, as in <code class="inline">PositionMeters</code>.</p>
+      <p>The rule AdvantageScope applies (it works the same for <code class="inline">positionMeters</code>, <code class="inline">position_meters</code> and <code class="inline">position meters</code>) is:</p>
+      <ul>
+  <li>The name must <strong>end</strong> with a unit's name, and have something <strong>before</strong> it. A key that is only <code class="inline">Meters</code>, or a path that ends in <code class="inline">/Meters</code>, does not count.</li>
+  <li>In camel case or Pascal case, the first letter of the unit must be a <strong>capital</strong>. <code class="inline">PositionMeters</code> works; <code class="inline">Positionmeters</code> does not.</li>
+  <li>If more than one unit name matches the end of the key, the <strong>longest</strong> wins.</li>
+</ul>
+      <p>Some examples, from AdvantageScope's own unit table:</p>
+      <table>
+<thead><tr><th>Field name</th><th>The unit AdvantageScope finds</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">Elevator/PositionMeters</code></td><td>meters</td><td>Ends with <code class="inline">Meters</code>, and the <code class="inline">M</code> is a capital</td></tr>
+<tr><td><code class="inline">Elevator/VelocityMetersPerSecond</code></td><td>meters per second</td><td><code class="inline">MetersPerSecond</code> and <code class="inline">Second</code> both match, and the longer one wins</td></tr>
+<tr><td><code class="inline">Elevator/AppliedVolts</code></td><td>volts</td><td>Ends with <code class="inline">Volts</code></td></tr>
+<tr><td><code class="inline">Elevator/CurrentAmps</code></td><td>amps</td><td>Ends with <code class="inline">Amps</code></td></tr>
+<tr><td><code class="inline">SystemStats/BatteryVoltage</code></td><td>volts</td><td><code class="inline">Voltage</code> is a unit name for volts</td></tr>
+<tr><td><code class="inline">Elevator/positionmeters</code></td><td>none</td><td>No capital letter starts the unit</td></tr>
+<tr><td><code class="inline">Battery/Voltage</code></td><td>none</td><td>The key ends with <code class="inline">/Voltage</code>, which does not count</td></tr>
+<tr><td><code class="inline">Elevator/Connected</code></td><td>none</td><td>A boolean has no unit</td></tr>
+</tbody>
+</table>
+      <p>The <code class="inline">Elevator</code> inputs and outputs of Chapter 47 already follow this rule, which is why they graph with their units without any extra work. A new name is easy to check: add the field to a Line Graph and look for the unit on the axis. When a name cannot carry a unit, use the metadata instead.</p>
+      <h2>When and How Often to Log</h2>
+      <ul>
+  <li><strong>Log every loop</strong>, from code that always runs. <code class="inline">Telemetry.log</code> publishes only when it is called, and some periodic methods run only in certain modes, so a value logged in a method that runs only in teleop will have no data in autonomous. AdvantageKit's <code class="inline">@AutoLogOutput</code> (Lesson 47.3) records every loop for you.</li>
+  <li><strong>Only changes are stored.</strong> WPILib stores every value that changes, and AdvantageKit's file writer stores a value when it changes. A number that holds still is nearly free, and a pose that changes every loop is stored 50 times a second. A log with hundreds of fast-changing values gets large, so use judgment with big arrays.</li>
+  <li>**Re-log a <code class="inline">Mechanism2d</code> every loop.** A <code class="inline">Mechanism2d</code> is logged as a snapshot of its current state, so it has to be logged again after each update. With AdvantageKit, use its own <code class="inline">LoggedMechanism2d</code> class (Lesson 47.3).</li>
+  <li><strong>Record who and what.</strong> Put the robot name and the code version in the metadata (Lesson 49.2). A log with no label is hard to trust a month later.</li>
+</ul>
+      <h2>Try It Yourself</h2>
+      <p>Use your robot project with the AdvantageKit changes from Chapter 47. Work on a <strong>new branch</strong> and do not commit these changes. These steps were not run when this lesson was written.</p>
+      <ol>
+  <li>Create a branch: <code class="inline">git switch -c try-pose-logging</code> (Lesson 29.3).</li>
+  <li>In <code class="inline">Robot</code> (or a subsystem that runs every loop), add <code class="inline">Logger.recordOutput("Practice/Robot", new Pose2d(1.0, 2.0, Rotation2d.fromDegrees(90.0)));</code> with the geometry imports from Chapter 33.</li>
+  <li>Add a second line that logs an array of two poses under <code class="inline">Practice/Path</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>, click <strong>Teleoperated</strong>, and connect AdvantageScope with <strong>File</strong>, then <strong>Connect to Simulator</strong>, then <strong>NetworkTables (AdvantageKit)</strong>. Find <code class="inline">RealOutputs</code>, then <code class="inline">Practice</code>. The two fields should be labeled with their types, <code class="inline">Pose2d</code> and <code class="inline">Pose2d[]</code>, and expanding one should show its X, Y and rotation.</li>
+  <li>Add a <code class="inline">RealOutputs/Practice/Count</code> number that goes up by one each loop, and a second one named <code class="inline">RealOutputs/Practice/CountMeters</code>. Add both to a Line Graph. Only the second should show a unit on the axis.</li>
+  <li>Undo everything: <code class="inline">git restore .</code> and <code class="inline">git switch -</code> (Lesson 30.4), and delete the branch (<code class="inline">git branch -D try-pose-logging</code>).</li>
+</ol>
+    `,
+    pitfalls: [
+      "**Logging a pose as a <code class=\"inline\">double[]</code>.** The field views do not accept it, and the reader would have to guess the order and the unit. Log a <code class=\"inline\">Pose2d</code> or <code class=\"inline\">Pose3d</code>.",
+      "<strong>Forgetting the unit in the name.</strong> <code class=\"inline\">Elevator/Position</code> graphs with no unit, so it cannot share an axis with anything or be converted. Write <code class=\"inline\">PositionMeters</code>.",
+      "<strong>Putting the unit in the middle or in lowercase.</strong> <code class=\"inline\">MetersPosition</code> and <code class=\"inline\">positionmeters</code> are not read as units.",
+      "<strong>Changing a key's type.</strong> A number that later becomes text shows a \"Conflicting types\" alert, and later values are lost.",
+      "<strong>Logging in a method that only sometimes runs.</strong> A graph with a gap usually means the logging call was not reached. Log from code that runs every loop.",
+      "<strong>Logging a robot-relative pose where a field-relative one is expected.</strong> The field views expect poses on the field, except for components, which are robot-relative (Chapter 50). The camera override must be field-relative.",
+      "<strong>Logging everything at full rate \"just in case\".</strong> Giant arrays that change every loop make huge files. Log purposefully, and trim after the bench work.",
+      "<strong>Using the wrong coordinate system.</strong> A pose in the 2026 system looks valid in the 2027 viewer, in the wrong place (Lesson 49.4)."
+    ],
+    takeaways: [
+      "A value that was not logged cannot be viewed: log before you need it. With AdvantageKit, missing outputs can be added later and replayed, but missing inputs cannot.",
+      "AdvantageScope draws by <strong>type</strong>. Log geometry as <code class=\"inline\">Pose2d</code>, <code class=\"inline\">Pose3d</code>, <code class=\"inline\">Translation2d</code>, <code class=\"inline\">Rotation2d</code> and arrays of them, never as loose numbers or a <code class=\"inline\">double[]</code>.",
+      "<code class=\"inline\">Telemetry.log(name, value)</code> and <code class=\"inline\">Logger.recordOutput(name, value)</code> both log poses and arrays of poses with one line.",
+      "Names make the sidebar tree: slashes group, a consistent style keeps it tidy, and one key must keep one type.",
+      "AdvantageScope finds a unit from a struct, from metadata, or from the <strong>end of the name</strong>: a capital-letter unit such as <code class=\"inline\">Meters</code>, <code class=\"inline\">Volts</code> or <code class=\"inline\">Amps</code> after something else, with the longest match winning.",
+      "Log every loop from code that always runs, re-log a mechanism after every update, and put a robot name and code version in the metadata."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagescope/v27-beta-1/16-tab-reference-2d-field.md</code>, <code class=\"inline\">27-tab-reference-3d-field-index.md</code>, <code class=\"inline\">19-tab-reference-mechanism.md</code>, <code class=\"inline\">20-tab-reference-metadata.md</code>, <code class=\"inline\">21-tab-reference-points.md</code>, <code class=\"inline\">23-tab-reference-swerve.md</code>, <code class=\"inline\">29-tab-reference-line-graph-units.md</code>, <code class=\"inline\">04-overview-language-support.md</code> and <code class=\"inline\">15-tutorials-to-the-field.md</code> (ADVSCOPE for AdvantageScope v27.0.0-beta-1, captured 12-03-2026), Lessons 33.1, 36.3, 43.2, 44.4, 46.1, 47.2 and 47.3; the accepted types for each object checked in the AdvantageScope <code class=\"inline\">v27.0.0-beta-1</code> source (<code class=\"inline\">Field2dController_Config.ts</code>, <code class=\"inline\">Field3dController_Config.ts</code>), and the unit-name rule (capital letter, something before the unit, longest match, no <code class=\"inline\">/</code> before it) in <code class=\"inline\">units.ts</code> (<code class=\"inline\">getUnitForField</code>); the table of examples was worked out with that rule; the Conflicting types message is from <code class=\"inline\">en-US.yaml</code>; the <code class=\"inline\">Telemetry</code> and <code class=\"inline\">Logger</code> calls are the ones in the AdvantageScope docs and were not compiled or run, and AdvantageScope was not installed or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advscope-1.js</code>, slides 5-6 (\"Logging Custom Values\", \"Visualizing Poses &amp; Paths\"); the deck logs numbers with <code class=\"inline\">SmartDashboard.putNumber</code>, which this course does not use, and with <code class=\"inline\">Logger.recordOutput</code> in AdvantageKit's <code class=\"inline\">Logger</code> class"
+  },
+  "49.4": {
+    title: "The Field Tabs and Coordinate Systems",
+    ref: "49.4 — The Field Tabs and Coordinate Systems (ADVSCOPE v27-beta-1 2D field, 3D field, coordinate systems, to-the-field tutorial; Ch.33, Ch.46.1)",
+    body: `
+      <p>A graph tells you a number. A field view shows you the <strong>robot</strong>: where it was, which way it faced, where the camera thought it was, what path it was trying to drive. Most of the odd autonomous bugs in FRC are easier to see than to read. This lesson covers AdvantageScope's two field tabs, and then the part that makes them trustworthy or misleading: the <strong>coordinate system</strong> that the viewer assumes your numbers use.</p>
+      <p>The poses these tabs draw are the ones Lesson 49.3 told your code to log, using the geometry classes of Chapter 33. Everything here is on your laptop, so it is described in words; if a mentor adds screenshots later, they will match these names.</p>
+      <h2>The 2D Field Tab</h2>
+      <p>The <strong>2D Field</strong> tab is a top-down picture of the field with your robot on it. It also draws extra things: where the vision system thinks a target is, where a path goes, a ghost robot for comparison. Add one with the plus button, or press Option+2 (Alt+2 on Windows and Linux).</p>
+      <p>The control pane has a <strong>Field</strong> dropdown, an <strong>Orientation</strong> pair of buttons that rotate the picture (so you can look at the field from your own driver station), a <strong>Size</strong> setting for the robot's side length (large, medium or small, 30, 27 and 24 inches), and a list called <strong>Poses</strong>.</p>
+      <p>To put the robot on the field, <strong>drag a pose field</strong> from the sidebar into <strong>Poses</strong>. The first one you add becomes a robot. The list items work like the Line Graph's (Lesson 49.2): the eye hides one, the X removes one, and you can drag to reorder.</p>
+      <p>To look around, scroll to zoom, drag to pan, and right-click the field to choose a camera mode:</p>
+      <ul>
+  <li><strong>Unlocked:</strong> zoom and pan are up to you.</li>
+  <li><strong>Locked to Robot:</strong> the camera follows the robot.</li>
+  <li><strong>Locked to Robot &amp; Rotation:</strong> the camera follows the robot and turns with it, so the robot always faces the same way on the screen.</li>
+</ul>
+      <p>Like every tab, the 2D Field has a timeline. Clicking it selects a time for all the tabs. Yellow marks autonomous, blue is teleoperated, and gray is utility.</p>
+      <h2>What You Can Put on the Field</h2>
+      <p>Click the <strong>colored icon</strong> next to a pose in <strong>Poses</strong> (or right-click its name) to change what kind of object it is. The <code class="inline">?</code> icon opens a window that lists every object type with the data types it accepts, and which ones have to be added as children of a robot. The ones you will use first:</p>
+      <table>
+<thead><tr><th>Object</th><th>What it draws</th><th>Data it needs</th></tr></thead>
+<tbody>
+<tr><td><strong>Robot</strong></td><td>The robot, with bumpers in your alliance color or a color you choose</td><td><code class="inline">Pose2d</code>, <code class="inline">Pose3d</code>, or arrays of them (an array draws several robots)</td></tr>
+<tr><td><strong>Ghost</strong></td><td>A see-through robot, for comparison</td><td>The same. Choose a color. <strong>Fade When Stale</strong> fades it out when no new pose has arrived recently, which suits a vision estimate that only updates now and then</td></tr>
+<tr><td><strong>Vision Target</strong></td><td>Markers for what the camera sees. Add it to a robot as a child</td><td>Poses, or <code class="inline">Translation2d</code> and <code class="inline">Translation3d</code></td></tr>
+<tr><td><strong>Trajectory</strong></td><td>A line along a path</td><td>An array of poses or translations</td></tr>
+<tr><td><strong>Arrow</strong></td><td>An arrow at each pose, drawn at its center, back or front</td><td>Poses</td></tr>
+<tr><td><strong>Heatmap</strong></td><td>Where a robot spent time over a range such as Auto or Teleop</td><td>Poses or translations</td></tr>
+<tr><td><strong>Rotation Override</strong></td><td>Turns the robot to a heading you log separately. A child of a robot</td><td><code class="inline">Rotation2d</code> or <code class="inline">Rotation3d</code></td></tr>
+<tr><td><strong>Swerve Module Velocities</strong></td><td>The speed and direction of each module. A child of a robot</td><td><code class="inline">SwerveModuleVelocity[]</code></td></tr>
+</tbody>
+</table>
+      <p>A <strong>ghost</strong> is the most useful of these. Log the odometry pose as the robot, and the vision system's estimate as a ghost, and you see at a glance how far apart they are and whether the camera is helping or fighting. Log the pose your autonomous routine was <em>trying</em> to reach as an arrow or a ghost, and you see how close the robot came.</p>
+      <h2>The 3D Field Tab</h2>
+      <p>The <strong>3D Field</strong> tab does the same job in three dimensions (Option+3, or Alt+3 on Windows and Linux). It is the one to use when height or tilt matters: a camera on a mast, a gyro that reports pitch and roll, an elevator reaching up. It works with 2D poses too: they are placed on the floor.</p>
+      <p>Its control pane has a <strong>Field</strong> dropdown for the model and a <strong>Poses</strong> list with a longer menu of objects. Besides the 2D list, it has <strong>Component</strong> and <strong>Mechanism</strong> (children of a robot), <strong>Game Piece</strong>, <strong>AprilTag</strong> (with <strong>AprilTag IDs</strong> as its child), <strong>Axes</strong> and <strong>Camera Override</strong>. The robot's own <strong>Model</strong> is a setting too. The program comes with a basic robot model, and Chapter 50 (custom 3D assets) shows how to give it your own robot. AdvantageScope downloads extra field and robot files by itself; the <strong>Asset Download Status...</strong> item in the app menu shows how that is going.</p>
+      <p>The controls for the camera are different from the 2D tab. Right-click the 3D view to choose a camera:</p>
+      <table>
+<thead><tr><th>Camera</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><strong>Orbit Field</strong> (the default)</td><td>Free camera. <strong>Left-click and drag</strong> rotates, <strong>right-click and drag</strong> pans, and <strong>scrolling</strong> zooms. W, A, S and D move it, I, J, K and L rotate it, and Q and E move it down and up</td></tr>
+<tr><td><strong>Orbit Robot</strong></td><td>The same controls, but the camera stays fixed relative to the robot, for tracking shots</td></tr>
+<tr><td><strong>Driver Station</strong></td><td>A view from behind one of the driver stations, at eye height. Choose a station, or <strong>Auto</strong> to use the alliance and station stored in the log</td></tr>
+<tr><td><strong>Fixed Camera</strong></td><td>A view from one of the cameras set up on the robot model, such as a vision camera</td></tr>
+</tbody>
+</table>
+      <p>The right-click menu also has <strong>Set FOV...</strong> for the field of view. A <strong>Camera Override</strong> pose, if the log has one, replaces the position of all the fixed cameras. It has to be a <strong>field-relative</strong> pose, like every other pose: when a camera is on a turret, log where the camera is on the <strong>field</strong>, not where it is on the robot (the exercise for this lesson computes it).</p>
+      <p>Two settings are worth knowing. The preferences window has three <strong>3D Mode</strong> choices, <strong>Cinematic</strong>, <strong>Standard</strong> (the default) and <strong>Low Power</strong>, and a separate <strong>3D Mode (Battery)</strong> setting for when a laptop is unplugged. Low Power saves battery at a competition. The "Evergreen" fields are simple fields that do not belong to a game, which AdvantageScope recommends for a computer with weak graphics. The <strong>Axes</strong> fields show only the three axes at the origin and an outline of the field for scale, which is handy for checking which way an axis points.</p>
+      <h2>Mechanisms on the Field</h2>
+      <p>An elevator or an arm can be drawn from a <code class="inline">Mechanism2d</code> (Lesson 44.4's <code class="inline">Telemetry</code> and Lesson 47.3's <code class="inline">LoggedMechanism2d</code> log one). The <strong>Mechanism</strong> tab draws it flat, with one <code class="inline">Mechanism2d</code> per entry in its list. On the 3D Field, <strong>drag the mechanism onto the robot's entry</strong> in <strong>Poses</strong>, and it is drawn as simple boxes on the robot. Its gear icon (or a right-click) switches between the XZ plane, the robot seen from the side, and the YZ plane, seen from the front. The robot's origin is at the middle of the bottom edge of the mechanism.</p>
+      <p>AdvantageScope's own page says that <strong>3D components</strong>, which move the real parts of a robot model, can be complex and time-consuming to set up, and recommends the <code class="inline">Mechanism2d</code> route unless you need them. Components are the subject of Chapter 50.</p>
+      <h2>The Field's Coordinate System</h2>
+      <p>Everything above depends on one agreement: <strong>which way is +X, and where is the origin?</strong> A pose is only numbers. The same <code class="inline">(2.0, 1.0, 0°)</code> is a different place on the field in different systems, and the program that logged it does not say which one it used (Lesson 46.1).</p>
+      <p>AdvantageScope calls the system that WPILib 2027 uses <strong>Center/Red (Systemcore)</strong>. It is the one from Lesson 46.1:</p>
+      <ul>
+  <li>The <strong>origin</strong> is the <strong>center</strong> of the field.</li>
+  <li><strong>+X</strong> faces <strong>away from the red alliance wall</strong>, toward the blue wall.</li>
+  <li><strong>+Y</strong> is to the left when facing +X, and counter-clockwise is positive.</li>
+  <li>A heading of 0 faces +X.</li>
+</ul>
+      <p>This is the default for FRC fields from 2027 on. AdvantageScope also knows the older systems, so that you can read old logs and tutorials:</p>
+      <table>
+<thead><tr><th>Setting in the preferences window</th><th>The origin and +X</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td><strong>Center/Red (Systemcore)</strong></td><td>Field center; +X away from the red wall</td><td>FRC 2027 and later</td></tr>
+<tr><td><strong>Blue Wall (FRC 2023-2026)</strong></td><td>The right corner of the blue wall; +X toward the red wall</td><td>FRC 2023 to 2026</td></tr>
+<tr><td><strong>Alliance Wall (FRC 2022)</strong></td><td>The right corner of the robot's own alliance wall</td><td>FRC 2022</td></tr>
+<tr><td><strong>Center/Rotated (FTC Traditional)</strong></td><td>Field center, +X to the right as seen from the red wall</td><td>FTC, up to 2026-2027</td></tr>
+</tbody>
+</table>
+      <p>You choose with the <strong>Coordinate System</strong> setting in the preferences window (<strong>App</strong>, then <strong>Show Preferences...</strong> on Windows and Linux, <strong>AdvantageScope</strong>, then <strong>Settings...</strong> on macOS). The setting tells AdvantageScope which system <strong>the numbers in your log</strong> use. The default is <strong>Automatic</strong>, and Automatic picks a system <strong>from the field you chose</strong>: the Evergreen field and the 2027 fields use Center/Red, and fields for the 2023 to 2026 games use Blue Wall.</p>
+      <p>That is a trap for a 2027 robot. If your code logs 2027 numbers and you choose a 2026 field with <strong>Automatic</strong>, AdvantageScope believes the numbers are Blue Wall numbers. It shows an alert titled <strong>Legacy Coordinate System</strong>, saying that the field uses an older system for compatibility with pre-2027 WPILib and that you can change the <strong>Coordinate System</strong> setting if your code uses 2027 WPILib. Change it to <strong>Center/Red (Systemcore)</strong>.</p>
+      <h2>How a Wrong System Looks</h2>
+      <p>AdvantageScope does the same arithmetic as Lesson 46.1. To draw numbers that are in the Blue Wall system, it turns them into Center/Red numbers: each coordinate is measured backward from the blue wall's right corner (which is at <code class="inline">(L / 2, W / 2)</code> in the 2027 system), and the heading is turned half way round. For a field of length <code class="inline">L</code> and width <code class="inline">W</code>, <code class="inline">(x, y, heading)</code> becomes <code class="inline">(L / 2 - x, W / 2 - y, heading + 180 degrees)</code>. With the example field of Lesson 46.1:</p>
+      <pre class="code"><code>double length = 16.0;
+double width = 8.0;
+
+// A pose that was logged with 2027 numbers
+Pose2d logged = new Pose2d(2.0, 1.0, Rotation2d.ZERO);
+
+// Where the viewer draws it if its setting says Blue Wall
+Pose2d drawn = new Pose2d(
+    length / 2.0 - logged.getX(),
+    width / 2.0 - logged.getY(),
+    logged.getRotation().plus(Rotation2d.PI));
+
+System.out.println(drawn);
+System.out.println(logged.getTranslation().getDistance(drawn.getTranslation()));</code></pre>
+      <pre class="code"><code>Pose2d(Translation2d(X: 6.00, Y: 3.00), Rotation2d(Rads: 3.14, Deg: 180.00))
+4.47213595499958</code></pre>
+      <p>So the robot that is really at <code class="inline">(2, 1)</code> facing the blue wall is drawn at <code class="inline">(6, 3)</code> facing the red wall, 4.47 meters away and turned around. The picture looks like a normal robot on a normal field, which is why this mistake survives for weeks. These are the symptoms to look for:</p>
+      <table>
+<thead><tr><th>What you see</th><th>Likely cause</th></tr></thead>
+<tbody>
+<tr><td>The robot is in the mirror-image place, rotated half way round: position <code class="inline">(x, y)</code> drawn at <code class="inline">(-x, -y)</code> and facing the opposite way</td><td>Coordinate system mismatch, such as 2027 numbers shown as Blue Wall</td></tr>
+<tr><td>The robot's motion is right but it starts at the wrong end of the field</td><td>The same, or the start pose was typed for the other alliance (Lesson 46.4)</td></tr>
+<tr><td>The robot barely moves, or is far off the field</td><td>The pose is in the wrong units (feet, inches or millimeters instead of meters)</td></tr>
+<tr><td>The robot never moves, or stays at <code class="inline">(0, 0)</code></td><td>The pose is never updated, or the field you dragged is not the one the code updates</td></tr>
+<tr><td>The robot jumps between two places</td><td>Two pose sources disagree. Put one in a ghost to compare them</td></tr>
+</tbody>
+</table>
+      <p>To check, use the sidebar: expand the pose and read its X and Y, then compare with where you <strong>know</strong> the robot was (for example, its start pose in autonomous, which is a spot on the field). The numbers do not lie, and the picture can.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use the log from Lesson 49.1 or 49.3, and your robot project. These steps were not run when this lesson was written.</p>
+      <ol>
+  <li>Add a <strong>2D Field</strong> tab (Option+2, or Alt+2). In the <strong>Field</strong> dropdown, pick the <strong>Evergreen</strong> field.</li>
+  <li>Drag a <code class="inline">Pose2d</code> field into <strong>Poses</strong>, such as the <code class="inline">Practice/Robot</code> pose from Lesson 49.3, or a pose your code already logs. The robot should appear. Click its <strong>colored icon</strong> to see the list of object types. Click the <code class="inline">?</code> icon to read the types it accepts.</li>
+  <li>Right-click the field and try <strong>Locked to Robot</strong>, then <strong>Locked to Robot &amp; Rotation</strong>. Use the <strong>Orientation</strong> buttons to turn the field.</li>
+  <li>Add a second pose of any kind to <strong>Poses</strong> and switch its type to <strong>Ghost</strong>. Find the <strong>Fade When Stale</strong> option in its settings.</li>
+  <li>Add a <strong>3D Field</strong> tab (Option+3, or Alt+3), pick the same pose, and try the <strong>Orbit Field</strong>, <strong>Orbit Robot</strong> and <strong>Driver Station</strong> cameras from the right-click menu.</li>
+  <li>Open the preferences window and find the <strong>Coordinate System</strong> setting. Note its value, and do not change it permanently. Change it to <strong>Blue Wall (FRC 2023-2026)</strong>, look at where the robot is drawn, and then put it back. You should see the robot jump to a different place and turn half way round.</li>
+  <li>If the field dropdown lists a field for a 2026 or earlier game, select it with <strong>Automatic</strong>, and look for the <strong>Legacy Coordinate System</strong> alert.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Trusting the picture before checking the system.</strong> A pose can look reasonable and be 4 meters off. Check the <strong>Coordinate System</strong> setting and that the Evergreen or 2027 field is selected.",
+      "<strong>Using a 2026 field with 2027 numbers.</strong> <strong>Automatic</strong> assumes Blue Wall for it. Choose <strong>Center/Red (Systemcore)</strong> in the preferences window.",
+      "<strong>Ignoring the Legacy Coordinate System alert.</strong> It is telling you the viewer and the code may disagree.",
+      "<strong>Expecting a pose to say which system it is in.</strong> It does not. A pose logged by code and a pose from an old tutorial look the same.",
+      "<strong>Logging a camera or a mechanism pose robot-relative.</strong> The camera override has to be field-relative. Components are robot-relative (Chapter 50).",
+      "<strong>Dragging the wrong kind of field.</strong> A <code class=\"inline\">double</code> array, or a pose that is not a pose, is not accepted. Use the <code class=\"inline\">?</code> icon to see which types an object takes.",
+      "<strong>Adding vision targets without a robot.</strong> <strong>Vision Target</strong> must be a child of a robot, so drag it onto the robot's entry.",
+      "<strong>Judging motion from one frame.</strong> A single frame hides a pose that jumps. Play the log or scrub the timeline."
+    ],
+    takeaways: [
+      "The <strong>2D Field</strong> and <strong>3D Field</strong> tabs draw poses on a field: drag a <code class=\"inline\">Pose2d</code> or <code class=\"inline\">Pose3d</code> into <strong>Poses</strong>, and choose the object type (Robot, Ghost, Vision Target, Trajectory and more) with its icon.",
+      "A <strong>ghost</strong> shows a second pose for comparison, such as a vision estimate beside the odometry pose.",
+      "The 3D Field adds cameras (<strong>Orbit Field</strong>, <strong>Orbit Robot</strong>, <strong>Driver Station</strong>, <strong>Fixed Camera</strong>), mechanisms (a <code class=\"inline\">Mechanism2d</code> dragged onto the robot), and, in Chapter 50, 3D components.",
+      "The 2027 coordinate system is <strong>Center/Red (Systemcore)</strong>: origin at the center, +X toward the blue wall, +Y left, counter-clockwise positive. This matches Lesson 46.1.",
+      "The <strong>Coordinate System</strong> setting says which system your logged numbers use. <strong>Automatic</strong> picks it from the field, so a 2026 field assumes the older <strong>Blue Wall</strong> system and shows a <strong>Legacy Coordinate System</strong> alert.",
+      "Reading old data in the wrong system draws the robot half way round the field, in the mirror-image place, which looks plausible. Check the numbers in the sidebar against a place you know."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagescope/v27-beta-1/16-tab-reference-2d-field.md</code>, <code class=\"inline\">27-tab-reference-3d-field-index.md</code>, <code class=\"inline\">31-more-features-coordinate-systems.md</code>, <code class=\"inline\">15-tutorials-to-the-field.md</code>, <code class=\"inline\">02-whats-new.md</code> and <code class=\"inline\">19-tab-reference-mechanism.md</code> (ADVSCOPE for AdvantageScope v27.0.0-beta-1, captured 12-03-2026), Lessons 33.1-33.4, 44.4, 46.1, 46.4 and 47.3; the object types, setting names and menu names checked in the AdvantageScope <code class=\"inline\">v27.0.0-beta-1</code> source (<code class=\"inline\">Field2dController_Config.ts</code>, <code class=\"inline\">Field3dController_Config.ts</code>, <code class=\"inline\">en-US.yaml</code>), and the conversion from the Blue Wall system to Center/Red (<code class=\"inline\">convertFromCoordinateSystem</code> in <code class=\"inline\">geometry.ts</code>) and the choice of system by field (<code class=\"inline\">Field2dController.ts</code>, <code class=\"inline\">assetUtil.ts</code>, the bundled Evergreen field's <code class=\"inline\">config.json</code>); the conversion code was run on the course's code checker; the screens were not seen, and AdvantageScope was not installed or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advscope-1.js</code>, slide 6 (\"Visualizing Poses &amp; Paths\"); the deck calls the field views an \"Odometry\" tab, which is called <strong>2D Field</strong> and <strong>3D Field</strong> in the program, and does not mention coordinate systems"
+  },
+  "49.5": {
+    title: "Analyzing a Match",
+    ref: "49.5 — Analyzing a Match (ADVSCOPE v27-beta-1 timeline, video, tuning mode, export, taking-control tutorial; Ch.41.5, Ch.44.3, Ch.45.2, Ch.47.2-47.4, Ch.48.4)",
+    body: `
+      <p>The first four lessons of this chapter built the tools: connecting, graphs, logging, the field views. This lesson uses them the way a drive team's programmers do the night after a match. Something went wrong, or went right, and the question is <strong>why</strong>. The log is the evidence. This lesson shows how to find the moment, what to look at for power and for rotation, how to tune live, and then walks through one debugging session from start to finish.</p>
+      <h2>Start With the Question</h2>
+      <p>Reading a log with no question is how an hour disappears. Begin with a sentence: "The elevator did not reach the top in match 14." "The robot turned right in autonomous." "The robot stopped moving at 1:12 in teleop." The question tells you which time to look at, which subsystem's keys to open, and when to stop. A good routine is:</p>
+      <ol>
+  <li><strong>Find the moment.</strong> Use the timeline (below) and the console.</li>
+  <li><strong>Look at the state.</strong> What was the robot trying to do (goals, states) and what did it actually do (measurements)?</li>
+  <li><strong>Make one guess</strong> about the cause, and find the graph that would prove it wrong.</li>
+  <li><strong>Change one thing</strong>, and look again (on a live connection, or by replaying the log in Chapter 48).</li>
+</ol>
+      <h2>Finding the Moment</h2>
+      <p>Use the tools from Lessons 49.1 and 49.2:</p>
+      <ul>
+  <li><strong>The timeline</strong> shows the match: yellow for autonomous, blue for teleoperated, gray for utility. On a Line Graph, <strong>Show Robot Mode</strong> (the three dots next to <strong>Discrete Fields</strong>) draws the same colors. Press Ctrl+backslash to zoom to the time the robot was enabled.</li>
+  <li><strong>The Console tab</strong> often names the time itself. A warning at the moment the robot stopped is the fastest clue there is. Filter for "error".</li>
+  <li><strong>Click</strong> a moment to select it. Every tab, the field, the table and the graphs, shows that moment.</li>
+  <li><strong>Play it back.</strong> Right-click the play button to slow playback to 25%, or to loop the part of the timeline you can see. A fast glitch becomes visible at a quarter of the speed.</li>
+</ul>
+      <p>If you have <strong>match video</strong>, the <strong>Video</strong> tab plays it next to the log. Choose a local file, paste a YouTube link, or let AdvantageScope find the match on The Blue Alliance (which needs an API key that you enter in the preferences window). It needs a program called FFmpeg to read the video, which AdvantageScope offers to download on Windows and macOS. Most videos with a score overlay line up with the log automatically. If it does not, move the video to a known moment, such as the start of autonomous, select the same moment in the log, and click the lock icon. The video then follows the timeline.</p>
+      <h2>Power and Current</h2>
+      <p>There is no tab named for the power distribution hub. Power problems are read from ordinary graphs, using the Line Graph:</p>
+      <table>
+<thead><tr><th>Question</th><th>Where to look</th></tr></thead>
+<tbody>
+<tr><td>How low did the battery go?</td><td><code class="inline">SystemStats/BatteryVoltage</code> in an AdvantageKit log. In a Driver Station log, <code class="inline">DS:/Dscomm/Status/Power/Battery</code>, which is what the <strong>Power</strong> tab of the Driver Station layout graphs</td></tr>
+<tr><td>Did the robot brown out?</td><td><code class="inline">SystemStats/Faults/Brownout</code> and <code class="inline">SystemStats/FaultCounts/Brownout</code> in an AdvantageKit log (Lesson 41.5 explained brownouts)</td></tr>
+<tr><td>How much current did each motor draw?</td><td>The mechanism's own current input, such as <code class="inline">Elevator/CurrentAmps</code> (Lesson 47.2)</td></tr>
+<tr><td>How much did the whole robot draw?</td><td><code class="inline">PowerDistribution/TotalCurrent</code> and <code class="inline">ChannelCurrent</code>, once the PDH logging from Lesson 47.4 is set up</td></tr>
+</tbody>
+</table>
+      <p>Three patterns come up all the time:</p>
+      <ul>
+  <li><strong>Voltage sag.</strong> Put the battery voltage on one axis and the currents of the big mechanisms on the other. When the drive and the elevator both accelerate, the battery sags. A deep, brief dip is normal. A low line the whole match means a weak battery or a bad connection. Use the Statistics tab on <code class="inline">BatteryVoltage</code> with <strong>Time Range</strong> set to <strong>Enabled</strong> to read the minimum.</li>
+  <li><strong>A stall.</strong> A motor that is stuck draws a lot of current and does not move. Put the current on the right axis and the velocity on the left. High current with zero velocity is a stall, and it often means mechanical binding, a jam, or a mechanism driven into its end stop.</li>
+  <li><strong>A brownout.</strong> The battery sags until the controller resets. The signs are a fault flag, a low battery line, and logging that stops or restarts at the same moment.</li>
+</ul>
+      <h2>Gyro and Rotation</h2>
+      <p>A gyro is easy to get wrong in three ways, and the log shows all of them:</p>
+      <ul>
+  <li><strong>Drift.</strong> Disable the robot and leave it still. The heading should stay flat. A line that creeps means drift. Zoom in on a period when the robot was not moving.</li>
+  <li><strong>Direction.</strong> Turn the robot to the left. Counter-clockwise is positive (Lesson 33.1), so the yaw should go <strong>up</strong>. If it goes down, the gyro or its sign is inverted.</li>
+  <li><strong>Units.</strong> A logged <code class="inline">Rotation2d</code> is drawn in radians and AdvantageScope knows it, so the axis menu can switch it to degrees. A heading that goes 0 to 6.28 and wraps is radians. A number that goes to 360 is degrees.</li>
+</ul>
+      <p>Pitch and roll come from a <code class="inline">Rotation3d</code> (Lesson 49.3), and a robot that tips shows as a sudden change in them. To check a controller that follows a target, put the target and the measured rotation on the same axis. They should lie on top of each other, with the measured one a little behind. For a number, use the <strong>Statistics</strong> tab with the target as the <strong>Reference</strong> and the measurement as a child set to <strong>Absolute Error</strong>.</p>
+      <p>If your drivetrain is swerve, the <strong>Swerve</strong> tab draws the four module vectors and the robot's rotation (it reads <code class="inline">SwerveModuleVelocity[]</code>, Lesson 49.3), and swerve module velocities can also be drawn on the field tabs. That is the quickest way to see a module that is pointing the wrong way.</p>
+      <h2>Tuning Live</h2>
+      <p>All the tabs so far read data. <strong>Tuning mode</strong> lets AdvantageScope write a number back to a running robot, so you can change a gain and watch the graph respond. It only works on a <strong>live source</strong>, never on a log file.</p>
+      <p>To use it, connect to the robot or the simulator. A <strong>slider icon</strong> appears to the right of the search box in the sidebar (its tooltip is "Toggle tuning mode"). Click it. When it is <strong>purple</strong>, tuning mode is on and the sidebar's numbers are editable:</p>
+      <ul>
+  <li>For a <strong>number</strong>, type a new value in the box to the right of its name and press Enter, or click elsewhere. Leave the box empty to go back to the value the robot publishes.</li>
+  <li>For a <strong>boolean</strong>, click the red or green circle next to it.</li>
+  <li>To copy what you tuned, right-click the slider icon and choose <strong>Copy Tuned Values</strong>. You get a line for each value, with its name and the new number, ready to paste into a message to the team.</li>
+</ul>
+      <p>Where a tunable appears depends on how the robot code made it. This is the same table as Lessons 44.3, 45.2 and 47.2, seen from AdvantageScope's side:</p>
+      <table>
+<thead><tr><th>How the robot code made the tunable</th><th>Where it shows in the sidebar</th><th>Which live source to use</th></tr></thead>
+<tbody>
+<tr><td>WPILib <code class="inline">Tunables.addDouble("Elevator/kP", 24.0)</code> (Lesson 44.3)</td><td><code class="inline">NT:/Tunables/Elevator/kP</code></td><td><strong>NetworkTables</strong></td></tr>
+<tr><td>The team's <code class="inline">TunableNumber</code> class, tuning mode on (Lesson 45.2)</td><td><code class="inline">NT:/Tunables/Tuning/Elevator/kP</code></td><td><strong>NetworkTables</strong></td></tr>
+<tr><td>AdvantageKit <code class="inline">LoggedNetworkNumber("/Tuning/Elevator/kP", 24.0)</code> (Lesson 47.2)</td><td><code class="inline">Tuning/Elevator/kP</code></td><td><strong>NetworkTables (AdvantageKit)</strong></td></tr>
+</tbody>
+</table>
+      <pre class="code"><code>// WPILib Tunables (Lesson 44.3): shows up as NT:/Tunables/Elevator/kP
+TunableDouble kP = Tunables.addDouble("Elevator/kP", 24.0);
+
+// AdvantageKit (Lesson 47.2): shows up as Tuning/Elevator/kP
+LoggedNetworkNumber kPInput = new LoggedNetworkNumber("/Tuning/Elevator/kP", 24.0);</code></pre>
+      <p>Both calls run on the robot, so they are <strong>text only</strong> on the course's code checker. The two setups differ in one important way:</p>
+      <ul>
+  <li>With <strong>NetworkTables</strong>, AdvantageScope lets you edit <strong>any</strong> number or boolean in the sidebar, not just tunables. That is convenient on the bench and risky anywhere else: it could change a goal or a limit that was not meant to be edited.</li>
+  <li>With <strong>NetworkTables (AdvantageKit)</strong>, only the <strong>Tuning</strong> table can be edited. AdvantageKit's own <code class="inline">AdvantageKit</code> table is read-only, and so is <code class="inline">NetworkInputs</code>, because AdvantageKit uses it to record the network values. The key has to start with a slash: <code class="inline">/Tuning/Elevator/kP</code>, not <code class="inline">Tuning/Elevator/kP</code>. The slider only appears when the connection has some tunable fields.</li>
+</ul>
+      <p>A value you tune is <strong>lost when the robot program restarts</strong> (Lesson 36.3). When you find the number you like, write it into the default in the code and open a pull request, as Lesson 45.2 says. And keep the rule from Lesson 45.2: tuning mode is off for a match, so that nobody can change a gain on the field.</p>
+      <h2>Real and Replay</h2>
+      <p>If you use AdvantageKit's replay (Chapter 48), the log that replay writes holds both what the robot recorded and what the changed code recorded. Open it and put <code class="inline">RealOutputs/Elevator/CommandedVolts</code> and <code class="inline">ReplayOutputs/Elevator/CommandedVolts</code> on one Line Graph. If the code is unchanged and deterministic, they are one line. If they separate, find the first loop where they differ, which is the hidden input that Lesson 48.3 teaches you to look for. The <strong>Metadata</strong> tab shows the <strong>Real</strong> and <strong>Replay</strong> values side by side, such as the Git commit.</p>
+      <h2>Taking Data Out</h2>
+      <p>AdvantageScope can export data when a graph is not enough: <strong>File</strong>, then <strong>Export Data...</strong> (Ctrl+E). You choose a <strong>Format</strong>: <strong>CSV (Table)</strong> (one row for each time, one column for each field), <strong>CSV (List)</strong> (one row for each value), <strong>WPILOG</strong> (which AdvantageScope can open again), or <strong>MCAP</strong> (for another program called Foxglove). For a table, <strong>Timestamps</strong> choose when a row is made: on every change, at a <strong>Fixed Period</strong> (use the loop time, 20 milliseconds), or for each <strong>AdvantageKit Cycles</strong> loop. <strong>Prefixes</strong> limits the export to the fields whose names start with what you type, such as <code class="inline">Elevator</code>, which keeps the file small. The result can be read by a spreadsheet or by a program you write, and the exercise for this lesson is a small piece of one.</p>
+      <h2>A Debugging Session</h2>
+      <p>Here is how the pieces fit, using the Elevator. The numbers are <strong>examples</strong>, made up for this lesson. The question: <em>in match 14 the elevator went up, but stopped short of the goal in autonomous, and the robot missed.</em></p>
+      <table>
+<thead><tr><th>Step</th><th>What you look at</th><th>What you see</th><th>What it tells you</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>The timeline, zoomed to autonomous (Ctrl+backslash)</td><td>The elevator moved at 3 seconds into autonomous</td><td>This is the moment</td></tr>
+<tr><td>2</td><td><strong>Console</strong>, filtered for "error"</td><td>Nothing</td><td>The program did not crash or throw</td></tr>
+<tr><td>3</td><td>Line Graph: <code class="inline">GoalMeters</code> and <code class="inline">PositionMeters</code>, left axis</td><td>Goal 0.60 m, position flat at 0.55 m</td><td>It stopped 5 cm short</td></tr>
+<tr><td>4</td><td><strong>Discrete Fields</strong>: <code class="inline">State</code></td><td><code class="inline">MOVING</code> for the whole time, never <code class="inline">HOLDING</code></td><td>The at-goal check never passed, so the code was still trying</td></tr>
+<tr><td>5</td><td><code class="inline">CommandedVolts</code> and <code class="inline">AppliedVolts</code></td><td>Both at 6.0 V</td><td>The code asked for 6 V and the motor controller applied it, so no software limit was in the way</td></tr>
+<tr><td>6</td><td><code class="inline">CurrentAmps</code> on the right axis, <code class="inline">VelocityMetersPerSecond</code> on the left</td><td>38 A and 0 m/s</td><td>The motor was pushing hard and not moving: a stall</td></tr>
+<tr><td>7</td><td><code class="inline">SystemStats/BatteryVoltage</code></td><td>A steady 12.1 V</td><td>It was not a power problem</td></tr>
+</tbody>
+</table>
+      <p>The evidence points to <strong>something mechanical</strong>: a jam, a chain, a stop, or a part that rubbed. No gain would fix it, and changing the code would have wasted the night. The next step is to look at the elevator, and the log said where to look. If the log had shown the command at 0 V while the position was flat, the problem would have been in the code.</p>
+      <h2>Try It Yourself</h2>
+      <p>Use a log from your own simulation run (Lesson 47.4 or 48.2), and your robot project. These steps were not run when this lesson was written.</p>
+      <ol>
+  <li>Open the log. Add a <strong>Line Graph</strong> and turn on <strong>Show Robot Mode</strong> from the three dots next to <strong>Discrete Fields</strong>. Press Ctrl+backslash to zoom to the time the robot was enabled.</li>
+  <li>Put the elevator's goal and position on the left axis, and its <code class="inline">CurrentAmps</code> on the right. Add the elevator's <code class="inline">State</code> as a discrete field. Write down one sentence describing what the elevator did.</li>
+  <li>Add <code class="inline">SystemStats/BatteryVoltage</code> to a second Line Graph tab. Then add a <strong>Statistics</strong> tab, drag the battery voltage in, set <strong>Time Range</strong> to <strong>Enabled</strong>, and read the <strong>Min</strong> value.</li>
+  <li>Right-click the play button and choose a speed of 25%. Press Space and watch the field and graph tabs move together. Then set the speed back to 100%.</li>
+  <li>Choose <strong>File</strong>, then <strong>Export Data...</strong>. Choose <strong>CSV (Table)</strong> with <strong>All Changes</strong>, type <code class="inline">Elevator</code> in <strong>Prefixes</strong>, and export. Open the file in a spreadsheet and find the columns.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> with <code class="inline">TUNING_MODE</code> set to <code class="inline">true</code> (Lesson 47.4). Connect with <strong>File</strong>, then <strong>Connect to Simulator</strong>, then <strong>NetworkTables (AdvantageKit)</strong>. Click the slider icon, which should turn purple. Find <code class="inline">Tuning</code>, then <code class="inline">Elevator</code>, then <code class="inline">kP</code>, type 30 and press Enter. Right-click the slider icon and choose <strong>Copy Tuned Values</strong>, and paste into a text editor. You should see a line with the name and the number 30.</li>
+  <li>Click the slider icon again to turn tuning mode off, set <code class="inline">TUNING_MODE</code> back to <code class="inline">false</code>, and discard your changes (<code class="inline">git restore .</code>).</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Opening a log with no question.</strong> Write the sentence first: what happened, and when.",
+      "<strong>Changing the code before reading the log.</strong> The log may show the problem is mechanical or electrical. Check commanded against applied, and current against velocity, first.",
+      "<strong>Graphing whole matches only.</strong> A glitch of a few loops hides in 150 seconds. Zoom to the enabled range, then to the moment, and slow the playback.",
+      "<strong>Reading the battery from the wrong key.</strong> An AdvantageKit log has <code class=\"inline\">SystemStats/BatteryVoltage</code>; a Driver Station log has <code class=\"inline\">DS:/Dscomm/Status/Power/Battery</code>. Check which log you have.",
+      "<strong>Tuning with the wrong live source.</strong> An AdvantageKit robot's tunables are in the <strong>Tuning</strong> table of <strong>NetworkTables (AdvantageKit)</strong>. A <code class=\"inline\">Tunables</code> robot's are under <code class=\"inline\">NT:/Tunables</code> in <strong>NetworkTables</strong>.",
+      "<strong>Editing values in a plain NetworkTables connection carelessly.</strong> Any number can be edited. Only change what you meant to, and never during a match.",
+      "<strong>Believing a tuned value is saved.</strong> It is lost when the robot program restarts. Write the final number into the code.",
+      "<strong>Forgetting the Driver Station log.</strong> A robot problem that coincides with a radio drop or a brownout shows only when both logs are open."
+    ],
+    takeaways: [
+      "Start with a question, find the moment with the timeline and the console, look at what the robot was <strong>trying</strong> and what it <strong>did</strong>, make one guess, and change one thing.",
+      "The timeline marks autonomous, teleoperated and utility; click to select a moment, slow the playback to 25% to see fast glitches, and use the Video tab to line the log up with match video.",
+      "Power is read from ordinary graphs: battery voltage (<code class=\"inline\">SystemStats/BatteryVoltage</code>, or the Driver Station's battery field), mechanism currents, and the fault flags. A <strong>stall</strong> is high current with zero velocity.",
+      "Check the gyro for drift, direction (counter-clockwise is positive) and units, and compare a target with a measurement on one axis or with the <strong>Statistics</strong> tab's <strong>Reference</strong> mode.",
+      "<strong>Tuning mode</strong> edits numbers on a <strong>live</strong> source only. <code class=\"inline\">Tunables</code> appear under <code class=\"inline\">NT:/Tunables/...</code> with <strong>NetworkTables</strong>, and AdvantageKit's <code class=\"inline\">/Tuning/...</code> appear in the <strong>Tuning</strong> table with <strong>NetworkTables (AdvantageKit)</strong>. Tuned values are lost on restart.",
+      "<strong>Export Data...</strong> sends a log to a CSV file for analysis elsewhere, and a replayed log lets you compare <code class=\"inline\">RealOutputs</code> with <code class=\"inline\">ReplayOutputs</code>."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagescope/v27-beta-1/10-overview-live-sources-tuning-mode.md</code>, <code class=\"inline\">11-overview-log-files-export.md</code>, <code class=\"inline\">14-tutorials-taking-control.md</code>, <code class=\"inline\">25-tab-reference-video.md</code>, <code class=\"inline\">22-tab-reference-statistics.md</code>, <code class=\"inline\">23-tab-reference-swerve.md</code>, <code class=\"inline\">20-tab-reference-metadata.md</code>, <code class=\"inline\">28-tab-reference-line-graph-index.md</code> and <code class=\"inline\">12-overview-log-files-index.md</code> (ADVSCOPE for AdvantageScope v27.0.0-beta-1, captured 12-03-2026), Lessons 33.1, 36.3, 41.5, 44.3, 45.2, 47.2, 47.4, 48.3 and 48.4; the tuning rules (which fields can be edited in each live source, the slider, the copied text), the playback speeds, the Driver Station layout's Power tab and the export option names checked in the AdvantageScope <code class=\"inline\">v27.0.0-beta-1</code> source (<code class=\"inline\">NT4Tuner.ts</code>, <code class=\"inline\">Sidebar.ts</code>, <code class=\"inline\">main.ts</code>, <code class=\"inline\">dsLayout.ts</code>, <code class=\"inline\">en-US.yaml</code>); the <code class=\"inline\">SystemStats</code> and <code class=\"inline\">PowerDistribution</code> keys read in the AdvantageKit <code class=\"inline\">v27.0.0-alpha-7</code> source (<code class=\"inline\">LoggedSystemStats</code>, <code class=\"inline\">LoggedPowerDistribution</code>); the stall-finding exercise was run on the course's code checker; the debugging session uses made-up numbers, and AdvantageScope was not installed or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advscope-1.js</code>, slides 7-9 (\"Power &amp; Current Analysis\", \"Gyro &amp; Rotation\", \"Mastering the Timeline\"); the deck describes a \"PDH tab\" and \"bookmarks\", and neither exists in AdvantageScope 2027 (power is read from graphs of the logged keys, and there is no bookmark feature), and it gives a minimum playback speed of 0.1x, while the program's slowest speed is 25%"
+  }
+};
+
+let currentItem = "49.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

@@ -65,4 +65,4 @@ lines) and the briefs they list. Everything there applies unless this file says 
 
 ## Voices (narration, later step)
 
-Not decided yet.
+49 `bf_emma`, 50 `af_jessica` (Joe, 12-03-2026).

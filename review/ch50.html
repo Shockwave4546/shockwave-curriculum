@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.50 — AdvantageScope II: Custom 3D Assets (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.50 — AdvantageScope II: Custom 3D Assets</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps on your own laptop in AdvantageScope).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "50.1": {
+    title: "Why Custom Assets? and the Types of Assets",
+    ref: "50.1 \u2014 Why Custom Assets? and the Types of Assets (ADVSCOPE 65 custom assets, 3D field and coordinate-systems pages, AdvantageScope v27.0.0-beta-1 source, deck advscope-2)",
+    body: `
+<p>AdvantageScope can draw your robot on a 3D field. Out of the box it draws a stand-in robot that is not yours: a generic model, with no elevator that rises and no arm that swings. This chapter teaches how to give AdvantageScope <strong>your own models</strong> ("assets") so that the picture on the screen is the robot you built, moving the way the real one moved. This first lesson answers two questions: is it worth the work, and what exactly can you add?</p>
+<p>The chapter assumes you have used AdvantageScope's 3D Field tab and logged poses to it (the lessons <em>The Field Tabs and Coordinate Systems</em> and <em>Logging What You Need to See</em> in the AdvantageScope I chapter). It uses the Elevator from Chapters 43 to 48 and the 2027 field coordinate system from Lesson 46.1. All names, sizes and numbers for the robot in this chapter are <strong>made up for the examples</strong>; the real model, its size and its mechanisms belong to your team's CAD.</p>
+<h2>What the 3D Field Draws by Default</h2>
+<p>AdvantageScope arrives with a small set of assets, and gets more of them by itself:</p>
+<ul>
+  <li><strong>Simple assets</strong>, such as the "Evergreen" fields that are not tied to one season, are included in the installation.</li>
+  <li><strong>Detailed assets</strong>, such as the field for the current game, are downloaded in the background whenever AdvantageScope can reach the internet. To check on those downloads, open the <code class="inline">App</code> menu (Windows and Linux) or the <code class="inline">AdvantageScope</code> menu (macOS) and click <code class="inline">Asset Download Status...</code>.</li>
+  <li>Teams that download AdvantageScope directly from its authors, Team 6328, also get a built-in collection of recent 6328 robot models. The installer that comes with WPILib does not promise that.</li>
+  <li>A sample robot called <strong>KitBot</strong> is included, so there is always something to put on the field.</li>
+</ul>
+<p>Everything in that list is an <strong>asset</strong>: a model or an image, plus a small text file that tells AdvantageScope how to use it. The same folder format is used by the assets that come with the program and by the ones you add, which is what makes adding your own possible.</p>
+<h2>Why Add Your Own?</h2>
+<p>A robot drawn as a box is enough to see <em>where</em> the robot went. A model of your own robot is worth the effort when you need to see <em>what it did</em>:</p>
+<table>
+<thead><tr><th>What you want to check</th><th>Why the default robot cannot show it</th></tr></thead>
+<tbody>
+<tr><td>Does the arm hit the bumper at its lowest angle?</td><td>The stand-in has no arm, and its dimensions are not yours</td></tr>
+<tr><td>Did the elevator really reach full height before the robot drove away?</td><td>There is no part to move</td></tr>
+<tr><td>Where was the camera, and what could it see?</td><td>A custom robot can carry fixed cameras at the positions of the real ones</td></tr>
+<tr><td>Does the vision pose match where the robot really sat against the wall?</td><td>A model of the right size, with its origin in the right place, makes an error of ten centimeters visible</td></tr>
+<tr><td>A strategy meeting or driver training review</td><td>Students recognize their own robot, and the picture makes an easy video</td></tr>
+</tbody>
+</table>
+<p>An "anomaly" is far easier to spot when the picture is the right shape. If the logged elevator height says 1.2 meters and the model's carriage visibly goes through the top of the frame, the mistake jumps out. The same number on a line graph would just look like a number.</p>
+<h2>Is It Worth It? Three Options</h2>
+<p>Custom assets are not the only way to see a mechanism. AdvantageScope's own documentation warns that setting up articulated components "can be complex and time-consuming," and suggests another approach first. Here are the three, from least work to most:</p>
+<table>
+<thead><tr><th>Option</th><th>What you add</th><th>What you see</th><th>Work</th></tr></thead>
+<tbody>
+<tr><td><strong>Default robot</strong></td><td>Nothing</td><td>A stand-in robot, moved around the field by a pose</td><td>None</td></tr>
+<tr><td><strong>A 2D mechanism on the robot</strong></td><td>A <code class="inline">Mechanism2d</code> published from the robot code, dragged onto the robot as a child object</td><td>Simple boxes for each part, drawn flat in the robot's side view (the X-Z plane) or front view (the Y-Z plane)</td><td>Code only (Lesson 44.4 and Lesson 47.3 already publish one)</td></tr>
+<tr><td><strong>A custom robot model with articulated components</strong></td><td>Model files, a config file, and a list of poses in the robot code</td><td>Your real parts, moving in 3D</td><td>CAD export, file setup, and code</td></tr>
+</tbody>
+</table>
+<p>The middle option needs no files at all. If a flat picture answers your question ("is the arm in the right place at the right time?"), stop there. Reach for the third option when the question is about <strong>real shapes and real space</strong>: clearance, reach, camera views, or a picture that people will recognize as your robot.</p>
+<h2>The Four Types of Asset</h2>
+<p>Every asset is a <strong>folder</strong>, and the folder's name tells AdvantageScope what kind of asset it is. The name has the form <code class="inline">TYPE_NAME</code>:</p>
+<table>
+<thead><tr><th>Type (folder prefix)</th><th>What it is</th><th>The files inside</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">Field2d_</code></td><td>A flat, top-down picture of a field, for the 2D Field tab</td><td><code class="inline">config.json</code> and <code class="inline">image.png</code></td></tr>
+<tr><td><code class="inline">Field3d_</code></td><td>A 3D model of a field, for the 3D Field tab</td><td><code class="inline">config.json</code>, <code class="inline">model.glb</code>, and one <code class="inline">model_N.glb</code> for each game piece</td></tr>
+<tr><td><code class="inline">Robot_</code></td><td>A 3D model of a robot, for the 3D Field tab</td><td><code class="inline">config.json</code>, <code class="inline">model.glb</code>, and one <code class="inline">model_N.glb</code> for each moving part</td></tr>
+<tr><td><code class="inline">Joystick_</code></td><td>A picture of a controller with its buttons and sticks marked, for the Joysticks tab</td><td><code class="inline">config.json</code> and <code class="inline">image.png</code></td></tr>
+</tbody>
+</table>
+<p>Example folder names from AdvantageScope's documentation: <code class="inline">Field2d_2023Field</code>, <code class="inline">Joystick_OperatorButtons</code> and <code class="inline">Robot_Dozer</code>. This chapter's example robot will be <code class="inline">Robot_ExampleBot</code>. Two rules to remember:</p>
+<ul>
+  <li><strong>The folder name is not shown anywhere.</strong> AdvantageScope only reads the prefix. The name you will see in the program's dropdown lists comes from the <code class="inline">"name"</code> entry inside <code class="inline">config.json</code>, and it must be <strong>unique</strong> among assets of the same type.</li>
+  <li><strong><code class="inline">config.json</code> is required.</strong> It always contains the display name, and the rest depends on the type. Assets can optionally add a <code class="inline">"locales"</code> entry that gives translated names, with the root-level <code class="inline">"name"</code> used when no translation fits.</li>
+</ul>
+<h3>Robot Models</h3>
+<p>A robot asset is the one this chapter is about, and it comes in two layers. The <strong>base model</strong>, <code class="inline">model.glb</code>, is the robot with its moving parts left out: the frame, the bumpers, the drivetrain. Each moving part is then exported as its own file, named <code class="inline">model_0.glb</code>, <code class="inline">model_1.glb</code> and so on, and AdvantageScope draws it at a position that your robot code supplies every loop. A folder for the example robot, with an elevator carriage and an arm, would look like this (an example layout, not real files):</p>
+<pre class="code"><code>Robot_ExampleBot/
+  config.json
+  model.glb        the frame and bumpers, no moving parts
+  model_0.glb      component 0: the elevator carriage
+  model_1.glb      component 1: the arm</code></pre>
+<p>A robot's config file also holds the rotations and offset that put the model in the right place and facing the right way, any fixed cameras, and one entry for each moving part. Lessons 50.2 and 50.3 build all of that.</p>
+<h3>Field Models</h3>
+<p>Seasons' fields come with AdvantageScope, so most teams never make one. If you do (for a practice field, or a home-made one), a 3D field's config describes the model's rotations (the field must end up with the <strong>red alliance on the left</strong>), its real size in inches, the driver station positions, game pieces, and AprilTags. Two details connect to Lesson 46.1:</p>
+<ul>
+  <li>Each field asset has a <code class="inline">"coordinateSystem"</code> entry, naming the system the field's poses use. The 2027 system, with its origin at the center and +X facing away from the red wall, is written <code class="inline">"center-red"</code>; the 2023 to 2026 system is <code class="inline">"wall-blue"</code>. AdvantageScope's own dropdown calls the first one <strong>Center/Red (Systemcore)</strong> and the second <strong>Blue Wall (FRC 2023-2026)</strong>.</li>
+  <li>AprilTags written in a 3D field's config are <strong>always</strong> placed using the center/red system, whatever the field's own coordinate system is.</li>
+</ul>
+<h3>Joysticks</h3>
+<p>A joystick asset is an image with a list of components drawn on it: buttons, a two-axis stick, single axes and a touchpad, each with a pixel position and a number that says which input of the controller it shows. The bindings come in two kinds, SDL (used by the current FIRST Driver Station) and NI (the old Driver Station). AdvantageScope's pages say that all new joysticks should use the SDL ones. A set of joystick layouts comes with the program.</p>
+<h2>Robot Poses and Component Poses Are Different Things</h2>
+<p>One idea will matter in the next three lessons, so it is worth stating now. AdvantageScope draws a robot from <strong>two kinds of data</strong>:</p>
+<ul>
+  <li><strong>The robot pose</strong>, a <code class="inline">Pose2d</code> or <code class="inline">Pose3d</code> in <strong>field</strong> coordinates: where the whole robot is on the field. It uses the 2027 field coordinate system.</li>
+  <li><strong>Component poses</strong>, an array of <code class="inline">Pose3d</code> in <strong>robot</strong> coordinates: where each moving part is, measured from the robot's own origin. The origin is the point of the published robot pose, which AdvantageScope's pages remind you is usually <strong>on the floor, not at the bellypan</strong>.</li>
+</ul>
+<p>The robot's own axes are the ones from Chapter 33: +X forward, +Y left, +Z up. The first kind moves the whole model around the field. The second kind moves the parts relative to the model. If you log a component pose in field coordinates by mistake, the part flies off across the field, which is one of the first mistakes in Lesson 50.4.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, and they only look. Nothing is added or changed. They were not run while this lesson was written, so tell a mentor if a name differs on your version.</p>
+<ol>
+  <li>Open AdvantageScope. Open the <code class="inline">App</code> menu (Windows and Linux) or the <code class="inline">AdvantageScope</code> menu (macOS) and click <code class="inline">Asset Download Status...</code>. Read the message. You should see either that all assets are downloaded, or that a download is under way or cannot reach GitHub.</li>
+  <li>In the same menu, click <code class="inline">Show Assets Folder</code>. A file browser opens on your <strong>user assets folder</strong>. A fresh installation has only a <code class="inline">README.txt</code> there. Read it. It points to the documentation page for custom assets.</li>
+  <li>Close the file browser. Click the <strong>+</strong> button in the tab bar and add a <strong>3D Field</strong> tab. Use the field dropdown in the bottom control pane to pick a field. You should see the field model.</li>
+  <li>Find the <code class="inline">?</code> icon in the control pane and click it. A window lists every object type, its data types, and whether it must be added as a child. Find <strong>Robot</strong>, <strong>Ghost</strong>, <strong>Component</strong> and <strong>Mechanism</strong>, and note which of them are children of another object.</li>
+  <li>Write down, from what you saw, which robot models AdvantageScope offers on your laptop (right-click a robot object's name or click its colored icon, and look at the <strong>Model</strong> option). Ask a mentor which of them, if any, is meant to look like your team's robot.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Building a custom model when a <code class=\"inline\">Mechanism2d</code> would do.</strong> The documentation itself recommends trying the 2D mechanism first. Custom models cost CAD work and calibration time.",
+      "<strong>Thinking the folder name is the display name.</strong> The dropdown shows the <code class=\"inline\">\"name\"</code> from <code class=\"inline\">config.json</code>. Two folders with the same <code class=\"inline\">\"name\"</code> give one entry, and the other is ignored.",
+      "<strong>Naming a folder without the prefix.</strong> <code class=\"inline\">MyRobot</code> is not a robot asset. Only <code class=\"inline\">Field2d_</code>, <code class=\"inline\">Field3d_</code>, <code class=\"inline\">Robot_</code> and <code class=\"inline\">Joystick_</code> folders are read, and an unrecognized folder is reported as an asset that failed to load.",
+      "<strong>Putting moving parts inside the base model.</strong> Anything in <code class=\"inline\">model.glb</code> stays with the frame. A part that should move must be exported on its own, as <code class=\"inline\">model_0.glb</code> or the next number.",
+      "<strong>Mixing up field and robot coordinates.</strong> Component poses are measured from the robot, not from the field. The robot pose is the field one.",
+      "<strong>Assuming a new model appears by itself in every program.</strong> Assets you add live on your laptop. A teammate's AdvantageScope will not have them unless the files are shared (Lessons 50.2 and 50.4)."
+    ],
+    takeaways: [
+      "AdvantageScope draws a stand-in robot unless you add assets. Simple assets ship with it, and detailed ones, such as the season's field, download in the background.",
+      "Try a <strong>2D mechanism</strong> first. Add a custom robot model when you need real shapes: clearances, reach, camera views, or a recognizable picture.",
+      "An asset is a folder named <code class=\"inline\">TYPE_NAME</code> (<code class=\"inline\">Field2d</code>, <code class=\"inline\">Field3d</code>, <code class=\"inline\">Robot</code>, <code class=\"inline\">Joystick</code>) holding a <code class=\"inline\">config.json</code> and its files. The display name comes from <code class=\"inline\">\"name\"</code> in the config and must be unique for each type.",
+      "A robot is a base <code class=\"inline\">model.glb</code> with no moving parts, plus one <code class=\"inline\">model_N.glb</code> for each moving part.",
+      "A field's config names its coordinate system (<code class=\"inline\">\"center-red\"</code> for 2027, <code class=\"inline\">\"wall-blue\"</code> for 2023 to 2026), and a field must end up with the red alliance on the left.",
+      "The robot pose is in field coordinates. Component poses are in robot coordinates, measured from the robot's origin on the floor."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagescope/v27-beta-1/36-more-features-custom-assets-index.md</code> (asset types, folder naming, config entries, field and joystick configs), <code class=\"inline\">27-tab-reference-3d-field-index.md</code> (default fields, mechanisms and components, <code class=\"inline\">?</code> help), <code class=\"inline\">03-overview-installation.md</code> (what ships with each distribution), <code class=\"inline\">31-more-features-coordinate-systems.md</code> and <code class=\"inline\">15-tutorials-to-the-field.md</code>, Lessons 33.1, 44.4, 46.1 and 47.3; checked in the AdvantageScope <code class=\"inline\">v27.0.0-beta-1</code> source: the <code class=\"inline\">Asset Download Status...</code>, <code class=\"inline\">Show Assets Folder</code> and <code class=\"inline\">?</code>-window labels in <code class=\"inline\">i18n/locales/en-US.yaml</code>, the folder-prefix loader and the <code class=\"inline\">README.txt</code> written into the user assets folder (<code class=\"inline\">main/electron/assetLoader.ts</code>), the robot config parser (<code class=\"inline\">main/assetUtil.ts</code>), the 3D object types in <code class=\"inline\">Field3dController_Config.ts</code>, and the bundled <code class=\"inline\">Robot_FRCKitBot</code> folder; AdvantageScope was not installed or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advscope-2.js</code>, slides 2 and 3; the deck lists \"Config Files\" as an asset type and says assets go in an <code class=\"inline\">/assets</code> folder, neither of which matches the documentation (the four types are the folder prefixes, and the folder is the user assets folder), and it does not mention the <code class=\"inline\">Mechanism2d</code> alternative"
+  },
+  "50.2": {
+    title: "Importing Your Robot",
+    ref: "50.2 \u2014 Importing Your Robot (ADVSCOPE 65 custom assets, glTF conversion, AdvantageScope Lite, installation; AdvantageScope v27.0.0-beta-1 source)",
+    body: `
+<p>Lesson 50.1 said what an asset is. This lesson gets one into AdvantageScope: from your team's CAD, to a <code class="inline">.glb</code> file, to a folder with a <code class="inline">config.json</code>, to a robot you can pick in the 3D Field tab. It stops before the moving parts. For now the robot is one solid model that is placed correctly on the field; Lesson 50.3 makes pieces of it move.</p>
+<p>Every step that touches CAD or files was <strong>not run</strong> when this lesson was written (no model was made or converted), so each one comes with a check that tells you it worked. The names in the examples (<code class="inline">Robot_ExampleBot</code>, every size and every number) are made up.</p>
+<h2>The Whole Journey</h2>
+<pre class="code"><code>Team CAD (Onshape)  -&gt;  STEP file  -&gt;  .glb file  -&gt;  Robot_ExampleBot folder  -&gt;  config.json  -&gt;  pick the model</code></pre>
+<table>
+<thead><tr><th>Step</th><th>Who usually does it</th><th>What comes out</th></tr></thead>
+<tbody>
+<tr><td>1. Prepare the CAD</td><td>The student who owns the CAD, with a mechanical mentor</td><td>An assembly that shows the base robot and each moving part, in its default position</td></tr>
+<tr><td>2. Export to STEP</td><td>Same</td><td><code class="inline">.step</code> file(s)</td></tr>
+<tr><td>3. Convert to binary glTF</td><td>Same, or you</td><td><code class="inline">.glb</code> file(s)</td></tr>
+<tr><td>4. Make the folder and the config</td><td>You</td><td><code class="inline">Robot_ExampleBot</code> with <code class="inline">model.glb</code> and <code class="inline">config.json</code></td></tr>
+<tr><td>5. Adjust rotation and position</td><td>You, with AdvantageScope open</td><td>A robot that faces forward and sits at the origin</td></tr>
+</tbody>
+</table>
+<p>Whether your team's CAD lives in Onshape, and who is allowed to export it, is a team decision: ask a mentor. Everything below follows AdvantageScope's own pages, which use Onshape as their example.</p>
+<h2>Step 1: Prepare the CAD</h2>
+<p>AdvantageScope's pages ask for the robot in two layers (Lesson 50.1): a <strong>base model</strong> with no moving parts, and one separate file for each moving part. For now, only the base model matters, but plan the split before exporting, because it is much easier to export the pieces together than to come back later.</p>
+<ul>
+  <li>Export the base model and every moving part <strong>in their default positions</strong>. This is how they should look if AdvantageScope is given no component poses at all (an elevator down, an arm forward).</li>
+  <li>Keep every export in the <strong>same CAD coordinate frame</strong>, so the pieces line up when AdvantageScope puts them back together. In practice that means exporting from the same assembly without moving the origin between exports.</li>
+  <li>Think about what the model needs: a fully detailed model of every bolt makes a large file. Lesson 50.4 returns to size.</li>
+</ul>
+<h2>Step 2: Export from Onshape to STEP</h2>
+<p>Onshape can export glTF directly, but AdvantageScope's pages say that this "often produces very large files that are difficult to manage." They recommend exporting to <strong>STEP</strong> and converting afterwards:</p>
+<ol>
+  <li>Open the Onshape document. Right-click the main assembly and choose <strong>Export...</strong>.</li>
+  <li>In the options pop-up, make sure the format is <strong>STEP</strong> and click <strong>Export</strong>.</li>
+  <li>Wait for the file to convert and download. It may take a few minutes.</li>
+</ol>
+<h2>Step 3: Convert STEP to a <code class="inline">.glb</code> File</h2>
+<p>AdvantageScope reads only <strong>binary glTF</strong>, the <code class="inline">.glb</code> format, which holds all of a model's data in one file. (glTF also has a text form, <code class="inline">.gltf</code>, which is not accepted.) AdvantageScope's pages use a free application called <strong>CAD Assistant</strong> for the conversion. It is a third-party program, so <strong>ask a mentor before you install it</strong>, as with anything new on a team laptop.</p>
+<ol>
+  <li>Open CAD Assistant and open the STEP file. Wait for it to import; this can take a few minutes.</li>
+  <li>Click the <strong>Save</strong> icon.</li>
+  <li>Choose where to save, and in the format drop-down choose <strong>glb</strong> (binary glTF).</li>
+  <li>Click the <strong>gear</strong> icon and turn on <strong>Merge faces within the same part</strong>.</li>
+  <li>Click the <strong>Save</strong> icon again and wait for the export to finish.</li>
+  <li>Rename the file <code class="inline">model.glb</code>.</li>
+</ol>
+<p><strong>Check:</strong> you have a file named <code class="inline">model.glb</code>, and it is far smaller than the STEP file it came from. If you do not have CAD Assistant or Onshape, ask a mentor for a <code class="inline">.glb</code> of the robot rather than trying to convert it some other way.</p>
+<h2>Step 4: Make the Folder and the Config File</h2>
+<p>Open AdvantageScope's user assets folder: in the <code class="inline">App</code> menu (Windows and Linux) or the <code class="inline">AdvantageScope</code> menu (macOS), click <code class="inline">Show Assets Folder</code>. Create a new folder inside it named <code class="inline">Robot_ExampleBot</code> (the prefix <code class="inline">Robot_</code> is what matters; the rest is up to you). Put <code class="inline">model.glb</code> in it, and create a text file named <code class="inline">config.json</code> next to it. Here is a complete config for the example robot, with no moving parts yet:</p>
+<pre class="code"><code>{
+  "name": "Example Robot",
+  "rotations": [],
+  "position": [0.0, 0.0, 0.0],
+  "cameras": []
+}</code></pre>
+<p>What each entry does:</p>
+<table>
+<thead><tr><th>Entry</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">"name"</code></td><td>The name shown in AdvantageScope's lists. <strong>Required</strong>, and unique among robots</td></tr>
+<tr><td><code class="inline">"rotations"</code></td><td>A list of turns that point the model forward. Each turn is <code class="inline">{ "axis": "z", "degrees": 90 }</code>, with axis <code class="inline">"x"</code>, <code class="inline">"y"</code> or <code class="inline">"z"</code></td></tr>
+<tr><td><code class="inline">"position"</code></td><td>A shift in <strong>meters</strong>, <code class="inline">[x, y, z]</code>, applied <strong>after</strong> the rotations</td></tr>
+<tr><td><code class="inline">"cameras"</code></td><td>Fixed camera positions, which can be an empty list</td></tr>
+<tr><td><code class="inline">"components"</code></td><td>One entry for each moving part (Lesson 50.3)</td></tr>
+<tr><td><code class="inline">"disableSimplification"</code></td><td><code class="inline">true</code> stops AdvantageScope from simplifying the model (Lesson 50.4). Optional</td></tr>
+<tr><td><code class="inline">"isFTC"</code></td><td><code class="inline">true</code> if the robot is for an FTC field. Leave it out for FRC</td></tr>
+</tbody>
+</table>
+<p>Two points about the file itself, because they cause most first failures:</p>
+<ul>
+  <li><strong>It must be valid JSON.</strong> AdvantageScope's page shows the file format with explanatory notes after <code class="inline">//</code>, and the entries separated loosely. That listing is a description, not a file. JSON has no comments, so a <code class="inline">//</code> in your <code class="inline">config.json</code> stops it from loading.</li>
+  <li><strong>A wrong entry is silently replaced by its default.</strong> If an entry has the wrong type, such as a <code class="inline">"position"</code> with two numbers instead of three, or a misspelled name such as <code class="inline">"rotation"</code>, AdvantageScope does not complain: it behaves as if the entry were not there. Only <code class="inline">"name"</code> can make a config fail, if it is missing or empty. So when the model does something you did not ask for, check your spelling first.</li>
+</ul>
+<h3>Rotations and Position</h3>
+<p>The CAD file was drawn in whatever frame its author chose, and the model is not yet facing the way a robot faces in WPILib: <strong>+X forward, +Y left, +Z up</strong> (Lesson 33.1). The <code class="inline">rotations</code> list fixes that, and <code class="inline">position</code> then moves the model so that the <strong>origin is at the center of the robot, on the floor</strong>. (AdvantageScope's pages note that the published robot pose normally uses a height of zero, "the floor plane and NOT the robot bellypan.")</p>
+<ul>
+  <li>The rotations are applied <strong>one after another, in the order listed</strong>, each one turning the model about the fixed X, Y or Z axis. Order matters.</li>
+  <li>AdvantageScope's own sample robot, KitBot, is turned 90 degrees about the z axis, and shifted by a few tenths of a meter along x and a few meters along y, because its model was exported in a different frame.</li>
+  <li>The recommended method is <strong>trial and error</strong>: adjust the rotations first, then the position, because the position is applied after the rotation.</li>
+</ul>
+<p>You check the result by looking at the robot at a zeroed pose, which is the setup process in Lesson 50.3 (a step you can already do now for the base model).</p>
+<h3>Fixed Cameras</h3>
+<p>If your robot has a vision camera or a driver camera, <code class="inline">cameras</code> lets AdvantageScope show the field from that camera's point of view. One entry looks like this (made-up numbers):</p>
+<pre class="code"><code>{
+  "name": "Front Camera",
+  "rotations": [{ "axis": "y", "degrees": 20 }],
+  "position": [0.2, 0.0, 0.8],
+  "resolution": [960, 720],
+  "fov": 100
+}</code></pre>
+<p>The <code class="inline">position</code> is in meters, <strong>relative to the robot</strong>, and the rotations are applied first, as for the model. The <code class="inline">resolution</code> only sets the shape of the picture, and <code class="inline">fov</code> is the <strong>horizontal</strong> field of view in degrees. Every camera needs a non-empty <code class="inline">"name"</code>. To use one, right-click the 3D view and choose the fixed camera mode (the next chapters of this course that use vision return to this).</p>
+<h2>Step 5: Pick the Model</h2>
+<p>AdvantageScope looks for new assets about every five seconds, so you should not need to restart it. In the 3D Field tab, drag a robot pose onto the <strong>Poses</strong> section. Right-click the object's name, or click its colored icon, and choose your robot with the <strong>Model</strong> option. The list shows the <code class="inline">"name"</code> from each config, so look for <code class="inline">Example Robot</code>.</p>
+<p><strong>Check:</strong> the model appears at the robot's pose. If it is missing from the list, see "When an Asset Does Not Load" below.</p>
+<h2>When an Asset Does Not Load</h2>
+<p>If a folder cannot be used, AdvantageScope shows an error titled <strong>Failed to load assets</strong>, with the message "Some asset files failed to load. Check the developer console for details." The console lists the names of the folders that failed. A robot folder loads only when <strong>all</strong> of these are true:</p>
+<ul>
+  <li>the folder's name starts with <code class="inline">Robot_</code> (or another of the four prefixes) and it holds a file named exactly <code class="inline">config.json</code>;</li>
+  <li>the config is valid JSON and has a non-empty <code class="inline">"name"</code> (and a non-empty name for every camera);</li>
+  <li>the folder holds <code class="inline">model.glb</code>;</li>
+  <li>the folder holds a file <code class="inline">model_0.glb</code>, <code class="inline">model_1.glb</code> and so on for <strong>every</strong> entry in <code class="inline">"components"</code>.</li>
+</ul>
+<p>A folder that does not follow the naming convention at all is also counted as a failure. If two assets of one type share a <code class="inline">"name"</code>, only one is kept, and the one in your <strong>user assets folder</strong> wins over a downloaded or bundled asset of the same name. That is useful if you want to replace a built-in model, and surprising if you did not mean to.</p>
+<h2>Sharing the Folder with the Team</h2>
+<p>The user assets folder lives on one laptop. To keep your team's assets in one shared place, such as the robot's Git repository (Lesson 50.4), click <code class="inline">Use Custom Assets Folder</code> in the same menu and choose the <strong>parent folder</strong> that holds your asset folders, each in its own subfolder. While that option is on, AdvantageScope reads assets from the folder you chose <strong>instead of</strong> the default one. Click the item again to switch back.</p>
+<h2>AdvantageScope Lite</h2>
+<p>AdvantageScope Lite is a version that runs in a web browser, from the FIRST Driver Station or the Systemcore web interface, with most of the desktop app's features. In the Driver Station, nothing needs to be installed: open <code class="inline">http://localhost:6768/ascope</code>. In Lite, assets are added by upload instead:</p>
+<ol>
+  <li>Choose <code class="inline">File</code> &gt; <code class="inline">Upload Asset</code>.</li>
+  <li>Pick a <strong>zip</strong> file: either one zip for a single asset, or one zip that contains several asset zip files.</li>
+  <li>Lite then lists the asset like any other.</li>
+</ol>
+<p>AdvantageScope's pages offer zip files of the default assets, so that Lite has something to start from. For the robot-side Lite on Systemcore, its installation is a different download and an "Add Package" card on the web interface; ask a mentor if your team uses it. How a zip should be laid out inside (the folder itself, or only its files) is not spelled out in AdvantageScope's pages: ask a mentor, or test with a zip of a small asset.</p>
+<h2>Try It Yourself</h2>
+<p>You need a <code class="inline">.glb</code> file of a robot or mechanism. Ask a mentor for the team's, and for permission to try this on your laptop. Do not download one from an unknown site. The steps use a scratch folder, so nothing of the team's is touched. They were not run when this lesson was written.</p>
+<ol>
+  <li>Make an empty folder on your laptop, for example <code class="inline">ascope-assets-test</code>, and inside it a folder named <code class="inline">Robot_Practice</code>. Copy the <code class="inline">.glb</code> file in and rename it <code class="inline">model.glb</code>.</li>
+  <li>Create <code class="inline">config.json</code> in <code class="inline">Robot_Practice</code> with the text from Step 4, but change <code class="inline">"name"</code> to <code class="inline">"Practice Robot"</code>. Check it is valid JSON: no comments, every entry in quotes, commas between entries and none after the last.</li>
+  <li>In AdvantageScope, open the <code class="inline">App</code>/<code class="inline">AdvantageScope</code> menu and click <code class="inline">Use Custom Assets Folder</code>. Choose <code class="inline">ascope-assets-test</code> (the <strong>parent</strong>, not <code class="inline">Robot_Practice</code>).</li>
+  <li>Open a 3D Field tab, and drag a robot pose onto the <strong>Poses</strong> section. Right-click it, and look for <strong>Practice Robot</strong> in the <strong>Model</strong> option. Wait a few seconds if it is not there yet. Choose it. You should see the model on the field, probably facing the wrong way or sunk into the floor.</li>
+  <li>Edit <code class="inline">config.json</code>: add <code class="inline">{ "axis": "z", "degrees": 90 }</code> to <code class="inline">"rotations"</code>, save, and wait a few seconds. The model should turn. Try other values until it faces the long way of the field, then change <code class="inline">"position"</code> until it sits on the floor.</li>
+  <li>Break it on purpose: rename <code class="inline">model.glb</code> to <code class="inline">model2.glb</code>. Within about five seconds you should see <strong>Failed to load assets</strong>. Rename it back.</li>
+  <li>Undo: click <code class="inline">Use Custom Assets Folder</code> again to switch off (the item is a checkbox), and delete the scratch folder if you are done.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Exporting <code class=\"inline\">.gltf</code> instead of <code class=\"inline\">.glb</code>.</strong> AdvantageScope needs the binary form. A <code class=\"inline\">.gltf</code> text file is not accepted.",
+      "<strong>Exporting glTF directly from Onshape.</strong> The pages warn the file is very large. Export STEP and convert.",
+      "<strong>Leaving <code class=\"inline\">//</code> comments in <code class=\"inline\">config.json</code>.</strong> JSON has no comments. The documentation's listing is explanation, not a file.",
+      "<strong>Misspelling an entry, or giving it the wrong shape.</strong> The entry is ignored without any error, and the default is used instead.",
+      "<strong>Forgetting <code class=\"inline\">\"name\"</code>.</strong> Without it the folder fails to load. Two robots with the same name leave only one.",
+      "<strong>A folder name that does not start with <code class=\"inline\">Robot_</code>.</strong> AdvantageScope ignores it, and it appears among the assets that failed to load.",
+      "<strong>Listing a component without its file.</strong> If <code class=\"inline\">\"components\"</code> has two entries and only <code class=\"inline\">model_0.glb</code> exists, the whole robot fails to load.",
+      "<strong>Adjusting position before rotation.</strong> The position is applied after the rotation, so a rotation change afterward moves everything again.",
+      "<strong>Choosing a custom folder and forgetting the default one.</strong> While <code class=\"inline\">Use Custom Assets Folder</code> is on, assets in the default user folder are not read."
+    ],
+    takeaways: [
+      "The path is: CAD, then STEP, then <code class=\"inline\">.glb</code>, then a <code class=\"inline\">Robot_</code> folder with <code class=\"inline\">model.glb</code> and <code class=\"inline\">config.json</code>. AdvantageScope reads <strong>binary</strong> glTF only.",
+      "Export the base robot and each moving part in their default positions, from the same CAD frame. Export STEP from Onshape and convert it (the pages use CAD Assistant, which a mentor must approve).",
+      "<code class=\"inline\">config.json</code> must be valid JSON, with a <code class=\"inline\">\"name\"</code>. <code class=\"inline\">\"rotations\"</code> (applied in order, about fixed axes) and <code class=\"inline\">\"position\"</code> (meters, after rotations) put the model facing +X with its origin at the robot's center on the floor.",
+      "A wrong-typed or misspelled entry is silently ignored, so check spelling first when the model is wrong.",
+      "The robot loads only if <code class=\"inline\">config.json</code>, <code class=\"inline\">model.glb</code> and every <code class=\"inline\">model_N.glb</code> that <code class=\"inline\">\"components\"</code> lists exist. Otherwise, a <strong>Failed to load assets</strong> message appears.",
+      "<code class=\"inline\">Use Custom Assets Folder</code> points AdvantageScope at a shared parent folder, such as one in your Git repository. AdvantageScope Lite takes assets by <code class=\"inline\">File</code> &gt; <code class=\"inline\">Upload Asset</code> with a zip."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagescope/v27-beta-1/36-more-features-custom-assets-index.md</code> (folder and config format, robot config entries, rotation and position advice), <code class=\"inline\">35-more-features-custom-assets-gltf-convert.md</code> (Onshape to STEP to <code class=\"inline\">.glb</code>, CAD Assistant steps, <code class=\"inline\">Merge faces within the same part</code>), <code class=\"inline\">30-more-features-advantagescope-lite.md</code> (Lite installation, <code class=\"inline\">Upload Asset</code>, <code class=\"inline\">localhost:6768/ascope</code>) and <code class=\"inline\">03-overview-installation.md</code>, with Lessons 33.1 and 46.1; checked in the AdvantageScope <code class=\"inline\">v27.0.0-beta-1</code> source: the robot config parser (<code class=\"inline\">main/assetUtil.ts</code>: only <code class=\"inline\">name</code> is required, wrong-typed entries fall back to defaults, a camera needs a name), the asset loader (<code class=\"inline\">main/electron/assetLoader.ts</code>: priority of the user folder, the <code class=\"inline\">model_N.glb</code> check, failed-folder list, JSON read), the five-second reload and the custom-folder switch (<code class=\"inline\">main/electron/main.ts</code>), the rotation order (<code class=\"inline\">shared/geometry.ts</code>), and the <code class=\"inline\">Failed to load assets</code> strings (<code class=\"inline\">i18n/locales/en-US.yaml</code>, <code class=\"inline\">hub/hub.ts</code>); no model was exported, converted or loaded, and AdvantageScope was not run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advscope-2.js</code>, slide 4; the deck's config uses a <code class=\"inline\">\"model\"</code> key, a <code class=\"inline\">\"rotation\"</code> list and component entries with a <code class=\"inline\">\"name\"</code> and <code class=\"inline\">\"model\"</code>, none of which exist in the real format (the model is always <code class=\"inline\">model.glb</code>, and the keys are <code class=\"inline\">\"rotations\"</code>, <code class=\"inline\">\"position\"</code> and <code class=\"inline\">\"components\"</code>), puts models in an <code class=\"inline\">/assets</code> folder, and says to match \"NWU vs. EDN\" coordinate systems, which AdvantageScope's pages do not mention"
+  },
+  "50.3": {
+    title: "Articulated Components",
+    ref: "50.3 \u2014 Articulated Components (ADVSCOPE 65 custom assets and 3D field pages, AdvantageKit 27.0.0-alpha-7 source, AdvantageScope v27.0.0-beta-1 source, Ch.43\u201344 Elevator, Ch.33.3 Pose3d)",
+    body: `
+<p>The robot from Lesson 50.2 is a solid statue that drives around the field. This lesson makes its <strong>parts</strong> move: an elevator carriage that rises and an arm that swings, driven by the same numbers the real mechanisms report. Two things have to agree for that to work. The <strong>config file</strong> says where each part sits when its sensor reads zero. The <strong>robot code</strong> says where each part is right now. This lesson builds both halves, and a way to check them against each other.</p>
+<p>The example robot has two moving parts, both made up: an elevator <strong>carriage</strong> (the Elevator from Chapters 43 to 48, which travels from 0.0 to 1.2 meters) and an <strong>arm</strong> mounted on the carriage that pivots up from pointing forward. Every dimension below is an example. Your own CAD has its own numbers, and your mechanical mentors can read them off the model.</p>
+<h2>The Idea in One Picture</h2>
+<p>Here is what AdvantageScope does for each moving part, every frame:</p>
+<ol>
+  <li>It loads the part's own model file (<code class="inline">model_0.glb</code> for component 0, <code class="inline">model_1.glb</code> for component 1).</li>
+  <li>It applies the part's <strong>zeroed rotations and position</strong> from the config. This is a fixed correction that moves the part so that its <strong>joint</strong> (the point it turns or slides about) sits on the robot's origin.</li>
+  <li>It applies the <strong>component pose</strong> that your robot code logged for it. This moves the joint to where it really is, with the angle it really has.</li>
+  <li>It applies the <strong>robot pose</strong>, which puts the whole robot on the field.</li>
+</ol>
+<p>So the config answers "how do I move this part's joint to the origin?" and the code answers "where is the joint now?". The two are independent, and that is what makes the calibration process in this lesson possible.</p>
+<h2>Component Poses</h2>
+<p>Your robot code logs the component poses as one array of <code class="inline">Pose3d</code>, and AdvantageScope matches them to the parts <strong>by position in the array</strong>: the first pose is for <code class="inline">model_0.glb</code>, the second for <code class="inline">model_1.glb</code>, and so on. The poses are <strong>robot-relative</strong>: their origin is the origin of the published robot pose (the point on the floor that Lesson 50.1 mentioned), with +X forward, +Y left and +Z up.</p>
+<p>For the example robot, the elevator's position in meters is <code class="inline">0.0</code> at the bottom, and the arm's angle is <code class="inline">0.0</code> when it points straight forward. The carriage joint sits <code class="inline">0.25</code> meters above the floor at the bottom of travel, and the arm's pivot is <code class="inline">0.30</code> meters ahead of the robot's origin and <code class="inline">0.55</code> meters up, also with the elevator at the bottom (all made up). That gives these formulas:</p>
+<table>
+<thead><tr><th>Component</th><th>Pose, in robot coordinates</th></tr></thead>
+<tbody>
+<tr><td>0: carriage</td><td>X <code class="inline">0.0</code>, Y <code class="inline">0.0</code>, Z <code class="inline">0.25</code> + the elevator height; no rotation</td></tr>
+<tr><td>1: arm</td><td>X <code class="inline">0.30</code>, Y <code class="inline">0.0</code>, Z <code class="inline">0.55</code> + the elevator height; rotated about Y by the arm's angle</td></tr>
+</tbody>
+</table>
+<p>Notice that the arm's height includes <strong>the elevator's height</strong>. Component poses are measured from the robot, not from the part the arm rides on, so a part that sits on a moving mechanism must add that mechanism's motion itself. AdvantageScope does not know that the arm is attached to the carriage.</p>
+<h3>Rotation: Which Way Is Positive?</h3>
+<p>A <code class="inline">Pose3d</code> carries a <code class="inline">Rotation3d</code>, with three angles: <strong>roll</strong> (about X), <strong>pitch</strong> (about Y) and <strong>yaw</strong> (about Z). Positive angles follow the right-hand rule, the same counter-clockwise-positive habit from Chapter 33, but now there is an axis to look along. The surprise is the <strong>pitch</strong>: a positive rotation about the +Y axis tips the front of a part <strong>down</strong>. An arm that should rise by 30 degrees needs a pitch of <strong>minus</strong> 30 degrees. This is easy to check with the course's code checker, using an arm with its pivot at <code class="inline">(0.30, 0, 0.50)</code> and a 0.6-meter length:</p>
+<table>
+<thead><tr><th>Pitch</th><th>Tip of the arm</th><th>Arm looks</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">+30</code> degrees</td><td><code class="inline">x = 0.8196</code>, <code class="inline">z = 0.2000</code></td><td>Pointing down</td></tr>
+<tr><td><code class="inline">-30</code> degrees</td><td><code class="inline">x = 0.8196</code>, <code class="inline">z = 0.8000</code></td><td>Raised</td></tr>
+</tbody>
+</table>
+<p>Getting this sign wrong is the most common reason that an arm in AdvantageScope moves backwards. The sign is a matter of how the <strong>CAD</strong> and the <strong>sensor</strong> were zeroed, so check the direction against the real arm, not against this lesson.</p>
+<h2>The Code</h2>
+<p>Here is the class for the example robot. It is plain Java with WPILib's geometry classes, so it can be tested on any computer, and it has no AdvantageKit calls inside it:</p>
+<pre class="code"><code>public final class ComponentPoses
+{
+    // Where each joint sits in the CAD with its sensor at zero (meters, robot coordinates).
+    // These are example numbers: read the real ones from your team's CAD.
+    private static final double CARRIAGE_X = 0.0;
+    private static final double CARRIAGE_Z = 0.25;
+    private static final double ARM_PIVOT_X = 0.30;
+    private static final double ARM_PIVOT_Z = 0.55;
+
+    private ComponentPoses()
+    {
+    }
+
+    // The order of this array must match model_0.glb, model_1.glb, ... in the robot folder
+    public static Pose3d[] compute(double elevatorMeters, double armRaisedRadians)
+    {
+        Pose3d carriage = new Pose3d(CARRIAGE_X, 0.0, CARRIAGE_Z + elevatorMeters, Rotation3d.ZERO);
+
+        // Positive pitch tips the front down, so "raised" is a negative pitch.
+        // The arm rides on the carriage, so it adds the elevator height itself.
+        Pose3d arm = new Pose3d(ARM_PIVOT_X, 0.0, ARM_PIVOT_Z + elevatorMeters,
+            new Rotation3d(0.0, -armRaisedRadians, 0.0));
+
+        return new Pose3d[] {carriage, arm};
+    }
+}</code></pre>
+<p>It needs these imports:</p>
+<pre class="code"><code>import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;</code></pre>
+<p>Running it on the course's code checker for three situations gives these poses:</p>
+<table>
+<thead><tr><th>Elevator</th><th>Arm raised</th><th>Carriage pose (X, Y, Z)</th><th>Arm pose (X, Y, Z)</th><th>Arm pitch</th></tr></thead>
+<tbody>
+<tr><td>0.00 m</td><td>0 degrees</td><td><code class="inline">0.0000, 0.0000, 0.2500</code></td><td><code class="inline">0.3000, 0.0000, 0.5500</code></td><td>0 degrees</td></tr>
+<tr><td>0.60 m</td><td>30 degrees</td><td><code class="inline">0.0000, 0.0000, 0.8500</code></td><td><code class="inline">0.3000, 0.0000, 1.1500</code></td><td>-30 degrees</td></tr>
+<tr><td>1.15 m</td><td>90 degrees</td><td><code class="inline">0.0000, 0.0000, 1.4000</code></td><td><code class="inline">0.3000, 0.0000, 1.7000</code></td><td>-90 degrees</td></tr>
+</tbody>
+</table>
+<p>At 0.60 m and 30 degrees, a 0.6-meter arm has its tip at <code class="inline">x = 0.8196</code>, <code class="inline">z = 1.4500</code>: the arm's pivot height of 1.15 plus the 0.3 meters it rises. Those are numbers you can check without AdvantageScope, so check them first.</p>
+<h3>Logging the Poses</h3>
+<p>The poses are logged like any other output (Lesson 47.3). AdvantageScope's pages recommend publishing geometry as real <code class="inline">Pose3d</code> values (a struct array), not numbers you flatten yourself. With AdvantageKit, a side job on the scheduler (Lesson 25.3) logs them every loop:</p>
+<pre class="code"><code>// In the Robot constructor, after the subsystems exist
+Scheduler.getDefault().addPeriodic(() -&gt; Logger.recordOutput("Robot/ComponentPoses",
+    ComponentPoses.compute(elevator.getPositionMeters(), arm.getAngleRadians())));</code></pre>
+<p><code class="inline">arm</code> stands for an arm subsystem with an <code class="inline">getAngleRadians()</code> method, which this course has not built, so the line is an example. <code class="inline">Logger.recordOutput</code> accepts an array of <code class="inline">Pose3d</code> directly, and AdvantageKit's <code class="inline">@AutoLogOutput</code> also handles arrays of <code class="inline">Pose3d</code> when it is put on a method that returns one. If a project logs with WPILib's <code class="inline">Telemetry</code> instead (Lesson 44.4), the call has the same shape: <code class="inline">Telemetry.log("Robot/ComponentPoses", poses)</code>.</p>
+<p>The robot pose uses the same habit. <code class="inline">Logger.recordOutput("Robot/Pose", pose)</code> was in Lesson 47.3, and a 2D pose is enough: AdvantageScope places it on the floor. A mechanism's position comes from an <strong>input</strong> (the encoder, Lesson 43.2), so what you draw is what the sensor read, and in a replay (Chapter 48) it is what the sensor read in the match.</p>
+<h2>The Config File Side</h2>
+<p>The robot's <code class="inline">config.json</code> gets one entry in <code class="inline">"components"</code> for each part, <strong>in the same order as the pose array and the files</strong>. Each entry holds two things: <code class="inline">zeroedRotations</code> (a list of turns, like <code class="inline">rotations</code>) and <code class="inline">zeroedPosition</code> (meters, applied after them). For the example robot:</p>
+<pre class="code"><code>{
+  "name": "Example Robot",
+  "rotations": [],
+  "position": [0.0, 0.0, 0.0],
+  "cameras": [],
+  "components": [
+    { "zeroedRotations": [], "zeroedPosition": [0.0, 0.0, -0.25] },
+    { "zeroedRotations": [], "zeroedPosition": [-0.30, 0.0, -0.55] }
+  ]
+}</code></pre>
+<p>The folder then needs <code class="inline">model.glb</code>, <code class="inline">model_0.glb</code> and <code class="inline">model_1.glb</code>. Read the two <code class="inline">zeroedPosition</code> lines against the formulas above: each one is the <strong>opposite</strong> of its part's joint position. The carriage's joint is <code class="inline">0.25</code> meters up in the CAD, so the correction moves it <code class="inline">0.25</code> down, to the origin. The code then moves it back up by <code class="inline">0.25</code> plus the elevator height. If the two halves disagree about where the joint is, the part is drawn offset, by exactly the difference.</p>
+<p>AdvantageScope's pages describe the same idea for an arm segment: aligned so that "the pivot is at the origin while pointed forward along the X axis." The <code class="inline">zeroedRotations</code> handle a part whose CAD is not pointing forward by default. When your whole robot needed rotations in Lesson 50.2 to face forward, the parts exported from the same CAD usually need the <strong>same</strong> rotations, so copy the robot's <code class="inline">rotations</code> into each component's <code class="inline">zeroedRotations</code> as a starting point, then adjust. (When no component poses are provided at all, AdvantageScope draws the parts with the robot's own rotations and position, so a part drawn in its default place means the pose array is missing or shorter than the part list.)</p>
+<p>If the pose array has <strong>fewer</strong> poses than the robot has components, the parts without a pose are drawn in their default positions.</p>
+<h2>The Calibration Process</h2>
+<p>Working out those <code class="inline">zeroed</code> numbers by hand is slow, so AdvantageScope's pages give a procedure. It uses two things the robot code can publish without any hardware: a <strong>zero pose</strong> and an array of <strong>zero poses</strong>. Here it is, with the example's names. (It was not run while this lesson was written; follow it with your real model.)</p>
+<ol>
+  <li><strong>Export</strong> the base model and every part in their default positions (Lesson 50.2, Step 1). Put them in the robot folder, with a config that lists the parts but still has empty <code class="inline">zeroed</code> values.</li>
+  <li><strong>Publish a zero robot pose</strong> from the robot code (<code class="inline">new Pose2d()</code>, which is the origin), and select it as the robot pose in the 3D Field. Switch the field to the <strong>Axes</strong> field, which shows only the X, Y and Z axes at the origin, with an outline of the field for scale.</li>
+  <li><strong>Fix the whole robot first.</strong> Adjust the robot's own <code class="inline">rotations</code>, then its <code class="inline">position</code>, until the <strong>base robot</strong> faces +X and sits on the origin. The parts should stay in their default places while you do.</li>
+  <li><strong>Publish an array of zero poses</strong>, one <code class="inline">new Pose3d()</code> for each part, and select it as the set of component poses.</li>
+  <li><strong>Fix each part.</strong> Adjust its <code class="inline">zeroedRotations</code>, then its <code class="inline">zeroedPosition</code>, until the part is aligned to the origin: an arm with its pivot on the origin and pointing forward along X.</li>
+  <li><strong>Publish the real poses</strong>, which you now compute from the real joint positions, as <code class="inline">ComponentPoses</code> does.</li>
+</ol>
+<p>The temporary lines for steps 2 and 4 are only a few lines in the same side job:</p>
+<pre class="code"><code>// Temporary, for calibration only: zero poses for the Axes field
+Logger.recordOutput("Robot/ZeroPose", new Pose2d());
+Logger.recordOutput("Robot/ZeroComponentPoses", new Pose3d[] {new Pose3d(), new Pose3d()});</code></pre>
+<p>Remove them when step 6 works. The most useful check afterwards is to <strong>drive the numbers by hand</strong>: simulate the elevator to its top, and check that the carriage in AdvantageScope reaches the top of the frame at the same moment that the logged height reads <code class="inline">1.2</code>.</p>
+<h2>Try It Yourself</h2>
+<p>This needs a robot folder with components, so it belongs to a team that has exported one. Ask a mentor which part to use, and work with a copy of the folder in a scratch custom assets folder (Lesson 50.2). The steps were not run when this lesson was written.</p>
+<ol>
+  <li>Predict first. For the example robot, write down the carriage Z and the arm pose (X, Z, pitch) for an elevator at <code class="inline">0.9</code> meters and an arm raised <code class="inline">45</code> degrees. You should get a carriage Z of <code class="inline">1.15</code>, an arm X of <code class="inline">0.30</code>, an arm Z of <code class="inline">1.45</code>, and a pitch of <code class="inline">-45</code> degrees.</li>
+  <li>Put the <code class="inline">ComponentPoses</code> class in a practice project on your laptop, or in a plain Java file of your own, and print the poses for that case. Compare with your prediction.</li>
+  <li>In the robot project, add the zero-pose lines from the calibration section and run the simulation. In AdvantageScope, open a 3D Field tab, choose the <strong>Axes</strong> field, and select <code class="inline">Robot/ZeroPose</code> as the robot pose.</li>
+  <li>Adjust <code class="inline">rotations</code>, then <code class="inline">position</code>, in the robot's <code class="inline">config.json</code> until the base model faces +X and sits at the origin. Save and wait a few seconds after each change.</li>
+  <li>Select <code class="inline">Robot/ZeroComponentPoses</code> as the component poses (add it to the robot as a child and set its type to <strong>Component</strong>). Adjust each part's <code class="inline">zeroedRotations</code>, then <code class="inline">zeroedPosition</code>, until each joint is on the origin.</li>
+  <li>Switch to the real poses. In the simulation, command the elevator up and watch the carriage. Check, at the top of travel, that the picture matches the logged height.</li>
+  <li>Check the arm direction against the real arm or the CAD. If it moves backwards, negate the angle in <code class="inline">ComponentPoses</code>.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>An arm that moves backwards.</strong> Positive pitch tips the front down. Check the direction against the real arm and negate it if needed.",
+      "<strong>Parts in the wrong order.</strong> The first pose is for <code class=\"inline\">model_0.glb</code>, the second for <code class=\"inline\">model_1.glb</code>. Swapping two entries in the array swaps the parts.",
+      "<strong>Forgetting that a pose is relative to the robot.</strong> A part riding on the elevator must add the elevator's height itself.",
+      "<strong>A zero that does not match the CAD.</strong> The code's zero (the sensor reads 0.0) must be the CAD's default position. Zeroing the encoder somewhere else, as in Lesson 41.4, shifts the picture.",
+      "<strong>Field coordinates in the component array.</strong> Component poses are robot-relative. Adding the robot's field position to them sends the parts across the field.",
+      "<strong>Calibrating the parts before the base.</strong> Fix the whole robot's rotation and position first (Step 3), because the parts depend on it.",
+      "<strong>Adjusting position before rotation.</strong> For the robot and for every part, the position is applied after the rotation.",
+      "<strong>Units.</strong> Poses are in <strong>meters</strong> and <strong>radians</strong>. A height in centimeters or an angle in degrees fed to <code class=\"inline\">Pose3d</code> gives a part that vanishes or spins.",
+      "<strong>Recording the poses only sometimes.</strong> Log the array every loop, so the parts follow the robot, in a log and in a replay."
+    ],
+    takeaways: [
+      "AdvantageScope draws each part by applying its <strong>zeroed</strong> config correction, then the <strong>logged component pose</strong>, then the robot pose.",
+      "The component poses are one array of <code class=\"inline\">Pose3d</code>, robot-relative, in the same order as <code class=\"inline\">model_0.glb</code>, <code class=\"inline\">model_1.glb</code> and the <code class=\"inline\">\"components\"</code> entries.",
+      "Each part's <code class=\"inline\">zeroedRotations</code> and <code class=\"inline\">zeroedPosition</code> move its joint to the origin. The code's pose then puts the joint where it really is, so the position in the code is the CAD joint position plus the mechanism's travel.",
+      "A part that rides on another mechanism adds that mechanism's motion itself.",
+      "A positive pitch about +Y tips the front down: a raised arm is a negative pitch. Check the sign against the real mechanism.",
+      "Calibrate with zero poses on the <strong>Axes</strong> field: the base robot first, then each part, then publish the real poses.",
+      "Try the <code class=\"inline\">Mechanism2d</code> projection first (Lesson 50.1). Use components when the shapes matter."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagescope/v27-beta-1/36-more-features-custom-assets-index.md</code> (articulated components, <code class=\"inline\">zeroedRotations</code> and <code class=\"inline\">zeroedPosition</code>, the six-step setup process, the robot-origin tip), <code class=\"inline\">27-tab-reference-3d-field-index.md</code> (component poses, <code class=\"inline\">Mechanism2d</code> alternative, <code class=\"inline\">generate3dMechanism</code>, the Axes field), <code class=\"inline\">15-tutorials-to-the-field.md</code> and Lessons 33.1, 33.3, 41.4, 43.2, 44.4, 46.1 and 47.3; checked in the AdvantageScope <code class=\"inline\">v27.0.0-beta-1</code> source: how a component's mesh is placed (<code class=\"inline\">shared/renderers/field3d/objectManagers/RobotManager.ts</code>: robot pose, then the user's pose, then the zeroed config; default rotations when no pose is given; the pose-to-file index), the <code class=\"inline\">Component</code> object type and its accepted data types (<code class=\"inline\">Pose3d</code>, <code class=\"inline\">Pose3d[]</code>, <code class=\"inline\">Transform3d</code>, <code class=\"inline\">Transform3d[]</code>, in <code class=\"inline\">Field3dController_Config.ts</code>), and in the AdvantageKit <code class=\"inline\">v27.0.0-alpha-7</code> source the struct-array overloads of <code class=\"inline\">Logger.recordOutput</code> and the array support in <code class=\"inline\">AutoLogOutputManager</code>; the pose values and the pitch sign were computed with WPILib's <code class=\"inline\">Pose3d</code> and <code class=\"inline\">Rotation3d</code> on the course's code checker (alpha 8); nothing was loaded in AdvantageScope, and AdvantageKit was not compiled or run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advscope-2.js</code>, slide 5; the deck matches pose order to the component order, which is right, but its components have <code class=\"inline\">\"name\"</code> and <code class=\"inline\">\"model\"</code> entries and no zeroed values, and it does not mention the sign of the pitch, the robot-relative frame or the calibration process"
+  },
+  "50.4": {
+    title: "Best Practices and Troubleshooting",
+    ref: "50.4 \u2014 Best Practices and Troubleshooting (ADVSCOPE 65 custom assets, 3D field, coordinate-systems and installation pages, AdvantageScope v27.0.0-beta-1 source, Ch.29\u201330 Git)",
+    body: `
+<p>By now you can import a robot and make its parts move. This lesson is about keeping that working: a model that stays small enough to run well, names and files that a teammate can understand next season, assets stored under version control, and a method for finding the problem when the picture is wrong. It ends with a table of symptoms and causes, built from the mistakes of Lessons 50.2 and 50.3.</p>
+<h2>Keep the Model Small</h2>
+<p>A model made from the whole CAD, with every bolt, wire and bearing, can be heavy for a laptop to draw 50 times a second, and heavy to share. What AdvantageScope's pages say about size is short:</p>
+<ul>
+  <li>Exporting glTF straight from Onshape "often produces very large files that are difficult to manage," so export <strong>STEP</strong> and convert it (Lesson 50.2).</li>
+  <li>In the converter, turn on <strong>Merge faces within the same part</strong>. It is one of the steps in AdvantageScope's own instructions.</li>
+  <li>AdvantageScope <strong>simplifies</strong> the model's geometry by itself to keep drawing fast, and how much it simplifies depends on the <strong>rendering mode</strong>: <strong>Cinematic</strong> (shadows, lighting and high-detail models, which needs a decent graphics card), <strong>Standard</strong> (the default, simplified models) and <strong>Low Power</strong> (lower frame rate and detail, for weak laptops or battery life). The mode is set in the preferences window (<code class="inline">App</code> &gt; <code class="inline">Show Preferences...</code> on Windows and Linux, <code class="inline">AdvantageScope</code> &gt; <code class="inline">Settings...</code> on macOS), where a separate <strong>3D Mode (Battery)</strong> setting is used when a laptop is not plugged in. A good plan for a competition is a model that looks fine in Standard.</li>
+</ul>
+<p>The pages give no target for a file size, so ask your mentors what your team's laptops can handle, and watch the frame rate yourself. Other guides, including Team 6328's training slides, suggest reducing the number of triangles ("decimating"), using plain materials instead of large image textures, and checking the scale of the export. Those are reasonable ideas, but AdvantageScope's pages do not mention them, so treat them as questions for a CAD mentor, not rules.</p>
+<p>A practical habit that does not depend on any tool: before exporting, <strong>hide what nobody will see</strong> in the CAD, such as the electronics inside the frame and every small fastener. A model that shows only the shape of the robot is smaller and clearer.</p>
+<h3>When Simplification Gets in the Way</h3>
+<p>Sometimes simplification removes or distorts a small part that matters, such as a thin arm or an intake tube. AdvantageScope's pages give two ways to stop it:</p>
+<ul>
+  <li>Put the string <code class="inline">NOSIMPLIFY</code> in the <strong>name of the mesh</strong> (that is, in the part's name in the CAD, before export), and AdvantageScope will leave that one mesh alone.</li>
+  <li>Set <code class="inline">"disableSimplification": true</code> in the robot's <code class="inline">config.json</code> to leave the whole model alone. This is the heavy option, so use it last.</li>
+</ul>
+<h2>Names and Order</h2>
+<p>Small habits make an asset folder understandable a year later:</p>
+<ul>
+  <li><strong>The folder name starts with <code class="inline">Robot_</code></strong> and says which robot or year, such as <code class="inline">Robot_ExampleBot2027</code>. AdvantageScope never shows it, but your team will see it every time they open the folder.</li>
+  <li><strong>The <code class="inline">"name"</code> is what people see in the list</strong>, and it must be unique among robots. Use a name that tells two versions apart, such as <code class="inline">Example Robot (2027)</code>. Two assets with the same name leave only one, and your own folder wins over a bundled one of the same name.</li>
+  <li><strong>Write down the component order.</strong> <code class="inline">model_0.glb</code> and <code class="inline">model_1.glb</code> mean nothing by themselves. A short note that says "0 is the carriage, 1 is the arm, each zeroed with its sensor at 0.0" saves an hour of guessing. AdvantageScope reads only the files it knows about in each folder and ignores files that are not asset folders, so a <code class="inline">README.md</code> in the <strong>parent</strong> folder (the one you chose with <code class="inline">Use Custom Assets Folder</code>) is safe.</li>
+  <li><strong>Keep the CAD, the config and the code in step.</strong> The joint positions that <code class="inline">ComponentPoses</code> uses (Lesson 50.3), the <code class="inline">zeroedPosition</code> lines and the CAD are three copies of the same fact. When a mechanism is moved in the CAD, change all three in the same change, as Lesson 46.1 argued for field constants.</li>
+</ul>
+<h2>Assets Under Version Control</h2>
+<p>AdvantageScope's pages say that the <code class="inline">Use Custom Assets Folder</code> option exists so that assets can be "stored under version control alongside robot code." That gives your team the same safety as code: history, review, and one shared copy. The setup is:</p>
+<ol>
+  <li>Make a folder in the robot's repository for the assets, for example <code class="inline">advantagescope-assets</code>, with each asset in its own subfolder inside it (<code class="inline">Robot_ExampleBot</code> and so on).</li>
+  <li>In AdvantageScope, click <code class="inline">Use Custom Assets Folder</code> and choose that <strong>parent</strong> folder (Lesson 50.2).</li>
+  <li>Change assets the way you change code (Lessons 29.3 and 29.4): on a branch, committed with a clear message, and merged by a mentor through a pull request. Your team may decide on a different folder, or a separate repository for models; that is a team decision, so ask a mentor.</li>
+</ol>
+<p>Committing a new model looks like this, in a scratch repository (the file here is a stand-in with random contents, not a real model):</p>
+<pre class="code"><code>git switch -c add-example-robot
+git add advantagescope-assets/Robot_ExampleBot
+git status -s</code></pre>
+<pre class="code"><code>A  advantagescope-assets/Robot_ExampleBot/config.json
+A  advantagescope-assets/Robot_ExampleBot/model.glb</code></pre>
+<pre class="code"><code>git commit -m "Add example robot model and config"
+git push -u origin add-example-robot</code></pre>
+<p>Some things are different about these files, compared with code:</p>
+<ul>
+  <li><strong>A <code class="inline">.glb</code> file is binary, so Git cannot show what changed inside it.</strong> After a new export, <code class="inline">git diff</code> prints only <code class="inline">Binary files a/.../model.glb and b/.../model.glb differ</code>, and <code class="inline">git log --stat</code> shows a size change such as <code class="inline">Bin 40000 -&gt; 52000 bytes</code>. The <code class="inline">config.json</code> next to it is text, and its changes show line by line. That is one more reason to keep the config small and the notes in words.</li>
+  <li><strong>Describe the change in the commit message</strong>, since the diff cannot: "Lower elevator carriage by 2 cm in CAD, re-exported <code class="inline">model_0.glb</code>, updated <code class="inline">zeroedPosition</code>."</li>
+  <li><strong>Do not commit a new export every day.</strong> Each commit stores another full copy of a file that is hard to compare. Commit when the robot changes, not when you re-export.</li>
+  <li><strong>Keep the CAD itself in the CAD system.</strong> The <code class="inline">.glb</code> is a picture of the robot, not the design.</li>
+</ul>
+<h2>When the Picture Is Wrong: a Method</h2>
+<p>Most trouble is in one of five places, and they are quicker to rule out <strong>in this order</strong>, because each one depends on the one before it:</p>
+<ol>
+  <li><strong>The numbers.</strong> Print or look at the logged values: is the elevator height changing, and is it in meters? Is the component array the length you expect? (Everything after this assumes the numbers are right.)</li>
+  <li><strong>The assets load.</strong> Is there a <strong>Failed to load assets</strong> message? Is your robot in the <strong>Model</strong> list (Lesson 50.2)?</li>
+  <li><strong>The base robot.</strong> Put a zero pose on the <strong>Axes</strong> field (Lesson 50.3). Does the model face +X and sit on the origin?</li>
+  <li><strong>Each component.</strong> With zero component poses, does each part sit with its joint on the origin? Then with real poses, does it move the right way?</li>
+  <li><strong>The field.</strong> Only now look at the robot on the real field: is it on the right side, and facing the right way? That depends on the coordinate system (Lesson 46.1).</li>
+</ol>
+<h3>The Coordinate System Mismatch</h3>
+<p>The last step has one trap that comes from the 2027 change. Fields from earlier seasons, such as the 2026 field, are set up by default for the <strong>older</strong> system (<strong>Blue Wall</strong>), "for compatibility with pre-2027 WPILib." If your robot code uses WPILib 2027, a robot drawn on an older field can appear on the <strong>opposite side of the field, facing the wrong way</strong>, and AdvantageScope shows a <strong>Legacy Coordinate System</strong> message about it. The fix is the <strong>Coordinate System</strong> option in the preferences window, set to <strong>Center/Red (Systemcore)</strong>. (The default, <strong>Automatic</strong>, picks the system from the chosen field, so it keeps the older one on an older field.) To read an old log made in 2026 or earlier, the right choice is the other way around. Poses that are published to a dashboard do not say which system they use, so remember which one your code used. The lesson <em>The Field Tabs and Coordinate Systems</em> in the AdvantageScope I chapter has the whole story. For custom fields, the config's <code class="inline">"coordinateSystem"</code> entry sets the default (Lesson 50.1).</p>
+<h2>The Troubleshooting Table</h2>
+<table>
+<thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td><strong>Failed to load assets</strong> appears</td><td>A folder does not follow the format: bad JSON, no <code class="inline">"name"</code>, missing <code class="inline">model.glb</code>, or a <code class="inline">model_N.glb</code> missing for a component</td><td>Check the folder name prefix, validate the JSON, count the files against <code class="inline">"components"</code> (Lesson 50.2)</td></tr>
+<tr><td>The robot is missing from the <strong>Model</strong> list</td><td>The name is empty, the folder is outside the folder AdvantageScope reads, or a custom assets folder is on</td><td>Check <code class="inline">"name"</code>, the folder, and whether <code class="inline">Use Custom Assets Folder</code> is checked</td></tr>
+<tr><td>A change does not show up</td><td>AdvantageScope looks for changes about every five seconds, or the wrong folder is being read</td><td>Wait a few seconds, then check the custom folder setting and duplicate names</td></tr>
+<tr><td>The model faces sideways or backwards</td><td><code class="inline">rotations</code> are wrong</td><td>Adjust <code class="inline">rotations</code> before <code class="inline">position</code>; use the Axes field with a zero pose</td></tr>
+<tr><td>The model is underground, floating or off to one side</td><td><code class="inline">position</code> is wrong, or the CAD origin is not the robot's center on the floor</td><td>Adjust <code class="inline">position</code> (meters), after the rotations</td></tr>
+<tr><td>The model is tiny or enormous</td><td>The export used different units, or the model came from another scale</td><td>Ask a CAD mentor to check the export; AdvantageScope's pages give no scale setting</td></tr>
+<tr><td>A part never moves</td><td>The component poses are not selected, or not set to <strong>Component</strong>, or the array is empty or shorter than the part list</td><td>Check the object type, that the array is logged every loop, and its length</td></tr>
+<tr><td>A part is drawn at its default place, not where the code says</td><td>Fewer poses than parts, or the pose array is not attached to the robot</td><td>Check the array length and that it belongs to the robot object</td></tr>
+<tr><td>Parts are swapped</td><td>The pose array is in a different order from the files</td><td>Match the order of <code class="inline">model_N.glb</code>, the config entries and the array</td></tr>
+<tr><td>A part flies off across the field</td><td>A <strong>field</strong> pose was logged as a component pose</td><td>Use robot-relative poses (Lesson 50.3)</td></tr>
+<tr><td>A part is offset by a constant amount</td><td>The code's joint position and the config's <code class="inline">zeroedPosition</code> disagree</td><td>Make them opposites of the CAD joint position</td></tr>
+<tr><td>An arm moves backwards</td><td>Pitch sign</td><td>Negate the angle (positive pitch tips the front down)</td></tr>
+<tr><td>The arm does not follow the elevator</td><td>The arm's pose did not add the elevator's height</td><td>Add the elevator's travel to the arm's Z</td></tr>
+<tr><td>A thin part disappears or looks odd</td><td>Simplification</td><td><code class="inline">NOSIMPLIFY</code> in the mesh name, or <code class="inline">"disableSimplification": true</code></td></tr>
+<tr><td>The 3D view is slow</td><td>The model is heavy, or the rendering mode is too demanding</td><td>Use Standard or Low Power, and trim the model</td></tr>
+<tr><td>The robot is on the wrong side of the field</td><td>A coordinate system mismatch</td><td>Check the <strong>Coordinate System</strong> preference (Lesson 46.1)</td></tr>
+</tbody>
+</table>
+<h2>After an AdvantageScope Update</h2>
+<p>AdvantageScope gets a new major version every January, before the season starts. The asset format is documented for each version. After you update, open your robot in the 3D Field and run the method above once. Keep your own copy of the assets in the repository (see above), because a new version is not guaranteed to read an old config the same way: for example, some older field configs are no longer accepted.</p>
+<h2>Try It Yourself</h2>
+<p>These steps use a scratch repository, so they cost nothing and touch nothing of the team's. They were not run with real assets when this lesson was written (the Git steps were run in a scratch repository).</p>
+<ol>
+  <li>Make a new folder on your laptop and <code class="inline">git init</code> in it (Lesson 29.2). Inside it, create <code class="inline">advantagescope-assets/Robot_Practice</code> and copy in the scratch asset folder from Lesson 50.2 (a <code class="inline">config.json</code> and <code class="inline">model.glb</code>).</li>
+  <li>Create a branch with <code class="inline">git switch -c add-practice-robot</code>, add the folder, and run <code class="inline">git status -s</code>. You should see two lines that start with <code class="inline">A</code>.</li>
+  <li>Commit with a message that says what the model is. Run <code class="inline">git log --stat --oneline</code>. You should see <code class="inline">config.json</code> with <code class="inline">+</code> signs and <code class="inline">model.glb</code> with <code class="inline">Bin 0 -&gt; </code> followed by a size.</li>
+  <li>Change the model: replace <code class="inline">model.glb</code> with a different one (or ask a mentor for another export), then run <code class="inline">git diff</code>. You should see <code class="inline">Binary files ... differ</code>, with no lines to read. Change <code class="inline">"name"</code> in <code class="inline">config.json</code>, and run <code class="inline">git diff</code> again. The text change shows line by line.</li>
+  <li>In AdvantageScope, click <code class="inline">Use Custom Assets Folder</code> and choose <code class="inline">advantagescope-assets</code>. Check your robot appears in the <strong>Model</strong> list. Then break it three ways, one at a time, and use the troubleshooting table to say which row fits: delete a comma in <code class="inline">config.json</code>, rename <code class="inline">model.glb</code>, and add a second folder with the same <code class="inline">"name"</code>.</li>
+  <li>Undo: switch the setting off, and delete the folder if you are done.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Exporting everything.</strong> A model with every fastener and wire is heavy. Hide what no one sees before exporting.",
+      "<strong>Trusting the picture before the numbers.</strong> If the logged values are wrong, no config will fix the drawing. Check the numbers first.",
+      "<strong>Not recording the component order.</strong> The files are only numbers. Write down what each one is and where its zero is.",
+      "<strong>Changing the CAD but not the config and the code.</strong> The joint positions live in three places. Change all three in one commit.",
+      "<strong>Expecting Git to show a model's changes.</strong> A <code class=\"inline\">.glb</code> is binary: only the commit message can say what changed.",
+      "<strong>Committing every re-export.</strong> Each version is another large file. Commit when the robot changes.",
+      "<strong>Using the wrong coordinate system for the log.</strong> A 2026 log needs the older setting; 2027 code needs the Center/Red one.",
+      "<strong>Switching on <code class=\"inline\">\"disableSimplification\"</code> for the whole robot first.</strong> Try <code class=\"inline\">NOSIMPLIFY</code> on the one mesh that needs it.",
+      "<strong>Forgetting to re-test after an update.</strong> Open the robot once after each AdvantageScope update."
+    ],
+    takeaways: [
+      "Export STEP, convert, and turn on <strong>Merge faces within the same part</strong>. Hide small parts in the CAD first. Test the model in <strong>Standard</strong> rendering mode, on your team's laptops.",
+      "AdvantageScope simplifies models automatically. Use <code class=\"inline\">NOSIMPLIFY</code> in a mesh name to protect one part, and <code class=\"inline\">\"disableSimplification\": true</code> only for the whole model as a last resort.",
+      "Name folders with the <code class=\"inline\">Robot_</code> prefix and a year, use a unique <code class=\"inline\">\"name\"</code>, and write down which component is which and where its zero is.",
+      "Store assets in a <strong>parent folder</strong> in the repository and select it with <code class=\"inline\">Use Custom Assets Folder</code>. Change them on a branch, with the commit message describing the change, since a binary file has no readable diff.",
+      "Debug in order: the numbers, the assets load, the base robot, each component, then the field and its coordinate system.",
+      "A robot on the wrong side of an older field, with a <strong>Legacy Coordinate System</strong> message, is a coordinate system setting, not a broken model."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">advantagescope/v27-beta-1/36-more-features-custom-assets-index.md</code> (<code class=\"inline\">NOSIMPLIFY</code>, <code class=\"inline\">disableSimplification</code>, <code class=\"inline\">Use Custom Assets Folder</code> and version control), <code class=\"inline\">35-more-features-custom-assets-gltf-convert.md</code> (large files, <code class=\"inline\">Merge faces within the same part</code>), <code class=\"inline\">27-tab-reference-3d-field-index.md</code> (rendering modes, <code class=\"inline\">3D Mode (Battery)</code>, settings menu names), <code class=\"inline\">31-more-features-coordinate-systems.md</code>, <code class=\"inline\">03-overview-installation.md</code> (yearly releases) and Lessons 29.2 to 29.4, 30.1, 41.4, 46.1, 50.2 and 50.3; checked in the AdvantageScope <code class=\"inline\">v27.0.0-beta-1</code> source: the <code class=\"inline\">Legacy Coordinate System</code> message and the <code class=\"inline\">Coordinate System</code> options (<code class=\"inline\">i18n/locales/en-US.yaml</code>), <code class=\"inline\">NOSIMPLIFY</code> and <code class=\"inline\">disableSimplification</code> (<code class=\"inline\">shared/renderers/field3d/objectManagers/RobotManager.ts</code>, <code class=\"inline\">OptimizeGeometries.ts</code>), the five-second asset reload, the duplicate-name rule and the failure checks (<code class=\"inline\">main/electron/main.ts</code>, <code class=\"inline\">main/assetUtil.ts</code>, <code class=\"inline\">main/electron/assetLoader.ts</code>), and the field-config check that skips configs without <code class=\"inline\">isFTC</code>; the Git output was produced in a scratch repository with a stand-in file of random bytes, not a model; AdvantageScope was not run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/advscope-2.js</code>, slide 6; the deck advises decimating models, simple materials, setting an origin at each pivot, and meters; only the pivot origin and meters match AdvantageScope's pages (Lesson 50.3 uses them), and the rest is labeled in the lesson as an idea to ask a mentor about"
+  }
+};
+
+let currentItem = "50.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
