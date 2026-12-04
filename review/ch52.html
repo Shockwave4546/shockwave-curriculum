@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.52 — Troubleshooting II: CAN &amp; Sim (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.52 — Troubleshooting II: CAN &amp; Sim</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps for your own laptop, a bench or the robot with a mentor).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "52.1": {
+    title: "CAN Bus Basics and Symptoms",
+    ref: "52.1 — CAN Bus Basics and Symptoms (WPILIB 29.1, 29.8, CTRE 64.5, 64.9, REV 63.19, 63.26, 63.27, Lessons 41.1-41.2, deck troubleshooting-2)",
+    body: `
+<p>Chapter 41 taught you to build a CAN bus: the wiring, the termination, the IDs. This chapter is for the day the bus is <strong>already built and something is wrong</strong>. Troubleshooting a bus is different from building one, because the symptoms show up in code, in lights and in dashboards, and the cause is usually a wire. This lesson gives you a short list of ways a bus gets sick, what each one looks like, and how to tell them apart without changing any code.</p>
+<p>All device numbers in this lesson are <strong>made up for the examples</strong>. The real list of devices, their IDs and the order of the chain are on your team's wiring sheet.</p>
+<h2>The Bus on One Page</h2>
+<p>You met all of this in Lessons 41.1 and 41.2. Here is the part you need when something breaks:</p>
+<table>
+<thead><tr><th>Fact</th><th>Why it matters when troubleshooting</th></tr></thead>
+<tbody>
+<tr><td>CAN is one shared pair of wires, and every device hears every message</td><td>A fault in one place can look like a fault in many devices</td></tr>
+<tr><td>The wiring is one daisy chain from the controller, through every device, to the power distribution hub</td><td>A break in the middle takes out everything <strong>past</strong> the break, not just one device</td></tr>
+<tr><td>A 120 ohm terminator is needed at <strong>each</strong> end, so the bus measures about 60 ohms across yellow and green with the robot off</td><td>The reading tells you whether both ends are in the circuit</td></tr>
+<tr><td>Yellow is CAN High and green is CAN Low, at every connection</td><td>A swapped pair is a classic bring-up fault</td></tr>
+<tr><td>The controller sends a heartbeat every 20 ms, and devices disable if it stops for 100 ms</td><td>A dead bus stops the motors on purpose, so "the robot just stopped" is a CAN question as well as a code question</td></tr>
+<tr><td>Two devices of the same manufacturer and type with the same ID on the same bus conflict</td><td>Duplicate IDs are the other big cause (Lesson 52.2)</td></tr>
+</tbody>
+</table>
+<p>A chain for the example robot looks like this, in the order the cable runs:</p>
+<pre class="code"><code>Controller ---- SPARK 10 ---- SPARK 11 ---- Pigeon 2 (20) ---- PDH
+  (end 1)                                                     (end 2)</code></pre>
+<h2>Two Kinds of Trouble</h2>
+<p>CTRE's CAN troubleshooting guide says there are typically <strong>two failure modes</strong>: same-model devices on the bus with the <strong>same ID</strong> (new devices all start at ID 0), and a bus that is <strong>not wired correctly or robustly</strong>. It also warns that when both are happening at the same time, they confuse people who have never worked on a bus. So the first job is to <strong>separate them</strong>. This lesson covers the wiring side, and Lesson 52.2 covers the ID side.</p>
+<h2>Five Ways a Bus Gets Sick</h2>
+<table>
+<thead><tr><th>Fault</th><th>What you see</th><th>How to confirm</th></tr></thead>
+<tbody>
+<tr><td><strong>A loose connector or a bad crimp</strong></td><td>Devices that blink out and come back, a CAN fault light that appears when the robot bounces. CTRE says bad crimps and connection points are the most common cause of intermittent trouble</td><td>Tug-test each crimped wire one at a time. With the robot <strong>off</strong> and a mentor watching, flick, shake and jostle the wiring section by section and see whether lights blip. CTRE calls blips from jostling a sure sign of loose contact</td></tr>
+<tr><td><strong>Yellow and green swapped</strong></td><td>A device that never appears at all</td><td>Look at every connection: yellow meets yellow, green meets green. CTRE calls mixing them a common failure during bring-up</td></tr>
+<tr><td><strong>Missing or wrong termination</strong></td><td>A bus that is unreliable on the robot, though it may work with a short harness on the bench (CTRE notes that one terminator can be enough for a short test harness)</td><td>With the robot <strong>off</strong>, measure across yellow and green: about 60 ohms is right, about 120 ohms means one end is not in the circuit</td></tr>
+<tr><td><strong>A short between the two wires</strong></td><td>The bus goes <strong>bus off</strong>. REV's PDH page says this means the bus has run into a critical issue and turned off, that you should look for shorts between the high and low wires, and that the bus turns back on once the problem is fixed</td><td>Look for pinched cable, loose strands and stripped wire whiskers touching in a connector. With the robot off, a reading close to zero ohms across the pair would mean the two wires touch somewhere (this is simple electrical logic, not a number from a vendor page)</td></tr>
+<tr><td><strong>A device with no power, or the code naming the wrong bus</strong></td><td>A device whose lights are off, or a device that is fine in its tool but never answers the code</td><td>Check that the device has power and its lights are on. Check that the <code class="inline">CANPort</code> in your constants is the bus the device is really wired to (Lesson 41.1)</td></tr>
+</tbody>
+</table>
+<p>Notice that only the first four are wiring and the fifth is power or software. A student who changes code first is skipping four possible causes that cost nothing to check.</p>
+<h2>Reading the Lights</h2>
+<p>Every CAN device on the example robot has a status light, and each vendor publishes what the light means. A light is the <strong>cheapest</strong> instrument you have, because it needs no laptop. These tables come from the vendors' pages.</p>
+<p><strong>SPARK MAX</strong> (REV's status LED page):</p>
+<table>
+<thead><tr><th>Light</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Cyan or magenta, blinking</td><td>Brushless motor, <strong>no signal</strong> (cyan is brake mode, magenta is coast mode)</td></tr>
+<tr><td>Cyan or magenta, solid</td><td>Brushless motor, valid signal</td></tr>
+<tr><td>Green or red, solid or blinking</td><td>The motor is being driven forward (green) or in reverse (red)</td></tr>
+<tr><td>White and magenta, fast blink</td><td><strong>Device identify</strong>: the controller is asking to be found</td></tr>
+<tr><td>Orange and yellow, slow blink</td><td><strong>CAN fault</strong>: shown after the SPARK has once been connected to a CAN port and a fault later occurs. REV says to check your CAN wiring</td></tr>
+<tr><td>Orange and blue, slow blink</td><td>12 V is missing, so the motor will not drive if powered by USB alone</td></tr>
+<tr><td>Orange and magenta, slow blink</td><td>Sensor fault, such as a cable that is not plugged in</td></tr>
+</tbody>
+</table>
+<p>REV's page covers the SPARK MAX. For a SPARK Flex, ask a mentor or look up REV's Flex page, since the Flex page we captured does not list its lights.</p>
+<p><strong>Power Distribution Hub</strong> (REV's PDH status LED page):</p>
+<table>
+<thead><tr><th>Light</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Blue, solid</td><td>The hub is on, but no communication has been established</td></tr>
+<tr><td>Green, solid</td><td>Main communication established with the robot controller</td></tr>
+<tr><td>Magenta, blinking</td><td>Keep-alive timeout</td></tr>
+<tr><td>Orange and yellow, blinking</td><td><strong>CAN fault</strong></td></tr>
+<tr><td>Orange and blue, blinking</td><td>Low battery</td></tr>
+</tbody>
+</table>
+<p>REV's page was written when the controller was a roboRIO and says "roboRIO" in the green row. Ask a mentor to confirm what your hub shows on a Systemcore robot before you rely on that row.</p>
+<p><strong>Pigeon 2</strong> (CTRE's Pigeon 2 page). The light has two LEDs, and CTRE warns that if the pattern does not exactly match a row, the device may be alternating between two patterns, most commonly good and bad CAN:</p>
+<table>
+<thead><tr><th>Light</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Both off</td><td>No power: provide 12 V to the red and black leads</td></tr>
+<tr><td>Alternating red</td><td>The Pigeon 2 does <strong>not</strong> have valid CAN: check CAN High and Low (yellow and green) and that the controller is on</td></tr>
+<tr><td>Alternating orange</td><td>CAN is detected, but the Pigeon 2 does not see Phoenix running on the controller. Check the connection to the controller, or deploy a program that uses Phoenix</td></tr>
+<tr><td>Orange, both blinking together</td><td>CAN is good and the robot is disabled</td></tr>
+<tr><td>Alternating green</td><td>CAN is good and the robot is enabled</td></tr>
+</tbody>
+</table>
+<h2>Where in the Chain?</h2>
+<p>A single bus gives you a free clue: <strong>which devices are affected, and where they sit in the chain</strong>. Use the chain diagram and the wiring sheet.</p>
+<table>
+<thead><tr><th>What you see</th><th>Where to look first</th></tr></thead>
+<tbody>
+<tr><td><strong>One</strong> device is missing, and everything past it is fine</td><td>That device: its power, its connector, its ID</td></tr>
+<tr><td>Every device <strong>past a point</strong> in the chain is missing</td><td>The connector or cable just before the first missing device (a break in the chain)</td></tr>
+<tr><td><strong>Every</strong> device is missing, or the bus is bus off</td><td>The controller end of the chain, the termination and a short anywhere on the wires</td></tr>
+<tr><td>Devices come and go, especially when the robot moves</td><td>A loose crimp or connector, which you can often reproduce by jostling</td></tr>
+<tr><td>Two devices act as one</td><td>A duplicate ID (Lesson 52.2)</td></tr>
+</tbody>
+</table>
+<p>An example: with the chain above, if the cable between SPARK 11 and the Pigeon 2 comes loose, the Pigeon 2 and the PDH both vanish. The PDH is also where one terminator lives, so a measurement from the controller end now reads about <strong>120 ohms</strong>, not 60. Two clues, one fault.</p>
+<h2>Numbers From the Bus</h2>
+<p>Your code can read the state of a bus with <code class="inline">RobotController.getCANStatus(bus)</code>, which returns a <code class="inline">CANStatus</code> object (Lesson 41.2). It has five fields, which WPILib's documentation describes this way:</p>
+<ul>
+  <li><code class="inline">percentBusUtilization</code>: the utilization of the CAN bus</li>
+  <li><code class="inline">busOffCount</code>: the CAN bus-off count</li>
+  <li><code class="inline">txFullCount</code>: the CAN bus TX full count</li>
+  <li><code class="inline">receiveErrorCount</code>: the CAN bus receive error count</li>
+  <li><code class="inline">transmitErrorCount</code>: the CAN bus transmit error count</li>
+</ul>
+<p>WPILib does not say what a normal value is for any of them. That is why the first rule is to <strong>write down a baseline on a healthy robot</strong>: what the numbers are on a good day, with everything connected. A number that is new or rising on a bad day is then a fact, not a guess. Logging them with AdvantageKit (Lesson 47.3) lets you graph them over a whole match in AdvantageScope (Chapter 49):</p>
+<pre class="code"><code>import org.littletonrobotics.junction.Logger;
+import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.hardware.hal.can.CANStatus;
+import org.wpilib.system.RobotController;
+
+public final class CanHealth
+{
+    // Call once per loop, for example from robotPeriodic().
+    public static void log(CANPort bus)
+    {
+        CANStatus status = RobotController.getCANStatus(bus);
+
+        Logger.recordOutput("CAN/Utilization", status.percentBusUtilization);
+        Logger.recordOutput("CAN/BusOffCount", status.busOffCount);
+        Logger.recordOutput("CAN/TxFullCount", status.txFullCount);
+        Logger.recordOutput("CAN/ReceiveErrorCount", status.receiveErrorCount);
+        Logger.recordOutput("CAN/TransmitErrorCount", status.transmitErrorCount);
+    }
+}</code></pre>
+<p>Printing the same numbers to the console 50 times a second would flood it, so log them instead (the lesson <em>Print Debugging and Common Symptoms</em> in the Troubleshooting I chapter explains why). The course treats utilization as a percentage, as Lesson 41.2 did. Check the scale on your own robot's log, and ask a mentor which values the team treats as a warning.</p>
+<p>These calls need a real bus. In simulation they read a bus that does not exist, so do not expect real numbers (Lesson 52.3).</p>
+<h2>A Bench Method: Build the Chain Up</h2>
+<p>When the whole bus misbehaves and the cause is not obvious, stop looking at the whole robot. CTRE's guide gives a method that works for any vendor's devices:</p>
+<ol>
+  <li>With the robot <strong>off</strong>, make the simplest bus that can work: the controller, <strong>one</strong> device and the other terminator (on the example robot, the PDH).</li>
+  <li>Power up and check that the device appears and its light is healthy. If it does not, scrutinize that device's <strong>power and CAN connection</strong>, since the test is now so simple that the only failure left is in the device itself.</li>
+  <li>Add the remaining devices <strong>one at a time</strong>, and check after each one.</li>
+  <li>When a new device <strong>creates a failure</strong>, inspect that device, its CAN wires and its power. Replace it with a known-good one if you can.</li>
+</ol>
+<p>If a device works alone and fails in the chain, the problem is almost always the cable and connectors between it and its neighbor. The method is slow, but it always ends, and it does not need a laptop on a CAN bus you cannot trust.</p>
+<h2>Try It Yourself</h2>
+<p>Do steps 1 to 4 with a mentor, on the robot or a bench setup, with the <strong>power off</strong>. Steps 5 and 6 are on your laptop. None of these steps were run when this lesson was written.</p>
+<ol>
+  <li>Find the CAN chain on the robot and write the devices in order, from the controller to the PDH. Put an arrow where each cable runs.</li>
+  <li>With the robot powered and a mentor present, look at each device that has a light, and match what it shows to a row in the tables above. Write "does not match" if no row fits.</li>
+  <li>With the power off, measure across yellow and green at one connector. You should read about 60 ohms. Ask the mentor what a reading of about 120 ohms would tell you before you change anything.</li>
+  <li>With the mentor's help, gently flick the CAN wiring near each connector while watching the lights, one section at a time. A light that blips tells you where to start.</li>
+  <li>In a scratch copy of your robot project, add the <code class="inline">CanHealth</code> class above and call it from <code class="inline">robotPeriodic()</code>. The project should compile. Do not commit it.</li>
+  <li>In simulation, open AdvantageScope and look at the five <code class="inline">CAN/...</code> values. Note that they do not describe a real bus, and write the real baseline from a robot run next to them once you have one.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Changing code first.</strong> Four of the five faults in this lesson are wiring. Check lights, colors, connectors and the 60 ohm reading before you open the editor.",
+      "<strong>Measuring with the robot on.</strong> The 60 ohm reading is taken with power <strong>off</strong>.",
+      "<strong>Treating one vanished device as a broken device.</strong> If everything past it vanished too, the break is <strong>before</strong> it.",
+      "<strong>Ignoring the lights.</strong> Each vendor's light table tells you what it thinks of the bus, for free. Learn the three tables above.",
+      "<strong>Believing a pattern that does not match a row.</strong> CTRE warns that a light can alternate between two patterns, so watch it for a few seconds.",
+      "<strong>No baseline.</strong> Without the bus numbers from a healthy day, a high number on a bad day proves nothing.",
+      "<strong>Fixing two problems at once.</strong> Wiring faults and duplicate IDs look alike and can happen together, so separate them: build the chain up one device at a time."
+    ],
+    takeaways: [
+      "A sick bus is usually <strong>wiring</strong>: a loose connector or crimp, swapped yellow and green, a missing terminator, a short, or a device with no power. Check these before changing code.",
+      "Everything <strong>past</strong> a break in the chain vanishes, so the position of the missing devices points to the broken connection.",
+      "With the robot off, about 60 ohms across yellow and green means both terminators are in the circuit, and about 120 ohms means one is missing, which also happens when a break cuts the far terminator off the bus.",
+      "SPARK MAX, PDH and Pigeon 2 lights each have a published meaning; an orange and yellow slow blink on a SPARK MAX and an alternating red Pigeon 2 both mean a CAN problem.",
+      "<code class=\"inline\">RobotController.getCANStatus(bus)</code> gives utilization, bus-off count and error counts; record a baseline on a healthy robot and log the numbers instead of printing them.",
+      "To isolate a bad bus, build it up: the controller, one device and a terminator, then add one device at a time until the failure appears."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">ctre-phoenix6/09-troubleshooting-canbus-troubleshooting.rst</code> (CTRE 64.9, the two failure modes, the tug test, the 60 and 120 ohm readings, the jostle test, building the chain up and the one-resistor bench note), <code class=\"inline\">05-hardware-reference-pigeon2-index.rst</code> (CTRE 64.5, the Pigeon 2 blink codes), <code class=\"inline\">rev-docs/19-brushless-spark-max-status-led.md</code> (REV 63.19, SPARK MAX lights), <code class=\"inline\">26-ion-control-pdh-status-led.md</code> and <code class=\"inline\">27-ion-control-pdh-troubleshooting.md</code> (REV 63.26, 63.27, PDH lights, CAN Warning and CAN Bus Off), <code class=\"inline\">wpilib/hardware/01-can-wiring-basics.rst</code> and <code class=\"inline\">08-can-addressing.rst</code> (WPILIB 29.1, 29.8, the daisy chain, the heartbeat) and Lessons 41.1, 41.2, 47.3; <code class=\"inline\">RobotController.getCANStatus</code> and the five <code class=\"inline\">CANStatus</code> fields and their descriptions checked against allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">wpilibj</code>, <code class=\"inline\">hal</code> Javadoc), <code class=\"inline\">CANPort</code> in <code class=\"inline\">org.wpilib.hardware.bus</code>, <code class=\"inline\">Logger.recordOutput(String, double)</code> and <code class=\"inline\">(String, int)</code> checked against AdvantageKit <code class=\"inline\">v27.0.0-alpha-7</code>; the lights on a Systemcore robot, the range of <code class=\"inline\">percentBusUtilization</code> and what the error counts mean were not available in the captured pages; nothing was run on a robot · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/troubleshooting-2.js</code>, slides 2 to 4 and 7 (\"The CAN Bus Basics\", \"Symptoms of Trouble\", \"Reading the Pulse\"); the deck's \"Blinking Red\" means a CTRE device, not every device, its \"device IDs 0 to 62\" is not in the captured pages, and its \"bus voltage under 6 V loses CAN\" and \"over 80 percent utilization in the Driver Station's CAN tab\" are not supported by the 2027 pages (Lessons 41.2 and 41.5 cover utilization and brownouts)"
+  },
+  "52.2": {
+    title: "Vendor Tools and Duplicate IDs",
+    ref: "52.2 — Vendor Tools and Duplicate IDs (WPILIB 21.11, CTRE 64.4, 64.5, 64.9, REV 63.7, 63.19, 63.22, 63.30, ADVSCOPE 65 live sources and universal logging, Lessons 40.1, 41.2, 41.6)",
+    body: `
+<p>Lesson 52.1 was about wires. This lesson is about the other cause that fills the troubleshooting stories of every team: <strong>two devices with the same ID</strong>. It also covers the tools that let you see the bus from a laptop, and the checks your own code can make. Lesson 41.2 taught you how IDs are built and how to set them, so this lesson spends its time on <strong>finding</strong> a conflict and <strong>catching</strong> it before the robot leaves the pit.</p>
+<p>All IDs, bus names and devices in this lesson are <strong>made up for the examples</strong>. Your wiring sheet has the real ones.</p>
+<h2>Windows Onto the Bus</h2>
+<p>No single tool shows everything. Each of these shows a different slice, and a good troubleshooter knows which one to reach for:</p>
+<table>
+<thead><tr><th>Tool</th><th>What it shows</th><th>What to know</th></tr></thead>
+<tbody>
+<tr><td><strong>REV Hardware Client 2</strong></td><td>One SPARK or the PDH, connected to your laptop by USB-C: its CAN ID, its faults, its firmware</td><td>It talks to one device at a time. A SPARK Flex has a <strong>CAN lockout</strong> (Lesson 41.2). It runs on Windows and Mac. REV says anyone using REV ION products with REVLib 2026 or newer must use version 2</td></tr>
+<tr><td><strong>Phoenix Tuner X</strong></td><td>CTRE devices (the Pigeon 2) on the robot's bus, on its <strong>Devices</strong> page</td><td>It marks two devices of the same model with the same ID with a <strong>red</strong> device card and a message. It has a <strong>Self Test</strong> for the Pigeon 2's lights and fault</td></tr>
+<tr><td><strong>AdvantageScope, Phoenix Diagnostics</strong></td><td>Live signals from CTRE devices, graphed like any other data</td><td>AdvantageScope's documentation says it needs <strong>no setup in your code</strong> and that you choose <strong>Phoenix Diagnostics</strong> when you connect to the robot or the simulator. It covers Phoenix 6 devices only</td></tr>
+<tr><td><strong>REV's Status Logger</strong></td><td>A record of the CAN status messages from REV devices (SPARK MAX, SPARK Flex and others)</td><td>REV says it is <strong>on by default</strong> and needs no setup, and AdvantageScope opens its <code class="inline">.revlog</code> files directly (Lesson 49.1). Where the files are stored on a Systemcore is not in the pages we captured, so ask a mentor</td></tr>
+<tr><td><strong>The FIRST Driver Station</strong></td><td>A Reporting tab, whose pages say it shows versions and "information about CAN devices and DS resources"</td><td>The captured pages do not say which CAN information it shows or how it is laid out, so open it on a real robot with a mentor and write down what you find</td></tr>
+<tr><td><strong>Your own code</strong></td><td>Faults, errors and stale readings, as the rest of this lesson shows</td><td>It works in a match, with no laptop on the bus</td></tr>
+</tbody>
+</table>
+<p>Lesson 41.2 said the Driver Station's CAN/Power tab shows bus utilization. That tab belongs to the older Driver Station, and the 2027 FIRST Driver Station's pages do not list it. In 2027, read utilization with <code class="inline">RobotController.getCANStatus(bus)</code>, as Lesson 52.1 did, and use the Reporting tab for what it offers.</p>
+<h2>The Rule for a Conflict</h2>
+<p>From Lesson 41.2: two devices conflict only when <strong>everything</strong> matches: the same <strong>manufacturer</strong>, the same <strong>device type</strong> and the same <strong>device number</strong>, on the same <strong>bus</strong>. So:</p>
+<ul>
+  <li>A SPARK with ID 10 and a Pigeon 2 with ID 10 do <strong>not</strong> conflict (different manufacturer and type).</li>
+  <li>Two SPARKs with ID 10 on the same bus <strong>do</strong> conflict.</li>
+  <li>Two SPARKs with ID 10 on <strong>different</strong> buses (<code class="inline">CAN_S0</code> and <code class="inline">CAN_S1</code>) do <strong>not</strong>, because each bus is its own wire.</li>
+  <li>A box of new SPARKs is a conflict waiting to happen, because REV and CTRE devices ship with ID <strong>0</strong>.</li>
+</ul>
+<p>Most teams give every device a different number anyway, because it makes the wiring sheet easy to read. The rule matters when you are deciding whether something <strong>can</strong> be the cause.</p>
+<h2>What a Duplicate Looks Like</h2>
+<ul>
+  <li><strong>Two devices act as one.</strong> A command to the elevator also moves the intake, or a motor that you did not command moves.</li>
+  <li><strong>A device that appears and disappears</strong> in a tool, or readings that jump between two sources.</li>
+  <li><strong>A red device card</strong> in Phoenix Tuner X, with a message.</li>
+  <li><strong>An error from REVLib.</strong> <code class="inline">REVLibError</code> has a code named <code class="inline">kDuplicateCANId</code>, next to <code class="inline">kCANDisconnected</code> and <code class="inline">kInvalidCANId</code>.</li>
+  <li><strong>A device that works alone and fails in the chain.</strong> This also happens with a wiring fault (Lesson 52.1), so a duplicate and a loose connector can look the same. That is why CTRE says to separate them.</li>
+</ul>
+<h2>Finding It, Step by Step</h2>
+<ol>
+  <li><strong>Compare the three copies of the list</strong>: the wiring sheet, the labels on the devices and the constants in the code (Lesson 41.2). Two entries with the same bus, type and number on the sheet or in the code are already a finding.</li>
+  <li><strong>Look at the tools.</strong> Open Phoenix Tuner X and look for a red card. Look at the faults and errors your code reports (below).</li>
+  <li><strong>Separate wiring from IDs.</strong> CTRE's guide gives two ways. In the first, connect the controller to <strong>one device only</strong>, power up, find it in the tool, change its ID, label it, and repeat for every device. In the second, leave the wiring and <strong>pull the breakers</strong> so that only one device is powered, then restore them one at a time. Work with a mentor, with the robot <strong>off</strong> while you change breakers and wires.</li>
+  <li><strong>Make a device identify itself.</strong> REV's LED page lists a <strong>Device Identify</strong> pattern, a fast white and magenta blink, which a SPARK shows when it is asked to point itself out (how you ask for it is not in the captured pages, so ask a mentor). If you ask for ID 4 and <strong>two</strong> devices flash, you have found the pair.</li>
+  <li><strong>Fix one device.</strong> Connect it by USB, change its ID, label it with the new number and update the constants. Then check the wiring sheet, so all three copies agree again.</li>
+</ol>
+<p>At the end CTRE says all devices should appear and none of their lights should be red. A Pigeon 2 that is healthy and disabled blinks orange, as Lesson 52.1 showed.</p>
+<h2>One Table, Checked by a Test</h2>
+<p>A human comparing three lists will miss one. A computer will not. If every device's bus, kind and ID lives in <strong>one table in the code</strong>, a test can check the table every time the project builds (Lessons 32.1 to 32.3). Here is a small class for the table, and the checker. The checker is plain Java, so it runs anywhere, and you will write your own version in the exercises:</p>
+<pre class="code"><code>import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+// CanDevice.java
+public class CanDevice
+{
+    public final String bus;
+    public final String kind;
+    public final int id;
+
+    public CanDevice(String bus, String kind, int id)
+    {
+        this.bus = bus;
+        this.kind = kind;
+        this.id = id;
+    }
+
+    // Two devices with the same identity conflict.
+    public String identity()
+    {
+        return bus + " " + kind + " " + id;
+    }
+}
+
+// CanChecks.java
+public class CanChecks
+{
+    // Returns each conflicting identity once.
+    public static List&lt;String&gt; findConflicts(List&lt;CanDevice&gt; devices)
+    {
+        Set&lt;String&gt; seen = new HashSet&lt;&gt;();
+        List&lt;String&gt; conflicts = new ArrayList&lt;&gt;();
+
+        for (CanDevice device : devices)
+        {
+            String identity = device.identity();
+            boolean isNew = seen.add(identity);
+
+            if (!isNew &amp;&amp; !conflicts.contains(identity))
+            {
+                conflicts.add(identity);
+            }
+        }
+        return conflicts;
+    }
+}</code></pre>
+<p><code class="inline">Set.add</code> returns <code class="inline">false</code> when the value was already in the set, which is how the loop notices the second device. The <code class="inline">kind</code> string is how the check knows a SPARK and a Pigeon 2 with the same number are fine. In the robot project, a unit test calls the checker on the constants table:</p>
+<pre class="code"><code>import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class CanIdsTest
+{
+    @Test
+    void noTwoDevicesShareAnIdentity()
+    {
+        List&lt;String&gt; conflicts = CanChecks.findConflicts(Constants.CAN_DEVICES);
+
+        assertTrue(conflicts.isEmpty(), "Conflicting devices: " + conflicts);
+    }
+}</code></pre>
+<p><code class="inline">Constants.CAN_DEVICES</code> is a list of <code class="inline">CanDevice</code> objects that you would add to your constants (Lesson 45.3). The test cannot know what is <strong>really</strong> on the robot, so it catches only a mistake in the table (a copy-and-paste ID). The real devices still need the tools. But a duplicate that never gets into the code can never fail a match.</p>
+<h2>Faults and Stale Data in Code</h2>
+<p>A SPARK reports its own faults, and REVLib marks readings that are old or came with an error. Both let your code notice a device that has dropped off the bus. These calls are checked against REVLib 2027:</p>
+<pre class="code"><code>import com.revrobotics.PersistMode;
+import com.revrobotics.REVLibError;
+import com.revrobotics.ResetMode;
+import com.revrobotics.spark.SparkBase;
+import com.revrobotics.util.Signal;
+
+// At startup: configure() returns an error code. Look at it.
+REVLibError result = leader.configure(
+    config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+if (result != REVLibError.kOk)
+{
+    System.out.println("Elevator leader configure failed: " + result);
+}
+
+// Every loop: the SPARK's own faults, and whether the reading is recent.
+Signal&lt;SparkBase.Faults&gt; faults = leader.getFaults();
+boolean canFault = faults.get().can;
+boolean answering = faults.isValid();</code></pre>
+<p>Check <code class="inline">configure</code> once at startup, where one line in the console costs nothing. Do <strong>not</strong> print from the loop (the lesson <em>Print Debugging and Common Symptoms</em> in the Troubleshooting I chapter). <code class="inline">isValid()</code> is false when the value is old or came with an error, and <code class="inline">getError()</code> on the same <code class="inline">Signal</code> says which one. REV's source says an invalid reading can still be read with <code class="inline">get()</code>, but it may be out of date, so a device that has left the bus keeps showing its last value unless you check.</p>
+<p>To show the problem to people, use an alert (Lesson 40.1) instead of a print:</p>
+<pre class="code"><code>import org.wpilib.util.Alert;
+
+private final Alert leaderCanAlert =
+    new Alert("elevatorLeaderCan", "Elevator leader: CAN fault or no answer", Alert.Level.HIGH);
+
+// In the loop:
+leaderCanAlert.set(faults.get().can || !faults.isValid());</code></pre>
+<p>An alert shows only while it is <code class="inline">set(true)</code>, so it goes away on its own when the device comes back (Lesson 40.2).</p>
+<h2>Utilization, Briefly</h2>
+<p>If the bus is too busy, Lesson 41.2 explains why and how to slow signals that nobody reads. Two things are new here. First, the <strong>tools above tell you who is talking</strong>: AdvantageScope with a <code class="inline">.revlog</code> file, or Phoenix Diagnostics, shows the signals a device sends. Second, CTRE's own guide says that increasing signal frequency also increases utilization, which at high levels (above about 90 percent) can cause indeterminate behavior. Raise one signal's rate at a time, and watch the number you recorded as a baseline.</p>
+<h2>Try It Yourself</h2>
+<p>Steps 1 to 3 need a Windows or Mac laptop and a mentor, and none of these steps were run when this lesson was written.</p>
+<ol>
+  <li>On a bench with one SPARK, open the REV Hardware Client 2, connect the SPARK by USB-C and find its CAN ID. Compare it with the label on the device. Do not change it unless the mentor says so.</li>
+  <li>If the robot has a Pigeon 2, open Phoenix Tuner X with the mentor, find the Pigeon 2 on the <strong>Devices</strong> page and write down its ID and firmware version.</li>
+  <li>Ask a mentor what the Driver Station's Reporting tab shows about CAN devices on your robot, and write down what you see.</li>
+  <li>In a scratch copy of your robot project, create a <code class="inline">CanDevice</code> list that matches your wiring sheet and add a <strong>deliberate</strong> duplicate. Use the <code class="inline">CanChecks</code> class above and write a main method that prints the result. It should list the duplicate.</li>
+  <li>Write the unit test above for your own table. Run <strong>WPILib: Test Robot Code</strong> from the Command Palette (it needs Desktop Support, Lesson 31.3). It should fail with the duplicate in the message. Remove the duplicate and run it again, and it should pass.</li>
+  <li>In simulation, add the alert above for one device, using a <code class="inline">boolean</code> you flip by hand. Watch it appear and disappear in the Driver Station alerts or AdvantageScope. Do not commit any of this.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Leaving new devices at ID 0.</strong> Set every ID before the bus is assembled, one device at a time, and label it.",
+      "<strong>Assuming a SPARK and a Pigeon 2 with the same number conflict.</strong> They do not, because the type is different. Do not waste an hour renumbering a robot that is fine.",
+      "<strong>Assuming two SPARKs with the same number on different buses conflict.</strong> They do not, because each bus is a separate wire.",
+      "<strong>Changing IDs with the whole chain connected.</strong> You cannot tell which device you changed. Connect one device, or power one device.",
+      "<strong>Trusting the constants file.</strong> It shows what the code <strong>expects</strong>, not what is on the robot. Check the device with its tool.",
+      "<strong>Ignoring the return value of <code class=\"inline\">configure</code>.</strong> It tells you at startup when a device did not answer.",
+      "<strong>Treating a stale reading as a good one.</strong> A device that left the bus keeps returning its last value until you check <code class=\"inline\">isValid()</code>.",
+      "<strong>Using the first REV Hardware Client.</strong> For REVLib 2026 or newer, REV says to use Hardware Client 2.",
+      "<strong>Fixing the ID and forgetting the sheet.</strong> The wiring sheet, the label and the constants must change together."
+    ],
+    takeaways: [
+      "Two devices conflict only if the manufacturer, type, number and bus all match, and new devices all ship at ID 0.",
+      "REV Hardware Client 2 shows one SPARK or PDH over USB, Phoenix Tuner X shows CTRE devices with a red card for duplicates, and AdvantageScope and REV's Status Logger show the signals devices send.",
+      "Find a duplicate by comparing the sheet, the labels and the constants, then isolate devices one at a time with the robot off.",
+      "Put every device in one table in the code and check it with a unit test, so a copy-and-paste ID never reaches the robot.",
+      "Check the return value of <code class=\"inline\">configure</code> at startup, and check <code class=\"inline\">isValid()</code> and the <code class=\"inline\">can</code> fault on a SPARK's <code class=\"inline\">Signal</code>, so the code notices a missing device.",
+      "Show a bus problem as an alert, not as a print in the loop."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">ctre-phoenix6/09-troubleshooting-canbus-troubleshooting.rst</code> (CTRE 64.9, the two failure modes, the red device card, the two isolation approaches), <code class=\"inline\">05-hardware-reference-pigeon2-index.rst</code> (CTRE 64.5, Self Test, the healthy lights), <code class=\"inline\">04-api-reference-api-usage-status-signals.rst</code> (CTRE 64.4, the 90 percent warning), <code class=\"inline\">rev-docs/07-revlib-logs.md</code> (REV 63.7, Status Logger), <code class=\"inline\">19-brushless-spark-max-status-led.md</code> (REV 63.19, Device Identify), <code class=\"inline\">22-brushless-spark-flex-troubleshooting.md</code> (REV 63.22, isolation and CAN lockout), <code class=\"inline\">30-rev-hardware-client-ion-power-distribution-hub.md</code> (REV 63.30, Hardware Client 2), <code class=\"inline\">wpilib/zero-to-robot/11-first-driver-station-introduction.rst</code> (WPILIB 21.11, the Reporting tab), <code class=\"inline\">advantagescope/v27-beta-1/09-overview-live-sources-phoenix-diagnostics.md</code> and <code class=\"inline\">12-overview-log-files-index.md</code> (ADVSCOPE 65, Phoenix Diagnostics, <code class=\"inline\">.revlog</code>) and Lessons 32.1 to 32.3, 40.1, 40.2, 41.2, 45.3; <code class=\"inline\">REVLibError</code> (<code class=\"inline\">kDuplicateCANId</code>, <code class=\"inline\">kCANDisconnected</code>, <code class=\"inline\">kInvalidCANId</code>), <code class=\"inline\">SparkBase.configure</code>, <code class=\"inline\">getFaults</code>, <code class=\"inline\">Faults.can</code>, <code class=\"inline\">getLastError</code> and <code class=\"inline\">Signal.isValid</code>, <code class=\"inline\">getError</code>, <code class=\"inline\">get</code> checked against the REVLib 2027 source, <code class=\"inline\">Alert</code> against allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>; the <code class=\"inline\">CanChecks</code> code was run on Piston (Java 25); no vendor tool was run, and the names of the Hardware Client's controls were not in the captured pages · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/troubleshooting-2.js</code>, slides 5 to 7 (\"The Utility Belt\", \"The #1 Issue: Duplicates\"); the deck's \"Blink\" and \"Self-Test\" buttons are Tuner X features (CTRE's page confirms Self Test, while REV's \"Device Identify\" is a light pattern), its claim that a missing device logs errors every 20 ms is not in the captured pages, and its Driver Station \"CAN tab\" with \"Comms Faults\" belongs to the older Driver Station"
+  },
+  "52.3": {
+    title: "Breakpoints in Simulation",
+    ref: "52.3 — Breakpoints in Simulation (WPILIB 21.4, 21.6, 21.8, 21.9, debugging-robot-program page, REV 63.11, 63.12, Lessons 31.2, 31.3, 35.1, 43.3)",
+    body: `
+<p>Printing a value and reading the console is the first debugging tool everyone learns, and it is a good one. Its weakness is that you have to guess <strong>what</strong> to print before you run the program. A <strong>debugger</strong> works the other way around: it stops the program at a line you choose, and lets you look at everything, then run on one line at a time. You can do this on a real robot, but the first place to learn it is <strong>simulation</strong> (Lesson 31.3), where nothing can hit anyone.</p>
+<p>This lesson covers starting a debug session in simulation, breakpoints, stepping, the clock problem that catches everyone once, and what simulation cannot tell you. The numbers in the examples are <strong>made up</strong>.</p>
+<h2>Why a Debugger?</h2>
+<p>WPILib's debugging page says a debugger is "a tool used to control program flow and monitor variables." It says beginners can often get by with printing, but that students should eventually learn a debugger. It also says to be careful with prints, because they are not efficient in large numbers and "should be removed for competition as they can cause loop overruns." (<em>Print Debugging and Common Symptoms</em> in the Troubleshooting I chapter goes into that, and Lesson 35.1 explains why a loop must not be slowed down.)</p>
+<p>A debugger lets you ask three questions that a print cannot answer in one run:</p>
+<ul>
+  <li><strong>What is every variable right now?</strong> Not only the ones you thought to print.</li>
+  <li><strong>How did the program get here?</strong> The list of method calls that led to the current line is the <strong>call stack</strong>.</li>
+  <li><strong>What happens on the next line?</strong> You run one line at a time and watch.</li>
+</ul>
+<h2>Starting a Debug Session in Simulation</h2>
+<p>Desktop Support must be on for simulation (Lesson 31.3). Then there are two different ways to start the program on your laptop, and it matters which one you use:</p>
+<ul>
+  <li><strong>Run it:</strong> <strong>WPILib: Simulate Robot Code</strong> from the Command Palette (Lesson 31.3). This runs the simulation, with no debugger attached.</li>
+  <li><strong>Debug it:</strong> use the <strong>debug view</strong> of VS Code. WPILib's deploy page says the run button in the debug view is for running and debugging code on your own computer in simulation, and that it does not run the robot code on a Systemcore. (It is still not how you put code on the robot: use <strong>Deploy Robot Code</strong>, as Lesson 31.2 said.)</li>
+</ul>
+<p>A WPILib project's <code class="inline">.vscode/launch.json</code> file has two configurations for the debug view: <strong>WPILib Desktop Debug</strong>, which runs on your laptop, and <strong>WPILib Systemcore Debug</strong>, which does not. Choose the Desktop one. Do not use the plain run button next to the WPILib logo, which Lesson 31.3 warned does not set simulation up correctly. If the Desktop configuration is not in your list, ask a mentor, since it comes from your project's files.</p>
+<p>WPILib's pages also describe a command that debugs <strong>on the robot</strong>, <strong>WPILib: Debug Robot Code</strong>, which deploys to the Systemcore and starts debugging. Do not use it until a mentor says the mechanisms are safe, and <strong>never</strong> with a mechanism that can hurt someone if the program pauses halfway through a command. In simulation, a paused robot is only a paused picture.</p>
+<h2>Setting a Breakpoint</h2>
+<p>A <strong>breakpoint</strong> is a line where the debugger pauses the program so you can look around. WPILib's page says to click in the left margin, to the left of the line number, and a small red circle shows the breakpoint is set. The debugger pauses at the first breakpoint it reaches.</p>
+<p>Choose a line that your code reaches <strong>often enough</strong>, but not one that is reached by accident. Here is a small controller, in the style of Lesson 44.1, made up for this lesson:</p>
+<pre class="code"><code>public class ElevatorController
+{
+    private static final double KP = 4.0;
+    private static final double MAX_OUTPUT = 0.5;
+
+    public double calculate(double goalMeters, double positionMeters)
+    {
+        double error = goalMeters - positionMeters; // breakpoint on this line
+        double output = KP * error;
+        double clamped = Math.max(-MAX_OUTPUT, Math.min(MAX_OUTPUT, output));
+
+        return clamped;
+    }
+}</code></pre>
+<p>With a breakpoint on the <code class="inline">error</code> line, the program stops <strong>before</strong> that line runs, so <code class="inline">error</code>, <code class="inline">output</code> and <code class="inline">clamped</code> have no meaningful values yet, but <code class="inline">goalMeters</code> and <code class="inline">positionMeters</code> do. That is the right place to ask: "what did the caller pass in?"</p>
+<h2>Looking Around and Stepping</h2>
+<p>Once the program has stopped, VS Code lets you look at the state in three ways. (This is VS Code's own debugger, and its pages describe it in more detail than we can here. WPILib's page links to them.)</p>
+<ul>
+  <li><strong>Hover</strong> over a variable in the code to see its value.</li>
+  <li>A panel lists the <strong>local variables</strong> of the current method with their values, and the <strong>call stack</strong>. You can also type an <strong>expression</strong> to watch, such as <code class="inline">goalMeters - positionMeters</code>, and it is re-evaluated at every stop.</li>
+  <li>A row of buttons near the top controls what happens next. Hover over each to see its name:</li>
+</ul>
+<table>
+<thead><tr><th>Button</th><th>What it does</th><th>When to use it</th></tr></thead>
+<tbody>
+<tr><td><strong>Continue</strong></td><td>Runs until the next breakpoint</td><td>When you have seen what you needed</td></tr>
+<tr><td><strong>Step over</strong></td><td>Runs the current line, including any methods it calls, and stops at the next line</td><td>The normal way to walk through a method</td></tr>
+<tr><td><strong>Step into</strong></td><td>If the line calls a method of yours, goes inside it</td><td>When the problem may be in the called method</td></tr>
+<tr><td><strong>Step out</strong></td><td>Runs to the end of the current method and stops back in its caller</td><td>When you went in and now want out</td></tr>
+<tr><td><strong>Stop</strong></td><td>Ends the debug session</td><td>When you are finished</td></tr>
+</tbody>
+</table>
+<p>A good walk through the controller above: stop on the <code class="inline">error</code> line, look at the two inputs, <strong>step over</strong> until <code class="inline">output</code> has a value, check it against the arithmetic you expect, then step once more and check <code class="inline">clamped</code>. When a number is not what you expected, <strong>the line you just stepped over</strong> is the one to read again.</p>
+<h3>Conditional Breakpoints</h3>
+<p>Stopping on every loop is 50 stops a second, which is useless. A <strong>conditional breakpoint</strong> pauses only when an expression is true. In VS Code you create one from the breakpoint's menu, so look for it by right-clicking the red circle. Give it the question you are asking: for the controller above, <code class="inline">output &lt; 0.0</code> stops only when the controller is pushing the elevator <strong>down</strong>. If it never stops, then the controller never pushes down, and that is already a fact about the bug.</p>
+<h2>The Clock Keeps Running</h2>
+<p>A breakpoint stops <strong>your program</strong>, but it does not stop the <strong>real clock</strong>. When you press Continue after a long pause, the robot code sees that time has jumped:</p>
+<ul>
+  <li>The loop's watchdog notices that the loop took far longer than 20 ms. WPILib's source has the message <code class="inline">Loop time of 0.02s overrun</code>, and the lesson <em>Watchdog, Loop Overruns and Brownouts</em> in the Troubleshooting I chapter explains it. Expect that warning to appear after a pause in a loop method, and do not treat it as a bug in your code.</li>
+  <li>A <code class="inline">Timer</code> (Lesson 35.2) measures real time, so a timeout may fire the moment you resume, and logic that depends on elapsed time (a debounce, a delay in an autonomous routine) behaves as if you waited.</li>
+</ul>
+<p>So a breakpoint is excellent for <strong>logic</strong> and poor for <strong>timing</strong>. When you need to freeze the simulation's clock without stopping the program, WPILib's simulation has a way: the <strong>Timing</strong> window of the Simulation GUI shows the robot's timers and lets you manipulate time (Lesson 31.3), and <code class="inline">SimHooks</code> has <code class="inline">pauseTiming()</code>, <code class="inline">resumeTiming()</code>, <code class="inline">isTimingPaused()</code> and <code class="inline">stepTiming(seconds)</code> for the same thing from code. These calls run only in simulation:</p>
+<pre class="code"><code>import org.wpilib.simulation.SimHooks;
+
+SimHooks.pauseTiming();   // the simulated clock stops
+SimHooks.stepTiming(0.1); // move it forward by 0.1 s, then it stops again
+SimHooks.resumeTiming();  // let it run</code></pre>
+<h2>What Simulation Cannot Show</h2>
+<p>Simulation runs <strong>your code</strong> on <strong>your laptop</strong>. Everything that depends on the real robot is missing or modelled by you:</p>
+<table>
+<thead><tr><th>You want to know</th><th>Does simulation show it?</th></tr></thead>
+<tbody>
+<tr><td>Is the <strong>logic</strong> right: a state machine, a command sequence, an autonomous routine, a conversion?</td><td><strong>Yes.</strong> This is what simulation is for, and a debugger makes it even better</td></tr>
+<tr><td>Which line threw an exception?</td><td><strong>Yes.</strong> The same code throws the same exception (the lesson <em>Reading a Stack Trace</em> in the Troubleshooting I chapter)</td></tr>
+<tr><td>Are two devices <strong>sharing an ID</strong>, is a connector loose, is the bus terminated?</td><td><strong>No.</strong> There is no CAN wire, so Lessons 52.1 and 52.2 have no simulation. <code class="inline">RobotController.getCANStatus</code> reads a bus that does not exist</td></tr>
+<tr><td>Is the <strong>firmware</strong> current, does a device answer?</td><td><strong>No</strong></td></tr>
+<tr><td>Does the battery <strong>sag</strong> and the robot <strong>brown out</strong>?</td><td><strong>Only if you model it.</strong> The simulation has <code class="inline">RoboRioSim.setVInVoltage</code> and <code class="inline">BatterySim.calculateDefaultBatteryLoadedVoltage</code> for a battery model that you feed the simulated motors' current, but nothing here measures a real battery (Lesson 41.5)</td></tr>
+<tr><td>Does the loop <strong>overrun on the Systemcore</strong>?</td><td><strong>No.</strong> Your laptop is faster, so a loop that is on time here can overrun on the robot</td></tr>
+<tr><td>How heavy, how much friction, how much wheel slip?</td><td><strong>No</strong>, unless you model them (Lesson 31.3 says simulation tests logic, not weight)</td></tr>
+<tr><td>Does the <strong>vendor library</strong> behave the same?</td><td><strong>Sometimes.</strong> WPILib warns that not every vendor supports desktop simulation and that code using their library may even crash. The IO layer from Lesson 43.3 keeps vendor code out of simulation</td></tr>
+</tbody>
+</table>
+<p>REV's pages say a SPARK has some simulation support by itself, so settings can be set and read and the Simulation GUI shows them, but code must update the applied output and the position or velocity before a simulated motor moves (Lesson 43.3 does that with its own physics). Whether the CAN <strong>bus</strong> is modelled is not in the pages, so assume it is not.</p>
+<h2>Making a Fault Happen on Purpose</h2>
+<p>REV's simulation can raise a SPARK's faults for you, which lets you test how your code reacts to the faults of Lesson 52.2 without a robot. Constructing a <code class="inline">SparkSimFaultManager</code> puts a fault manager for that SPARK in the Simulation GUI, and your code reads the faults on the original SPARK object. This is checked against the REVLib 2027 source:</p>
+<pre class="code"><code>import com.revrobotics.sim.SparkSimFaultManager;
+import com.revrobotics.spark.SparkBase;
+
+// leader is the SparkMax the Elevator already creates
+SparkSimFaultManager faultManager = new SparkSimFaultManager(leader);
+
+// Arguments, in order: other, motorType, sensor, can, temperature, gateDriver, escEeprom, firmware
+SparkBase.Faults canFault =
+    new SparkBase.Faults(false, false, false, true, false, false, false, false);
+faultManager.setFaults(canFault);</code></pre>
+<p>With the CAN fault set, the alert from Lesson 52.2 should come on. Put the code behind a check of <code class="inline">RobotBase.isSimulation()</code> or in your simulation IO (Lesson 43.3), so it can never run on the robot. This is a way to <strong>test your reaction</strong> to a fault. It is not a way to find a real one, which needs the lights, the tools and the wiring of the first two lessons.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, with Desktop Support on, and none of them were run when this lesson was written. Use a copy of your robot project and do not commit anything.</p>
+<ol>
+  <li>Add the <code class="inline">ElevatorController</code> class above (or use a calculation from your own code) and call it from somewhere that runs in simulation, with a goal of 1.0 and a position of 0.2.</li>
+  <li>In the debug view, choose <strong>WPILib Desktop Debug</strong> and start it. Click in the left margin on the <code class="inline">error</code> line to set a breakpoint. When the program stops, read <code class="inline">goalMeters</code> and <code class="inline">positionMeters</code> from the variables panel.</li>
+  <li><strong>Step over</strong> three times. Check <code class="inline">error</code>, <code class="inline">output</code> and <code class="inline">clamped</code> against the arithmetic. Which one was limited by <code class="inline">MAX_OUTPUT</code>?</li>
+  <li>Right-click the breakpoint and make it conditional on <code class="inline">output &lt; 0.0</code>. Continue. Does the program ever stop? Change the goal to 0.1 and try again.</li>
+  <li>Put an ordinary breakpoint in a method that runs every loop, stop for about ten seconds, and press Continue. Look at the console and the Driver Station messages for a loop overrun warning.</li>
+  <li>In a copy of the simulation setup, add the <code class="inline">SparkSimFaultManager</code> lines to your simulation IO. Open the Simulation GUI, find the SPARK's fault manager, and watch the alert from Lesson 52.2 appear when the CAN fault is on. Remove it afterward.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Using the plain run button to debug.</strong> Use the debug view's <strong>WPILib Desktop Debug</strong> configuration. The plain button next to the WPILib logo does not set simulation up.",
+      "<strong>Putting a breakpoint on a line that runs 50 times a second and pressing Continue.</strong> Use a conditional breakpoint, or a line that only a rare case reaches.",
+      "<strong>Reading the values before the line has run.</strong> A breakpoint stops <strong>before</strong> its line, so variables assigned on it are not set yet. Step over, then look.",
+      "<strong>Believing the overrun warning after a pause.</strong> A long pause makes a loop overrun message, and it does not mean the code is slow.",
+      "<strong>Debugging timing with breakpoints.</strong> The real clock keeps running. Use the Simulation GUI's timing controls or <code class=\"inline\">SimHooks</code> instead.",
+      "<strong>Debugging on the real robot first.</strong> Start in simulation, where a pause cannot hurt anyone. Use <strong>WPILib: Debug Robot Code</strong> only with a mentor and a safe mechanism.",
+      "<strong>Concluding \"it works in simulation, so the hardware is fine\".</strong> Simulation cannot see IDs, wiring, power or the Systemcore's speed.",
+      "<strong>Leaving fault-injection code where the robot can run it.</strong> Guard it with a simulation check."
+    ],
+    takeaways: [
+      "A breakpoint stops the program on the line you choose, and you can then read every variable and the call stack, and step one line at a time.",
+      "Debug in simulation from the debug view's <strong>WPILib Desktop Debug</strong> configuration. <strong>WPILib: Simulate Robot Code</strong> runs without a debugger, and <strong>WPILib: Debug Robot Code</strong> is for the real robot.",
+      "Use <strong>step over</strong> for the normal walk, <strong>step into</strong> for a method of yours, <strong>step out</strong> to return, and a <strong>conditional breakpoint</strong> to stop only when a condition is true.",
+      "A breakpoint stops your program, not the real clock: expect a loop overrun message after a pause, and use the Simulation GUI's timing controls or <code class=\"inline\">SimHooks</code> when time matters.",
+      "Simulation shows <strong>logic</strong> and exceptions well. It cannot show duplicate IDs, wiring, termination, real power or the Systemcore's speed.",
+      "<code class=\"inline\">SparkSimFaultManager</code> can raise a SPARK's faults in simulation, so you can test how your code reacts to a CAN fault."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">wpilib/zero-to-robot/06-deploying-robot-code.rst</code> (WPILIB 21.6, the debug view's run button), <code class=\"inline\">04-wpilib-commands-vscode.rst</code> (WPILIB 21.4, <strong>WPILib: Debug Robot Code</strong>, <strong>WPILib: Hardware Sim Robot Code</strong>), <code class=\"inline\">08-simulation-introduction.rst</code> and <code class=\"inline\">09-simulation-gui.rst</code> (WPILIB 21.8, 21.9, the run button warning, the Timing window, vendor support), <code class=\"inline\">rev-docs/11-revlib-spark-sim-simulation-getting-started.md</code> and <code class=\"inline\">12-revlib-spark-sim-revlib-simulation-feature-overview.md</code> (REV 63.11, 63.12) and Lessons 31.2, 31.3, 35.1, 35.2, 41.5, 43.3, 44.1, 52.1, 52.2; WPILib's \"Debugging a Robot Program\" page (wpilib-docs <code class=\"inline\">main</code>, <code class=\"inline\">debugging-robot-program.rst</code>: debugger definition, breakpoints, print warning); the two debug configurations <strong>WPILib Desktop Debug</strong> and <strong>WPILib Systemcore Debug</strong> are in the project template's <code class=\"inline\">.vscode/launch.json</code> in the WPILib VS Code extension for WPILib 2027 (read from the extension package, not run); <code class=\"inline\">SimHooks</code>, <code class=\"inline\">RoboRioSim</code>, <code class=\"inline\">BatterySim</code> and the <code class=\"inline\">Loop time of ... overrun</code> message checked against allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>; <code class=\"inline\">SparkSimFaultManager</code> and <code class=\"inline\">SparkBase.Faults</code> checked against the REVLib 2027 source (REV's page calls the class <code class=\"inline\">SimFaultManager</code>); the VS Code debugger's own controls (hover, the variables and call stack panels, the step buttons, conditional breakpoints) are VS Code features that WPILib's pages only link to, and nothing here was run in VS Code · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/troubleshooting-2.js</code>, slides 8 and 9 (\"Breakpoints in Simulation\", \"Debugging like a Pro\"); the deck's <code class=\"inline\">simulateJava</code> task no longer exists in 2027 (Lesson 31.3), its \"WPILib Java (Simulate)\" configuration is called <strong>WPILib Desktop Debug</strong> in the 2027 template, and its watchdog warning about the \"RIO watchdog\" disabling the robot after a long pause is not in the pages we captured (the loop's overrun warning is)"
+  },
+  "52.4": {
+    title: "The Final Checklist",
+    ref: "52.4 — The Final Checklist (WPILIB 21.11, 21.12, 29.2, 29.3, CTRE 64.9, REV 63.22, 63.27, Lessons 41.5, 41.6, 52.1-52.3, deck troubleshooting-2)",
+    body: `
+<p>Some day the robot will not work, and it will be a bad moment: a match in twenty minutes, a mentor on the phone, and <strong>everything</strong> seems to have stopped. This is when people change three things at once, make it worse, and cannot say what fixed it. This lesson gives you a procedure to follow instead, built from the rest of this chapter and from Chapter 41. It is a <strong>checklist</strong>, so it is meant to be followed in order, out loud, with a teammate.</p>
+<p>The checklist is general. The device IDs, the numbers and the places in the examples are <strong>made up</strong>. Your team's wiring sheet and your mentors decide the specifics.</p>
+<h2>Why the Order Is the Order</h2>
+<p>The order is not the order of how clever each step is. Each step is placed by two questions:</p>
+<ol>
+  <li><strong>How cheap is it?</strong> A light you can read costs nothing. Opening a log costs a minute. Rebuilding the code costs ten.</li>
+  <li><strong>How likely is it?</strong> Chapter 41 and the last three lessons all said the same thing: most "software problems" at a robot are power and wiring.</li>
+</ol>
+<p>So the checklist goes from <strong>cheap and likely</strong> to <strong>expensive and rare</strong>, and it ends with the one thing you cannot do on the field, which is to reproduce the bug on a laptop. This is also the order of Lesson 41.6's bring-up checklist: each step checks what the next depends on.</p>
+<h2>Step 0: Make It Safe and Write It Down</h2>
+<p>Before you touch anything:</p>
+<ul>
+  <li><strong>Disable</strong> the robot, and put it on blocks if it can move. Know where the <strong>emergency stop</strong> is. On the Driver Station it is the Spacebar, and at the field it is the team station's button (Lesson 41.6).</li>
+  <li><strong>Ask what changed since the last time it worked.</strong> New code, a new battery, a bumped wire, a swapped device, a firmware update. Most faults start with a change, and the change is often the answer. In Git, <code class="inline">git log</code> and <code class="inline">git diff</code> (Lessons 29.3 and 30.1) show the code's side.</li>
+  <li><strong>Write down the time and what you see.</strong> A note that says "10:42, DS says No Robot Code, SPARK lights cyan" is worth more than your memory in an hour.</li>
+</ul>
+<h2>Step 1: Read the Driver Station</h2>
+<p>The FIRST Driver Station's status pane is always visible, and its pages describe what it shows: indicators for <strong>Robot Ping</strong> and <strong>Radio Ping</strong>, whether <strong>Robot Code</strong> is started and running, the <strong>battery voltage</strong>, and a <strong>status string</strong> with messages such as "No Robot Communication", "No Robot Code", "Emergency Stopped", "TeleOperated Enabled" and, when the Systemcore's brownout is triggered, "Voltage Brownout". The string already says which branch to take:</p>
+<table>
+<thead><tr><th>What the Driver Station says</th><th>Where to go</th></tr></thead>
+<tbody>
+<tr><td><strong>No Robot Communication</strong></td><td>The radio, the network and power at the Systemcore. This is not CAN (Lesson 31.4 covers the robot network)</td></tr>
+<tr><td><strong>No Robot Code</strong></td><td>The program did not start or has crashed. Go to Step 3</td></tr>
+<tr><td><strong>Voltage Brownout</strong></td><td>Power: Step 2</td></tr>
+<tr><td><strong>Enabled</strong>, but one mechanism or a few do nothing</td><td>A device or the bus: Steps 4 to 7</td></tr>
+<tr><td><strong>Enabled</strong>, and everything works but behaves wrongly</td><td>The code: Step 8</td></tr>
+</tbody>
+</table>
+<h2>Step 2: Power</h2>
+<p>Power is the cheapest big cause. Check, with a mentor, in this order:</p>
+<ul>
+  <li><strong>Battery voltage</strong> on the Driver Station. A battery that is low or has just been used hard is a suspect (Lesson 41.5).</li>
+  <li><strong>The battery connector and the main breaker.</strong> WPILib's troubleshooting page says to wiggle and tug them, because loose battery connectors and a main breaker whose nut is not tight are common failures. Check that the breaker is seated.</li>
+  <li><strong>The Power Distribution Hub's light and channel lights.</strong> A channel with a <strong>solid red</strong> light has no voltage and an active fault, and REV says to check for a tripped or missing breaker. A blinking red channel light means a sticky fault on that channel (Lesson 52.1 has the hub's main light).</li>
+  <li><strong>Fuses and breakers fully seated.</strong> WPILib says fuses should be difficult to remove by hand.</li>
+</ul>
+<p>Power problems that last only seconds, such as a robot that resets when a mechanism starts, belong to the lesson <em>Watchdog, Loop Overruns and Brownouts</em> in the Troubleshooting I chapter.</p>
+<h2>Step 3: Read the Messages</h2>
+<p>If the robot code did not run, or stopped, the reason is usually printed. Look at the Driver Station's <strong>Logs</strong> tab and the console in VS Code (the lesson <em>The Debugging Mindset and Where the Messages Go</em> in the Troubleshooting I chapter lists where messages go). Look for:</p>
+<ul>
+  <li>A <strong>stack trace</strong>: find the exception, then the first line of <strong>your</strong> code in the trace (the lesson <em>Reading a Stack Trace</em> in the same chapter).</li>
+  <li>A message from a vendor library, such as a REVLib error, which can name a device.</li>
+</ul>
+<p>If there are no messages, that is a clue as well: the program may never have started.</p>
+<h2>Step 4: Read the Lights on the Devices</h2>
+<p>Look at every CAN device with a light (Lesson 52.1's tables): the SPARKs, the Pigeon 2 and the Power Distribution Hub. Match each to a row. An <strong>orange and yellow</strong> blink on a SPARK MAX or the hub and an <strong>alternating red</strong> Pigeon 2 are CAN faults. A device with <strong>no light at all</strong> has no power: go back to Step 2.</p>
+<p>REV's PDH page was written for the roboRIO, and the Systemcore's own lights are not in the pages we captured, so ask a mentor what the controller's lights mean on your robot.</p>
+<h2>Step 5: Check the CAN Wiring</h2>
+<p>With the robot <strong>off</strong> (Lesson 52.1):</p>
+<ul>
+  <li><strong>Tug-test</strong> every connector, one wire at a time. Use the retaining clips.</li>
+  <li>Check <strong>colors</strong>: yellow meets yellow and green meets green, at every connection.</li>
+  <li>Measure across yellow and green: about <strong>60 ohms</strong> is right, and about <strong>120 ohms</strong> means one end is not in the circuit.</li>
+  <li>Use the <strong>chain diagram</strong>. If a group of devices vanished together, the break is just before the first one.</li>
+</ul>
+<h2>Step 6: Ask the Tools</h2>
+<p>With the wiring believed good, use the tools (Lesson 52.2):</p>
+<ul>
+  <li>Can <strong>Phoenix Tuner X</strong> see the Pigeon 2? Is there a red card?</li>
+  <li>Does each SPARK appear in the REV Hardware Client 2 over USB, with the ID on the wiring sheet?</li>
+  <li>Do the <strong>three copies of the ID list</strong> agree: the wiring sheet, the labels and the constants? The test from Lesson 52.2 checks the last one.</li>
+  <li>Are the <strong>firmware</strong> versions current? The Driver Station's Reporting tab shows versions.</li>
+</ul>
+<h2>Step 7: Isolate</h2>
+<p>If it is still not clear, <strong>make the problem smaller</strong> (Lessons 52.1 and 52.2, CTRE's guide and REV's page both say the same thing):</p>
+<ul>
+  <li><strong>Build the chain up:</strong> the controller, one device and a terminator, then add one device at a time until the failure appears.</li>
+  <li><strong>Run one device without your code.</strong> REV's troubleshooting page says that if a SPARK runs from the REV Hardware Client over USB, the motor, the controller and the motor wiring are fine, and the problem is in the code or the control wiring. Remember the Flex's CAN lockout (Lesson 41.2).</li>
+  <li><strong>Swap a part you trust for a part you do not</strong>, such as a known-good SPARK on the same cable.</li>
+</ul>
+<h2>Step 8: Reproduce in Simulation, Then Debug</h2>
+<p>Only now do you open the editor. If the symptom is <strong>logic</strong> (a mechanism that goes the wrong way, a sequence in the wrong order), simulation can show it (Lesson 52.3):</p>
+<ul>
+  <li>Run the code in simulation and <strong>reproduce</strong> the symptom.</li>
+  <li>Use <strong>breakpoints</strong> to look at the values (Lesson 52.3), and <strong>logs</strong> from the robot or from replay to see what happened (Chapters 47, 48 and 49).</li>
+  <li>Compare with the <strong>last version that worked</strong>, found in Step 0.</li>
+</ul>
+<p>If simulation works and the robot does not, the cause is something simulation cannot see: IDs, wiring, power, timing. Go back to Steps 2 to 7.</p>
+<h2>Step 9: Change One Thing, Then Write It Down</h2>
+<ul>
+  <li><strong>Change one thing at a time</strong> and test after each. If it did not help, <strong>put it back</strong>. Two changes at once means you do not know which one did the work.</li>
+  <li><strong>Write down</strong> what you found, what you changed and what fixed it. If the fix is a code or constants change, make it in a <strong>pull request</strong> a mentor can review (Lesson 29.4). If it is a wire or a part, put it on the robot's wiring sheet.</li>
+  <li><strong>Tell the team.</strong> A fault that happened once will happen again at an event, and the person who fixes it then is someone who read your note.</li>
+</ul>
+<h2>The Same Order in Code</h2>
+<p>The order of checks is itself a program. This method returns the <strong>first</strong> problem in the checklist order. It is a toy, but it shows why the order matters: a robot with no power is also "missing devices", and the method must report the cause, not the symptom.</p>
+<pre class="code"><code>public class Triage
+{
+    public static String firstProblem(
+        boolean powerOk, boolean codeRunning, boolean allDevicesSeen, boolean idsUnique)
+    {
+        if (!powerOk)
+        {
+            return "power";
+        }
+        if (!codeRunning)
+        {
+            return "code";
+        }
+        if (!allDevicesSeen)
+        {
+            return "wiring";
+        }
+        if (!idsUnique)
+        {
+            return "ids";
+        }
+        return "none found: reproduce in simulation";
+    }
+}</code></pre>
+<p>With <code class="inline">powerOk</code> false and every other value false as well, it still answers <code class="inline">power</code>.</p>
+<h2>How to Ask for Help</h2>
+<p>A mentor can help fastest when you say four things: <strong>what you expected</strong>, <strong>what happened</strong>, <strong>what changed</strong>, and <strong>what you have already checked</strong> (with the results). "The elevator does not move" is a symptom. "The elevator did not move at 10:42. The DS says Enabled, the follower SPARK shows an orange and yellow blink and the leader is fine. We changed the intake wiring at 10:30. We have tug-tested the leader's connector and measured 60 ohms" is a case a mentor can solve.</p>
+<h2>Try It Yourself</h2>
+<p>Do this with a mentor and a teammate. None of the steps were run when this lesson was written.</p>
+<ol>
+  <li>Print the ten steps above, or write them on a card, and add one line to each with the place on <strong>your</strong> robot where you would do it: the Driver Station indicator, the PDH, the console, the CAN connector nearest the Systemcore.</li>
+  <li>Ask a mentor to hide <strong>one</strong> fault on a practice robot or a bench: an unplugged CAN connector, a tripped breaker, or a device with a changed ID. Do not look while it is hidden.</li>
+  <li>Follow the checklist, out loud, step by step, and write each result. Stop at the first step that finds a problem.</li>
+  <li>Fix it, put the robot back exactly as it was, and write the four sentences of "how to ask for help" about your case.</li>
+  <li>Copy <code class="inline">Triage.firstProblem</code> into a scratch project, write a <code class="inline">main</code> that calls it with four different combinations, and check each answer against the checklist order.</li>
+  <li>Swap roles, so a teammate hides a different fault and you ask the questions.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Starting with the code.</strong> Power, lights and wiring are cheaper and more likely. Open the editor at Step 8.",
+      "<strong>Changing more than one thing at a time.</strong> You will never know what fixed it, or what broke it further.",
+      "<strong>Not putting things back.</strong> A change that did not help is now a new fault.",
+      "<strong>Skipping the Driver Station.</strong> Its status string tells you which branch to take.",
+      "<strong>Trusting a device because it worked yesterday.</strong> The question is what <strong>changed</strong>.",
+      "<strong>Debugging a wiring or power problem in simulation.</strong> Simulation cannot see them.",
+      "<strong>Not writing it down.</strong> Next month's fault is this month's fault, and nobody remembers.",
+      "<strong>Working alone.</strong> Say the steps out loud with a teammate, because a second person catches the step you skipped."
+    ],
+    takeaways: [
+      "Follow the checklist in order, from cheap and likely to expensive and rare: safety and what changed, the Driver Station, power, messages, device lights, CAN wiring, vendor tools, isolation, simulation, one fix at a time.",
+      "The Driver Station's status string and indicators tell you which branch to take: no communication, no code, brownout, or a device problem.",
+      "Report the <strong>cause</strong>, not the symptom: a robot with no power looks like missing devices, so check power first.",
+      "To isolate a fault, build the bus up one device at a time, or run one device from its vendor tool without your code.",
+      "Simulation and breakpoints find <strong>logic</strong> bugs. They cannot see IDs, wiring, power or the Systemcore's speed.",
+      "Change one thing at a time, put back what did not help, write down the fix, and ask for help with what you expected, what happened, what changed and what you checked."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">wpilib/zero-to-robot/11-first-driver-station-introduction.rst</code> (WPILIB 21.11, the status pane indicators and status strings, the Logs and Reporting tabs, the emergency stop), <code class=\"inline\">12-first-driver-station-best-practices.rst</code> (WPILIB 21.12), <code class=\"inline\">wpilib/hardware/02-wiring-best-practices.rst</code> and <code class=\"inline\">03-preemptive-troubleshooting.rst</code> (WPILIB 29.2, 29.3, tugging connectors and the main breaker, seated fuses), <code class=\"inline\">ctre-phoenix6/09-troubleshooting-canbus-troubleshooting.rst</code> (CTRE 64.9, building the chain up), <code class=\"inline\">rev-docs/22-brushless-spark-flex-troubleshooting.md</code> (REV 63.22, rule out issues by isolation) and <code class=\"inline\">26-ion-control-pdh-status-led.md</code>, <code class=\"inline\">27-ion-control-pdh-troubleshooting.md</code> (REV 63.26, 63.27, channel lights) and Lessons 29.3, 29.4, 30.1, 31.4, 41.2, 41.5, 41.6, 52.1 to 52.3; the <code class=\"inline\">Triage</code> method was run on Piston (Java 25); the Systemcore's own lights and the exact layout of the Driver Station's Reporting tab were not in the captured pages, and nothing here was run on a robot · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/troubleshooting-2.js</code>, slides 3 and 10 (\"Kitbot 2026 Bringup\", \"The Final Checklist\"); the deck's bring-up slide is specific to the 2026 kit and is not used (Lesson 41.6 is the generic bring-up list), and the deck's four-step final checklist puts the status lights last and simulation third, while this lesson puts the cheap checks first and simulation after the wiring and tools"
+  }
+};
+
+let currentItem = "52.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

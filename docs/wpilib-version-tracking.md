@@ -118,3 +118,20 @@ only Line Graph, Table, Console, Statistics, Joysticks; custom-asset folder pref
 (`zeroedRotations`, `zeroedPosition`), `disableSimplification`, `isFTC`, `coordinateSystem` (`center-red`, `wall-blue`);
 asset reload about every 5 s; Lite address `http://localhost:6768/ascope`. Unconfirmed in the app: developer-console menu
 label, Lite asset-zip layout, exact click path for the Component object type, several icon names.
+
+## Ch.51–52 (Troubleshooting) — version-sensitive facts (12-03-2026)
+
+Checked against allwpilib `v2027.0.0-alpha-8` class files / Javadoc unless noted; re-check at release.
+
+- **Error reporting:** `org.wpilib.driverstation.DriverStationErrors` has `reportError`, `reportWarning` (String, boolean) and `reportCrash`; `DriverStation` has no such statics (the 2026 `DriverStation.reportError` name is not used in lessons).
+- **Overrun reporting:** `Watchdog` prints "Watchdog not fed within %.6fs"; `IterativeRobotBase` (TimedRobot) prints "Loop time of 0.02s overrun"; `OpModeRobot` sets a MEDIUM Alert with id `opmode-loop-overrun` instead. Epoch (Tracer) lines print as tab, name, ": %.6fs"; each epoch is the time since the previous one, kept in a HashMap (order not guaranteed). Epoch names seen: `robotPeriodic()`, `teleopPeriodic()`, `TunableRegistry.update()`, `driverStationConnected()`, `opMode.disabledPeriodic()`.
+- **Framework messages:** "Unhandled exception: ...", "Unhandled exception instantiating robot ...", "The robot program quit unexpectedly...".
+- **Also used:** `RobotController.isBrownedOut/getBatteryVoltage/setBrownoutVoltages`, `Timer.getMonotonicTimestamp`, `TimedRobot.DEFAULT_PERIOD = 0.02`, `org.wpilib.hardware.hal.util.AllocationException`.
+- **CAN:** `RobotController.getCANStatus(CANPort)` with `percentBusUtilization`, `busOffCount`, `txFullCount`, `receiveErrorCount`, `transmitErrorCount`; `CANPort` in `org.wpilib.hardware.bus`. The range/scale of `percentBusUtilization` on a Systemcore is undocumented (lessons call it a percentage).
+- **Simulation:** `SimHooks.pauseTiming/resumeTiming/isTimingPaused/stepTiming`, `RoboRioSim.setVInVoltage`, `BatterySim.calculateDefaultBatteryLoadedVoltage`. Debug configurations in the project template `.vscode/launch.json`: "WPILib Desktop Debug", "WPILib Systemcore Debug" (read from `vscode-wpilib-2027.0.0-alpha-8.vsix`, not installed). VS Code commands "WPILib: Test Robot Code", "WPILib: Debug Robot Code". `simulateJava` no longer exists.
+- **REVLib 2027 source:** `REVLibError` codes `kDuplicateCANId`, `kCANDisconnected`, `kInvalidCANId`; `SparkBase.configure/getFaults/getLastError`, `Faults.can`, `Signal.isValid/getError/get`; the sim class is `SparkSimFaultManager(SparkMax)` with `setFaults(Faults)` (REV's page calls it `SimFaultManager`).
+- **AdvantageKit:** `Logger.recordOutput(String, double)` and `(String, int)` exist (27.0.0-alpha-7).
+- **2026 → 2027 deck corrections:** `Alert.AlertType.ERROR` gone; `setSmartCurrentLimit(40)` is now a config option; Driver Station tabs are Operation, Gamepad, Settings, Reporting (no "CAN" or "USB" tab, no F1; Left Control shortcut); Pigeon 2 blinking red ≠ all-devices "no CAN"; device number is 6 bits (0–63).
+- **Not confirmed (ask a mentor / test on hardware):** RioLog on Systemcore; Systemcore brownout thresholds and LED patterns; REV Hardware Client 2 control names and whole-bus scanning on Systemcore; Driver Station Reporting tab layout; what the Sim GUI prints for an overrun; whether an overrun warning follows a long breakpoint pause (source reading only).
+- **WPILib pages not in `other-reference-repo`** (read from a temporary copy at wpilib-docs commit 6e596bf): `reading-stacktraces`, `debugging-robot-program`, `java-gc`, `creating-robot-program`, `robot-telemetry-with-annotations`. Capture them if durability matters.
+- **Lesson 41.2 corrected 12-03-2026:** no longer says the Driver Station's CAN/Power tab shows utilization.

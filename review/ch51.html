@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.51 — Troubleshooting I: Runtime Debug (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.51 — Troubleshooting I: Runtime Debug</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps on your own laptop in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "51.1": {
+    title: "The Debugging Mindset and Where the Messages Go",
+    ref: "51.1 \u2014 The Debugging Mindset and Where the Messages Go (WPILIB 21.7, 21.11, 21.13, 21.4, ADVSCOPE console tab, WPILib 2027 RobotBase and DriverStationErrors source, deck troubleshooting-1)",
+    body: `
+<p>Sooner or later the robot does something you did not tell it to do. It might not move, it might move the wrong way, or it might stop in the middle of a match. This chapter is about what to do next, for problems that show up while the code is <strong>running</strong>. This first lesson has two jobs. The first is a way of thinking that works on almost every bug. The second is a map of where a running robot sends its messages, because you cannot read a message you cannot find. The next lessons use the map to read stack traces, to print and log sensibly, and to tell a slow loop from a weak battery. A second chapter, whose lessons are <em>CAN Bus Basics and Symptoms</em>, <em>Vendor Tools and Duplicate IDs</em>, <em>Breakpoints in Simulation</em> and <em>The Final Checklist</em>, covers the bus, the vendor tools and the debugger.</p>
+<h2>A Method, Not a Mood</h2>
+<p>When something goes wrong, the pull is to start changing things. Resist it. Four habits turn a panic into a procedure:</p>
+<table>
+<thead><tr><th>Habit</th><th>What it means</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td><strong>Reproduce it</strong></td><td>Make the problem happen on purpose, the same way each time</td><td>If you cannot make it happen, you cannot tell whether your change fixed it or the problem just did not come back</td></tr>
+<tr><td><strong>Isolate it</strong></td><td>Remove things until the smallest setup still fails: one mechanism, the robot on blocks, a simple test</td><td>Every part you take out is a part that cannot be the cause</td></tr>
+<tr><td><strong>Read the message</strong></td><td>Find what the robot printed and read it before touching anything</td><td>The first message often names the file and line</td></tr>
+<tr><td><strong>Change one thing</strong></td><td>Make one change, then test</td><td>If you change three things and it works, you do not know which one fixed it, and the other two may have added new bugs</td></tr>
+</tbody>
+</table>
+<p>A fix is not a fix until you have seen the problem happen, made the change, and seen it <strong>not</strong> happen. Everything in this chapter is a way to speed up one of those four steps.</p>
+<p>Two more habits help, and both use tools you already know. <strong>Write down</strong> what you tried and what you saw, even as a list in the team chat, because a long session makes everyone forget which attempts already failed. And <strong>undo your experiments</strong>: a debugging session leaves prints and half-tried changes in your files, so check <code class="inline">git status</code> and <code class="inline">git diff</code> (Chapter 29) before you commit, and discard what you do not want with the commands in Lesson 30.4.</p>
+<p>WPILib's own guide to reading error messages suggests two questions that fit every bug: <em>When was the last time it worked, and what has changed since?</em> If the answer is "ten minutes ago, and I changed one line," you are nearly done.</p>
+<h3>The Loop</h3>
+<p>Put the habits together and debugging becomes a loop:</p>
+<ol>
+  <li><strong>Observe</strong> exactly what happened. When? Did a light change? Did a breaker trip?</li>
+  <li><strong>Check the messages</strong> the robot printed (the rest of this lesson).</li>
+  <li><strong>Form a hypothesis</strong>: one specific guess, such as "the limit switch is unplugged or reads the wrong way".</li>
+  <li><strong>Test it</strong> with something that can prove the guess <strong>wrong</strong>: watch the switch's value in AdvantageScope and see whether it ever changes.</li>
+  <li>Fix the cause, and run the same scenario again.</li>
+</ol>
+<p>A good hypothesis can fail. "Something is wrong with the elevator" cannot be tested; "the elevator's encoder reads 0.0 the whole time" can.</p>
+<h2>Three Kinds of Message</h2>
+<p>The running program talks in three levels, and the tools below show all of them:</p>
+<ul>
+  <li><strong>Prints</strong>: whatever your code sends with <code class="inline">System.out.println</code>. They are plain text with no level, so a print looks the same whether it is good news or bad.</li>
+  <li><strong>Warnings</strong>: something is wrong but the program keeps going. WPILib sends many, and one of them is the loop-overrun warning in Lesson 51.4.</li>
+  <li><strong>Errors</strong>: something failed. An unhandled exception (Lesson 51.2) is the biggest one: it carries a stack trace, and it ends your program.</li>
+</ul>
+<p>WPILib 2027 lets your own code send warnings and errors too, through the <code class="inline">DriverStationErrors</code> class:</p>
+<pre class="code"><code>import org.wpilib.driverstation.DriverStationErrors;
+
+DriverStationErrors.reportWarning("Elevator zero not set; using 0.0 m", false);
+DriverStationErrors.reportError("Arm encoder reads NaN", true);</code></pre>
+<p>Both methods take the message and a boolean. In the 2027 source the boolean decides whether the call stack of the place where you called the method is added to the message, so <code class="inline">true</code> tells whoever reads the log where the report came from. These calls are for events that should be rare and are worth a line in the record. For something that stays wrong for a while, an <strong>alert</strong> (Chapter 40) is better, and Lesson 51.3 compares the choices.</p>
+<h2>Where the Messages Go</h2>
+<p>One run of the robot sends its messages to several places at once. Each one is the right tool for a different moment:</p>
+<table>
+<thead><tr><th>Place</th><th>What it shows</th><th>Live or kept?</th></tr></thead>
+<tbody>
+<tr><td><strong>Driver Station, Logs tab</strong></td><td>Diagnostic messages from the Driver Station, WPILib, your robot code and the Systemcore</td><td>Live, and the Driver Station also writes every message sent to this tab into a log file</td></tr>
+<tr><td><strong>RioLog in VS Code</strong></td><td>The robot program's console output</td><td>Live; <strong>Save Log</strong> copies it into a file</td></tr>
+<tr><td><strong>The console on your laptop, in simulation</strong></td><td>The same prints, from the simulated robot</td><td>Live</td></tr>
+<tr><td><strong>Driver Station log files</strong> (<code class="inline">.wpilog</code>)</td><td>Console lines and errors, with times, beside the Driver Station's other data</td><td>Kept</td></tr>
+<tr><td><strong>AdvantageScope's Console tab</strong></td><td>Console text from a log file (or a live connection), next to the graphs</td><td>Kept, and synchronized with every other tab</td></tr>
+<tr><td><strong>Alerts</strong></td><td>Problems your code marked active, on the <strong>Display and Alerts</strong> tab of the Driver Station, and in the Simulation GUI</td><td>Live, as long as the alert is active</td></tr>
+</tbody>
+</table>
+<h3>The Driver Station's Logs Tab</h3>
+<p>When the Driver Station is connected, the <strong>Logs</strong> tab is the quickest look at what the robot is saying: its messages from the Driver Station itself, from WPILib, from your code and from the Systemcore. It is a window onto a stream, so a new message pushes the old ones up, and on a busy robot a message can scroll away before you read it. That is the reason for the log files below.</p>
+<p>The Driver Station's <strong>Settings</strong> tab has two buttons you will use: <strong>Open Logs Folder</strong>, and <strong>Open Log Viewer In Browser</strong>, which opens AdvantageScope Lite in your browser (Lesson 31.4 explained where the folder is).</p>
+<h3>RioLog</h3>
+<p>In VS Code, RioLog opens by itself after a deploy (Lesson 31.2). You can start it any time with Ctrl+Shift+P and <strong>WPILib: Start RioLog</strong>. WPILib lists its controls: <strong>Pause/Resume Display</strong>, <strong>Discard/Accept Incoming</strong>, <strong>Clear</strong>, <strong>Don't Show/Show Prints</strong>, <strong>Don't Show/Show Warnings</strong>, <strong>Show/Don't Show Timestamps</strong>, <strong>Disconnect/Reconnect</strong>, <strong>Save Log</strong> and <strong>Set Team Number</strong>. Two of them are the best tools when a lot is scrolling past:</p>
+<ul>
+  <li><strong>Pause/Resume Display</strong> freezes what you see while the new lines are still collected in the background, so you can read at your own speed.</li>
+  <li><strong>Don't Show Prints</strong> hides your own <code class="inline">println</code> lines, which leaves the warnings and errors, and <strong>Show Timestamps</strong> adds a time to each line.</li>
+</ul>
+<p>One caution about the name. WPILib's page on console output was written for the roboRIO and speaks of its "NetConsole", and WPILib's 2027 pages are still being updated for the Systemcore. If RioLog stays empty after a deploy, use the Driver Station's <strong>Logs</strong> tab and tell a mentor which tool failed.</p>
+<h3>The Console in Simulation</h3>
+<p>When you run <strong>WPILib: Simulate Robot Code</strong> (Lesson 31.3), the prints appear in VS Code on your laptop. WPILib's guide shows that if you run the simulation without the Sim GUI, the console output appears in VS Code, and a robot that does not override a method prints a line such as <code class="inline">Default robotPeriodic() method... Override me!</code>. Everything the robot prints in the real world, you can print here first.</p>
+<h3>Log Files and the Console Tab</h3>
+<p>Everything above scrolls away. A <strong>log file</strong> does not. The Driver Station saves its messages in <code class="inline">.wpilog</code> files (Lesson 31.4), and WPILib's guide lists three console fields in them:</p>
+<ul>
+  <li><strong>ConsoleLine</strong>: each line the robot printed, with a time and a sequence number.</li>
+  <li><strong>ErrorInfo</strong>: each error or warning, with the time, how many times it occurred, the location and the call stack.</li>
+  <li><strong>ProgramCrashInfo</strong>: a crash of the robot program, with its location, call stack and time.</li>
+</ul>
+<p>AdvantageScope's <strong>Console</strong> tab reads <strong>one text field</strong> and shows one row for each message. AdvantageScope's guide suggests these fields:</p>
+<table>
+<thead><tr><th>Field</th><th>Saved by</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">DS:/Dscomm/Console</code></td><td>The FIRST Driver Station</td></tr>
+<tr><td><code class="inline">messages</code></td><td>WPILib's <code class="inline">DataLogManager</code>, automatically</td></tr>
+<tr><td><code class="inline">/RealOutputs/Console</code></td><td>AdvantageKit, while the robot runs (Lesson 47.4)</td></tr>
+<tr><td><code class="inline">/ReplayOutputs/Console</code></td><td>AdvantageKit, during a replay (Chapter 48)</td></tr>
+</tbody>
+</table>
+<p>Drag the field onto the tab. <strong>Click a row, and every other tab jumps to that moment.</strong> That is the power of this tab: you read "Loop time of 0.02s overrun" and, one click later, you see the elevator's graph at that instant (Lesson 49.2). The <strong>Filter</strong> box (or Ctrl+F) shows only rows that contain your text, and beginning the filter with <code class="inline">!</code> hides the matching rows instead. The palette icon highlights messages that contain "warning" or "error", and the save icon writes the console to a text file.</p>
+<h2>Reading the Console: the First Minute</h2>
+<p>When something has just failed, a few moves find the important message fastest:</p>
+<ol>
+  <li><strong>Find where this run starts.</strong> WPILib prints <code class="inline">********** Robot program starting **********</code> when your program starts, so everything after the last such line belongs to the run you are debugging.</li>
+  <li><strong>Look for errors first.</strong> Hide the prints (RioLog), or filter for "error" (the Console tab), so the warnings and errors stand out.</li>
+  <li><strong>Find the first one in time.</strong> Later errors are often consequences of the first. A crash in the elevator may be followed by dozens of messages from everything that depended on it.</li>
+  <li><strong>Read it completely.</strong> Copy the <strong>whole</strong> message, including a stack trace, into your notes or your question. WPILib's guide says that when you ask for help, the full text of the error is one of the two things you must include. The other is access to your code.</li>
+</ol>
+<h3>Markers Make a Silent Failure Visible</h3>
+<p>Some failures print nothing: the program simply does not reach the end of start-up. A cheap defense is a one-line <strong>marker</strong> before each step, so the last marker in the log tells you how far it got:</p>
+<pre class="code"><code>System.out.println("start-up: creating elevator");
+elevator = new Elevator(elevatorIO);
+System.out.println("start-up: creating arm");
+arm = new Arm(armIO);</code></pre>
+<p>If the last line you see is <code class="inline">creating arm</code>, the problem is in the arm's constructor. Print the marker <strong>before</strong> the step, not after. A marker after the step only tells you about the last step that worked. The Micro-Parsons exercise for this lesson builds the same idea in plain Java.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In VS Code, press Ctrl+Shift+P (Cmd+Shift+P on macOS), choose <strong>WPILib: Simulate Robot Code</strong>, and, if asked, choose to run without the Sim GUI. Watch VS Code's console. You should see the line <code class="inline">********** Robot program starting **********</code> and then whatever your robot prints. Stop the simulation.</li>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add <code class="inline">import org.wpilib.driverstation.DriverStationErrors;</code> and the line <code class="inline">DriverStationErrors.reportWarning("Practice warning", false);</code>. Run the simulation again. You should see your message among the first lines. Delete the line and the import when you are done.</li>
+  <li>Add two marker lines to the constructor: <code class="inline">System.out.println("start-up: step A");</code> and <code class="inline">System.out.println("start-up: step B");</code>, with a line between them that you know will crash, such as <code class="inline">String name = null; name.length();</code>. Run it. The last marker you see names the step that failed, and the message above it names the problem. (Lesson 51.2 explains how to read that message.) Remove the three lines.</li>
+  <li>If you have a Driver Station log from a practice session, open AdvantageScope, choose <strong>File</strong>, then <strong>Open Log</strong> (or press Ctrl+O), and open it. Add a <strong>Console</strong> tab, drag in <code class="inline">DS:/Dscomm/Console</code>, and click a row. Notice that the time you picked is shared with any other tab you have open. Try the <strong>Filter</strong> box with the word <code class="inline">warning</code>, then with <code class="inline">!warning</code>.</li>
+  <li>Write down the four habits from this lesson on a card or in your team chat. Next time something breaks, say which habit you are using.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Changing several things at once.</strong> If the robot works again, you do not know why, and the other changes may be new bugs.",
+      "<strong>Debugging a problem you cannot reproduce.</strong> First find the steps that make it happen. Otherwise a \"fix\" is only a good run.",
+      "<strong>Reading the last error instead of the first.</strong> The first message in time is usually the cause. The later ones are often consequences.",
+      "<strong>Trusting only the live screen.</strong> The Driver Station's tab and RioLog scroll away. Open the log file and the <strong>Console</strong> tab for anything that matters.",
+      "<strong>Paraphrasing an error.</strong> \"It says something about null\" loses the file, the line and the message. Copy the whole text.",
+      "<strong>Leaving debugging code behind.</strong> Prints and half-tried changes stay in your files until you remove them. Check <code class=\"inline\">git diff</code> before committing.",
+      "<strong>Putting a marker after the step.</strong> It tells you about the step that finished, not the one that failed.",
+      "<strong>Trusting one tool.</strong> If RioLog is empty, check the Logs tab. If a live view shows nothing, the log file may still have the message."
+    ],
+    takeaways: [
+      "Debug with four habits: <strong>reproduce</strong> the problem, <strong>isolate</strong> it, <strong>read the message</strong>, and <strong>change one thing</strong> at a time. A fix counts only when you saw the problem, changed one thing, and saw it gone.",
+      "Debugging is a loop: observe, check the messages, form a hypothesis that a test could prove wrong, test it, fix it, and run the same scenario again.",
+      "A robot sends prints, warnings and errors. Your code can send warnings and errors with <code class=\"inline\">DriverStationErrors.reportWarning</code> and <code class=\"inline\">reportError</code> for rare events, and alerts for conditions that stay.",
+      "The live places are the Driver Station's <strong>Logs</strong> tab, RioLog in VS Code and the console in simulation. The kept places are the Driver Station's log files and AdvantageScope's <strong>Console</strong> tab.",
+      "In AdvantageScope's <strong>Console</strong> tab, drag in one console field, then click a row to move every tab to that moment. Use the <strong>Filter</strong> box to cut down the noise.",
+      "Read the first error in time, copy the whole message, and put markers <strong>before</strong> start-up steps, so a silent failure shows how far the program got."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">wpilib/zero-to-robot/07-viewing-console-output.rst</code> (WPILIB 21.7, the RioLog controls and the simulation console; the page describes the roboRIO's NetConsole), <code class=\"inline\">11-first-driver-station-introduction.rst</code> and <code class=\"inline\">13-first-driver-station-log-viewer.rst</code> (WPILIB 21.11, 21.13, the Logs, Settings and Display and Alerts tabs, the console fields), <code class=\"inline\">08-simulation-introduction.rst</code> (21.8), <code class=\"inline\">advantagescope/v27-beta-1/17-tab-reference-console.md</code> (the Console tab, its fields, Filter and highlighting), and Chapter 12 and Lessons 30.4, 31.2, 31.4, 40.1, 47.4 and 49.2; <code class=\"inline\">DriverStationErrors.reportWarning</code> and <code class=\"inline\">reportError</code>, the robot program's start-up banner and the unhandled-exception messages were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files, not run); the habits and the \"last time it worked\" questions are from WPILib's <code class=\"inline\">reading-stacktraces.rst</code> (wpilib-docs <code class=\"inline\">main</code>); nothing here was run on a robot, in simulation or in AdvantageScope · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/troubleshooting-1.js</code>, slides 2-3 and 10 (\"The Debugging Mindset\", \"Where are the Messages?\", \"Systematic Procedure\"); the deck says RioLog allows \"searching\", and WPILib's page lists no search control, so this lesson does not claim one"
+  },
+  "51.2": {
+    title: "Reading a Stack Trace",
+    ref: "51.2 \u2014 Reading a Stack Trace (WPILIB reading-stacktraces page, WPILib 2027 RobotBase source, Ch.12 exceptions, Ch.24 Optional, Ch.37.4, deck troubleshooting-1)",
+    body: `
+<p>When robot code crashes, the console fills with red text, and the instinct is to look away. Do the opposite. A stack trace is the robot telling you, in a fixed format, <strong>what</strong> went wrong and <strong>where</strong>. Chapter 12 taught you to throw and catch exceptions; this lesson is the other half, <strong>reading</strong> one that you did not expect. By the end you will be able to find the line of your own code that crashed, name the common exceptions on sight, and untangle a long trace that has a <code class="inline">Caused by:</code> chain. All the traces here came from a small test program on a laptop, not a robot, so the names of the lines below your own code differ from what a real robot prints. The class and method names (<code class="inline">Intake</code>, <code class="inline">Elevator</code>, <code class="inline">Robot</code>) are made up.</p>
+<h2>What an Unhandled Exception Is</h2>
+<p>An <strong>unhandled exception</strong> is an exception that nothing in your program caught. It travels up through the code that called yours until it reaches WPILib, which reports it and then the program ends. WPILib's guide is blunt about what it means: your code has one or more bugs, and <strong>it almost never means that hardware has malfunctioned</strong>. That is good news: a bug is something you can find by reading.</p>
+<p>On a 2027 robot, WPILib's framework prints a message that begins <code class="inline">Unhandled exception:</code> followed by the exception, with its stack trace. Then it prints a second message, which says that the robot program quit unexpectedly, that this is usually due to a code error, and that the stack trace above can help find where it happened. These messages go to the Driver Station's <strong>Logs</strong> tab and RioLog (Lesson 51.1), and to the Driver Station's log file, where the <strong>ErrorInfo</strong> and <strong>ProgramCrashInfo</strong> fields hold the call stack. When your robot just stops, or never moves, look for this message first.</p>
+<p>Where the exception happens decides what you see. If it happens while the <code class="inline">Robot</code> class is being <strong>built</strong>, the message begins <code class="inline">Unhandled exception instantiating robot</code> and the robot never runs a single loop. If it happens inside a periodic method, the robot runs for a while and then stops. That difference alone tells you whether to look at start-up code or at code that runs every loop.</p>
+<h2>The Parts of a Stack Trace</h2>
+<p>Here is a real trace. It came from a test program in which the <code class="inline">Intake</code> class declares a field for its roller and never assigns it:</p>
+<pre class="code"><code>java.lang.NullPointerException: Cannot invoke "frc.robot.subsystems.Intake$RollerIO.getCurrentAmps()" because "this.roller" is null
+	at frc.robot.subsystems.Intake.periodic(Intake.java:10)
+	at frc.robot.Robot.robotPeriodic(Robot.java:13)
+	at frc.robot.Robot.run(Robot.java:23)
+	at frc.robot.Robot.main(Robot.java:47)</code></pre>
+<p>It has two parts:</p>
+<ul>
+  <li><strong>The first line</strong> is the exception's <strong>type</strong> (<code class="inline">java.lang.NullPointerException</code>) and, after a colon, its <strong>message</strong>. The message is often the most useful sentence in the whole trace. Here, Java names the very thing that was null: <code class="inline">"this.roller"</code>, a field of the <code class="inline">Intake</code> object.</li>
+  <li><strong>The <code class="inline">at</code> lines</strong> are the <strong>stack</strong>: the methods that were running when the exception happened. Each line is <code class="inline">at</code>, the class and method, and then in parentheses the <strong>file and line number</strong>. The top line is where the exception happened. Each line below it is the method that <strong>called</strong> the one above it. So <code class="inline">Intake.periodic</code> was called by <code class="inline">Robot.robotPeriodic</code>, which was called by <code class="inline">Robot.run</code>, and so on down to where the program started.</li>
+</ul>
+<h2>A Method for Reading One</h2>
+<p>Three steps, in this order, solve most traces:</p>
+<ol>
+  <li><strong>Read the type and the message.</strong> <code class="inline">NullPointerException</code> and "this.roller is null" already say what is wrong: a variable that was never given an object.</li>
+  <li><strong>Find the first line of your own code.</strong> Scan the <code class="inline">at</code> lines from the top for the first one whose class starts with your package (here <code class="inline">frc.robot.</code>). Lines from <code class="inline">java.base</code> (Java itself) and from WPILib are the code that <strong>called yours</strong> or that <strong>you called</strong>. The first line of yours is where your code used the thing that failed.</li>
+  <li><strong>Open that file at that line and ask what is wrong on this line.</strong> <code class="inline">Intake.java:10</code> is <code class="inline">double amps = roller.getCurrentAmps();</code>. The only thing that can be null on that line is <code class="inline">roller</code>, and the message confirms it. A search for where <code class="inline">roller</code> is assigned finds nothing, so the fix is to create the object.</li>
+</ol>
+<p>Then use WPILib's two questions: <strong>when did this last work, and what has changed since?</strong> If the single-step debugger would help, Lesson <em>Breakpoints in Simulation</em> in the next chapter shows how. If you must ask for help, give the <strong>full text</strong> of the trace, never a description of it.</p>
+<p>The top line is usually yours, but not always. An exception that happens inside Java's own code puts those frames on top:</p>
+<pre class="code"><code>java.util.ConcurrentModificationException
+	at java.base/java.util.ArrayList$Itr.checkForComodification(ArrayList.java:1096)
+	at java.base/java.util.ArrayList$Itr.next(ArrayList.java:1050)
+	at frc.robot.Robot.run(Robot.java:30)
+	at frc.robot.Robot.main(Robot.java:47)</code></pre>
+<p>The failing method is inside <code class="inline">ArrayList</code>, but the bug is not: the first line of <strong>your</strong> code, <code class="inline">Robot.java:30</code>, is where a <code class="inline">for</code> loop was reading a list that something else had changed. Skip the frames you did not write.</p>
+<h2>The Common Exceptions</h2>
+<p>A short list covers most crashes. The messages below were printed by Java 25 on a laptop; the exact wording of a message may differ slightly between Java versions.</p>
+<table>
+<thead><tr><th>Exception</th><th>What the message looks like</th><th>Usual cause</th><th>First check</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">NullPointerException</code></td><td><code class="inline">Cannot invoke "...getCurrentAmps()" because "this.roller" is null</code></td><td>A variable that was declared but never given an object, or a value that was never set</td><td>The name inside the quotes: where is it assigned? Is it assigned before this line runs?</td></tr>
+<tr><td><code class="inline">ArrayIndexOutOfBoundsException</code></td><td><code class="inline">Index 5 out of bounds for length 4</code></td><td>An index past the end (the last valid index is <code class="inline">length - 1</code>), or a loop that uses <code class="inline">&lt;=</code></td><td>The two numbers: which one is wrong, and why</td></tr>
+<tr><td><code class="inline">IndexOutOfBoundsException</code></td><td><code class="inline">Index 3 out of bounds for length 3</code></td><td>The same mistake, with a list's <code class="inline">get</code></td><td>The same</td></tr>
+<tr><td><code class="inline">ClassCastException</code></td><td><code class="inline">class java.lang.Integer cannot be cast to class java.lang.String</code></td><td>A cast to a type the object does not have</td><td>What the object really is, which is the first type in the message</td></tr>
+<tr><td><code class="inline">ArithmeticException</code></td><td><code class="inline">/ by zero</code></td><td>An <strong>integer</strong> divided by zero</td><td>The divisor: where could it be 0?</td></tr>
+<tr><td><code class="inline">ConcurrentModificationException</code></td><td>(no message)</td><td>A list changed while a <code class="inline">for</code> loop reads it</td><td>The loop on the line, and any <code class="inline">add</code> or <code class="inline">remove</code> inside it</td></tr>
+<tr><td><code class="inline">NoSuchElementException</code></td><td><code class="inline">No value present</code></td><td><code class="inline">get()</code> on an empty <code class="inline">Optional</code></td><td>The <code class="inline">Optional</code> (Chapter 24): use <code class="inline">isPresent</code> or <code class="inline">orElse</code></td></tr>
+<tr><td><code class="inline">StackOverflowError</code></td><td>(no message; the same one or two lines repeat)</td><td>A method that calls itself without stopping</td><td>The repeating lines</td></tr>
+<tr><td><code class="inline">OutOfMemoryError</code></td><td>(varies)</td><td>Objects kept forever, such as a list that only grows</td><td>What is being added, and never removed</td></tr>
+<tr><td>A message like <code class="inline">PWM or DIO 0 previously allocated</code></td><td>The message names a hardware resource</td><td>Two objects claim the same hardware, or the same subsystem was built twice</td><td>Your wiring sheet and the places that construct the object</td></tr>
+</tbody>
+</table>
+<p>The last row comes from WPILib's guide, which shows this message for a robot that gave two motor controllers the same output, and says it also happens when a subsystem is built twice. WPILib 2027 has a class for it, <code class="inline">org.wpilib.hardware.hal.util.AllocationException</code>.</p>
+<p>One mistake gives <strong>no exception at all</strong>. A <code class="inline">double</code> divided by zero does not crash; it quietly becomes <code class="inline">Infinity</code> (for <code class="inline">1.0 / 0</code>) or <code class="inline">NaN</code> (for <code class="inline">0.0 / 0.0</code>). Java 25 printed <code class="inline">Infinity NaN</code> for those two. A <code class="inline">NaN</code> that reaches a motor or a pose does not stop the program, and it spreads through every calculation it touches. The signs are mechanisms that behave strangely and numbers in the log that read <code class="inline">NaN</code>, not a trace.</p>
+<h2>Long Traces and the Detective Work</h2>
+<p>Real traces are longer, and most of the lines are noise. Four things help.</p>
+<p><strong>1. Read <code class="inline">Caused by:</code> from the bottom.</strong> A program often catches one exception and throws another that describes it better, and Java prints the whole chain. This trace came from a test program in which <code class="inline">Robot</code> wraps the intake's failure:</p>
+<pre class="code"><code>java.lang.IllegalStateException: intake setup failed
+	at frc.robot.Robot.run(Robot.java:38)
+	at frc.robot.Robot.main(Robot.java:47)
+Caused by: java.lang.NullPointerException: Cannot invoke "frc.robot.subsystems.Intake$RollerIO.getCurrentAmps()" because "this.roller" is null
+	at frc.robot.subsystems.Intake.periodic(Intake.java:10)
+	at frc.robot.Robot.robotPeriodic(Robot.java:13)
+	at frc.robot.Robot.run(Robot.java:37)
+	... 1 more</code></pre>
+<p>The top exception only says that setup failed. The <strong>last</strong> <code class="inline">Caused by:</code> is the original problem, and it has its own stack. Read that block with the three steps above: <code class="inline">NullPointerException</code>, first line of your code <code class="inline">Intake.java:10</code>. A line that says <code class="inline">... 1 more</code> means that the last frames of this trace are the same as those in the trace above it, so Java does not repeat them.</p>
+<p><strong>2. Skim for your package.</strong> In a long trace, scan the left edge for the first line of your code. Lines for <code class="inline">java.base</code>, for WPILib and for lambdas are noise until you know why you need them. A lambda appears as a generated name such as <code class="inline">Robot.lambda$new$0</code>; the number after the <code class="inline">$</code> is a counter, and the file and line after it are real and point into your code.</p>
+<p><strong>3. Wrap with context, and keep the cause.</strong> Catch an exception where you can say more than the exception can, and throw a new one that includes the original as its second argument:</p>
+<pre class="code"><code>try
+{
+    robot.robotPeriodic();
+}
+catch (RuntimeException e)
+{
+    throw new IllegalStateException("intake setup failed", e);
+}</code></pre>
+<p>The <code class="inline">e</code> is what produces the <code class="inline">Caused by:</code> block above. Without it, the new exception has <strong>no</strong> cause, and the original trace is lost. For the same reason, <strong>never write an empty <code class="inline">catch</code> block</strong>: it swallows the exception, and the robot continues in a broken state with nothing in the log.</p>
+<p><strong>4. Know what the framework hides.</strong> Commands v3 reports a command whose body throws as <code class="inline">CompletedWithError</code> (Lesson 37.4), and the exception still travels on, so you get a trace. Generated classes, such as the ones made for <code class="inline">@AutoLog</code> (Chapter 47), may show names you did not write, but the <strong>first line of your code</strong> still marks your line.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run in your robot project in simulation (Lesson 31.3) and in a scratch file. They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add <code class="inline">String name = null;</code> and <code class="inline">System.out.println(name.length());</code>. Run <strong>WPILib: Simulate Robot Code</strong>. You should see a message that includes the words <code class="inline">Unhandled exception</code>, the type <code class="inline">java.lang.NullPointerException</code>, and a stack trace. Find the first line that starts with your own package. Is it your constructor's line?</li>
+  <li>Read the message after the colon on the first line. It should name the variable. Change the line to <code class="inline">String name = "intake";</code>, and run again. The message should be gone.</li>
+  <li>Replace the line with <code class="inline">int[] ids = new int[3]; ids[3] = 1;</code>. Run. Which two numbers does the message give? Which one is the mistake? Remove it.</li>
+  <li>Replace it with <code class="inline">System.out.println(1.0 / 0);</code> and run. You should see <code class="inline">Infinity</code> and no trace. Now replace it with <code class="inline">System.out.println(1 / 0);</code>. This time the trace should say <code class="inline">/ by zero</code>. Remove the line.</li>
+  <li>In a scratch Java file, write a method that throws a <code class="inline">NullPointerException</code>, and call it inside a <code class="inline">try</code> that catches <code class="inline">RuntimeException</code> and throws <code class="inline">new IllegalStateException("setup failed", e)</code>. Run it. Find the <code class="inline">Caused by:</code> line, and then remove the <code class="inline">, e</code> and run again. What changed?</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Reading the bottom of the trace first.</strong> In one block, the bottom is where the program started and the top is where it failed. (In a <code class=\"inline\">Caused by:</code> chain, it is the <strong>last block</strong> that holds the original problem.)",
+      "<strong>Fixing the wrapper instead of the cause.</strong> <code class=\"inline\">IllegalStateException: setup failed</code> is the symptom. The last <code class=\"inline\">Caused by:</code> is the reason.",
+      "<strong>Ignoring the message.</strong> <code class=\"inline\">Index 3 out of bounds for length 3</code> already gives both numbers.",
+      "<strong>Opening a WPILib or Java file.</strong> The failing method may be in a library, but the bug is on the first line of <strong>your</strong> code in the trace.",
+      "<strong>Describing instead of copying.</strong> \"It crashed with a null error\" cannot be debugged by anyone. Paste the whole trace.",
+      "<strong>Writing an empty <code class=\"inline\">catch</code>.</strong> It hides the trace, so the next problem has no clue.",
+      "<strong>Throwing a new exception without the cause.</strong> Pass <code class=\"inline\">e</code> as the second argument.",
+      "<strong>Blaming the hardware.</strong> WPILib's guide says an unhandled exception almost never means a device failed. Read your code first.",
+      "<strong>Dividing doubles and expecting a crash.</strong> Doubles give <code class=\"inline\">Infinity</code> or <code class=\"inline\">NaN</code>. Check for them where the number is used."
+    ],
+    takeaways: [
+      "A stack trace has the exception <strong>type</strong> and <strong>message</strong> on its first line, then <code class=\"inline\">at</code> lines. Each line was called by the line below it, and the top line is where it failed.",
+      "Read in three steps: the type and message, the <strong>first line of your own package</strong>, then that file and line. Ask WPILib's two questions: when did this last work, and what has changed?",
+      "Learn the common exceptions: <code class=\"inline\">NullPointerException</code> (never assigned), <code class=\"inline\">ArrayIndexOutOfBoundsException</code> (index at or past the length), <code class=\"inline\">ClassCastException</code>, <code class=\"inline\">ArithmeticException</code> (integer divided by zero), <code class=\"inline\">ConcurrentModificationException</code> (list changed during a loop), and the hardware-already-allocated message.",
+      "In a <code class=\"inline\">Caused by:</code> chain, the <strong>last</strong> block is the original problem. <code class=\"inline\">... N more</code> means the remaining frames are shared with the trace above.",
+      "A crash while the <code class=\"inline\">Robot</code> is built says <code class=\"inline\">Unhandled exception instantiating robot</code>; a crash in a periodic method runs for a while first. A double divided by zero gives <code class=\"inline\">Infinity</code> or <code class=\"inline\">NaN</code> and no trace.",
+      "Wrap with context, pass the original as the cause, and never leave a <code class=\"inline\">catch</code> block empty."
+    ],
+    prov: "WPILib's <code class=\"inline\">reading-stacktraces.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, the same one <code class=\"inline\">other-reference-repo/wpilib/zero-to-robot/</code> was captured from; this page is not captured there, so it was read in a local copy of the repository): the two questions, the null, divide-by-zero and already-allocated examples, and the statement that an unhandled exception almost never means a hardware fault; <code class=\"inline\">wpilib/zero-to-robot/13-first-driver-station-log-viewer.rst</code> (WPILIB 21.13, the ErrorInfo and ProgramCrashInfo fields) and <code class=\"inline\">java-gc.rst</code> (OutOfMemoryError); the <code class=\"inline\">Unhandled exception</code>, <code class=\"inline\">Unhandled exception instantiating robot</code> and <code class=\"inline\">The robot program quit unexpectedly</code> messages and the <code class=\"inline\">AllocationException</code> class were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files, not run); every trace and message in the exception table was printed by a small Java 25 test program (a made-up <code class=\"inline\">frc.robot</code> package) on this laptop, not by a robot; Chapters 12 and 24 and Lessons 37.4, 47.2 and 51.1 · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/troubleshooting-1.js</code>, slides 4-5 (\"Reading a Stack Trace\", \"Stack Trace Detective Work\"); the deck's trace uses 2026 package names and a NullPointerException message without the variable name (newer Java names it), and the claim that a crash in <code class=\"inline\">periodic()</code> restarts robot code in a loop is not in WPILib's pages for the Systemcore, so this lesson does not repeat it"
+  },
+  "51.3": {
+    title: "Print Debugging and Common Symptoms",
+    ref: "51.3 \u2014 Print Debugging and Common Symptoms (WPILIB 21.4, 21.11, 21.12, vscode debugging page, Ch.36, Ch.37.4, Ch.40, Ch.47, deck troubleshooting-1)",
+    body: `
+<p>The oldest debugging tool is the cheapest: print a value and look at it. It works, and WPILib's own guide says a beginner can often debug just by printing the relevant program state. But a robot's loop runs 50 times a second, so a careless print can bury the one line you need, and slow the robot down too. This lesson is about printing <strong>well</strong>, about the better tools you already have for the cases where printing is wrong (Chapters 36, 40 and 47), and about a short table that turns a symptom into the first thing to check.</p>
+<h2>When Printing Helps, and When It Hurts</h2>
+<p>A print is the right tool when it answers a small question <strong>once</strong>:</p>
+<ul>
+  <li><strong>A fact that happens once.</strong> "Elevator ready", or the gains a subsystem started with.</li>
+  <li><strong>A state change.</strong> The limit switch just closed; the elevator just reached its goal.</li>
+  <li><strong>A yes-or-no about your code.</strong> "Did this <code class="inline">if</code> branch run at all?"</li>
+  <li><strong>A start-up marker</strong> (Lesson 51.1), so a silent failure shows how far the program got.</li>
+</ul>
+<p>A print is the wrong tool when it runs <strong>every loop</strong>. The numbers show why. A match is about 150 seconds, and the loop runs every 20 ms, which is 50 times a second. A test program that counted the lines for a limit switch that closed twice came out like this:</p>
+<pre class="code"><code>loop 1200: limit switch is now true
+loop 1210: limit switch is now false
+loop 5000: limit switch is now true
+loop 5040: limit switch is now false
+print every loop: 7500 lines
+print every 25 loops: 300 lines
+print on change: 4 lines</code></pre>
+<p>Printing on every loop makes 7,500 lines for four things that happened. The four events are lost in the flood, and the robot also pays for each line, because the loop must finish in 20 ms (Lesson 51.4). WPILib's guide says print statements "are not very efficient, especially when used in high quantities" and <strong>should be removed for competition</strong>, because they can cause loop overruns.</p>
+<h2>Print Smarter</h2>
+<p>Four habits keep a print useful.</p>
+<p><strong>1. Print on change.</strong> Remember the last value, and print only when it differs. Here <code class="inline">limitSwitch</code> and its <code class="inline">get()</code> are invented for the example:</p>
+<pre class="code"><code>private boolean lastSwitch = false;
+
+public void periodic()
+{
+    boolean now = limitSwitch.get();
+    if (now != lastSwitch)
+    {
+        System.out.println("elevator limit switch: " + now);
+        lastSwitch = now;
+    }
+}</code></pre>
+<p>For a number that drifts, such as an encoder, compare with the last value <strong>printed</strong> and use a small <strong>deadband</strong>, so that only a change that matters is reported. The Coding exercise for this lesson builds that rule. A comparison with the previous loop's value misses a slow creep, because every single step looks small.</p>
+<p><strong>2. Print every N loops.</strong> For a value you want to watch but not on every loop, count loops and print once in a while:</p>
+<pre class="code"><code>private int loopCount = 0;
+
+public void periodic()
+{
+    loopCount++;
+    if (loopCount % 25 == 0)
+    {
+        System.out.println("elevator height m=" + heightMeters);
+    }
+}</code></pre>
+<p>At 50 loops a second, 25 loops is half a second, and the 7,500 lines of the example become 300. That is still a lot for a console, but it is readable as a trend.</p>
+<p><strong>3. Label every print.</strong> A line that says <code class="inline">0.42</code> means nothing in a minute. Put the <strong>name and the unit</strong> in it: <code class="inline">"elevator height m=" + heightMeters</code>. Start every temporary print with the same word, such as <code class="inline">DEBUG</code>, so that you can find them all again.</p>
+<p><strong>4. Remove them.</strong> A debugging print is scaffolding. Before you commit, search the project for <code class="inline">System.out</code> and read <code class="inline">git diff</code> (Chapter 29) for lines you added. Prints that stay in the code run at every match, and they are the first suspect when a loop overruns.</p>
+<h2>Better Than a Print</h2>
+<p>A print leaves a line in a console. Three other tools you have already learned leave something better, and each fits a different question:</p>
+<table>
+<thead><tr><th>You want to...</th><th>Use</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>See a number <strong>over time</strong>, and compare it with others</td><td><strong>Logging</strong>: <code class="inline">Logger.recordOutput</code> (Lesson 47.3) with AdvantageKit, or WPILib's <code class="inline">Telemetry</code> (Lesson 36.3)</td><td>A logged value can be graphed in AdvantageScope and is kept with the match</td></tr>
+<tr><td>Make an ongoing <strong>problem</strong> obvious to the drive team and the programmers</td><td>An <strong>alert</strong> (Chapter 40)</td><td>An alert stays on screen while the problem exists and clears itself when it ends</td></tr>
+<tr><td>Know whether a line <strong>ran once</strong>, or see a start-up marker</td><td><code class="inline">println</code></td><td>One line, once</td></tr>
+<tr><td>Change a value <strong>while the robot runs</strong></td><td><strong>Tunables</strong> (Chapter 44)</td><td>No redeploy</td></tr>
+</tbody>
+</table>
+<p>A logged debug value is one line of code and costs the console nothing:</p>
+<pre class="code"><code>Logger.recordOutput("Debug/ArmAngle", angleDegrees, "degrees");</code></pre>
+<p>The <code class="inline">Debug/</code> prefix is a team habit that keeps temporary values together; you can delete them all later. An alert for something that must not be missed looks like this (Lesson 40.1):</p>
+<pre class="code"><code>Alert encoderAlert = new Alert("armEncoder", "Arm encoder disconnected", Alert.Level.HIGH);
+encoderAlert.set(!encoder.isConnected());</code></pre>
+<p>Older code and Team 6328's deck write <code class="inline">new Alert("...", Alert.AlertType.ERROR)</code>. That is the 2026 form and it does not exist in 2027.</p>
+<h2>From Symptom to Cause</h2>
+<p>Some problems are not code at all, and the fastest way to find that out is to check the <strong>cheap, physical</strong> things first, then the console, then the code. This table lists common symptoms, the first thing to check, and where this course covers it:</p>
+<table>
+<thead><tr><th>What you see</th><th>Check first</th><th>More in</th></tr></thead>
+<tbody>
+<tr><td>The Driver Station says <strong>No Robot Communication</strong></td><td>The Status Pane indicators in order: <strong>Radio Ping</strong>, then <strong>Robot Ping</strong>. Is the team number set in the <strong>Settings</strong> tab? Radio powered? Cable in?</td><td>Lesson 31.4</td></tr>
+<tr><td>Communication is good, but the status says <strong>No Robot Code</strong></td><td>Was the code deployed? Did it crash at start-up? Look in the <strong>Logs</strong> tab for <code class="inline">Unhandled exception</code></td><td>Lessons 51.1, 51.2</td></tr>
+<tr><td>The robot is enabled and a mechanism does not move</td><td>Is the robot enabled? Did the command run (look at the scheduler events)? Is the motor controller powered, and are its CAN ID and wiring right? Is a current limit or a brownout cutting power?</td><td>Lessons 37.4, 41.2, 41.5; the <em>Vendor Tools and Duplicate IDs</em> lesson in the next chapter</td></tr>
+<tr><td>A motor spins the <strong>wrong way</strong></td><td>The inversion setting and the sign of the command. Test at low power with the mechanism free to move</td><td>Lessons 41.6, 42.2</td></tr>
+<tr><td>A mechanism <strong>jumps</strong> or reads the wrong position when enabled</td><td>The encoder's zero and offset</td><td>Lesson 41.4</td></tr>
+<tr><td>The gamepad is <strong>not detected</strong></td><td>The <strong>Gamepad</strong> tab. WPILib says the Left Control key refreshes the device list, and that a newly connected device is not picked up unless the robot is disabled or the Gamepad tab is showing</td><td>Lesson 31.4</td></tr>
+<tr><td>The robot <strong>stutters</strong> or feels late, and the console has <strong>Loop time ... overrun</strong></td><td>The epoch list: which part is slow?</td><td>Lesson 51.4</td></tr>
+<tr><td>Motors <strong>cut out</strong> under load, the battery line dips, or the status shows <strong>Voltage Brownout</strong></td><td>The battery's charge and health, then current limits</td><td>Lesson 51.4, 41.5</td></tr>
+<tr><td>A command <strong>stops by itself</strong></td><td>The scheduler event log: who interrupted it?</td><td>Lesson 37.4</td></tr>
+<tr><td>The log shows <strong>NaN</strong> or <strong>Infinity</strong></td><td>A <code class="inline">double</code> divided by zero, or a sensor that returned garbage</td><td>Lesson 51.2</td></tr>
+<tr><td>The robot's pose is on the <strong>wrong side</strong> of the field in AdvantageScope</td><td>The <strong>Coordinate System</strong> preference and which system the code uses</td><td>Lessons 46.1, 49.4</td></tr>
+<tr><td>It works in <strong>simulation</strong> but not on the robot</td><td>The IO that was chosen, CAN IDs, inversion, and the physical robot: simulation cannot show real wiring or power</td><td>Lesson 43.4; <em>Breakpoints in Simulation</em> in the next chapter</td></tr>
+</tbody>
+</table>
+<p>Two warnings about this table. First, the <strong>order</strong> matters: a loose battery connector or an unplugged cable costs thirty seconds to check and can look exactly like a code bug. Second, a symptom is not a diagnosis. The table says where to look first, and the habits of Lesson 51.1 say what to do when the first look finds nothing.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run in your robot project in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In <code class="inline">robotPeriodic()</code>, add <code class="inline">System.out.println("DEBUG tick");</code>. Run <strong>WPILib: Simulate Robot Code</strong>, let it run for a few seconds, and watch the console. How fast do the lines come? How many would a 150-second match make?</li>
+  <li>Replace the line with a counter: add <code class="inline">private int loopCount = 0;</code> to the <code class="inline">Robot</code> class, and in <code class="inline">robotPeriodic()</code> write <code class="inline">loopCount++;</code> and <code class="inline">if (loopCount % 50 == 0) { System.out.println("DEBUG one second"); }</code>. Run. You should see a line about once a second.</li>
+  <li>Add a <code class="inline">private boolean lastFlag = false;</code> field, and in <code class="inline">robotPeriodic()</code> set <code class="inline">boolean flag = (loopCount / 250) % 2 == 1;</code>, then print <code class="inline">"DEBUG flag is now " + flag</code> <strong>only</strong> when <code class="inline">flag != lastFlag</code> (and update <code class="inline">lastFlag</code>). You should see a line about every five seconds. Take out all the <code class="inline">DEBUG</code> lines, and use search in VS Code for <code class="inline">DEBUG</code> to check that none are left.</li>
+  <li>Write the symptom table's first three rows on a card, in your own words, and add one symptom your team has seen. Ask a mentor which first check they would add.</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Printing every loop.</strong> It makes 50 lines a second, hides the one that matters, and costs loop time.",
+      "<strong>Leaving prints in for competition.</strong> WPILib says to remove them. Search for <code class=\"inline\">System.out</code> before you commit.",
+      "<strong>Printing a bare number.</strong> Put the name and the unit in every line.",
+      "<strong>Comparing with the previous reading for a drifting value.</strong> A slow creep never exceeds the deadband in one step. Compare with the last value you <strong>printed</strong>.",
+      "<strong>Using a print for a lasting problem.</strong> The line scrolls away. Use an alert, which stays on screen until the problem ends.",
+      "<strong>Using a print for a number you want to graph.</strong> Log it instead and read it in AdvantageScope.",
+      "<strong>Starting with the code.</strong> Check power, cables and lights first. They are the fastest to rule out.",
+      "<strong>Treating the table as an answer.</strong> It gives the first check, not the cause."
+    ],
+    takeaways: [
+      "Print what happens <strong>once</strong>: a fact, a state change, a start-up marker, or whether a branch ran. Do not print every loop.",
+      "Print on change, or every N loops. Label each line with a name and a unit, and prefix temporary prints so you can find and remove them. Remove them before competition.",
+      "For a deadband on a changing number, compare with the last value <strong>printed</strong>, not the previous reading.",
+      "Use <strong>logging</strong> for numbers over time, an <strong>alert</strong> for a lasting problem, <strong>Tunables</strong> for values you change while running, and <code class=\"inline\">println</code> for one-time lines.",
+      "Check the cheap physical things first: power, cables, lights and wiring. Then the console. Then the code.",
+      "The symptom table gives the first thing to check, and where each topic is taught."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">wpilib/zero-to-robot/11-first-driver-station-introduction.rst</code> (WPILIB 21.11, the Status Pane indicators, the status strings, the Settings tab's team number, the Gamepad tab and the Left Control shortcut) and <code class=\"inline\">12-first-driver-station-best-practices.rst</code> (21.12; this page still describes the older USB tab and the F1 key for refreshing devices, which this lesson does not use); WPILib's <code class=\"inline\">debugging-robot-program.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>: prints are \"not very efficient\" and should be removed for competition); the Alert levels and constructor from Lesson 40.1 (read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>), <code class=\"inline\">Logger.recordOutput</code> from Lesson 47.3, and Lessons 31.4, 36.3, 37.4, 41.2, 41.4, 41.5, 41.6, 42.2, 43.4, 46.1, 49.4, 51.1 and 51.2; the line counts in the first example were printed by a small Java test program on this laptop (a 150-second match at 50 loops a second with a made-up switch), not by a robot · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/troubleshooting-1.js</code>, slides 6-7 (\"Print Debugging\", \"Common Symptoms\"); the deck's alert example uses the 2026 <code class=\"inline\">Alert.AlertType.ERROR</code> form, its \"USB tab\" and F1 shortcut come from the older Driver Station, and its advice to check \"CAN IDs in Tuner/Rev Client\" is kept as a row that points to the next chapter's lesson on vendor tools"
+  },
+  "51.4": {
+    title: "Watchdog, Loop Overruns and Brownouts",
+    ref: "51.4 \u2014 Watchdog, Loop Overruns and Brownouts (WPILIB 29.4, 29.15, 21.11, WPILib 2027 Watchdog, Tracer and framework source, Ch.35, Ch.41.5, Ch.47.4, deck troubleshooting-1)",
+    body: `
+<p>Two problems make a robot feel sick without any crash and without an exception: the code takes too long, or the battery cannot keep up. Both show up as <strong>stuttering</strong>, and a student who sees stuttering often starts rewriting the code, when the real cause was a weak battery. This lesson teaches you to tell them apart. First the 20 ms loop and the <strong>Watchdog</strong> that notices when it is missed, then how to find the slow code, then <strong>brownouts</strong>: what they are, how they look, and what to check in the battery and the power system, using what you learned in Lesson 41.5.</p>
+<h2>The 20 ms Budget</h2>
+<p>Lesson 35.1 introduced the robot loop. WPILib's periodic code runs every <strong>20 milliseconds</strong> by default (<code class="inline">TimedRobot.DEFAULT_PERIOD</code> is <code class="inline">0.02</code> seconds), which is 50 times a second. Everything that has to happen in one pass has to fit inside that budget: your <code class="inline">robotPeriodic()</code>, the command scheduler, the subsystems' refresh, the logging, the dashboard values. If one pass takes longer than 20 ms, that is a <strong>loop overrun</strong>.</p>
+<p>An overrun matters for more than a message. The next pass starts late, so the robot reacts later than the driver expects, and code that <strong>assumes</strong> a 20 ms step, such as a filter, an integral or a motion profile (Chapters 44 and 54), gets a step that is not the one it expected. A single overrun is harmless. A loop that overruns every pass makes the robot feel laggy and stuttery.</p>
+<h2>The Watchdog and What an Overrun Looks Like</h2>
+<p>WPILib guards the budget with a <code class="inline">Watchdog</code> (in <code class="inline">org.wpilib.system</code>). It is a timer that the framework restarts at the beginning of each pass of the loop. If the pass is not finished before the timer runs out, the Watchdog <strong>expires</strong>, and WPILib reports it. Your code does not have to do anything for this to happen.</p>
+<p>In WPILib 2027's source, an overrun produces up to three pieces of output:</p>
+<ul>
+  <li>A warning that says <strong><code class="inline">Watchdog not fed within</code></strong> and the period, printed by the Watchdog itself.</li>
+  <li>With a <code class="inline">TimedRobot</code>, a warning that says <strong><code class="inline">Loop time of 0.02s overrun</code></strong>.</li>
+  <li>With an <code class="inline">OpModeRobot</code> (the base of the Commands v3 template, Lesson 31.1), a <strong>medium alert</strong> (Lesson 40.1) whose text is the loop-overrun message, instead of a printed warning, so the drive team sees it on the Driver Station's alerts.</li>
+</ul>
+<p>Then the framework prints the <strong>epochs</strong>. This is the most useful part. As the pass runs, the framework notes a time after each of its steps, and each note is called an epoch. When a pass overruns, WPILib prints each one as a line that starts with a tab, then the name of the step, then the <strong>seconds that step took</strong>. A made-up example, in the shape the 2027 source prints:</p>
+<pre class="code"><code>Watchdog not fed within 0.020000s
+Loop time of 0.02s overrun
+	robotPeriodic(): 0.031200s
+	teleopPeriodic(): 0.000300s
+	TunableRegistry.update(): 0.000150s</code></pre>
+<p>Three facts about the epochs let you read them correctly:</p>
+<ol>
+  <li><strong>Each number is the time that one step took</strong>, measured from the end of the step before it, not a running total. So the <strong>sum</strong> of the epochs is the length of the whole pass. Here it is about 31.65 ms, which is 11.65 ms over the budget.</li>
+  <li><strong>The lines are not in a guaranteed order.</strong> In the 2027 source, the epochs are kept in a map, which has no order. Read the numbers, not the positions.</li>
+  <li><strong>The names are the framework's steps</strong>, such as <code class="inline">robotPeriodic()</code>, <code class="inline">teleopPeriodic()</code> and <code class="inline">autonomousPeriodic()</code>, <code class="inline">TunableRegistry.update()</code> (Lesson 44.3), and, for an <code class="inline">OpModeRobot</code>, <code class="inline">driverStationConnected()</code> and <code class="inline">opMode.disabledPeriodic()</code>. They tell you <strong>which part of the loop</strong> was slow, not which of your lines.</li>
+</ol>
+<p>In the example, nearly all the time is in <code class="inline">robotPeriodic()</code>. That is where the command scheduler runs in the Commands v3 template (Lesson 25.7), so the slow code is something that runs there: a command, a subsystem's refresh, a logging call. Finding which one is the next section.</p>
+<p>The Coding exercise for this lesson reads a list of epoch lines like these and names the slowest one when the loop is over budget.</p>
+<h2>Finding the Slow Code</h2>
+<p>Work from the big picture down to the line, one narrowing step at a time:</p>
+<ol>
+  <li><strong>Read the epochs.</strong> The largest number says which part of the loop to open.</li>
+  <li><strong>Time the suspects yourself.</strong> Put a stopwatch around the code you suspect and <strong>log</strong> the result, as shown after this list (not print it every loop, Lesson 51.3).</li>
+  <li><strong>Graph it.</strong> With AdvantageKit, the log has timing keys under <code class="inline">RealOutputs/LoggedOpModeRobot/</code> (Lesson 47.4): <code class="inline">FullCycleMS</code>, which is the whole pass and should stay below 20, <code class="inline">UserCodeMS</code>, and <code class="inline">LogPeriodicMS</code>, plus garbage-collection time and counts. Put <code class="inline">FullCycleMS</code> on a line graph (Lesson 49.2) and look for spikes. Click a spike, and the <strong>Console</strong> tab shows what the robot printed at that moment.</li>
+  <li><strong>Use the Driver Station.</strong> In its <strong>Settings</strong> tab, the <strong>Show Debug Graph</strong> option makes the <strong>Graph</strong> tab show debug information such as loop times. The Graph tab's lines are: yellow for the battery voltage, orange for lost packets, green for the ping, and red for the CPU.</li>
+  <li><strong>Time it on the robot.</strong> A laptop is usually faster than the Systemcore, so a loop that is fine in simulation can still overrun on the robot. Use simulation to find a bug, and the robot to measure time.</li>
+</ol>
+<p>The stopwatch from step 2 looks like this:</p>
+<pre class="code"><code>double start = Timer.getMonotonicTimestamp();
+refreshSensors();
+double elapsedMs = (Timer.getMonotonicTimestamp() - start) * 1000.0;
+Logger.recordOutput("Debug/RefreshMs", elapsedMs);</code></pre>
+<p>Use <code class="inline">Timer.getMonotonicTimestamp()</code>, <strong>not</strong> <code class="inline">Timer.getTimestamp()</code>. With AdvantageKit, <code class="inline">getTimestamp()</code> returns one fixed value for the whole loop (Lesson 47.4), so the difference would always be zero. The monotonic timestamp is the real clock. Lesson 47.4 says it exists for timing your own code, and that nothing which makes a decision should call it.</p>
+<h3>The Usual Causes</h3>
+<table>
+<thead><tr><th>Cause</th><th>Why it is slow</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td><strong>Printing every loop</strong></td><td>WPILib's guide says prints are not efficient and can cause overruns</td><td>Print on change, or log (Lesson 51.3)</td></tr>
+<tr><td><strong>Reading CAN devices again and again</strong></td><td>WPILib's logging page says the cost is "calling expensive methods to read data", most often when querying devices on a CAN bus</td><td>Read each value <strong>once per loop</strong>, keep it, and log the kept value</td></tr>
+<tr><td><strong>Logging too many fields</strong>, or a getter that does real work</td><td>The same page: reduce the fields, or log cached values</td><td>Log what you need (Lesson 49.3), and log values, not method calls that re-ask the hardware</td></tr>
+<tr><td><strong>Heavy calculation</strong> in a periodic method</td><td>It runs 50 times a second</td><td>Compute less, or do it less often</td></tr>
+<tr><td><strong>Waiting</strong> (<code class="inline">Thread.sleep</code>, a spin loop, a file read)</td><td>The loop stands still (Lesson 35.1)</td><td>Never block; use a timer and check later</td></tr>
+<tr><td><strong>Creating many short-lived objects</strong></td><td>WPILib's guide says the garbage collector pauses the program while it works, which can show as occasional pauses, freezes or overruns</td><td>Reuse objects and avoid building new lists and strings every loop. AdvantageKit logs garbage-collection time and counts</td></tr>
+</tbody>
+</table>
+<p>The <strong>fixes</strong> follow a rule of order. First <strong>do less</strong>: stop printing, stop reading the same thing twice, log fewer values. Then do slow things <strong>less often</strong>: use a counter, or WPILib's <code class="inline">addPeriodic</code> at a slower period (Lesson 35.4). Move work to <strong>another thread</strong> only as a last resort and with a mentor, because threads bring locking problems, and they break replay (Lesson 48.3), which needs every input to be recorded. And <strong>do not hide an overrun by changing the robot's period</strong>: WPILib's guide warns that changing the rate can cause unintended behavior, including loop overruns.</p>
+<h2>Brownouts</h2>
+<p>A battery is not a perfect 12 volts. When motors pull a lot of current, the voltage at the battery <strong>sags</strong> (Lesson 41.5). If it sags too far, the controller protects itself and the radio by cutting power to the outputs. That is a <strong>brownout</strong>. The Driver Station's status line shows "Voltage Brownout" when the Systemcore's brownout is triggered.</p>
+<p>You can read the state in code, using the calls from Lesson 41.5:</p>
+<pre class="code"><code>import org.wpilib.system.RobotController;
+
+double battery = RobotController.getBatteryVoltage();
+boolean browned = RobotController.isBrownedOut();
+
+// Set the voltage that starts a brownout and the voltage that ends it
+// (7.0 and 7.75 are example values only; see Lesson 41.5 for the limits)
+RobotController.setBrownoutVoltages(7.0, 7.75);</code></pre>
+<p>Be careful with numbers you find elsewhere. WPILib's page on brownouts describes the <strong>roboRIO</strong> and gives its trigger voltages. The Systemcore's default values are not in the pages we captured, so do not copy the roboRIO's numbers. Ask a mentor what Shockwave's settings are.</p>
+<h3>What a Brownout Looks Like</h3>
+<ul>
+  <li>Motors <strong>stutter</strong> or cut out, especially under hard acceleration.</li>
+  <li>The battery voltage on the Driver Station dips, and on the <strong>Graph</strong> tab the yellow line falls.</li>
+  <li>The status line shows <strong>Voltage Brownout</strong>.</li>
+  <li>In an AdvantageKit log, <code class="inline">SystemStats/BatteryVoltage</code> dips and the <code class="inline">SystemStats/Faults/Brownout</code> field goes true (Lesson 49.5).</li>
+</ul>
+<p>A <strong>different</strong> problem can look similar. WPILib's battery guide says that a battery connection that moves even slightly can interrupt power, causing robot reboots and field disconnections that last 30 seconds or more. That is a loose connection, not a brownout: it shows up as the robot rebooting or disconnecting, not as a dip in the voltage that you can graph.</p>
+<h3>What to Check</h3>
+<p>Work from the cheapest check to the most work:</p>
+<ol>
+  <li><strong>The battery.</strong> Is it fully charged? WPILib's guide says a battery that reads 12.5 V on an <strong>idle</strong> robot should be swapped and charged before a match. A fully charged battery reads 12.7 to 13.5 V with nothing connected, and lower once the robot is connected. A load tester (WPILib's battery guide describes one) shows the <strong>internal resistance</strong>: WPILib gives under 0.015 ohms as ideal, and says a battery above 0.020 ohms should be considered for retirement from matches.</li>
+  <li><strong>The connections.</strong> The battery lugs and the Anderson connector must be tight. A loose lug reboots the robot.</li>
+  <li><strong>The current.</strong> Which mechanism is pulling the most? Use the PDH readings (Lesson 41.5) or the motors' own current, and look for a stall: high current and no motion (Lesson 49.5).</li>
+  <li><strong>The limits.</strong> Do the SPARKs have smart current limits set (Lesson 42.2)? A mechanism with no limit can take most of the battery on its own.</li>
+  <li><strong>The power budget.</strong> Which mechanisms run at the same time? WPILib suggests enforcing exclusions in software, such as limiting a mechanism while the drivetrain draws a lot.</li>
+</ol>
+<h2>Overrun or Brownout?</h2>
+<p>Both look like stutter. The evidence tells them apart:</p>
+<table>
+<thead><tr><th></th><th>Loop overrun</th><th>Brownout</th></tr></thead>
+<tbody>
+<tr><td>In the console</td><td><code class="inline">Watchdog not fed</code> and the epoch list, or a medium alert (OpModeRobot)</td><td>Nothing from the loop. The status line says <strong>Voltage Brownout</strong></td></tr>
+<tr><td>Battery voltage</td><td>Normal</td><td>Dips with the load</td></tr>
+<tr><td>When it happens</td><td>Whenever the code is slow, even on blocks</td><td>When motors pull hard, and worse with a weak battery</td></tr>
+<tr><td>In an AdvantageKit log</td><td><code class="inline">FullCycleMS</code> over 20</td><td><code class="inline">BatteryVoltage</code> dips, <code class="inline">Faults/Brownout</code> true</td></tr>
+<tr><td>Fix</td><td>Make the code do less</td><td>Better battery, better connections, current limits</td></tr>
+</tbody>
+</table>
+<p>If you have evidence of both, fix them separately. A brownout does not slow the code, and a slow loop does not drain the battery.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run in your robot project in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>At the start of <code class="inline">robotPeriodic()</code>, add a delay of about 30 ms that you will remove afterward, such as <code class="inline">try { Thread.sleep(30); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }</code>. This is the blocking that Lesson 35.1 told you never to leave in, and it is here on purpose.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. The loop runs while the robot is disabled too, so you do not need to enable it. Look at the console in VS Code (if nothing appears, run without the Sim GUI, as in Lesson 51.1). You should see <code class="inline">Watchdog not fed within</code>, and then lines that end in seconds, with <code class="inline">robotPeriodic()</code> close to <code class="inline">0.03</code>. Depending on your robot's base class you may also see <code class="inline">Loop time of 0.02s overrun</code> or a medium alert (the Sim GUI's <strong>Alerts</strong> window, under the <strong>DS</strong> menu, lists active alerts). Write down what you see.</li>
+  <li>Add up the epoch lines. Is the sum a little over 30 ms? Which epoch is the largest?</li>
+  <li>Remove the delay. Run again. The messages should stop.</li>
+  <li>If your project has AdvantageKit, run the simulation with the delay again, then open the log and graph <code class="inline">RealOutputs/LoggedOpModeRobot/FullCycleMS</code> (Lesson 47.4). Find the values above 20. Remove the delay afterward.</li>
+  <li>With a mentor, on the robot, find the lowest battery voltage in the last practice session's Driver Station log (Lesson 49.5), and note what the robot was doing then. Is it under what you would expect from a healthy battery?</li>
+</ol>
+    `,
+    pitfalls: [
+      "<strong>Rewriting code for a stutter that is a weak battery.</strong> Look at the battery voltage first. It costs nothing.",
+      "<strong>Reading the epoch lines as a running total.</strong> Each epoch is the time <strong>of one step</strong>. Add them to get the whole loop.",
+      "<strong>Reading the epochs in print order.</strong> The order is not guaranteed. Compare the numbers.",
+      "<strong>Timing code with <code class=\"inline\">Timer.getTimestamp()</code> under AdvantageKit.</strong> It is fixed within a loop. Use <code class=\"inline\">Timer.getMonotonicTimestamp()</code> and only log the result.",
+      "<strong>Testing speed only in simulation.</strong> A laptop is usually faster than the Systemcore.",
+      "<strong>Copying the roboRIO's brownout numbers.</strong> The Systemcore's defaults are different, and are not in the pages we captured.",
+      "<strong>Hiding an overrun by changing the period.</strong> The problem is still there, and now it is harder to see.",
+      "<strong>Moving slow work to a thread first.</strong> Do less, then do it less often. A thread is the last option, with a mentor.",
+      "<strong>Fixing a brownout and a slow loop together.</strong> You will not know which one worked."
+    ],
+    takeaways: [
+      "The loop has a 20 ms budget. When a pass takes longer, the Watchdog expires, WPILib prints <code class=\"inline\">Watchdog not fed within ...</code>, and a <code class=\"inline\">TimedRobot</code> also prints <code class=\"inline\">Loop time of 0.02s overrun</code>. An <code class=\"inline\">OpModeRobot</code> raises a medium alert.",
+      "The printed <strong>epochs</strong> are the time each step took. Their <strong>sum</strong> is the loop time, they are in no guaranteed order, and the largest one says which part of the loop to open.",
+      "Find slow code by narrowing: the epochs, then your own stopwatch (with <code class=\"inline\">Timer.getMonotonicTimestamp()</code>), then the <code class=\"inline\">FullCycleMS</code> graph, and the Driver Station's debug graph. Time it on the robot.",
+      "The usual causes are printing, repeated CAN reads, too much logging, heavy calculations, waiting, and garbage collection. Do less first, then do it less often, and use a thread last.",
+      "A <strong>brownout</strong> is the battery sagging under load: stutter, motors cutting out, a dipping voltage and \"Voltage Brownout\". Check the battery, the connections, the current, the limits and the power budget, in that order.",
+      "To tell the two apart, look at the console and the battery voltage: an epoch list means the loop, and a dipping voltage means power."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: <code class=\"inline\">wpilib/hardware/15-roborio-brownouts.rst</code> (WPILIB 29.15; the page describes the roboRIO's trigger voltages, which this lesson does not use; the PDH, current-planning and power-budget advice carries over), <code class=\"inline\">04-robot-battery.rst</code> (29.4, battery voltages, internal resistance and the loose-connection warning), <code class=\"inline\">wpilib/zero-to-robot/11-first-driver-station-introduction.rst</code> (21.11, \"Voltage Brownout\", the Graph tab and Show Debug Graph), and Lessons 31.1, 35.1, 35.4, 40.1, 41.5, 42.2, 44.3, 47.4, 48.3, 49.2 and 49.5; WPILib's <code class=\"inline\">debugging-robot-program.rst</code>, <code class=\"inline\">java-gc.rst</code>, <code class=\"inline\">creating-robot-program.rst</code> and <code class=\"inline\">robot-telemetry-with-annotations.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>) for prints, garbage collection, the period warning and expensive CAN reads; <code class=\"inline\">Watchdog</code> (<code class=\"inline\">Watchdog not fed within %.6fs</code>), <code class=\"inline\">Tracer</code> (the per-epoch lines, kept in a <code class=\"inline\">HashMap</code>), the <code class=\"inline\">Loop time of ... overrun</code> warning in <code class=\"inline\">IterativeRobotBase</code>, the medium alert in <code class=\"inline\">OpModeRobot</code>, the epoch names, <code class=\"inline\">TimedRobot.DEFAULT_PERIOD</code>, <code class=\"inline\">Timer.getMonotonicTimestamp</code> and the <code class=\"inline\">RobotController</code> calls were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files, not run); the epoch example uses made-up numbers; nothing here was run in simulation or on a robot · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/troubleshooting-1.js</code>, slides 8-9 (\"Watchdog &amp; Loop Overruns\", \"Brownouts &amp; Power\"); the deck's \"12V to under 7V\" brownout and its roboRIO wording are from the old controller (the Systemcore's thresholds are not in the captured pages), its <code class=\"inline\">setSmartCurrentLimit(40)</code> is the 2026 REVLib call (the 2027 form is a config option, Lesson 41.5), and its advice to move heavy work to another thread is kept only as a last resort because of locking and replay"
+  },
+};
+
+let currentItem = "51.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

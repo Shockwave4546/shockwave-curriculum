@@ -122,9 +122,9 @@ public final class Constants
       <li><span class="num">2</span><span>Each message takes a slice of the bus's time</span></li>
       <li><span class="num">3</span><span>Utilization: the percentage of time the bus is busy</span></li>
       <li><span class="num">4</span><span>Too busy: delayed or dropped messages, laggy control, stale sensors</span></li>
-      <li><span class="num">5</span><span>Driver Station CAN/Power tab shows it</span></li>
+      <li><span class="num">5</span><span>Your code can read it (next screens)</span></li>
     </ul></div>''',
-        "speak": "Every device on the bus sends status messages on a schedule, and every message takes a slice of the bus's time. Bus utilization is the percentage of that time the bus is busy. A bus that is too busy delays or drops messages, which shows up as laggy control and stale sensor readings. The Driver Station's can slash power tab shows the utilization.",
+        "speak": "Every device on the bus sends status messages on a schedule, and every message takes a slice of the bus's time. Bus utilization is the percentage of that time the bus is busy. A bus that is too busy delays or drops messages, which shows up as laggy control and stale sensor readings. The Driver Station has no tab that shows it, but your code can read it.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">Reading Utilization in Code</div>

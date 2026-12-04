@@ -215,7 +215,7 @@ public final class Constants
       <p>CTRE's troubleshooting guide has a method that works for REV devices too: connect the controller to <strong>one</strong> device only, find it, change its ID, label it, and repeat. Do the same for each device before you put the whole chain back together.</p>
       <h2>Bus Utilization</h2>
       <p>Every device on the bus sends <strong>status messages</strong> on a schedule, and every message takes a slice of the bus's time. <strong>Bus utilization</strong> is the percentage of that time the bus is busy. A bus that is too busy delays or drops messages, which shows up as laggy control and stale sensor readings.</p>
-      <p>The Driver Station's CAN/Power tab shows the utilization, and WPILib 2027 lets your code read it:</p>
+      <p>The 2027 Driver Station has no tab that shows the utilization, but WPILib 2027 lets your code read it (Lesson 52.2 shows how to log it):</p>
       <pre class="code"><code>import org.wpilib.hardware.hal.can.CANStatus;
 import org.wpilib.system.RobotController;
 
