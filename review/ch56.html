@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.56 — Drivetrain I: Kinematics &amp; Field-Relative Driving (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.56 — Drivetrain I: Kinematics &amp; Field-Relative Driving</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps for your own laptop in simulation, or the practice robot with a mentor).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "56.1": {
+    title: "Chassis Velocities and a Differential Intro",
+    ref: "56.1 — Chassis Velocities and a Differential Intro (WPILib 2027 ChassisVelocities, DifferentialDriveKinematics and DifferentialDriveWheelVelocities source, Ch.33.1)",
+    body: `
+<p>A drivetrain has one job: take "I want the robot to move like this" and turn it into what every wheel must do. Those two things are different. The driver and the autonomous code think about the <strong>whole robot</strong> ("forward at 2 meters per second while turning left"). The motors only know about <strong>wheels</strong> ("this one at 1.7 meters per second, that one at 2.3"). The geometry in between is called <strong>kinematics</strong>: how a shape moves, with no forces and no motors in it, only distances, angles and speeds.</p>
+<p>This is the first of three drivetrain chapters. This chapter covers the kinematics and the driver's controls. "Drivetrain II: The Swerve Subsystem" puts the motors and sensors around them, and "Odometry and Pose Estimation" adds keeping track of where the robot is. The main path here is swerve (Lesson 56.2). This lesson starts with the simplest case, a <strong>differential drive</strong>, because it shows every idea with only two wheels.</p>
+<h2>One Language for the Whole Robot: ChassisVelocities</h2>
+<p>WPILib describes how a robot chassis moves with one small class, <code class="inline">ChassisVelocities</code> in <code class="inline">org.wpilib.math.kinematics</code>. It holds three numbers:</p>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th><th>Unit</th><th>Positive means</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">vx</code></td><td>Velocity along the robot's X axis</td><td>meters per second</td><td>forward</td></tr>
+<tr><td><code class="inline">vy</code></td><td>Velocity along the robot's Y axis</td><td>meters per second</td><td>left</td></tr>
+<tr><td><code class="inline">omega</code></td><td>Spin around the middle of the robot</td><td>radians per second</td><td>counter-clockwise</td></tr>
+</tbody>
+</table>
+<p>These are the robot's own axes from Lesson 33.1: <strong>X forward, Y left, counter-clockwise positive.</strong> "Robot-relative" means exactly this: forward is whichever way the robot's front points right now. The three fields are plain public numbers, and there is a constructor that takes all three:</p>
+<pre class="code"><code>import org.wpilib.math.kinematics.ChassisVelocities;
+
+ChassisVelocities velocities = new ChassisVelocities(2.0, 0.0, 1.0);
+System.out.println(velocities);</code></pre>
+<pre class="code"><code>ChassisVelocities(Vx: 2.00 m/s, Vy: 0.00 m/s, Omega: 1.00 rad/s)</code></pre>
+<p>That is 2 m/s forward, no sideways motion, and a spin of 1 radian per second to the left (about 57 degrees per second). <strong><code class="inline">omega</code> is in radians per second, not degrees.</strong> <code class="inline">Math.toRadians</code> and Lesson 34.2's conversions are how you get there from degrees.</p>
+<h2>Names That Changed in 2027</h2>
+<p>Older code, tutorials and forum posts (2026 and earlier) use different class and method names for the same ideas. If you copy a snippet, expect to rename:</p>
+<table>
+<thead><tr><th>2026 and earlier</th><th>WPILib 2027</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">ChassisSpeeds</code></td><td><code class="inline">ChassisVelocities</code></td></tr>
+<tr><td><code class="inline">speeds.vxMetersPerSecond</code>, <code class="inline">vyMetersPerSecond</code>, <code class="inline">omegaRadiansPerSecond</code></td><td><code class="inline">vx</code>, <code class="inline">vy</code>, <code class="inline">omega</code></td></tr>
+<tr><td><code class="inline">DifferentialDriveWheelSpeeds</code> (<code class="inline">leftMetersPerSecond</code>, <code class="inline">rightMetersPerSecond</code>)</td><td><code class="inline">DifferentialDriveWheelVelocities</code> (<code class="inline">left</code>, <code class="inline">right</code>)</td></tr>
+<tr><td><code class="inline">kinematics.toWheelSpeeds(...)</code></td><td><code class="inline">kinematics.toWheelVelocities(...)</code></td></tr>
+<tr><td><code class="inline">kinematics.toChassisSpeeds(...)</code></td><td><code class="inline">kinematics.toChassisVelocities(...)</code></td></tr>
+<tr><td><code class="inline">SwerveModuleState</code> (Lesson 56.2)</td><td><code class="inline">SwerveModuleVelocity</code></td></tr>
+<tr><td><code class="inline">ChassisSpeeds.fromFieldRelativeSpeeds(...)</code> (Lesson 56.3)</td><td><code class="inline">new ChassisVelocities(...).toRobotRelative(angle)</code></td></tr>
+</tbody>
+</table>
+<p>The word "speed" became "velocity" because these numbers have a <strong>direction</strong> (a sign), not just a size. A snippet that imports <code class="inline">ChassisSpeeds</code> does not compile in 2027, and that error is the sign to look for the new name in this table.</p>
+<h2>Holonomic and Non-Holonomic</h2>
+<p>Look at the <code class="inline">vy</code> field again. A swerve drive can slide sideways, so it can use all three numbers at once. It is called <strong>holonomic</strong>: it can move in any direction regardless of which way it faces. A differential drive, two sets of wheels on the left and right that all point forward, can only go forward and backward and spin. It cannot slide sideways. It is <strong>non-holonomic</strong>, and its <code class="inline">vy</code> is always 0.</p>
+<p>WPILib's own class documentation says the same: a strictly non-holonomic drivetrain should never have a sideways component. The code does not complain if you give it one, though. On the course's code checker, <code class="inline">ChassisVelocities(3.0, 1.0, 2.0)</code> and <code class="inline">ChassisVelocities(3.0, 0.0, 2.0)</code> gave exactly the same wheel velocities (2.4 and 3.6 m/s): the sideways 1.0 was silently thrown away.</p>
+<h2>Differential Kinematics</h2>
+<p>A differential drive turns by running its two sides at different speeds: the right side faster than the left makes the robot curve to the left. The only measurement the geometry needs is the <strong>track width</strong>, the distance between the left wheels and the right wheels. The class is <code class="inline">DifferentialDriveKinematics</code>:</p>
+<pre class="code"><code>import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.DifferentialDriveKinematics;
+import org.wpilib.math.kinematics.DifferentialDriveWheelVelocities;
+
+DifferentialDriveKinematics kinematics = new DifferentialDriveKinematics(0.6);
+
+DifferentialDriveWheelVelocities wheels =
+    kinematics.toWheelVelocities(new ChassisVelocities(2.0, 0.0, 1.0));
+
+System.out.println(wheels.left + " " + wheels.right);</code></pre>
+<pre class="code"><code>1.7 2.3</code></pre>
+<p>The constructor takes the track width in <strong>meters</strong> (0.6 m here is a made-up example, not Shockwave's robot). The method <code class="inline">toWheelVelocities</code> is <strong>inverse kinematics</strong>: from the robot's motion to the wheels. WPILib's source shows it is two lines of arithmetic:</p>
+<ul>
+  <li><code class="inline">left = vx − (trackWidth / 2) × omega</code></li>
+  <li><code class="inline">right = vx + (trackWidth / 2) × omega</code></li>
+</ul>
+<p>Each side runs at the forward velocity, then the spin adds to one side and takes away from the other, by the half track width times the spin rate. With <code class="inline">vx</code> = 2.0, <code class="inline">omega</code> = 1.0 and a half track width of 0.3: left = 2.0 − 0.3 = 1.7 and right = 2.0 + 0.3 = 2.3. The right side is faster, and the robot curves to the left, which is positive.</p>
+<table>
+<thead><tr><th>Chassis velocities (<code class="inline">vx</code>, <code class="inline">omega</code>)</th><th>Left</th><th>Right</th><th>What the robot does</th></tr></thead>
+<tbody>
+<tr><td>1.0 m/s, 0</td><td>1.0</td><td>1.0</td><td>straight ahead</td></tr>
+<tr><td>2.0 m/s, 1.0 rad/s</td><td>1.7</td><td>2.3</td><td>curves left</td></tr>
+<tr><td>0 m/s, 3.333 rad/s</td><td>−1.0</td><td>1.0</td><td>spins in place, to the left</td></tr>
+</tbody>
+</table>
+<p>The numbers in the table come from <code class="inline">toWheelVelocities</code> and, for the last row, from <code class="inline">toChassisVelocities</code>, run on the course's code checker. A spin in place needs the wheels to run in <strong>opposite</strong> directions.</p>
+<p>The opposite direction is <strong>forward kinematics</strong>, from wheels to the robot: <code class="inline">toChassisVelocities(wheels)</code>. Its source is also short: <code class="inline">vx</code> is the <strong>average</strong> of the two sides and <code class="inline">omega</code> is the <strong>difference</strong> divided by the track width.</p>
+<pre class="code"><code>ChassisVelocities robot = kinematics.toChassisVelocities(new DifferentialDriveWheelVelocities(2.0, 3.0));
+System.out.println(robot);</code></pre>
+<pre class="code"><code>ChassisVelocities(Vx: 2.50 m/s, Vy: 0.00 m/s, Omega: 1.67 rad/s)</code></pre>
+<p>Left at 2.0 and right at 3.0 gives an average of 2.5 forward, and (3.0 − 2.0) / 0.6 = 1.67 rad/s of left turn. Going from wheels to the robot is how encoders tell the code how the robot actually moved. Lesson 56.2 shows the same pair of directions for swerve, and "Odometry and Pose Estimation" builds on the wheels-to-robot direction.</p>
+<h2>When a Wheel Cannot Go That Fast: desaturate</h2>
+<p>Every motor has a top speed. Suppose the driver asks for 3.0 m/s forward and a hard spin of 2.0 rad/s, and the wheels can do at most 3.0 m/s. The inverse kinematics does not know about limits:</p>
+<pre class="code"><code>DifferentialDriveWheelVelocities wanted =
+    kinematics.toWheelVelocities(new ChassisVelocities(3.0, 0.0, 2.0));
+// left 2.4, right 3.6: the right side is above the 3.0 limit
+
+DifferentialDriveWheelVelocities limited = wanted.desaturate(3.0);
+// left 2.0, right 3.0</code></pre>
+<p>If the right side were simply cut to 3.0 and the left left at 2.4, the robot would turn <strong>less</strong> than requested and the path would bend. <code class="inline">desaturate</code> instead scales <strong>both</strong> sides by the same factor (here 3.0 / 3.6) so the ratio between them is kept: left 2.0, right 3.0. The robot then does what the driver asked, just slower: running that back through <code class="inline">toChassisVelocities</code> gives 2.5 m/s and 1.67 rad/s, the same ratio of forward speed to turning as 3.0 and 2.0. Nothing changes if both sides are already within the limit.</p>
+<p>One detail catches many people: <code class="inline">desaturate</code> <strong>returns a new object</strong> and leaves <code class="inline">wanted</code> as it was. Writing <code class="inline">wanted.desaturate(3.0);</code> on its own line and then using <code class="inline">wanted</code> throws the fix away.</p>
+<h2>Sending a Wheel Velocity to a Motor Controller</h2>
+<p><code class="inline">left</code> and <code class="inline">right</code> are in meters per second at the <strong>wheel</strong>. A motor controller wants something else, so one conversion stands between them. Here is the left side with the controller the team uses now, a REV SPARK MAX, closing a velocity loop on the SPARK itself (Lessons 42.3 and 53.5). <strong>This code is text only: it needs the REV library, which the course's code checker does not have, and it was not run.</strong> The wheel size and gear ratio are made-up examples.</p>
+<pre class="code"><code>// REV SPARK MAX, the controller we use now (text only: needs REVLib, not run)
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkLowLevel.ControlType;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+import org.wpilib.hardware.bus.CANPort;
+
+private static final double WHEEL_DIAMETER_METERS = 0.1;   // example
+private static final double GEAR_RATIO = 8.0;              // example: the motor turns 8 times per wheel turn
+
+private final SparkMax leftMotor = new SparkMax(CANPort.CAN_S0, 1, MotorType.kBrushless);
+private final SparkClosedLoopController leftLoop = leftMotor.getClosedLoopController();
+
+private void setLeftVelocity(double metersPerSecond)
+{
+    double wheelRpm = metersPerSecond / (Math.PI * WHEEL_DIAMETER_METERS) * 60.0;
+    leftLoop.setSetpoint(wheelRpm * GEAR_RATIO, ControlType.kVelocity);
+}</code></pre>
+<p>The SPARK's velocity setpoint is in <strong>RPM of the motor</strong>, so the code turns meters per second into wheel turns per minute (divide by the wheel's circumference, multiply by 60) and then into motor RPM (multiply by the gear ratio). Do that conversion in one place only (Lesson 34.4). The gains and configuration of the loop are in Lessons 42.3 and 53.5, and the real drivetrain subsystem that owns the motors comes in "Drivetrain II: The Swerve Subsystem". Other vendors' motor controllers have different APIs for the same job, so if the team ever changes controllers, check that vendor's documentation; the kinematics in this chapter does not change.</p>
+<h2>From the Joysticks: Arcade Drive</h2>
+<p>A differential robot is often driven with <strong>arcade drive</strong>: one stick forward and backward, another left and right. In kinematics terms that is nothing special, just a <code class="inline">ChassisVelocities</code> built from two stick values:</p>
+<pre class="code"><code>double maxSpeed = 3.0;      // meters per second the drivetrain can really do (a made-up example)
+double maxTurn = 4.0;       // radians per second (a made-up example)
+
+ChassisVelocities velocities = new ChassisVelocities(forward * maxSpeed, 0.0, rotation * maxTurn);
+DifferentialDriveWheelVelocities wheels = kinematics.toWheelVelocities(velocities).desaturate(maxSpeed);</code></pre>
+<p><code class="inline">forward</code> and <code class="inline">rotation</code> are stick values from -1 to 1, with forward and left positive (Lesson 56.4 deals with the stick signs and shaping). The chassis velocities are in one place and the wheel velocities come out the other end. The same shape will drive a swerve robot in Lesson 56.4, with a different kinematics class on the end, which is exactly why the "one language" idea is worth learning first.</p>
+<p>Where <code class="inline">maxSpeed</code> and the track width come from is a fact about <strong>your</strong> robot, so they live in the constants (Lesson 45.3). They are not guessed: the max speed comes from measuring or calculating what the motors and gearing can do, as in Lesson 53.4's feedforward, and the track width comes from a tape measure.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add the imports <code class="inline">org.wpilib.math.kinematics.ChassisVelocities</code>, <code class="inline">org.wpilib.math.kinematics.DifferentialDriveKinematics</code> and <code class="inline">org.wpilib.math.kinematics.DifferentialDriveWheelVelocities</code>, then add these lines:<p><code class="inline">DifferentialDriveKinematics kinematics = new DifferentialDriveKinematics(0.6);</code></p><p><code class="inline">DifferentialDriveWheelVelocities wheels = kinematics.toWheelVelocities(new ChassisVelocities(2.0, 0.0, 1.0));</code></p><p><code class="inline">System.out.println(wheels.left + " " + wheels.right);</code></p></li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">1.7 2.3</code>.</li>
+  <li>Change the chassis velocities to <code class="inline">(0.0, 0.0, 3.333)</code>. You should see about <code class="inline">-1.0</code> and <code class="inline">1.0</code>: a spin in place.</li>
+  <li>Add <code class="inline">ChassisVelocities back = kinematics.toChassisVelocities(wheels);</code> and print <code class="inline">back</code>. Starting from <code class="inline">(2.0, 0.0, 1.0)</code> you should get the same numbers back (about <code class="inline">2.0</code> and <code class="inline">1.0</code>).</li>
+  <li>Use <code class="inline">(3.0, 0.0, 2.0)</code>, print the wheel velocities (about <code class="inline">2.4</code> and <code class="inline">3.6</code>), then print <code class="inline">wheels.desaturate(3.0)</code> too (about <code class="inline">2.0</code> and <code class="inline">3.0</code>).</li>
+  <li>Change the first chassis velocity to <code class="inline">new ChassisVelocities(3.0, 1.0, 2.0)</code> and compare with step 5: nothing changes, because a differential drive ignores <code class="inline">vy</code>.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Giving <code class=\"inline\">omega</code> in degrees per second.</strong> The class works in radians per second. A spin of 90 passes as 90 radians per second, more than 14 turns every second.",
+      "<strong>Expecting <code class=\"inline\">vy</code> to work on a differential drive.</strong> It is silently ignored. A robot that cannot slide sideways cannot do it because of a number.",
+      "<strong>Throwing away the result of <code class=\"inline\">desaturate</code>.</strong> It returns a new object. Use the returned one.",
+      "<strong>Cutting each wheel to the limit by itself.</strong> Clamping left and right separately changes the ratio between them, so the robot turns differently from what was asked. <code class=\"inline\">desaturate</code> keeps the ratio.",
+      "<strong>Using the wrong sign for turning.</strong> Counter-clockwise (left) is positive, so a positive <code class=\"inline\">omega</code> makes the right side faster. A robot that turns the wrong way for a positive stick often has the sign in the stick code, or the wheels swapped.",
+      "<strong>Using 2026 names.</strong> <code class=\"inline\">ChassisSpeeds</code>, <code class=\"inline\">DifferentialDriveWheelSpeeds</code> and <code class=\"inline\">toWheelSpeeds</code> do not exist in WPILib 2027.",
+      "<strong>Sending meters per second straight to a SPARK.</strong> Its velocity setpoint is motor RPM, so the value must be converted once, with the wheel circumference and the gear ratio, or the wheel runs at the wrong speed by that whole factor.",
+      "<strong>Guessing the track width.</strong> The number comes from measuring the robot. A wrong track width makes every turn too big or too small by the same fraction."
+    ],
+    takeaways: [
+      "Kinematics converts between the motion of the whole robot and the motion of each wheel, using only geometry.",
+      "<code class=\"inline\">ChassisVelocities(vx, vy, omega)</code> is the robot's motion in its own frame: forward and left in meters per second, counter-clockwise in radians per second.",
+      "A differential drive cannot move sideways (non-holonomic), so <code class=\"inline\">vy</code> is 0 and anything else is silently ignored; a swerve drive uses all three numbers.",
+      "<code class=\"inline\">DifferentialDriveKinematics(trackWidth)</code>: <code class=\"inline\">toWheelVelocities</code> gives left = vx − (trackWidth / 2) × omega and right = vx + (trackWidth / 2) × omega, and <code class=\"inline\">toChassisVelocities</code> is the average and the difference over the track width.",
+      "<code class=\"inline\">desaturate(max)</code> scales both wheels by the same factor when one is too fast, which keeps the shape of the motion; it returns a new object.",
+      "A wheel velocity in meters per second has to be converted before it reaches a motor controller: a SPARK MAX's velocity setpoint is the motor's RPM, so convert with the wheel circumference and the gear ratio, once, in one place (text only here: it needs REVLib).",
+      "The 2027 names are <code class=\"inline\">ChassisVelocities</code>, <code class=\"inline\">DifferentialDriveWheelVelocities</code>, <code class=\"inline\">toWheelVelocities</code> and <code class=\"inline\">toChassisVelocities</code>; the 2026 names with \"Speeds\" no longer exist."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 33.1 (the robot frame), Lesson 34.2 (radians) and Lesson 45.3 (constants); WPILib's <code class=\"inline\">intro-and-chassis-velocities.rst</code> and <code class=\"inline\">differential-drive-kinematics.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>; the first page uses the 2027 name <code class=\"inline\">ChassisVelocities</code>, the second still shows the 2026 names, and its method name <code class=\"inline\">toWheelSpeeds</code> does not exist in 2027); <code class=\"inline\">ChassisVelocities</code>, <code class=\"inline\">DifferentialDriveKinematics</code> and <code class=\"inline\">DifferentialDriveWheelVelocities</code> (fields, constructors, <code class=\"inline\">toWheelVelocities</code>, <code class=\"inline\">toChassisVelocities</code>, <code class=\"inline\">desaturate</code>) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source and class files); the SPARK MAX snippet (<code class=\"inline\">SparkMax(CANPort, int, MotorType)</code>, <code class=\"inline\">getClosedLoopController</code>, <code class=\"inline\">setSetpoint(double, ControlType)</code> with <code class=\"inline\">kVelocity</code> in RPM) was checked against the REVLib <code class=\"inline\">2027.0.0-alpha-9</code> source and not run; every number was run on the course's code checker (alpha 8); the track width, speed limits and robot are made up · Deck context: none (this chapter is not from the 6328 decks)"
+  },
+  "56.2": {
+    title: "Swerve Kinematics",
+    ref: "56.2 — Swerve Kinematics (WPILib 2027 SwerveDriveKinematics and SwerveModuleVelocity source, Ch.33.1, Ch.46.1, Lesson 56.1)",
+    body: `
+<p>Lesson 56.1 turned the motion of the whole robot into two wheel velocities. A swerve drive has more to say. Each <strong>module</strong> is a wheel that can also <strong>steer</strong>: it has a speed and an angle. With four modules that is eight numbers, and every one of them has to be chosen so that the robot as a whole moves the way the driver asked. This lesson shows how WPILib 2027 does that arithmetic, how to keep the answers within what the motors can do, and how to stop modules from turning further than they need to. The motors, encoders and control loops that act on these numbers come in "Drivetrain II: The Swerve Subsystem".</p>
+<h2>The Module Velocity: Speed and Angle</h2>
+<p>One module's command is a <code class="inline">SwerveModuleVelocity</code>:</p>
+<pre class="code"><code>import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+
+SwerveModuleVelocity module = new SwerveModuleVelocity(2.0, Rotation2d.fromDegrees(90.0));</code></pre>
+<p>It has two public fields: <strong><code class="inline">velocity</code></strong>, how fast the wheel's contact point moves in meters per second, and <strong><code class="inline">angle</code></strong>, a <code class="inline">Rotation2d</code> for the direction the wheel points. <strong>An angle of 0 means the wheel points straight forward</strong>, along the robot's +X axis, and the angle grows counter-clockwise like every angle since Lesson 33.1: 90 degrees points to the robot's left. A <strong>negative</strong> velocity means the wheel rolls <strong>backward</strong> relative to the way it points. That last fact matters in a moment.</p>
+<p>(The 2026 name was <code class="inline">SwerveModuleState</code> with a field <code class="inline">speedMetersPerSecond</code>. In WPILib 2027 it is <code class="inline">SwerveModuleVelocity</code> and <code class="inline">velocity</code>.)</p>
+<h2>Where the Modules Are</h2>
+<p>To work out each module's job, the kinematics must know <strong>where each module is</strong>, measured from the middle of the robot in the robot's own frame. The locations are <code class="inline">Translation2d</code> objects (Lesson 33.2): <strong>+x toward the front of the robot, +y toward its left.</strong> The robot's frame is all the kinematics uses. It knows nothing about the field, and the field's own coordinate system (Lesson 46.1) comes into the picture only in Lesson 56.3.</p>
+<p>For the example robot of this chapter, a square 0.6 m by 0.6 m between module centers (made-up numbers), the modules sit 0.3 m from the center along each axis:</p>
+<table>
+<thead><tr><th>Module</th><th>Location (<code class="inline">x</code>, <code class="inline">y</code>)</th><th>Where it is</th></tr></thead>
+<tbody>
+<tr><td>Front left</td><td>(0.3, 0.3)</td><td>front, left</td></tr>
+<tr><td>Front right</td><td>(0.3, −0.3)</td><td>front, right</td></tr>
+<tr><td>Back left</td><td>(−0.3, 0.3)</td><td>back, left</td></tr>
+<tr><td>Back right</td><td>(−0.3, −0.3)</td><td>back, right</td></tr>
+</tbody>
+</table>
+<p>You give the kinematics the locations in a fixed order, and <strong>every array it returns follows that same order</strong>. This chapter uses front left, front right, back left, back right. The order is a decision to make <strong>once</strong> and use in the kinematics, in the code that owns the four modules, and in the logging (Chapter 47), because index 1 means a different corner in a different order and nothing says so. Shockwave's real module sizes, positions and order are facts about the robot, so they are put in the constants (Lesson 45.3), not guessed.</p>
+<pre class="code"><code>import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+
+SwerveDriveKinematics kinematics = new SwerveDriveKinematics(
+    new Translation2d(0.3, 0.3),     // front left
+    new Translation2d(0.3, -0.3),    // front right
+    new Translation2d(-0.3, 0.3),    // back left
+    new Translation2d(-0.3, -0.3));  // back right</code></pre>
+<h2>Chassis Velocities to Module Velocities</h2>
+<p>Inverse kinematics is one call. The answer is an array, one <code class="inline">SwerveModuleVelocity</code> per module, in the order above:</p>
+<pre class="code"><code>import org.wpilib.math.kinematics.ChassisVelocities;
+
+SwerveModuleVelocity[] modules = kinematics.toSwerveModuleVelocities(new ChassisVelocities(1.0, 0.0, 0.0));</code></pre>
+<p>Here are the answers for a few motions of the example robot, from a run of this exact class on a laptop-side Java with WPILib's math libraries:</p>
+<table>
+<thead><tr><th>Chassis (<code class="inline">vx</code>, <code class="inline">vy</code>, <code class="inline">omega</code>)</th><th>Front left</th><th>Front right</th><th>Back left</th><th>Back right</th></tr></thead>
+<tbody>
+<tr><td>(1, 0, 0): forward</td><td>1.00 @ 0°</td><td>1.00 @ 0°</td><td>1.00 @ 0°</td><td>1.00 @ 0°</td></tr>
+<tr><td>(0, 1, 0): sideways, left</td><td>1.00 @ 90°</td><td>1.00 @ 90°</td><td>1.00 @ 90°</td><td>1.00 @ 90°</td></tr>
+<tr><td>(0, 0, 1): spin left</td><td>0.42 @ 135°</td><td>0.42 @ 45°</td><td>0.42 @ −135°</td><td>0.42 @ −45°</td></tr>
+<tr><td>(1, 3, 1.5): everything at once</td><td>3.49 @ 80.9°</td><td>3.74 @ 67.2°</td><td>2.61 @ 77.8°</td><td>2.93 @ 60.4°</td></tr>
+</tbody>
+</table>
+<p>Each cell is the module's speed in m/s and its angle. Moving without turning is easy to see: every wheel does the same thing. Spinning in place is the interesting row: the four wheels point around a <strong>circle</strong>, each one at right angles to the line from the center of the robot to that module (45 and 135 degrees on a square robot), and all at the same speed. And with everything at once, each module gets its own speed <strong>and</strong> its own angle.</p>
+<h3>Where the numbers come from</h3>
+<p>The rule is short, and you can write it yourself. A module has two reasons to move: the whole robot translates (<code class="inline">vx</code>, <code class="inline">vy</code>), and the whole robot spins (<code class="inline">omega</code>). A point at (<code class="inline">x</code>, <code class="inline">y</code>) on a spinning robot moves <strong>sideways to the line from the center</strong>, with a velocity of <code class="inline">omega</code> times its distance from the center. In components, the module's velocity vector is:</p>
+<ul>
+  <li><code class="inline">moduleX = vx − omega × y</code></li>
+  <li><code class="inline">moduleY = vy + omega × x</code></li>
+</ul>
+<p>The module's <strong>speed</strong> is the length of that vector (<code class="inline">Math.hypot(moduleX, moduleY)</code>), and its <strong>angle</strong> is the direction of the vector (<code class="inline">Math.atan2(moduleY, moduleX)</code>, or <code class="inline">new Rotation2d(moduleX, moduleY)</code>). For the front left module at (0.3, 0.3) and the chassis (1, 3, 1.5): <code class="inline">moduleX</code> = 1 − 1.5 × 0.3 = 0.55 and <code class="inline">moduleY</code> = 3 + 1.5 × 0.3 = 3.45, which is a speed of 3.49 at an angle of 80.9 degrees: the first row's last number. The same arithmetic matched <code class="inline">SwerveDriveKinematics</code> for all four modules in all four rows above. WPILib's own class does this with a matrix so that it works for any number of modules, but for each module it comes to this.</p>
+<p>This is why <strong><code class="inline">SwerveDriveKinematics</code> is text only</strong> in this course: it uses a matrix library that the course's code checker does not have, so the Coding exercise of this lesson writes the rule for <strong>one</strong> module, and uses <code class="inline">SwerveModuleVelocity</code> for the rest.</p>
+<h3>Stopped Wheels Keep Their Angles</h3>
+<p>With a chassis velocity of exactly (0, 0, 0), the rule gives a speed of 0 and <strong>no angle at all</strong>. <code class="inline">SwerveDriveKinematics</code> remembers the last angle of each module and returns it with a speed of 0. In the run above, after the robot had driven backward (all modules at 180 degrees), a stop returned 0.00 @ 180°. That is deliberate: if every module snapped back to 0 degrees at each stop, the robot would grind its wheels around every time the driver let go.</p>
+<h3>Module Velocities Back to the Robot</h3>
+<p><code class="inline">toChassisVelocities(modules...)</code> goes the other way. Feeding it the four answers for (1, 3, 1.5) gave back (1, 3, 1.5) in the run. It is how measured wheel speeds and angles become the robot's real motion, and "Odometry and Pose Estimation" builds on it.</p>
+<h2>When the Motors Cannot Keep Up: desaturateWheelVelocities</h2>
+<p>The inverse kinematics knows nothing about motor limits. Ask for forward 2 m/s while spinning at 3 rad/s and two modules want 3.04 m/s. If the fastest a module can go is 1.5 m/s, <code class="inline">desaturateWheelVelocities</code> scales <strong>all</strong> of them by the same factor, so that the fastest equals the limit and the <strong>ratios</strong> between modules are kept:</p>
+<pre class="code"><code>SwerveModuleVelocity[] wanted = kinematics.toSwerveModuleVelocities(new ChassisVelocities(2.0, 0.0, 3.0));
+SwerveModuleVelocity[] limited = SwerveDriveKinematics.desaturateWheelVelocities(wanted, 1.5);</code></pre>
+<table>
+<thead><tr><th></th><th>Front left</th><th>Front right</th><th>Back left</th><th>Back right</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">wanted</code> (m/s)</td><td>1.42</td><td>3.04</td><td>1.42</td><td>3.04</td></tr>
+<tr><td><code class="inline">limited</code> (m/s)</td><td>0.70</td><td>1.50</td><td>0.70</td><td>1.50</td></tr>
+</tbody>
+</table>
+<p>The angles do not change; only the speeds are scaled, by 1.5 / 3.04. Cutting each module to 1.5 separately would change the <strong>shape</strong> of the motion, so the robot would go somewhere different from where the driver pointed it. Two details:</p>
+<ul>
+  <li>The method is <strong>static</strong> (call it on the class) and it <strong>returns a new array</strong>. Ignoring the return value throws the fix away, and the original <code class="inline">wanted</code> array stays as it was.</li>
+  <li>WPILib's Javadoc warns that scaling modules down also tilts the robot's net direction a little when it is spinning and translating at once. A longer overload that takes the chassis velocities and separate limits for translation and rotation exists for teams that want to handle that. You will not need it to get a robot driving.</li>
+</ul>
+<h2>Optimize: Never Turn More Than 90 Degrees</h2>
+<p>A wheel can drive in either direction. Suppose a module points at 0 degrees and the command is 2 m/s at 170 degrees. It could swing 170 degrees, or it could turn only 10 degrees, to −10 degrees, and roll <strong>backward</strong> at 2 m/s. The robot moves the same way. <code class="inline">optimize</code> picks the shorter turn:</p>
+<pre class="code"><code>Rotation2d currentAngle = Rotation2d.fromDegrees(-89.0);
+SwerveModuleVelocity optimized = new SwerveModuleVelocity(2.0, Rotation2d.fromDegrees(90.0)).optimize(currentAngle);</code></pre>
+<p>If the target angle is <strong>more than 90 degrees</strong> away from the current angle, <code class="inline">optimize</code> reverses the speed and adds 180 degrees to the angle. Otherwise it changes nothing. These are the results on the course's code checker for a command of 2.0 m/s:</p>
+<table>
+<thead><tr><th>Target angle</th><th>Current angle</th><th>Result of <code class="inline">optimize</code></th></tr></thead>
+<tbody>
+<tr><td>90°</td><td>−89°</td><td>−2.00 m/s @ −90° (the module turns 1°, not 179°)</td></tr>
+<tr><td>170°</td><td>−170°</td><td>2.00 m/s @ 170° (they are only 20° apart across the wrap, so nothing changes)</td></tr>
+<tr><td>100°</td><td>0°</td><td>−2.00 m/s @ −80°</td></tr>
+<tr><td>−90°</td><td>80°</td><td>−2.00 m/s @ 90°</td></tr>
+</tbody>
+</table>
+<p>Row 2 shows that <code class="inline">Rotation2d</code> knows 170 and −170 are neighbours (Lesson 33.1). With optimizing, a module <strong>never turns more than 90 degrees</strong>. The second thing to notice is that <code class="inline">optimize</code> is an <strong>instance method that returns a new</strong> <code class="inline">SwerveModuleVelocity</code>. Older code calls a static <code class="inline">SwerveModuleState.optimize(state, angle)</code>, and it does not exist in 2027. As with <code class="inline">desaturate</code>, use the returned value.</p>
+<p>A feedback controller on the module's steering angle has to treat the angle as continuous (the 0° and 360° wrap) for the 90-degree guarantee to hold: it uses <code class="inline">enableContinuousInput</code>, which Lesson 53.2 showed. That controller belongs to "Drivetrain II: The Swerve Subsystem".</p>
+<h2>Cosine Scale: Do Not Drive Until You Point</h2>
+<p>A module is rarely pointing exactly where it is told. While it is still turning, a full-speed wheel pushes the robot <strong>sideways</strong> relative to the direction we asked for. <code class="inline">cosineScale(currentAngle)</code> multiplies the speed by the cosine of the <strong>angle error</strong>: no error, full speed; 90 degrees of error, no speed; in between, a smooth curve.</p>
+<pre class="code"><code>SwerveModuleVelocity ready = optimized.cosineScale(currentAngle);</code></pre>
+<table>
+<thead><tr><th>Target</th><th>Current</th><th>After <code class="inline">optimize</code></th><th>After <code class="inline">cosineScale</code></th></tr></thead>
+<tbody>
+<tr><td>170°</td><td>−170°</td><td>2.00 m/s @ 170°</td><td>1.88 m/s (20° error)</td></tr>
+<tr><td>−90°</td><td>80°</td><td>−2.00 m/s @ 90°</td><td>−1.97 m/s (10° error)</td></tr>
+<tr><td>100°</td><td>0°</td><td>−2.00 m/s @ −80°</td><td>−0.35 m/s (80° error)</td></tr>
+</tbody>
+</table>
+<p>The usual order is <code class="inline">optimize</code> first, then <code class="inline">cosineScale</code> with the <strong>same current angle</strong>, and the result is what you send to the module's controllers. WPILib's swerve documentation shows the same two steps and notes that cosine scaling reduces the "skew" a swerve robot has when it changes direction.</p>
+<h2>The Whole Chain</h2>
+<p>Put together, one loop of swerve kinematics for the whole robot looks like this (Lesson 56.4 shows where the chassis velocities come from, and "Drivetrain II: The Swerve Subsystem" owns the modules):</p>
+<pre class="code"><code>SwerveModuleVelocity[] wanted = kinematics.toSwerveModuleVelocities(chassisVelocities);
+SwerveModuleVelocity[] limited = SwerveDriveKinematics.desaturateWheelVelocities(wanted, MAX_MODULE_SPEED);
+
+for (int i = 0; i &lt; 4; i++)
+{
+    Rotation2d current = moduleAngles[i];                    // read from the module
+    commands[i] = limited[i].optimize(current).cosineScale(current);
+}</code></pre>
+<p>Every step returns something new: nothing is changed in place, so each result has to be passed to the next step.</p>
+<h2>What Happens Next to Each Module</h2>
+<p>Each <code class="inline">SwerveModuleVelocity</code> that comes out of the chain is two commands for one module's two motors: the <code class="inline">velocity</code> goes to the <strong>drive</strong> motor as a wheel velocity, converted to motor RPM exactly as Lesson 56.1 showed for a differential side, and the <code class="inline">angle</code> goes to the <strong>steering</strong> motor's position loop. With the REV SPARK MAX, the controller we use now, both are <code class="inline">setSetpoint</code> calls on the SPARK's closed loop (Lessons 42.3 and 53.5). That code needs REVLib, so it is text only, and it belongs to the module IO and subsystem of "Drivetrain II: The Swerve Subsystem", not to this lesson.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add the imports <code class="inline">org.wpilib.math.geometry.Translation2d</code>, <code class="inline">org.wpilib.math.kinematics.ChassisVelocities</code>, <code class="inline">org.wpilib.math.kinematics.SwerveDriveKinematics</code> and <code class="inline">org.wpilib.math.kinematics.SwerveModuleVelocity</code>, then add the kinematics object from this lesson (four locations of 0.3 m).</li>
+  <li>Print every module of <code class="inline">kinematics.toSwerveModuleVelocities(new ChassisVelocities(1.0, 0.0, 0.0))</code>. Run <strong>WPILib: Simulate Robot Code</strong>. You should see four lines, all about 1.00 m/s at 0 degrees.</li>
+  <li>Change the chassis velocities to <code class="inline">(0.0, 0.0, 1.0)</code>. You should see four modules at about 0.42 m/s at 135, 45, −135 and −45 degrees, in that order (front left first).</li>
+  <li>Change to <code class="inline">(2.0, 0.0, 3.0)</code>, print the modules, then print the result of <code class="inline">SwerveDriveKinematics.desaturateWheelVelocities(modules, 1.5)</code>. The largest speed in the second print should be 1.50.</li>
+  <li>Call <code class="inline">optimize</code> on <code class="inline">new SwerveModuleVelocity(2.0, Rotation2d.fromDegrees(90.0))</code> with a current angle of <code class="inline">Rotation2d.fromDegrees(-89.0)</code> and print it: about −2.00 m/s at −90 degrees.</li>
+  <li>Print a stop, <code class="inline">kinematics.toSwerveModuleVelocities(new ChassisVelocities(0.0, 0.0, 0.0))</code>, right after step 3. The speeds should be 0 and the angles the same as in step 3.</li>
+  <li>Delete the added lines and the imports when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Mixing up the module order.</strong> The arrays come back in the order the locations were given. A different order in the kinematics, the module array and the logs makes modules swap corners without any error.",
+      "<strong>Putting the locations in the wrong frame or signs.</strong> +x is forward and +y is left, from the robot's center. A front-right module at (0.3, 0.3) makes the robot spin the wrong way.",
+      "<strong>Throwing away the return value of <code class=\"inline\">desaturateWheelVelocities</code> or <code class=\"inline\">optimize</code>.</strong> Both return new objects and leave their input alone.",
+      "<strong>Cutting each module to the limit separately.</strong> The ratio between modules is the shape of the motion, and <code class=\"inline\">desaturateWheelVelocities</code> keeps it.",
+      "<strong>Forgetting that a negative velocity is legal.</strong> After <code class=\"inline\">optimize</code> a module often rolls backward on purpose. Code that clamps the speed to 0 or more breaks it.",
+      "<strong>Skipping <code class=\"inline\">optimize</code>.</strong> Modules turn up to 180 degrees instead of 90, and the robot hesitates on every direction change.",
+      "<strong>Using the static 2026 <code class=\"inline\">optimize</code> or <code class=\"inline\">SwerveModuleState</code>.</strong> In WPILib 2027 <code class=\"inline\">optimize</code> is an instance method and the class is <code class=\"inline\">SwerveModuleVelocity</code>.",
+      "<strong>Expecting a stopped robot to give new angles.</strong> A chassis velocity of exactly zero returns each module's last angle, which is a feature."
+    ],
+    takeaways: [
+      "<code class=\"inline\">SwerveModuleVelocity(velocity, angle)</code> is one module's command: meters per second (negative means backward) and a <code class=\"inline\">Rotation2d</code> where 0 means pointing forward.",
+      "<code class=\"inline\">SwerveDriveKinematics</code> takes the module locations from the robot's center (+x forward, +y left) and returns arrays in that same order.",
+      "For one module at (<code class=\"inline\">x</code>, <code class=\"inline\">y</code>): <code class=\"inline\">moduleX = vx − omega × y</code>, <code class=\"inline\">moduleY = vy + omega × x</code>; the speed is the length of that vector and the angle is its direction.",
+      "A stopped chassis keeps each module's last angle.",
+      "<code class=\"inline\">SwerveDriveKinematics.desaturateWheelVelocities(modules, max)</code> scales all modules by the same factor so the fastest is at the limit; it returns a new array.",
+      "<code class=\"inline\">optimize(currentAngle)</code> reverses the speed and adds 180° when the turn would be more than 90°; <code class=\"inline\">cosineScale(currentAngle)</code> multiplies the speed by the cosine of the angle error. Both return new objects."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 33.1 (the robot frame, <code class=\"inline\">Rotation2d</code>), Lesson 33.2 (<code class=\"inline\">Translation2d</code>), Lesson 45.3 (constants), Lesson 46.1 (the field frame, which kinematics does not use) and Lesson 53.2 (<code class=\"inline\">enableContinuousInput</code>); WPILib's <code class=\"inline\">swerve-drive-kinematics.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>; its page still shows the 2026 names <code class=\"inline\">SwerveModuleState</code>, <code class=\"inline\">toSwerveModuleStates</code>, <code class=\"inline\">ChassisSpeeds</code> and a static <code class=\"inline\">optimize</code>, and its module-location, ordering, optimize and cosine-compensation ideas carry over); <code class=\"inline\">SwerveModuleVelocity</code> (<code class=\"inline\">velocity</code>, <code class=\"inline\">angle</code>, <code class=\"inline\">optimize</code>, <code class=\"inline\">cosineScale</code>), <code class=\"inline\">SwerveDriveKinematics</code> (<code class=\"inline\">toSwerveModuleVelocities</code>, <code class=\"inline\">toChassisVelocities</code>, <code class=\"inline\">desaturateWheelVelocities</code>, the stopped-chassis rule) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source and class files); the <code class=\"inline\">optimize</code> and <code class=\"inline\">cosineScale</code> tables were run on the course's code checker (alpha 8), while every <code class=\"inline\">SwerveDriveKinematics</code> number was run on a laptop-side Java with WPILib alpha 8 and the matrix library it needs (the checker does not have it); the module layout and limits are made up · Deck context: none (this chapter is not from the 6328 decks)"
+  },
+  "56.3": {
+    title: "Field-Relative Driving",
+    ref: "56.3 — Field-Relative Driving (WPILib 2027 ChassisVelocities.toRobotRelative source, Ch.33.1, Lesson 41.4, Lesson 46.1, Lesson 46.4)",
+    body: `
+<p>So far the chassis velocities were in the <strong>robot's</strong> frame: forward means the way the robot's front points. That is how a robot thinks, but not how a driver does. A driver watching the field wants "stick up" to move the robot <strong>down the field</strong>, however the robot happens to be turned. That is <strong>field-relative driving</strong> (also called field-oriented driving), and it is one of the biggest reasons a swerve drive is easy to drive. This lesson shows the one small calculation behind it, the one number it needs (the robot's heading), a question about the alliances, and the ways it goes wrong.</p>
+<h2>Two Ways to Drive</h2>
+<p>Imagine the robot has spun so that its front points to the left side of the field, and the driver pushes the stick up.</p>
+<ul>
+  <li><strong>Robot-relative:</strong> "up" means the robot's front, so the robot drives toward the left side of the field. The driver has to work out which way the robot is facing before every push.</li>
+  <li><strong>Field-relative:</strong> "up" means "away from me, down the field". The robot drives down the field, whichever way it is facing, and spinning it never changes what the stick does.</li>
+</ul>
+<p>Field-relative driving needs two things: the driver's stick, turned into a velocity <strong>on the field</strong>, and a way to rewrite that field velocity in the robot's own terms, because the kinematics of Lesson 56.2 work in the robot's frame. The second part is the topic of the next section.</p>
+<h2>From Field Velocities to Robot Velocities</h2>
+<p>A <code class="inline">ChassisVelocities</code> can be read in either frame, and WPILib 2027 has one method for each direction:</p>
+<pre class="code"><code>ChassisVelocities robotRelative = fieldRelative.toRobotRelative(heading);
+ChassisVelocities fieldAgain = robotRelative.toFieldRelative(heading);</code></pre>
+<p><code class="inline">heading</code> is a <code class="inline">Rotation2d</code>: <strong>the robot's angle on the field</strong>, counter-clockwise positive (Lesson 33.1), measured by the gyro. A field-relative <code class="inline">ChassisVelocities</code> has its <code class="inline">vx</code> and <code class="inline">vy</code> along the <strong>field's</strong> X and Y axes. <code class="inline">toRobotRelative</code> turns that vector <strong>clockwise by the heading</strong>, which is the same as seeing it from the robot's side, and gives a new object. The spin, <code class="inline">omega</code>, is not changed: spinning counter-clockwise is the same from the field and from the robot.</p>
+<p>Here are the results on the course's code checker for a field velocity of 2 m/s toward field +X (<code class="inline">vx</code> = 2, <code class="inline">vy</code> = 0) and for 2 m/s toward field +Y (<code class="inline">vx</code> = 0, <code class="inline">vy</code> = 2), at several headings:</p>
+<table>
+<thead><tr><th>Robot heading</th><th>Field +X at 2 m/s becomes (robot <code class="inline">vx</code>, <code class="inline">vy</code>)</th><th>Field +Y at 2 m/s becomes</th></tr></thead>
+<tbody>
+<tr><td>0° (facing +X)</td><td>(2.00, 0.00)</td><td>(0.00, 2.00)</td></tr>
+<tr><td>45°</td><td>(1.41, −1.41)</td><td>(1.41, 1.41)</td></tr>
+<tr><td>90° (facing +Y)</td><td>(0.00, −2.00)</td><td>(2.00, 0.00)</td></tr>
+<tr><td>180° (facing −X)</td><td>(−2.00, 0.00)</td><td>(0.00, −2.00)</td></tr>
+<tr><td>−90° (facing −Y)</td><td>(0.00, 2.00)</td><td>(−2.00, 0.00)</td></tr>
+</tbody>
+</table>
+<p>Read the 90-degree row as a picture. The robot faces field +Y, so field +X is on its <strong>right</strong>. Moving toward +X means a robot-relative <code class="inline">vy</code> of −2 (right is negative). The 180-degree row is the robot facing backward, so field +X is behind it and <code class="inline">vx</code> is −2. A quick check that you did the conversion in the right direction: with a heading of 0 the two frames are the same, and the numbers pass through unchanged.</p>
+<p><code class="inline">toFieldRelative</code> is the other direction, and applying one after the other with the same heading gives the original back: (2, 1, 0.5) at 30 degrees and back gave (2, 1, 0.5). In driving code you almost always need <code class="inline">toRobotRelative</code>: the driver's field numbers go in, and the kinematics gets robot numbers.</p>
+<p>WPILib 2026 and earlier code did this with a static method, <code class="inline">ChassisSpeeds.fromFieldRelativeSpeeds(vx, vy, omega, angle)</code>. In 2027 the same job is <code class="inline">new ChassisVelocities(vx, vy, omega).toRobotRelative(angle)</code>.</p>
+<h2>The Heading: One Number from the Gyro</h2>
+<p>The only new input is the robot's heading on the field. The gyro (the Pigeon 2 of Lesson 41.4) measures yaw, counter-clockwise positive and continuous: after three full spins it reads about 1080 degrees, and <code class="inline">Rotation2d</code> wraps it for you.</p>
+<p>The field's frame (Lesson 46.1) says <strong>heading 0 faces field +X, toward the blue alliance wall</strong>, for <strong>both</strong> alliances. That makes the heading a pure fact about the field: the same robot pose has the same number whoever is driving it. What differs between a red driver and a blue driver is the next section.</p>
+<p>(WPILib's own Javadoc for <code class="inline">toRobotRelative</code> in this version still describes zero as "facing directly away from your alliance station wall", wording from the time when the field's frame was different for each alliance. In the 2027 field frame, trust Lesson 46.1: zero faces +X.)</p>
+<h2>The Alliance Question</h2>
+<p>On the field the drivers stand behind <strong>their own</strong> alliance's wall, looking out at the field. In the 2027 frame the blue wall is on the +X side and the red wall on the −X side (Lesson 46.1). So:</p>
+<table>
+<thead><tr><th>Driver</th><th>Looks toward</th><th>Stick <strong>forward</strong> means</th><th>Stick <strong>left</strong> means</th></tr></thead>
+<tbody>
+<tr><td>Red</td><td>+X</td><td>field +X</td><td>field +Y</td></tr>
+<tr><td>Blue</td><td>−X</td><td>field −X</td><td>field −Y</td></tr>
+</tbody>
+</table>
+<p>A driver who faces +X has +Y on their left (Lesson 46.1), and a driver who faces −X has +Y on their right, so for blue the sideways direction flips as well. In short: for the red alliance the driver's numbers are the field numbers, and for blue both signs flip, which is a half turn of the whole vector:</p>
+<pre class="code"><code>// forward and left are the driver's stick values, in meters per second (forward and left positive)
+boolean red = AllianceFlip.isRed();                 // Lesson 46.4: ask every loop, never store it
+double fieldVx = red ? forward : -forward;
+double fieldVy = red ? left : -left;
+ChassisVelocities field = new ChassisVelocities(fieldVx, fieldVy, omega);</code></pre>
+<p><code class="inline">AllianceFlip.isRed()</code> is the one from Lesson 46.4, and it is <strong>text only</strong> here because reading the alliance needs the Driver Station's library. The rule from that lesson applies in full: ask <strong>each loop</strong>, never keep the answer, and fall back to blue when the alliance is unknown. The robot's own spin (<code class="inline">omega</code>) needs no change: left turns are left turns for both drivers.</p>
+<p>This is <strong>not</strong> the alliance flip of Lesson 46.4. That one moves *places* on the field (a scoring target, a starting pose) to the other alliance's side. This one decides which way <strong>the driver's stick</strong> points. Both ask the same question, "are we red?", and neither is stored.</p>
+<h2>Zeroing the Gyro</h2>
+<p>The whole calculation is right only if the gyro's heading matches the robot's real heading on the field. The gyro starts with a heading of 0 at power-up, wherever the robot happens to point, so something has to line the two up. There are two ways, and they work together:</p>
+<ul>
+  <li><strong>Set it from a known start.</strong> In autonomous, the robot starts on a known pose (Lesson 46.3's starting poses), so the heading is known. "Odometry and Pose Estimation" is where that heading gets set properly.</li>
+  <li><strong>A "zero heading" button for the driver.</strong> Before the match, or if the gyro drifts during practice, the driver points the robot <strong>away from themselves</strong> and presses the button. At that moment the robot's true field heading is known: <strong>0 degrees for the red alliance</strong> (facing +X) and <strong>180 degrees for the blue alliance</strong> (facing −X). The code keeps the gyro's reading at that moment, as Lesson 41.4 showed, rather than calling the Pigeon:</li>
+</ul>
+<pre class="code"><code>// Remembered when the button is pressed
+Rotation2d yawAtZero = pigeon.getRotation2d();
+
+// Every loop: the robot's heading on the field
+Rotation2d away = red ? Rotation2d.ZERO : Rotation2d.PI;
+Rotation2d heading = pigeon.getRotation2d().minus(yawAtZero).plus(away);</code></pre>
+<p><code class="inline">minus</code> handles the wrap: a raw reading of 170 degrees at the button and −100 degrees later is a turn of 90 degrees, not −270. On the course's code checker, with the robot zeroed facing away from a <strong>red</strong> driver, a later turn of 90 degrees counter-clockwise gives a heading of 90 degrees. For a <strong>blue</strong> driver, the same turn from the same button press gives 270, which is −90 degrees. Lesson 41.4 already warned about why the reset belongs in a known place, and <code class="inline">pigeon.getRotation2d()</code> is that lesson's way of reading the Pigeon (text only here: it needs the vendor library).</p>
+<p>Notice what happens right after the button press: the robot faces away from its driver, so the stick's "forward" is also the robot's forward, for <strong>both</strong> alliances. The red driver's field vector is (forward, left) at a heading of 0, and the blue driver's is (−forward, −left) at a heading of 180, and both rotate to the same robot-relative numbers. In fact, as long as the heading comes from this button, the two alliance adjustments (the flipped sign of the stick and the 180 degrees in the heading) <strong>cancel exactly</strong>, and a red and a blue robot drive identically. That is a good check to run on any field-relative code, but it is not a reason to leave the alliance out. The moment the heading comes from somewhere that knows the field, such as the starting pose (Lesson 46.3) or the pose estimator of "Odometry and Pose Estimation", the heading is a true field heading with no 180 degrees added, and the alliance part of the stick is what makes "forward" mean "away from my driver". Write the alliance step now, and the code keeps working when the heading source changes.</p>
+<h2>What Goes Wrong</h2>
+<p>Almost every field-relative bug shows up as "it drives right when the robot is facing away from me and wrong when I turn it". Here is how to tell them apart. A good test: turn the robot so that it faces <strong>field +Y</strong> (90 degrees counter-clockwise from facing +X), and push the stick for field +X. For a red driver, the robot should move to its <strong>right</strong> (the table above, 90-degree row).</p>
+<table>
+<thead><tr><th>Symptom</th><th>Likely cause</th></tr></thead>
+<tbody>
+<tr><td>Right when facing away from the driver, wrong after turning</td><td>The heading sign is backward (a gyro that counts clockwise), or <code class="inline">toFieldRelative</code> is used instead of <code class="inline">toRobotRelative</code></td></tr>
+<tr><td>The robot drives <strong>mirrored</strong> after a 90° turn (to its left in the test above)</td><td>A clockwise-positive heading. On the checker, heading −90 for a robot at +90 gave <code class="inline">vy</code> = +2 instead of −2</td></tr>
+<tr><td>Always drives in a direction offset by the same angle</td><td>The gyro was not zeroed with the robot facing away from the driver, or was zeroed on the wrong alliance's heading</td></tr>
+<tr><td>Forward and sideways swapped</td><td>The X and Y stick values are swapped, or the wrong stick axes were used</td></tr>
+<tr><td>Everything backward for one alliance only</td><td>The alliance part is missing or inverted</td></tr>
+<tr><td>Wrong alliance behavior that fixes itself after a moment</td><td>The alliance was read once at startup and stored (Lesson 46.4)</td></tr>
+<tr><td>The robot slowly turns off over a match</td><td>Gyro drift; zero again with the driver button, and check the gyro mount</td></tr>
+<tr><td>Works in simulation, wrong on the robot</td><td>The simulated gyro and the real one may count in different directions or start from a different angle: check the real one with Lesson 41.4's "turn it counter-clockwise" test</td></tr>
+</tbody>
+</table>
+<p>When you debug, <strong>log the heading</strong> and the field and robot velocities (Chapter 47) and watch them in AdvantageScope (Chapter 49): a heading that goes down while you spin the robot left is the whole bug in one graph.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add the imports <code class="inline">org.wpilib.math.geometry.Rotation2d</code> and <code class="inline">org.wpilib.math.kinematics.ChassisVelocities</code>, then add these lines:<p><code class="inline">ChassisVelocities field = new ChassisVelocities(2.0, 0.0, 0.0);</code></p><p><code class="inline">System.out.println(field.toRobotRelative(Rotation2d.fromDegrees(90.0)));</code></p></li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">Vx: 0.00 m/s, Vy: -2.00 m/s</code>.</li>
+  <li>Change the angle to <code class="inline">0.0</code>, <code class="inline">180.0</code> and <code class="inline">-90.0</code> and run each time. You should see (2, 0), (-2, 0) and (0, 2), matching the table in this lesson.</li>
+  <li>Print <code class="inline">field.toRobotRelative(Rotation2d.fromDegrees(30.0)).toFieldRelative(Rotation2d.fromDegrees(30.0))</code>. It should print the original (2, 0, 0).</li>
+  <li>Add <code class="inline">ChassisVelocities spin = new ChassisVelocities(0.0, 0.0, 1.2);</code> and print <code class="inline">spin.toRobotRelative(Rotation2d.fromDegrees(77.0))</code>. The <code class="inline">Omega</code> should still be <code class="inline">1.20</code>.</li>
+  <li>Write the zero-offset heading with plain <code class="inline">Rotation2d</code> values (no gyro): <code class="inline">Rotation2d yawAtZero = Rotation2d.fromDegrees(170.0);</code>, a <code class="inline">Rotation2d now = Rotation2d.fromDegrees(-100.0);</code> and <code class="inline">now.minus(yawAtZero)</code>. Print <code class="inline">getDegrees()</code>: it should be <code class="inline">90.0</code>.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Giving <code class=\"inline\">toRobotRelative</code> degrees.</strong> It takes a <code class=\"inline\">Rotation2d</code>. Make one with <code class=\"inline\">Rotation2d.fromDegrees(...)</code>, never pass a bare number.",
+      "<strong>Using a gyro that counts clockwise.</strong> WPILib wants counter-clockwise positive. A wrong sign gives mirrored behavior only when the robot is turned.",
+      "<strong>Calling <code class=\"inline\">toFieldRelative</code> when you want <code class=\"inline\">toRobotRelative</code>.</strong> The driver's numbers start on the field and the kinematics wants the robot's numbers.",
+      "<strong>Forgetting the alliance.</strong> Without it a blue driver pushes the stick forward and the robot drives toward their own wall.",
+      "<strong>Reading the alliance once and keeping it.</strong> It can change after startup (Lesson 46.4). Ask every loop.",
+      "<strong>Zeroing the gyro with the robot facing the wrong way.</strong> The button assumes the robot is pointing away from the driver.",
+      "<strong>Calling <code class=\"inline\">setYaw</code> on the Pigeon every loop.</strong> It is a CAN request that waits for a reply (Lesson 41.4). Keep an offset in software.",
+      "<strong>Rotating <code class=\"inline\">omega</code> as well.</strong> <code class=\"inline\">omega</code> is the same in both frames; the methods leave it alone, and so should your code."
+    ],
+    takeaways: [
+      "Field-relative driving lets the stick mean a direction on the field, whichever way the robot is facing.",
+      "<code class=\"inline\">fieldVelocities.toRobotRelative(heading)</code> rewrites a field-relative <code class=\"inline\">ChassisVelocities</code> in the robot's frame (and <code class=\"inline\">toFieldRelative</code> goes back); <code class=\"inline\">omega</code> does not change. It replaces 2026's static <code class=\"inline\">ChassisSpeeds.fromFieldRelativeSpeeds</code>.",
+      "The heading is a counter-clockwise <code class=\"inline\">Rotation2d</code> on the field, and in the 2027 frame heading 0 faces +X for both alliances.",
+      "Drivers stand behind their own wall: for the red alliance stick forward is field +X and stick left is field +Y, and for blue both signs flip. Ask the alliance each loop and never store it.",
+      "A \"zero heading\" button keeps the gyro's reading at the moment it is pressed (with the robot facing away from the driver, so the heading is 0° for red and 180° for blue), and uses <code class=\"inline\">minus</code> for the offset.",
+      "The classic check: right after zeroing, \"stick forward\" is \"robot forward\" for both alliances (the two alliance adjustments cancel for a button-zeroed gyro, but a heading from a known field pose needs both); turning the robot to face field +Y and pushing field +X should move a red driver's robot to its right."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 33.1 (<code class=\"inline\">Rotation2d</code>, counter-clockwise positive), Lesson 41.4 (gyro yaw, the software offset and <code class=\"inline\">setYaw</code>), Lesson 46.1 (the 2027 field frame, +X toward the blue wall), Lesson 46.4 (<code class=\"inline\">isRed()</code> and when to ask); WPILib's <code class=\"inline\">intro-and-chassis-velocities.rst</code> and <code class=\"inline\">swerve-drive-kinematics.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>; both still describe field-relative speeds in the 2026 way, with a static <code class=\"inline\">fromFieldRelativeSpeeds</code> and the field \"toward the opponent's alliance station wall\"); <code class=\"inline\">ChassisVelocities.toRobotRelative</code> and <code class=\"inline\">toFieldRelative</code> and their Javadoc (the clockwise rotation by the heading, <code class=\"inline\">omega</code> unchanged, and the Javadoc's \"facing directly away from your alliance station wall\") were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>; every number was run on the course's code checker (alpha 8); the driver positions behind each alliance's wall follow from the field frame of Lesson 46.1 and the general layout of an FRC field, and were not taken from a WPILib page · Deck context: none (this chapter is not from the 6328 decks)"
+  },
+  "56.4": {
+    title: "The Teleop Drive Command",
+    ref: "56.4 — The Teleop Drive Command (WPILib 2027 MathUtil.applyDeadband, SlewRateLimiter, ChassisVelocities.discretize and Mechanism source, Ch.39.2, Ch.43.4, Lessons 56.1-56.3)",
+    body: `
+<p>The last piece of this chapter is the one the driver touches: turning two joysticks into a <code class="inline">ChassisVelocities</code>. Lessons 56.1 to 56.3 gave you everything after that point: the alliance, the heading, the kinematics, the limits. This lesson builds the front of the pipe: reading the sticks, throwing away the noise, shaping the response, scaling to real speeds, limiting how fast it can change, and putting all of it in a command that runs whenever nobody else is driving. "Drivetrain II: The Swerve Subsystem" owns the motors that this command sends to.</p>
+<h2>The Pipeline</h2>
+<p>Every loop, a drive command takes the driver's sticks through the same stages:</p>
+<table>
+<thead><tr><th>Stage</th><th>What it does</th><th>Lesson</th></tr></thead>
+<tbody>
+<tr><td>1. Read and fix the signs</td><td>Forward and left must be positive</td><td>39.2 and this lesson</td></tr>
+<tr><td>2. Deadband</td><td>Ignore the stick's rest position and drift</td><td>39.2 and this lesson</td></tr>
+<tr><td>3. Shape</td><td>Make small pushes gentle (squaring)</td><td>this lesson</td></tr>
+<tr><td>4. Scale</td><td>Turn −1 to 1 into meters per second and radians per second</td><td>this lesson</td></tr>
+<tr><td>5. Slew limit</td><td>Limit how quickly the speed may change</td><td>this lesson</td></tr>
+<tr><td>6. Alliance and heading</td><td>Driver stick to field velocity to robot velocity</td><td>56.3</td></tr>
+<tr><td>7. Kinematics</td><td>Robot velocity to module velocities, desaturated</td><td>56.1 and 56.2</td></tr>
+</tbody>
+</table>
+<p>Stages 1 to 5 are about the <strong>driver's hands</strong>. Stages 6 and 7 are physics. Keeping them in this order matters: you want to shape the driver's request first and then convert it, never the other way around.</p>
+<h2>Stage 1: The Signs</h2>
+<p>Lesson 39.2 explained that on WPILib's controllers, a stick pushed <strong>forward</strong> or <strong>left</strong> reads <strong>negative</strong>, while WPILib's robot frame has forward, left and counter-clockwise as positive. So drive code negates the readings:</p>
+<ul>
+  <li><strong>Forward:</strong> <code class="inline">-driver.getLeftY()</code> (stick up reads negative, so the minus makes it positive).</li>
+  <li><strong>Left:</strong> <code class="inline">-driver.getLeftX()</code> (stick left reads negative).</li>
+  <li><strong>Spin:</strong> <code class="inline">-driver.getRightX()</code> (stick left should mean a counter-clockwise, positive spin).</li>
+</ul>
+<p>Which stick does what is a design choice for the team and the driver (left stick to move, right stick to turn is the most common). The signs are not a choice: they follow from Lesson 33.1. When in doubt, print the three numbers and push the sticks.</p>
+<h2>Stages 2 and 3: Deadband and Shaping</h2>
+<p>A stick at rest does not read exactly 0 (Lesson 39.2). The controller's <code class="inline">getLeftY()</code> and the other getters already apply a deadband of 0.1 to each axis, and <code class="inline">MathUtil.applyDeadband(value, deadband)</code> is the same calculation for your own numbers. It returns 0 inside the dead zone and <strong>rescales</strong> what is left so the output still reaches 1.0 at full push:</p>
+<table>
+<thead><tr><th>Stick value</th><th><code class="inline">applyDeadband(value, 0.1)</code></th></tr></thead>
+<tbody>
+<tr><td>0.05</td><td>0.0</td></tr>
+<tr><td>0.10</td><td>0.0</td></tr>
+<tr><td>0.11</td><td>0.0111</td></tr>
+<tr><td>0.50</td><td>0.4444</td></tr>
+<tr><td>1.00</td><td>1.0</td></tr>
+<tr><td>−0.50</td><td>−0.4444</td></tr>
+</tbody>
+</table>
+<p>The values come from a run on the course's code checker. Negative values work the same as positive ones.</p>
+<p><strong>Squaring</strong> is the second step. A drive that follows the stick one-to-one is hard to drive slowly: half the stick means half the speed, and the useful slow range is squeezed into the first small part of the travel. If you <strong>square</strong> the value, keeping the sign, half a push becomes a quarter of the speed, and the slow range gets much more room, while a full push is still a full push:</p>
+<pre class="code"><code>double shaped = Math.copySign(value * value, value);</code></pre>
+<p><code class="inline">Math.copySign</code> puts the sign of <code class="inline">value</code> back after squaring; without it, a stick pushed backward would square to a positive number and the robot would drive <strong>forward</strong>. The example table in this lesson combines both steps: a stick at 0.5 becomes 0.4444 after the deadband and 0.1975 after squaring.</p>
+<h3>Do It for the Stick, Not for Each Axis</h3>
+<p>The two translation axes are really one <strong>direction and a size</strong>. If the deadband and the squaring are applied to the X and the Y axis one at a time, a diagonal push is treated differently from a straight one. A full-speed diagonal at 45 degrees reads (0.7, 0.7) on a circular gate, almost the full magnitude. On the course's code checker, treating each axis alone and scaling to a 4.0 m/s top speed gave about 1.78 m/s in each axis, a total of 2.51 m/s, while treating the stick as one vector gave about 2.77 m/s in each axis, 3.91 m/s in total: the robot was 36% slower on the diagonal when each axis was done alone.</p>
+<p>The cure is to work on the stick's <strong>magnitude</strong> and keep its <strong>direction</strong>:</p>
+<ol>
+  <li><code class="inline">magnitude = Math.hypot(x, y)</code>, capped at 1.0 (the corners of a square gate read up to 1.41).</li>
+  <li>If the magnitude is inside the deadband, the answer is 0.</li>
+  <li>Apply the deadband and the squaring to the magnitude only.</li>
+  <li>Multiply the direction (<code class="inline">x / magnitude</code>, <code class="inline">y / magnitude</code>) by the new magnitude and by the top speed.</li>
+</ol>
+<p>The rotation stick is a single axis, so it needs only the one-axis version above. The controller's own getters already removed a small per-axis dead zone from each reading before your code sees it (Lesson 39.2). Doing your own deadband on top is harmless, but the real dead zone is a bit bigger than the number you wrote.</p>
+<h2>Stage 4: Scale to Real Speeds</h2>
+<p>The shaped values are fractions of full speed. The drivetrain's real top speeds are facts about <strong>your robot</strong>, so they are named constants (Lesson 45.3), never typed into the middle of a command:</p>
+<pre class="code"><code>vx = shapedForward * MAX_SPEED_METERS_PER_SECOND;
+vy = shapedLeft * MAX_SPEED_METERS_PER_SECOND;
+omega = shapedSpin * MAX_SPIN_RADIANS_PER_SECOND;</code></pre>
+<p>A good first value for <code class="inline">MAX_SPEED</code> is a little <strong>below</strong> what the drivetrain can really do (Lesson 54.1 said the same about profile limits): at the top speed there is no voltage left to correct anything. This chapter's examples use made-up values of 4.0 m/s and 6.0 rad/s.</p>
+<h2>Stage 5: Slew Limiting</h2>
+<p>Even a shaped stick can jump: a driver can slam the stick from 0 to full in a few loops, and a robot that follows exactly will lurch, spin its wheels and pull a lot of current from the battery (Lesson 51.4). A <code class="inline">SlewRateLimiter</code> (in <code class="inline">org.wpilib.math.filter</code>) limits how fast a value may change, in <strong>units per second</strong>:</p>
+<pre class="code"><code>private final SlewRateLimiter forwardLimiter = new SlewRateLimiter(3.0);   // example: at most 3 units per second
+
+double limited = forwardLimiter.calculate(requestedForward);</code></pre>
+<p>With a limit of 3.0 per second, a request that jumps from 0 to 1 takes about a third of a second to arrive, and each loop the output moves toward the request by at most 3.0 × 0.02 = 0.06. It limits changes in <strong>both directions</strong> by default, and the longer constructor takes a limit for rising, a limit for falling (given as a <strong>negative</strong> number) and a starting value. Three details matter:</p>
+<ul>
+  <li><strong>Make it once, not every loop.</strong> A new limiter has no memory, so one created inside the loop does nothing.</li>
+  <li><strong>Each value gets its own limiter.</strong> One for forward, one for left, one for spin, or limit the magnitude if you have shaped the stick as a vector.</li>
+  <li><strong>Call <code class="inline">reset(value)</code> when the command starts.</strong> Otherwise the limiter remembers the value from the last time and begins its first loop from there. <code class="inline">reset</code> also restarts its clock, which the limiter reads on every <code class="inline">calculate</code> to know how much time has passed.</li>
+</ul>
+<p><code class="inline">SlewRateLimiter</code> reads the robot's clock, which needs a native library, so it is <strong>text only</strong> here and has no Coding exercise: it fails to load on the course's code checker. Practice it in simulation (Try It Yourself). The unit matters: a limit of 3.0 on a stick value from −1 to 1 means "up to three full sticks per second", and the same limit on a value already scaled to meters per second would mean something very different, so say which one in a comment.</p>
+<h2>Putting It in a Command</h2>
+<p>In Commands v3 the drivetrain is a mechanism (Lesson 43.4), and a drive command keeps running and reading the sticks. <code class="inline">runRepeatedly</code> is the right tool: it runs its body every loop. Here is the shape; <code class="inline">drive(ChassisVelocities)</code> is the one door through which the drivetrain accepts a chassis motion, and "Drivetrain II: The Swerve Subsystem" fills it in with the kinematics and the modules:</p>
+<pre class="code"><code>public Command driveCommand(DoubleSupplier forward, DoubleSupplier left, DoubleSupplier spin)
+{
+    return runRepeatedly(() -&gt; {
+        double[] translation = Stick.shape(forward.getAsDouble(), left.getAsDouble());
+        double rotation = Stick.shapeOne(spin.getAsDouble());
+
+        ChassisVelocities field = new ChassisVelocities(
+            translation[0] * MAX_SPEED, translation[1] * MAX_SPEED, rotation * MAX_SPIN);
+
+        drive(field.toRobotRelative(heading()));
+    }).whenCanceled(() -&gt; drive(new ChassisVelocities())).named("Teleop Drive");
+}</code></pre>
+<p>(<code class="inline">Stick.shape</code> and <code class="inline">Stick.shapeOne</code> are our own small helper methods for stages 2 and 3; the alliance step of Lesson 56.3 goes where the <code class="inline">field</code> object is built, and <code class="inline">heading()</code> is the Lesson 56.3 heading.) The command hands the <strong>suppliers</strong> to the drivetrain, as Lesson 39.2 described, because the sticks must be read again every loop.</p>
+<p>The robot's code makes it the <strong>default command</strong>, the one the scheduler runs whenever nothing else needs the drivetrain (Lesson 43.4):</p>
+<pre class="code"><code>CommandXboxController driver = new CommandXboxController(0);
+
+drivetrain.setDefaultCommand(drivetrain.driveCommand(
+    () -&gt; -driver.getLeftY(),
+    () -&gt; -driver.getLeftX(),
+    () -&gt; -driver.getRightX()));</code></pre>
+<p>This is why the default command is the natural home: autonomous commands and "drive to this spot" commands also need the drivetrain, and when one of them is scheduled it takes over; when it finishes, the sticks are back in charge without any code saying so. If nothing is set as the default command, the drivetrain simply sits still in teleop, and "my sticks do nothing" is the symptom.</p>
+<p>One last improvement, which WPILib's <code class="inline">ChassisVelocities.discretize(dt)</code> gives you for free: when a swerve robot translates and spins at once, the path curves slightly because the chassis keeps moving while the modules take a step. <code class="inline">discretize(0.02)</code> adjusts the velocities for a 20 ms loop, and on the course's code checker <code class="inline">(2, 0, 1)</code> became <code class="inline">(1.9999, −0.0200, 1.0000)</code>: a tiny sideways correction. Use it on the robot-relative velocities just before the kinematics. It is a refinement for later tuning, not something to rely on to fix a driving bug.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add the import <code class="inline">org.wpilib.math.util.MathUtil</code>, then add these lines:<p><code class="inline">for (double v : new double[] {0.05, 0.11, 0.5, -0.5, 1.0}) { System.out.println(v + " -&gt; " + MathUtil.applyDeadband(v, 0.1)); }</code></p></li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see the values from the table in this lesson: <code class="inline">0.0</code>, about <code class="inline">0.0111</code>, about <code class="inline">0.4444</code>, about <code class="inline">-0.4444</code> and <code class="inline">1.0</code>.</li>
+  <li>Print <code class="inline">Math.copySign(0.4444 * 0.4444, -0.4444)</code>. You should see about <code class="inline">-0.1975</code>. Then remove <code class="inline">copySign</code> and print <code class="inline">-0.4444 * -0.4444</code> to see the sign vanish.</li>
+  <li>Add <code class="inline">import org.wpilib.math.filter.SlewRateLimiter;</code>, make <code class="inline">SlewRateLimiter limiter = new SlewRateLimiter(3.0);</code> and call <code class="inline">System.out.println(limiter.calculate(1.0));</code> inside <code class="inline">Scheduler.getDefault().addPeriodic(...)</code> so it runs every loop. Run it and click <strong>Teleoperated</strong> (Lesson 43.4). You should see the output climb by about 0.06 per loop up to 1.0, and then stay at 1.0. (The very first value depends on how long it was since the limiter was created.)</li>
+  <li>Plug a gamepad into your laptop (Lesson 39.2) and print <code class="inline">-driver.getLeftY()</code> each loop. Push the stick forward: you should see positive numbers. If not, tell a mentor.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Forgetting the minus signs.</strong> A robot that drives backward when the stick is pushed forward is the Lesson 39.2 sign, and a robot that turns right when the stick is pushed left is the same mistake on the spin axis.",
+      "<strong>Squaring without <code class=\"inline\">copySign</code>.</strong> <code class=\"inline\">value * value</code> is never negative, so pushing the stick backward would make the robot go forward.",
+      "<strong>Shaping X and Y separately.</strong> The diagonal is slower and the stick feels uneven. Work on the vector's magnitude.",
+      "<strong>Not capping the magnitude at 1.</strong> The corners of a square stick gate read more than 1, and the robot would be asked for more than its top speed.",
+      "<strong>Applying the deadband after scaling.</strong> A deadband of 0.1 applied to a value in meters per second is a dead zone of 0.1 m/s, not 10% of the stick.",
+      "<strong>Making a <code class=\"inline\">SlewRateLimiter</code> inside the loop.</strong> A fresh limiter limits nothing. Keep it as a field.",
+      "<strong>Not desaturating.</strong> A fast move plus a spin can ask the modules for more than they can do (Lesson 56.2).",
+      "<strong>Never setting the default command.</strong> The drivetrain does nothing in teleop.",
+      "<strong>Putting speed limits in the middle of the command.</strong> The top speeds belong in constants (Lesson 45.3)."
+    ],
+    takeaways: [
+      "A drive command is a pipeline: read the sticks and fix the signs, deadband, shape, scale to real speeds, slew limit, then the alliance and heading step and the kinematics.",
+      "WPILib's sticks read forward, left and left-spin as negative, so the drive code negates them to get forward, left and counter-clockwise positive.",
+      "<code class=\"inline\">MathUtil.applyDeadband(value, deadband)</code> returns 0 inside the dead zone and rescales the rest so the output still reaches 1.",
+      "Squaring the stick gives finer control at low speed, and <code class=\"inline\">Math.copySign</code> keeps the direction.",
+      "Shape the translation stick as one vector (magnitude with the direction kept), not axis by axis, or the diagonal is slower.",
+      "A <code class=\"inline\">SlewRateLimiter(rate)</code> limits change in units per second; make one per value, once, and reset it when the command starts (text only: it needs a native library).",
+      "The drive command is a <code class=\"inline\">runRepeatedly</code> command that reads sticks through suppliers, and it is the drivetrain's default command, so any other command takes over and gives control back."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 33.1 (the robot frame), Lesson 39.2 (the stick signs, the controller getters' deadband, suppliers), Lessons 43.4 and 44.1 (a mechanism, <code class=\"inline\">runRepeatedly</code>, the default command), Lesson 45.3 (constants), Lesson 51.4 (battery sag), Lesson 54.1 (limits below the top speed) and Lessons 56.1 to 56.3; <code class=\"inline\">MathUtil.applyDeadband</code>, <code class=\"inline\">SlewRateLimiter</code> (constructors, <code class=\"inline\">calculate</code>, <code class=\"inline\">reset</code>), <code class=\"inline\">ChassisVelocities.discretize</code>, <code class=\"inline\">Mechanism.runRepeatedly</code> and <code class=\"inline\">setDefaultCommand</code> were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files and source); the deadband table, the squaring numbers, the diagonal comparison and the <code class=\"inline\">discretize</code> numbers were run on the course's code checker (alpha 8); <code class=\"inline\">SlewRateLimiter</code> fails to load there (it needs a native library), so its behavior in this lesson is from its source and was not run; the command and the <code class=\"inline\">Robot</code> wiring were not compiled or run; the speeds and limits are made up · Deck context: none (this chapter is not from the 6328 decks)"
+  }
+};
+
+let currentItem = "56.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

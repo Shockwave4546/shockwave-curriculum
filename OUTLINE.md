@@ -182,7 +182,7 @@ OPTIONAL / ADVANCED TOPICS
     28.4 Recursive Searching and Sorting                CSA 4.17    [new]
 ```
 
-## Ch.29-58: FRC robot-programming topics (from Team 6328's full deck)
+## Ch.29-62: FRC robot-programming topics (from Team 6328's full deck)
 
 Pulled in 2026-09-22 from `mechacoder-full-deck.html` (one chapter per 6328 lesson); **reordered and
 renumbered 11-30-2026 per Joe** into 10 sections in teaching order. All were still placeholders at the
@@ -226,12 +226,18 @@ TROUBLESHOOTING
 CONTROL THEORY
 53  Control Fundamentals                    (6328 control-1)
 54  Motion Profiles                         (6328 control-2)
+MECHANISMS
+55  Flywheel & Simple State Coordination   (new, Joe 12-04-2026; builds on Ch.53; intake/arm recipes later)
+DRIVETRAIN & POSE  (new section, Joe 12-04-2026: swerve main path + short differential intro; leads into vision)
+56  Drivetrain I: Kinematics & Field-Relative Driving   (new)
+57  Drivetrain II: The Swerve Subsystem   (new)
+58  Odometry & Pose Estimation   (new; vision measurements join in Ch.60)
 VISION
-55  PhotonVision                            (new; 6328's vision lesson is Limelight)
-56  AprilTags & Pose                        (6328 vision-1)
+59  PhotonVision                            (new; 6328's vision lesson is Limelight)
+60  AprilTags & Pose                        (6328 vision-1; vision as a second sensor into the pose estimator)
 AUTONOMOUS & PATHS
-57  Autonomous I                            (6328 auto-1)
-58  Autonomous II: PathPlanner & Trajectories (6328 auto-2)
+61  Autonomous I                            (6328 auto-1)
+62  Autonomous II: PathPlanner & Trajectories (6328 auto-2)
 ```
 
 ## Dropped from the deck, absorbed elsewhere
@@ -480,3 +486,9 @@ sources, e.g.:
 Derived from csawesome-2026: unit-2-selection-and-iteration/2.02-boolean-expressions.md (CSA 2.2)
 Deck context: mechacoder-test/src/lessons/java-1.js ("Control Structures" slide)
 ```
+
+## Back burner (Joe, 12-04-2026)
+
+- Competition Day chapter (pre-match checklist, pit routine, event-day git, code freeze).
+- Capstone after Autonomous II.
+- More mechanism recipes (intake, arm) beyond the Ch.55 flywheel.

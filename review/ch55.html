@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.55 — Flywheel and State Coordination (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.55 — Flywheel and State Coordination</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps for your own laptop in simulation, or the practice robot with a mentor).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "55.1": {
+    title: "Controlling Flywheel Speed",
+    ref: "55.1 — Controlling Flywheel Speed (WPILib 2027 SimpleMotorFeedforward and PIDController source, Lessons 34.4, 53.1-53.4, 54.1, 44.1)",
+    body: `
+<p>Chapter 53 taught feedback and feedforward, and Chapter 54 used them to move a mechanism to a <strong>position</strong>. A flywheel is a different job. Nobody asks a flywheel to arrive somewhere and stop: its goal is a <strong>speed</strong>, it must keep spinning to hold it, and a shot only works while the speed is right. This lesson applies Lessons <em>PID</em> and <em>Feedforward</em> to that job. The next lessons decide when the flywheel is ready to shoot, coordinate its states, and build it into a subsystem.</p>
+<p>Every number here comes from a made-up practice flywheel, labeled as an example. The real mechanism's numbers are a team decision (Lesson 53.4).</p>
+<h2>A Velocity Mechanism Is Different</h2>
+<table>
+<thead><tr><th></th><th>Position mechanism (the elevator, Lesson 44.1)</th><th>Velocity mechanism (a flywheel)</th></tr></thead>
+<tbody>
+<tr><td><strong>Setpoint</strong></td><td>Where to be, in meters or radians</td><td>How fast to spin, in RPM</td></tr>
+<tr><td><strong>At the setpoint</strong></td><td>The motor can nearly stop: it only holds against gravity</td><td>The motor must keep working: friction and back-EMF grow with speed</td></tr>
+<tr><td><strong>Voltage needed at the goal</strong></td><td><code class="inline">kG</code> (a constant, often small)</td><td><code class="inline">kS + kV * speed</code> (most of the battery, at high speed)</td></tr>
+<tr><td><strong>What an error means</strong></td><td>Too far from the goal</td><td>Too fast or too slow</td></tr>
+<tr><td><strong>Feedback alone</strong></td><td>Settles short by about <code class="inline">kG / kP</code></td><td>Settles short by about <code class="inline">(kS + kV * speed) / kP</code>, which is large</td></tr>
+</tbody>
+</table>
+<p>The last row is the important one. To hold 3000 RPM the example flywheel needs about 6.2 volts all the time. A proportional controller creates volts only from an error, so with <code class="inline">kP = 0.01</code> volts per RPM it would need 620 RPM of error to make them. That is why feedforward, which supplies the cruise voltage without any error, matters more here than for any other mechanism in this course.</p>
+<h2>Which Unit?</h2>
+<p>Lesson 34.4 sent <strong>SI units</strong> (radians per second) through the IO layer. A flywheel is where that rule meets habit: the team talks about its shooter in RPM, REV's SPARK reports velocity in RPM, and a shot chart is a table of RPM. This chapter keeps the flywheel's inputs, setpoints, tolerances and gains in <strong>RPM</strong>, and puts the unit in every name (<code class="inline">velocityRpm</code>, <code class="inline">setpointRpm</code>). The cost is that every gain is "per RPM". The same flywheel in radians per second gives the same voltage, as long as every number changes together:</p>
+<pre class="code"><code>SimpleMotorFeedforward perRpm = new SimpleMotorFeedforward(0.2, 0.002);
+SimpleMotorFeedforward perRadian = new SimpleMotorFeedforward(0.2, 0.002 * 60.0 / (2.0 * Math.PI));
+
+System.out.println(perRpm.calculate(3000.0));
+System.out.println(perRadian.calculate(3000.0 * 2.0 * Math.PI / 60.0));</code></pre>
+<p>Both lines print <code class="inline">6.2</code>. A <code class="inline">kV</code> of 0.002 volts per RPM is 0.01910 volts per radian per second, because one radian per second is about 9.549 RPM. The classes never check units (Lesson 34.1): hand the wrong kind of number to a gain, and you get a voltage that is wrong by a factor of 9.549 (or 60, if rotations per second get mixed in). Pick one unit per mechanism, and use it everywhere for that mechanism.</p>
+<h2>Feedforward Does the Cruising</h2>
+<p>For a flywheel held at a steady speed there is no acceleration, so Lesson 53.4's voltage balance reduces to <code class="inline">kS + kV * speed</code>. <code class="inline">SimpleMotorFeedforward</code> is the class for it, and its constructor is <code class="inline">(kS, kV, kA)</code> with <code class="inline">kA</code> optional:</p>
+<pre class="code"><code>private static final double KS_VOLTS = 0.2;
+private static final double KV_VOLTS_PER_RPM = 0.002;
+
+private final SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(KS_VOLTS, KV_VOLTS_PER_RPM);</code></pre>
+<p><code class="inline">feedforward.calculate(3000.0)</code> is <code class="inline">0.2 + 0.002 * 3000</code>, which is 6.2 volts. The setpoint is the velocity we want, so the setpoint goes straight in. It also tells you how fast the flywheel could ever go: <code class="inline">feedforward.maxAchievableVelocity(12.0, 0.0)</code> is <code class="inline">(12 - 0.2) / 0.002</code>, which is 5900 RPM. No setpoint above that is reachable, however good the controller (Lesson 55.3 uses this).</p>
+<h2>A Little Feedback for the Spin-Up and the Leftover</h2>
+<p>Feedforward is only as good as the model behind it. The real flywheel has a different bearing friction than the bench test found, and a shot takes energy from it. A <code class="inline">PIDController</code> with only a <code class="inline">kP</code> handles what is left, and it has a second job that is special to flywheels: the <strong>spin-up</strong>.</p>
+<p>Here is the example flywheel (its simulation is the plain-Java model in the Try It Yourself section: <code class="inline">kS</code> 0.2, <code class="inline">kV</code> 0.002, and a <code class="inline">kA</code> of 0.004 volts per RPM per second) asked for 3000 RPM from a standstill. The controller is the feedforward alone, the feedback alone with <code class="inline">kP = 0.01</code>, or both added together (Lesson 53.4):</p>
+<table>
+<thead><tr><th>Controller</th><th>Speed at 2 s</th><th>Speed at 5 s</th><th>Within 50 RPM of 3000 at</th></tr></thead>
+<tbody>
+<tr><td>Feedforward only</td><td>1902 RPM</td><td>2757 RPM</td><td>8.16 s</td></tr>
+<tr><td>Feedback only (<code class="inline">kP = 0.01</code>)</td><td>2470 RPM</td><td>2483 RPM</td><td>never (it settles 517 RPM short)</td></tr>
+<tr><td>Feedforward plus feedback (<code class="inline">kP = 0.01</code>)</td><td>2969 RPM</td><td>3000 RPM</td><td>1.86 s</td></tr>
+</tbody>
+</table>
+<p>Read each row:</p>
+<ul>
+  <li><strong>Feedforward only</strong> is exactly right at the end, but slow: it applies 6.2 volts, and the wheel creeps toward 3000 over several seconds because it has inertia.</li>
+  <li><strong>Feedback only</strong> reaches its speed fast, but stops 517 RPM short, which is the table row above in action: it needs that error to make the voltage that holds the speed.</li>
+  <li><strong>Together</strong>, the first loop has an error of 3000 RPM, so the feedback asks for 30 volts. The battery cannot give that, so the motor gets the full 12 volts and the wheel accelerates as hard as it can, until the error is small and the feedforward takes over. Nothing in the code decides this: it falls out of the sum.</li>
+</ul>
+<p>Now add a bearing drag the feedforward does not know about (an extra 0.3 volts, made up). With the same <code class="inline">kP</code>, the speed settles at 2975 RPM, <strong>25 short</strong>: that is the leftover feedback has to fix, 0.3 volts divided by the combined slope of the loop. A bigger <code class="inline">kP</code> of 0.05 settles at 2994 RPM and arrives sooner (1.46 s against 2.10 s). Remember Lesson 53.3, though: a larger gain reacts to noise and to a slow sensor too, so raise it in steps and watch the graph.</p>
+<h2>The Control Code</h2>
+<p>Put the three ideas together: a feedforward for the setpoint, feedback on the measured speed, and a limit on what is sent.</p>
+<pre class="code"><code>double feedforwardVolts = feedforward.calculate(setpointRpm);
+double feedbackVolts = feedback.calculate(velocityRpm, setpointRpm);
+double volts = Math.max(0.0, Math.min(12.0, feedforwardVolts + feedbackVolts));</code></pre>
+<p>The measurement is the first argument of <code class="inline">calculate</code> and the setpoint the second, as in Lesson 44.1. The last line limits the voltage to the range 0 to 12. The upper limit is the battery. The lower limit is a <strong>design choice</strong> for flywheels that is worth understanding. If you lower the setpoint (from 3000 to 2000 RPM, say), the feedback asks for a negative voltage to slow the wheel, and a motor driven backward brakes hard. Cutting the voltage to 0 instead lets the wheel <strong>coast</strong> down. On the example flywheel the coast from 3000 to within 50 RPM of 2000 took 1.12 seconds. Many teams prefer that, because a flywheel is heavy and a hard reverse is hard on the motor, the gears and the battery. If a mechanism genuinely needs to brake, the limit is a different decision for that mechanism. On the REV SPARK MAX, the controller we use now, there is a second half to this: its <strong>idle mode</strong> (Lesson 42.2) decides what happens at 0 volts, and <code class="inline">IdleMode.kCoast</code> lets the wheel spin down while <code class="inline">IdleMode.kBrake</code> stops it quickly. A flywheel's IO class (Lesson 55.4) sets coast.</p>
+<p>Notice what the feedback never needed: a position. A flywheel's encoder still counts rotations, but only its <strong>speed</strong> matters here, so the position is not even in the inputs.</p>
+<h2>It Is Not a Motion Profile</h2>
+<p>Lesson <em>Beyond Raw PID</em> in Chapter 54 warned that a step setpoint is violent: full voltage, large acceleration and a large current for a heavy elevator. A flywheel's spin-up is a step setpoint too, and the spin-up above takes full voltage on purpose. The difference is the goal. A position mechanism has a travel limit and a payload that should not be thrown around, and a profile gives it a gentle plan. A flywheel has no end stop and the team wants it ready as soon as possible, so a profile would only slow it down. The things that limit a spin-up are real: the controller's current limit (Lesson 41.5, set in the IO as in Lesson 43.2) and the battery (a long hard spin-up on a weak battery is the brownout of Lesson 51.4). Those limits belong in the hardware configuration, not in the controller's setpoint.</p>
+<h2>Where the Gains Come From</h2>
+<p>The order is the one Lessons 53.3 and 54.4 gave: <strong>feedforward first, then feedback</strong>. Measure or calculate <code class="inline">kS</code> and <code class="inline">kV</code> (Lesson 53.4; SysId measures both), check that the flywheel gets near the right speed with <code class="inline">kP = 0</code>, and only then add a small <code class="inline">kP</code> and raise it while watching the speed graph (Lesson 49.2) for the leftover error and the spin-up time. With the loop on the robot, put <code class="inline">kP</code> and <code class="inline">kV</code> on the tunable path from Lesson 44.3, so a dashboard change reaches the controller while the robot runs. Later, the same tools find a ready-to-shoot problem fast: the graph shows the setpoint, the measured speed and the voltage together.</p>
+<p>The SPARK can also run this loop itself, on the controller. That second approach is the lesson <em>Closed Loop on the Motor Controller (SPARK)</em> in Chapter 53, and it is not repeated here. This chapter keeps the loop in robot code, so that WPILib's classes, the logs and the simulation all see every number.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in the robot project you used for Chapter 44, and use no robot or simulator window. The model class below is the made-up flywheel from this lesson. The numbers in this lesson came from running this model and these controllers on the course's code checker. The steps in your own project were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<p>The model, as a new file <code class="inline">FlywheelModel.java</code> next to <code class="inline">Robot.java</code> with the same <code class="inline">package</code> line:</p>
+<pre class="code"><code>public class FlywheelModel
+{
+    private double rpm = 0.0;
+
+    public double rpm()
+    {
+        return rpm;
+    }
+
+    public void step(double volts)
+    {
+        double applied = Math.max(0.0, Math.min(12.0, volts));
+        if (rpm == 0.0 &amp;&amp; applied &lt;= 0.2)
+        {
+            return;
+        }
+        rpm = Math.max(0.0, rpm + (applied - 0.2 - 0.002 * rpm) / 0.004 * 0.02);
+    }
+}</code></pre>
+<p>The loop, to paste into the constructor of your <code class="inline">Robot</code> class (add the imports <code class="inline">org.wpilib.math.controller.PIDController</code> and <code class="inline">org.wpilib.math.controller.SimpleMotorFeedforward</code>):</p>
+<pre class="code"><code>FlywheelModel model = new FlywheelModel();
+SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(0.2, 0.002);
+PIDController feedback = new PIDController(0.01, 0.0, 0.0);
+for (int i = 0; i &lt; 100; i++)
+{
+    double volts = feedforward.calculate(3000.0) + feedback.calculate(model.rpm(), 3000.0);
+    model.step(volts);
+}
+System.out.println(Math.round(model.rpm()));</code></pre>
+<ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. After 100 loops of 20 ms (2 seconds) the output should be <code class="inline">2969</code>.</li>
+  <li>Change the <code class="inline">volts</code> line to the feedforward alone, <code class="inline">double volts = feedforward.calculate(3000.0);</code>, and run again. You should see <code class="inline">1902</code>: right voltage, slow wheel.</li>
+  <li>Change it to the feedback alone, <code class="inline">double volts = feedback.calculate(model.rpm(), 3000.0);</code>, and change the loop to <code class="inline">i &lt; 250</code> (5 seconds). You should see <code class="inline">2483</code>: it settles short, as the table says.</li>
+  <li>Put the sum back, set the loop to <code class="inline">i &lt; 250</code>, and change <code class="inline">3000.0</code> to <code class="inline">6500.0</code> in both places. The wheel can never get there: the feedforward alone wants <code class="inline">0.2 + 0.002 * 6500 = 13.2</code> volts. What speed does the model print, and how does it compare with <code class="inline">maxAchievableVelocity</code>, 5900?</li>
+  <li>Delete the added file, lines and imports when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Using feedback only.</strong> A flywheel needs about <code class=\"inline\">kS + kV * speed</code> volts just to hold its speed, so a P-only controller settles far below the setpoint. Add the feedforward first.",
+      "<strong>Skipping the units.</strong> <code class=\"inline\">kV</code> in volts per RPM and a setpoint in radians per second is wrong by a factor of 9.549 (and 60 if rotations per second are involved). One unit, in every name.",
+      "**Tuning <code class=\"inline\">kP</code> first.** A big <code class=\"inline\">kP</code> fighting a missing feedforward gives a loud, jumpy controller. Get the feedforward close, then add feedback.",
+      "**Passing the arguments of <code class=\"inline\">calculate</code> the wrong way round.** The measurement is first and the setpoint second. Swapped, the error has the wrong sign and the wheel runs away from its goal.",
+      "<strong>Letting the feedback reverse the motor.</strong> A negative voltage brakes a heavy wheel hard. Clamp the output to zero or more unless a mechanism needs to brake.",
+      "<strong>Asking for a speed the flywheel cannot reach.</strong> The setpoint is limited by <code class=\"inline\">maxAchievableVelocity</code>. Above it, the wheel runs at full voltage and never arrives (Lesson 55.3).",
+      "<strong>Copying another team's gains.</strong> Friction, inertia, gearing and wheels differ. Calculate, measure with SysId, then tune."
+    ],
+    takeaways: [
+      "A flywheel's goal is a speed, and holding that speed takes <code class=\"inline\">kS + kV * speed</code> volts continuously. That is why feedforward does most of the work.",
+      "<code class=\"inline\">SimpleMotorFeedforward(kS, kV)</code> with <code class=\"inline\">calculate(setpointRpm)</code> gives the holding voltage with no sensor. <code class=\"inline\">maxAchievableVelocity(12.0, 0.0)</code> is the fastest the wheel can ever go.",
+      "Feedback on the speed (<code class=\"inline\">feedback.calculate(velocityRpm, setpointRpm)</code>) fixes the leftover and, because the first error is huge, spins the wheel up at full voltage.",
+      "On the example flywheel, feedforward alone reached 3000 RPM in about 8 seconds, feedback alone never did, and the two together arrived in 1.86 seconds.",
+      "Pick one unit for the mechanism (this chapter uses RPM) and put it in the names. A gain in the wrong unit is wrong by a constant factor.",
+      "Clamp the voltage between 0 and 12 so that lowering the setpoint makes the wheel coast. A motion profile is not needed: a flywheel should reach its speed as fast as it can.",
+      "Tune the feedforward first, then add a small <code class=\"inline\">kP</code>. The SPARK's onboard loop is the other approach, from Chapter 53."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 34.4 (units at the IO boundary, the 60), 41.5 (current limits), 43.2 (smart current limit in the IO), 44.1 (feedback plus feedforward in one method), 44.3 (tunable gains), 49.2 (reading a speed graph), 51.4 (brownouts), 53.1 to 53.5 and 54.1 (feedforward, PID, tuning order, the step setpoint); WPILib's control-system pages in the <code class=\"inline\">wpilib-docs</code> copy (<code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>): <code class=\"inline\">controllers/feedforward.rst</code> and <code class=\"inline\">introduction/introduction-to-feedforward.rst</code> (the voltage balance, the units of the gains); <code class=\"inline\">SimpleMotorFeedforward</code> (constructor <code class=\"inline\">(kS, kV, kA)</code>, <code class=\"inline\">calculate(velocity)</code>, <code class=\"inline\">maxAchievableVelocity(maxVoltage, acceleration)</code>) and <code class=\"inline\">PIDController</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">wpimath</code>); every table value, the 6.2 V and 5900 RPM figures, the unit conversion and the coast time were run on the course's code checker (alpha 8) with the plain-Java flywheel model above (kS 0.2, kV 0.002, kA 0.004, an extra 0.3 V drag where stated), all of them made-up numbers; the RPM-or-radians choice is this chapter's, not WPILib's"
+  },
+  "55.2": {
+    title: "Ready to Shoot",
+    ref: "55.2 — Ready to Shoot (WPILib 2027 PIDController tolerance and Debouncer source, Lessons 39.3, 44.2, 55.1)",
+    body: `
+<p>Lesson 55.1 gets the flywheel to its speed. A shot, though, needs more than the speed: it needs the robot to <strong>know</strong> the speed is right, and to know it for long enough that the answer can be trusted. "Is the flywheel ready?" sounds like a one-line question. This lesson shows why the obvious one-liner is wrong, and builds an answer that is stable, which is not the same as instant.</p>
+<p>The numbers come from the made-up flywheel of Lesson 55.1 (<code class="inline">kS</code> 0.2, <code class="inline">kV</code> 0.002, <code class="inline">kP</code> 0.01 unless a table says otherwise). A shot's real tolerance, and how much the speed drops when a game piece leaves, are measured on the real robot and are never copied from an example.</p>
+<h2>Ready Is a Question About Two Numbers</h2>
+<p>The same rule as Lesson 44.2's <code class="inline">atGoal()</code>: compare the <strong>error</strong> with a <strong>tolerance</strong>, never with <code class="inline">==</code>. A measured speed hovers near the setpoint and is never exactly on it.</p>
+<pre class="code"><code>private boolean atSpeed()
+{
+    return spinRequested
+        &amp;&amp; inputs.connected
+        &amp;&amp; Math.abs(setpointRpm - inputs.velocityRpm) &lt;= TOLERANCE_RPM;
+}</code></pre>
+<p>The three conditions are the ones Lesson 44.2 gave: no setpoint means no meaning, a sensor that stopped answering still holds a last known speed, and the tolerance (50 RPM here, an example) is a number you choose for the mechanism.</p>
+<p><strong>Choosing the tolerance.</strong> The unit is RPM, the same as the speed it is compared with. Too tight and the answer flickers or never becomes true. Too loose and a shot goes out while the wheel is still a long way off. The right number comes from the shot: on the practice robot, find how far off the speed can be before shots miss, then choose a tolerance comfortably inside that. Nothing in WPILib decides this for you.</p>
+<h3>Why Not <code class="inline">atSetpoint()</code>?</h3>
+<p><code class="inline">PIDController</code> has its own <code class="inline">atSetpoint()</code>, and Lesson 44.2 gave three reasons to prefer your own check. A flywheel adds a fourth, because the controller's default tolerance is 0.05, in the units of your measurement. For an elevator in meters that is 5 centimeters. For a flywheel in RPM it is <strong>0.05 RPM</strong>, which a real wheel almost never meets, so an untouched <code class="inline">atSetpoint()</code> stays false. You can set it with <code class="inline">feedback.setTolerance(50.0)</code>, and the call is correct, but it still compares the last measurement the controller was given, and it still returns false until <code class="inline">calculate</code> has been called once. A check written from <code class="inline">inputs</code> is based on this loop's snapshot, so this chapter uses one.</p>
+<h2>Why One Good Reading Is Not Enough</h2>
+<p>The measured speed is noisy: a real encoder velocity jitters from loop to loop. To see the effect, add a made-up wiggle of 40 RPM to the speed the controller reads (a sine wave, so the run is repeatable), keep the 50 RPM tolerance, and ask for 3000 RPM. The raw "at speed" answer, loop by loop, changed <strong>35 times</strong> during an 8-second run (which includes the shot of a later section, so a few of the changes are real): true, false, true, false, even though the wheel was close to its setpoint almost the whole time. A feeder wired to that answer would start and stop over and over, and a shot taken in one of the false-then-true moments would go out at a speed nobody checked.</p>
+<p>The cure is the one from Lesson 39.3: a <strong>debounce</strong>. The answer must stay true for a whole <strong>window</strong> before the robot believes it. For "ready" the right type is <code class="inline">RISING</code>: a rising debounce delays the change to true, and lets the change to false through <strong>immediately</strong>.</p>
+<pre class="code"><code>private final Debouncer readyFilter = new Debouncer(READY_SECONDS, DebounceType.RISING);
+
+// once per loop, in the one place that refreshes the inputs
+ready = readyFilter.calculate(atSpeed());</code></pre>
+<p>The window length trades speed against trust. Same 8 seconds, same noise:</p>
+<table>
+<thead><tr><th>Window</th><th>Changes in "ready"</th><th>First ready at</th></tr></thead>
+<tbody>
+<tr><td>None (raw answer)</td><td>35</td><td>1.74 s</td></tr>
+<tr><td>0.10 s</td><td>7</td><td>2.26 s</td></tr>
+<tr><td>0.25 s</td><td>3</td><td>2.56 s</td></tr>
+</tbody>
+</table>
+<p>With no window the answer flickers. With 0.10 s it still flickers a little, because the wiggle can stay inside the band for a tenth of a second. With 0.25 s it changed three times, which is exactly what should happen: false to true when the wheel arrives, true to false when the ball leaves, and false to true when the wheel recovers (the next sections). The price is about 0.8 seconds of waiting before the first ready, in this noisy example, against the raw answer.</p>
+<p>Why does the <strong>rising</strong> type matter? A <code class="inline">FALLING</code> or <code class="inline">BOTH</code> debounce would delay the drop to false too. Then, when a ball leaves and the speed dips, the robot would keep saying "ready" for a moment, and the feeder would push in the next ball at the worst time. With <code class="inline">RISING</code>, ready drops in the same loop in which the speed leaves the band.</p>
+<p>A debouncer has memory, and it reads WPILib's clock. Lesson 39.3's rules apply: call <code class="inline">calculate</code> <strong>once per loop</strong>, from <strong>one place</strong> (here the job that refreshes the inputs, Lesson 43.1), and keep the result in a field so every other piece of code reads the same answer. On a robot, WPILib sets up the clock for you. (A plain Java program has to provide one, as this chapter's exercises do.)</p>
+<p>A tolerance that is <strong>smaller than the noise</strong> never becomes ready at all. With a tolerance of 30 RPM and the same 40 RPM wiggle, the debounced answer stayed false for the whole 8 seconds, even though the wheel was within a few RPM of its goal. If a wheel that looks fine on the graph never says ready, compare the tolerance with the jitter on the graph (Lesson 49.2) before blaming the controller.</p>
+<h2>Spin-Up Time</h2>
+<p>"How long until it is ready?" is the <strong>spin-up time</strong> plus the window. The same wheel with a bigger <code class="inline">kP</code> is ready sooner, because it accelerates harder for longer (Lesson 55.1). With noise 40 RPM, tolerance 50 RPM and a 0.25 s window:</p>
+<table>
+<thead><tr><th><code class="inline">kP</code> (volts per RPM)</th><th>First ready at</th></tr></thead>
+<tbody>
+<tr><td>0.01</td><td>2.56 s</td></tr>
+<tr><td>0.05</td><td>1.76 s</td></tr>
+</tbody>
+</table>
+<p>Spin-up time matters to the driver. A shooter that needs 2.5 seconds before the first shot makes the driver wait or start spinning early, which is what Lesson 55.3's states give you a place to do.</p>
+<h2>Recovery After a Shot</h2>
+<p>A ball leaving the wheel takes energy, and the speed drops. The state that matters next is <strong>how long until the wheel is ready for the following ball</strong>. Model a shot as an instant loss of 300 RPM (a made-up number) at 5.00 seconds into the run:</p>
+<table>
+<thead><tr><th><code class="inline">kP</code></th><th>Ready dropped</th><th>Ready again at</th><th>Time to recover</th></tr></thead>
+<tbody>
+<tr><td>0.01</td><td>at 5.00 s</td><td>6.26 s</td><td>1.26 s</td></tr>
+<tr><td>0.05</td><td>at 5.00 s</td><td>5.60 s</td><td>0.60 s</td></tr>
+</tbody>
+</table>
+<p>Three things to see:</p>
+<ul>
+  <li><strong>Ready drops immediately.</strong> That is the rising debounce, and it is what stops a second ball from being fed into a wheel that has not recovered.</li>
+  <li><strong>Recovery time is the cadence.</strong> If the robot can only shoot again once the wheel is ready, the recovery time between balls is how fast it can fire. A stronger feedback gain, a better feedforward and a wheel with more inertia all change it.</li>
+  <li><strong>The window is part of it.</strong> The raw speed was back inside the band at 5.44 s for <code class="inline">kP = 0.01</code>, but the robot only said ready at 6.26 s: the window, plus the noise that kept restarting it. A shorter window recovers sooner and trusts less. Choose it knowing the trade.</li>
+</ul>
+<h2>Staying Ready: Hysteresis</h2>
+<p>A second tool from Lesson 39.3 is <strong>hysteresis</strong>: become ready inside a narrow band, and stay ready until the speed leaves a wider one. It stops a speed that sits right at the edge of the tolerance from chattering, without making every ready answer wait. Use it when the raw reading hovers at the edge. Use the debounce when it is noisy through the middle. A flywheel often uses the debounce first, because it also protects against the speed passing through the band on the way up. Whichever you use, <strong>log the raw answer too</strong> (Lesson 47.3), so that the graph shows the loops the filter ignored.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in the robot project from Lesson 55.1, with the <code class="inline">FlywheelModel</code> class from that lesson in place. They were not run in your project when this lesson was written (the numbers in the lesson came from the same logic on the course's code checker, with a fake clock, so your counts can differ by a loop or two). Do not commit these changes.</p>
+<p>Code to paste into the constructor of your <code class="inline">Robot</code> class. It needs these imports: <code class="inline">org.wpilib.command3.Scheduler</code>, <code class="inline">org.wpilib.math.controller.PIDController</code>, <code class="inline">org.wpilib.math.controller.SimpleMotorFeedforward</code>, <code class="inline">org.wpilib.math.filter.Debouncer</code> and <code class="inline">org.wpilib.math.filter.Debouncer.DebounceType</code>.</p>
+<pre class="code"><code>FlywheelModel model = new FlywheelModel();
+SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(0.2, 0.002);
+PIDController feedback = new PIDController(0.01, 0.0, 0.0);
+Debouncer readyFilter = new Debouncer(0.25, DebounceType.RISING);
+int[] loop = {0};
+boolean[] lastReady = {false};
+
+Scheduler.getDefault().addPeriodic(() -&gt; {
+    loop[0]++;
+    double measured = model.rpm() + 40.0 * Math.sin(1.9 * loop[0]);
+    boolean ready = readyFilter.calculate(Math.abs(3000.0 - measured) &lt;= 50.0);
+    if (ready != lastReady[0])
+    {
+        lastReady[0] = ready;
+        System.out.println("ready " + ready + " at loop " + loop[0]);
+    }
+    model.step(feedforward.calculate(3000.0) + feedback.calculate(measured, 3000.0));
+});</code></pre>
+<ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. Near the start of the output you should see one line, <code class="inline">ready true at loop 128</code>, about 2.56 seconds in. (The side job only drives the pretend wheel; it controls no real mechanism.)</li>
+  <li>Change <code class="inline">0.25</code> to <code class="inline">0.0</code> in the debouncer and run again. You should see many lines (17 in the first 10 seconds) as <code class="inline">ready</code> flips between true and false: the flicker of the raw answer.</li>
+  <li>Put <code class="inline">0.25</code> back and change the tolerance <code class="inline">50.0</code> to <code class="inline">30.0</code>. Let the simulation run for 10 seconds. No <code class="inline">ready true</code> line should appear: the tolerance is smaller than the noise.</li>
+  <li>Put the tolerance back and change <code class="inline">0.01</code> to <code class="inline">0.05</code> in the <code class="inline">PIDController</code>. The ready line should come earlier, at about loop 88.</li>
+  <li>Delete the added lines and imports when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "**Comparing the speed with the setpoint using <code class=\"inline\">==</code>.** A measured speed is almost never exactly equal. Use a tolerance, in the same unit as the speed.",
+      "**Trusting an untouched <code class=\"inline\">atSetpoint()</code>.** Its default tolerance is 0.05, which is 0.05 RPM for a flywheel. Use a check written from the inputs.",
+      "<strong>Using the instant answer to start the feeder.</strong> One good reading is not a stable speed. Debounce it.",
+      "**A <code class=\"inline\">FALLING</code> or <code class=\"inline\">BOTH</code> debounce for ready.** It keeps saying ready after the speed has left the band. Use <code class=\"inline\">RISING</code>: slow to become ready, instant to stop.",
+      "<strong>Calling the debouncer twice per loop, or from two places.</strong> It keeps state. One caller, once per loop, result stored in a field.",
+      "<strong>A tolerance smaller than the noise.</strong> The answer never settles. Compare the tolerance with the jitter on the graph.",
+      "<strong>Copying a tolerance or window from an example.</strong> They depend on the shot, the sensor and the wheel. Measure on the practice robot."
+    ],
+    takeaways: [
+      "\"Ready\" compares the error with a tolerance, never <code class=\"inline\">==</code>, and is false when there is no setpoint or the sensor is not <code class=\"inline\">connected</code>.",
+      "A <code class=\"inline\">PIDController</code>'s default tolerance of 0.05 means 0.05 RPM on a flywheel. Check from the inputs instead.",
+      "A raw at-speed answer flickers in noise (35 changes in the example). A <code class=\"inline\">RISING</code> debounce makes it stable: slow to become true, instant to become false.",
+      "The window trades trust against delay: in the example 0.10 s still flickered, and 0.25 s was clean but ready 0.8 s later.",
+      "Call the debouncer once per loop from one place, and store the result.",
+      "Spin-up time and recovery after a shot (the cadence of firing) both depend on the controller's gains and the window. A ball that leaves drops \"ready\" in the same loop.",
+      "Hysteresis is the other tool, for a speed that hovers at the edge of the band."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 39.3 (debounce types, hysteresis, one caller per loop), 43.1 (the refresh job), 44.2 (the at-goal check and why not <code class=\"inline\">atSetpoint</code>), 47.3 (what to log) and 49.2 (reading a graph); <code class=\"inline\">Debouncer</code>, <code class=\"inline\">Debouncer.DebounceType</code> and <code class=\"inline\">PIDController</code> (<code class=\"inline\">setTolerance</code>, <code class=\"inline\">atSetpoint</code>, default tolerance 0.05) read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">wpimath</code>); every table value was run on the course's code checker (alpha 8) with the plain-Java model of Lesson 55.1, a clock that only moves when told, and a 40 RPM sine wiggle added to the measurement; the wiggle, the 300 RPM shot loss, the tolerance, the windows and the gains are all made-up numbers"
+  },
+  "55.3": {
+    title: "Simple State Coordination",
+    ref: "55.3 — Simple State Coordination (Lessons 11, 38.2, 39.1, 44.2, 55.2, Commands v3 source: Command.withTimeout, Trigger.whileTrue, whenExited)",
+    body: `
+<p>A shooter does more than one thing. It sits still until the driver wants it, it spins up, it waits until the speed is trustworthy (Lesson 55.2), it lets game pieces through, and it recovers when one leaves. Other parts of the robot need to know which of these is happening: a feeder wants to know when it may push, a light wants to show it, an autonomous routine wants to wait for it. This lesson gives those situations names with an <strong>enum</strong>, and shows the one rule that keeps such a "state machine" simple: <strong>a state is a summary of facts, not a fact of its own</strong>, and every state must have a way out.</p>
+<p>Lesson 44.2 built the same idea for the elevator. Read it again if the words <em>goal, measured and state</em> are not fresh, because this lesson reuses them.</p>
+<h2>Four States</h2>
+<p>Lesson 11's enums are the right tool, because the flywheel is always in exactly one of a short list of named situations:</p>
+<pre class="code"><code>public enum State
+{
+    IDLE, SPINNING_UP, READY, FEEDING
+}</code></pre>
+<table>
+<thead><tr><th>State</th><th>Meaning</th><th>What other code may do</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">IDLE</code></td><td>Nobody has asked the flywheel to spin</td><td>Nothing. It coasts (Lesson 55.1)</td></tr>
+<tr><td><code class="inline">SPINNING_UP</code></td><td>A speed is requested and the flywheel is not ready (Lesson 55.2)</td><td>Wait. Do not feed</td></tr>
+<tr><td><code class="inline">READY</code></td><td>Speed requested, stable, and nobody has asked for a game piece</td><td>Feed if asked</td></tr>
+<tr><td><code class="inline">FEEDING</code></td><td>Ready, and a game piece has been requested</td><td>Push the game piece through</td></tr>
+</tbody>
+</table>
+<h2>Facts In, State Out</h2>
+<p>Which of these are facts that somebody has to write, and which follow from facts? Go down the table:</p>
+<table>
+<thead><tr><th>Fact</th><th>Who writes it</th><th>Where it lives</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">spinRequested</code></td><td>A command, when it starts, and its cleanup, when it ends</td><td>A private field</td></tr>
+<tr><td><code class="inline">feedRequested</code></td><td>A command (a shoot command asks for game pieces)</td><td>A private field</td></tr>
+<tr><td><code class="inline">setpointRpm</code></td><td>A command, through <code class="inline">request</code></td><td>A private field</td></tr>
+<tr><td><code class="inline">ready</code></td><td>The refresh job, once per loop, from the measurement and the debounce (Lesson 55.2)</td><td>A private field</td></tr>
+</tbody>
+</table>
+<p>The state is <strong>not</strong> in that list. Each state follows from the facts:</p>
+<pre class="code"><code>public State getState()
+{
+    if (!spinRequested)
+    {
+        return State.IDLE;
+    }
+    if (!ready)
+    {
+        return State.SPINNING_UP;
+    }
+    return feedRequested ? State.FEEDING : State.READY;
+}</code></pre>
+<p>Order matters: the checks run from the most important fact to the least, so the first one that applies wins. <code class="inline">spinRequested</code> is first, so a flywheel that nobody asked to spin is <code class="inline">IDLE</code> even if the debouncer still says ready for a moment. A <code class="inline">FEEDING</code> state can only exist if <code class="inline">ready</code> is true, so when a game piece leaves and the speed drops, <code class="inline">ready</code> falls in that very loop (Lesson 55.2's rising debounce), and the state returns to <code class="inline">SPINNING_UP</code> by itself. The feeder, which should only push while the state is <code class="inline">FEEDING</code>, stops in that same loop. When the speed recovers, the state is <code class="inline">FEEDING</code> again with no extra code, as long as the driver is still asking.</p>
+<p>Run the finished subsystem of Lesson 55.4 on the course's code checker, with a fake clock. A shoot command for 3000 RPM is scheduled at 0.50 seconds, a game piece is simulated leaving the wheel at 6.00 seconds (a drop of 300 RPM, made up), and the command is canceled at 9.00 seconds. Only the changes of state are listed:</p>
+<table>
+<thead><tr><th>Time</th><th>State</th><th>Speed</th><th>What happened</th></tr></thead>
+<tbody>
+<tr><td>0.00 s</td><td><code class="inline">IDLE</code></td><td>0 RPM</td><td>Nobody asked</td></tr>
+<tr><td>0.50 s</td><td><code class="inline">SPINNING_UP</code></td><td>0 RPM</td><td>The shoot command started</td></tr>
+<tr><td>2.60 s</td><td><code class="inline">FEEDING</code></td><td>2977 RPM</td><td>The speed has been inside the tolerance for 0.25 s</td></tr>
+<tr><td>6.00 s</td><td><code class="inline">SPINNING_UP</code></td><td>2703 RPM</td><td>A game piece left: ready dropped at once</td></tr>
+<tr><td>6.82 s</td><td><code class="inline">FEEDING</code></td><td>2977 RPM</td><td>Recovered, and the driver is still asking</td></tr>
+<tr><td>9.00 s</td><td><code class="inline">IDLE</code></td><td>3000 RPM</td><td>The command was canceled</td></tr>
+</tbody>
+</table>
+<p>Nobody wrote "go to <code class="inline">SPINNING_UP</code>" at 6.00 s, and nobody wrote "go to <code class="inline">IDLE</code>" at 9.00 s. The facts changed, and <code class="inline">getState()</code> reported the truth. The same run with a spin-up command (which never asks for a game piece) stops at <code class="inline">READY</code> at 2.60 s and never reaches <code class="inline">FEEDING</code>.</p>
+<h2>Why Not Store the State?</h2>
+<p>The tempting design is a field, <code class="inline">private State state</code>, with a line <code class="inline">state = State.READY</code> wherever something happens. Lesson 44.2 showed what goes wrong: a command that is <strong>canceled</strong> never reaches its last line, and the state stays wrong for ever. Here that would be <code class="inline">FEEDING</code> forever after the driver lets go, with a feeder that keeps pushing. Two copies of one truth (the stored state and the facts) disagree sooner or later. Store the facts, derive the state.</p>
+<p>Storing a state is the right tool only when the state <strong>remembers something the facts do not</strong>, such as "one game piece per button press" or a timed sequence. WPILib 2027's Commands v3 has a <code class="inline">StateMachine</code> class for that (Lesson 44.2 mentions it). The flywheel's states follow entirely from four facts, so it does not need one.</p>
+<h2>Transitions Are Commands and Methods</h2>
+<p>The facts change in two places: in the methods the commands call, and in the cleanup that runs when they end.</p>
+<pre class="code"><code>private void request(double rpm, boolean feed)
+{
+    setpointRpm = Math.max(0.0, Math.min(MAX_SETPOINT_RPM, rpm));
+    feedRequested = feed;
+    spinRequested = true;
+}
+
+private void release()
+{
+    spinRequested = false;
+    feedRequested = false;
+}
+
+public Command spinUpCommand(double rpm)
+{
+    return run(coroutine -&gt; {
+        request(rpm, false);
+        while (true)
+        {
+            runControl();
+            coroutine.yield();
+        }
+    }).whenExited(this::release).named("Spin Up Flywheel To " + rpm + " RPM");
+}
+
+public Command shootCommand(double rpm)
+{
+    return run(coroutine -&gt; {
+        request(rpm, true);
+        while (true)
+        {
+            runControl();
+            coroutine.yield();
+        }
+    }).whenExited(this::release).named("Shoot At " + rpm + " RPM");
+}</code></pre>
+<p>The two commands differ in one word: whether they ask for game pieces. Both loop for ever, because a flywheel is not "done" at its speed: it runs until something ends the command (the driver lets go of a button, a timeout, another command that needs the flywheel). <code class="inline">whenExited(this::release)</code> runs however the command ends: finished, canceled or interrupted (Lesson 44.2). That one line is what keeps the facts honest. The default command (Lesson 38.2) is a low-priority <code class="inline">coastCommand()</code> that sends 0 volts, so with no command running the facts say <code class="inline">IDLE</code> and the motor coasts.</p>
+<h2>What Drives a Transition</h2>
+<p>Four kinds of event change the facts, and the state follows:</p>
+<table>
+<thead><tr><th>Event</th><th>Example</th><th>What changes</th></tr></thead>
+<tbody>
+<tr><td><strong>A person</strong></td><td>The driver holds the shoot button</td><td>A command starts, so <code class="inline">request(...)</code> sets the facts. Releasing it ends the command, so <code class="inline">release()</code> clears them</td></tr>
+<tr><td><strong>A sensor</strong></td><td>The speed enters the tolerance</td><td><code class="inline">atSpeed()</code> becomes true</td></tr>
+<tr><td><strong>A clock</strong></td><td>The speed stays inside for 0.25 s</td><td>The debounce makes <code class="inline">ready</code> true. A timeout can end a command</td></tr>
+<tr><td><strong>Another mechanism</strong></td><td>An autonomous routine starts the shoot command</td><td>Same as a person: a command starts</td></tr>
+</tbody>
+</table>
+<p>Wire a button to the command with a trigger (Lesson 39.1), and let the feeder read the state with one:</p>
+<pre class="code"><code>public final Trigger feedAllowed = new Trigger(() -&gt; getState() == State.FEEDING);
+
+// In the code that wires the robot (the Feeder is a mechanism this chapter does not build):
+driver.rightTrigger().whileTrue(flywheel.shootCommand(3000.0));
+flywheel.feedAllowed.whileTrue(feeder.feedCommand());</code></pre>
+<p><code class="inline">whileTrue</code> starts the feeder command while the trigger is true and cancels it when it falls. The flywheel never calls the feeder, and the feeder never calls the flywheel: the coupling is one trigger. Lesson 44.2 made the same arrangement with its <code class="inline">isReady</code> trigger.</p>
+<h2>Avoiding States That Cannot Be Left</h2>
+<p>A state machine is only as good as its exits. Three things leave a state stuck, and each has a simple defense.</p>
+<p><strong>1. A state that waits for something that never happens.</strong> <code class="inline">SPINNING_UP</code> waits for the speed to reach the tolerance. Ask for a setpoint the wheel cannot reach and it waits for ever. In Lesson 55.1 the example flywheel's top speed is <code class="inline">feedforward.maxAchievableVelocity(12.0, 0.0)</code>, 5900 RPM. A shoot command for 6500 RPM (with the setpoint limit raised out of the way, to test) left the wheel at 5818 RPM after 8.5 seconds, still <code class="inline">SPINNING_UP</code> and never <code class="inline">READY</code>. With the limit in place the same command asks for 5000 RPM, and the state reached <code class="inline">FEEDING</code> at 4.54 seconds. The defense is the clamp in <code class="inline">request</code>: <code class="inline">MAX_SETPOINT_RPM</code> (5000 in the example) is below what the voltage can reach, so every setpoint the subsystem accepts is one the wheel can hold, with headroom for the feedback.</p>
+<p><strong>2. A state that depends on one caller cleaning up.</strong> A stored <code class="inline">state</code> field is left wrong when a command is canceled halfway. The defense is the one above: store facts, derive the state, and clear the facts in <code class="inline">whenExited</code>.</p>
+<p><strong>3. A command that can wait for ever.</strong> An autonomous routine that says "shoot, and wait until done" hangs the whole routine if the wheel never gets ready (a jammed wheel, a dead sensor, a flat battery). The defense is a <strong>timeout</strong>. <code class="inline">Command</code> has <code class="inline">withTimeout</code>, which ends the command, whatever it is doing, after the given time, and <code class="inline">whenExited</code> still runs:</p>
+<pre class="code"><code>Command shootForFourSeconds = flywheel.shootCommand(3000.0).withTimeout(Seconds.of(4.0));</code></pre>
+<p>Started at 0.50 seconds in the same test run, that command ended at 4.50 seconds and the state went to <code class="inline">IDLE</code>.</p>
+<p>Every state in this machine can be left. <code class="inline">IDLE</code> leaves when a command starts. <code class="inline">SPINNING_UP</code> leaves when the wheel is ready <strong>or</strong> the command ends. <code class="inline">READY</code> and <code class="inline">FEEDING</code> leave when the speed leaves the band, or the command ends. The "or the command ends" is on every line, and it is what makes the machine safe: **any command can always be canceled, and when it is, the state is <code class="inline">IDLE</code>.** Check that property whenever you add a state.</p>
+<h2>Try It Yourself</h2>
+<p>These steps use the finished flywheel of Lesson 55.4 in simulation, so do them after that lesson, or read ahead. They were not run in your project when this lesson was written (the table above came from the same classes on the course's code checker). Do not commit these changes.</p>
+<ol>
+  <li>In <code class="inline">RobotContainer</code> (or wherever your project wires its buttons), add a button that runs <code class="inline">flywheel.shootCommand(3000.0)</code> while it is held. In the code that logs, record <code class="inline">flywheel.getState()</code> (Lesson 47.3).</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and click <strong>Teleoperated</strong>. With the button up, the state should read <code class="inline">IDLE</code>. Hold the button: the state should go <code class="inline">SPINNING_UP</code>, then <code class="inline">FEEDING</code> after about 2 seconds.</li>
+  <li>Release the button. The state should return to <code class="inline">IDLE</code> at once, although the simulated wheel is still spinning: the facts changed, so the state changed.</li>
+  <li>Change <code class="inline">3000.0</code> to <code class="inline">6500.0</code> and run again. The clamp in <code class="inline">request</code> turns the setpoint into 5000 RPM, so the state should still reach <code class="inline">FEEDING</code>, after a longer spin-up (about 4 seconds on the course's code checker). Read the logged setpoint: it should say 5000. Then temporarily raise <code class="inline">MAX_SETPOINT_RPM</code> to <code class="inline">7000.0</code> and run again: the speed creeps toward 5900 RPM and the state stays <code class="inline">SPINNING_UP</code>, because the wheel can never reach 6500.</li>
+  <li>Add <code class="inline">.withTimeout(Seconds.of(4.0))</code> to the command, hold the button, and watch the state return to <code class="inline">IDLE</code> after 4 seconds even though the button is still held.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Storing the state in a field that every command must update.</strong> One canceled command skips its update, and the state lies. Store the facts and derive the state (Lesson 44.2).",
+      "<strong>Checking the facts in the wrong order.</strong> <code class=\"inline\">getState()</code> must test the most important fact first. Checking <code class=\"inline\">ready</code> before <code class=\"inline\">spinRequested</code> reports <code class=\"inline\">READY</code> for a wheel nobody asked to spin.",
+      "<strong>Clearing the facts at the end of a command's body.</strong> A canceled command never gets there. Use <code class=\"inline\">whenExited</code>.",
+      "<strong>A setpoint the wheel cannot reach.</strong> The state waits for ever. Limit the setpoint to what the voltage can reach, below <code class=\"inline\">maxAchievableVelocity</code>.",
+      "**No timeout on a routine that waits for <code class=\"inline\">READY</code>.** A stuck wheel hangs the whole routine. Add <code class=\"inline\">withTimeout</code>.",
+      "<strong>Making the flywheel call the feeder.</strong> Then the two mechanisms cannot be tested or changed apart. Let a trigger on the state do the wiring.",
+      "<strong>Adding a state without checking its exits.</strong> Every state needs a way out that does not depend on something that may never happen."
+    ],
+    takeaways: [
+      "The flywheel's four states, <code class=\"inline\">IDLE</code>, <code class=\"inline\">SPINNING_UP</code>, <code class=\"inline\">READY</code> and <code class=\"inline\">FEEDING</code>, are a summary. The facts are <code class=\"inline\">spinRequested</code>, <code class=\"inline\">feedRequested</code>, <code class=\"inline\">setpointRpm</code> and the debounced <code class=\"inline\">ready</code>.",
+      "<code class=\"inline\">getState()</code> derives the state from the facts, testing the most important fact first, so it cannot disagree with them and survives any cancellation.",
+      "Transitions are the methods commands call (<code class=\"inline\">request</code>, <code class=\"inline\">release</code>) and the cleanup in <code class=\"inline\">whenExited</code>. Four kinds of event drive them: a person, a sensor, a clock and another mechanism.",
+      "Other mechanisms read the state through a trigger, such as <code class=\"inline\">feedAllowed</code>, so the mechanisms stay independent.",
+      "A state machine needs exits. Limit the setpoint to a reachable speed, clear the facts in <code class=\"inline\">whenExited</code>, and put a timeout on anything that waits for <code class=\"inline\">READY</code>.",
+      "Store a state only when it must remember something the facts do not. Commands v3's <code class=\"inline\">StateMachine</code> is for those cases."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 11 (enums), 38.2 (default commands), 39.1 (triggers), 44.2 (facts and derived state, <code class=\"inline\">StateMachine</code>, <code class=\"inline\">whenExited</code>) and 55.2 (the debounced ready); <code class=\"inline\">Command.withTimeout</code>, <code class=\"inline\">Trigger.whileTrue</code>, <code class=\"inline\">Mechanism.runRepeatedly</code>, <code class=\"inline\">SimpleMotorFeedforward.maxAchievableVelocity</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">commandsv3</code>, <code class=\"inline\">wpimath</code>); the state table, the 5818 RPM figure and the timeout run came from the finished flywheel subsystem of Lesson 55.4 running on the real Commands v3 scheduler (alpha 8) with the course's fake clock; the 300 RPM loss, the tolerance and every gain are made-up numbers"
+  },
+  "55.4": {
+    title: "The Flywheel as a Subsystem",
+    ref: "55.4 — The Flywheel as a Subsystem (Lessons 43.1-43.4, 44.1-44.3, 47.2-47.3, 53.5, REVLib 2027.0.0-alpha-9 source, Commands v3 alpha-8 source)",
+    body: `
+<p>The first three lessons built the pieces: the control (Lesson 55.1), the ready check (Lesson 55.2) and the states (Lesson 55.3). This lesson puts them where they belong, in a <strong>subsystem with an IO layer</strong>, the same shape as the elevator of Chapters 43 and 44. Nothing here is new design: the point is how little changes. A flywheel and an elevator differ in their numbers and their control law, and share the structure.</p>
+<h2>The Files</h2>
+<table>
+<thead><tr><th>File</th><th>What it knows</th><th>Runs on a laptop?</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">FlywheelIO.java</code></td><td>The inputs and the three things any flywheel IO must do</td><td>Yes (plain Java)</td></tr>
+<tr><td><code class="inline">FlywheelIOSim.java</code></td><td>A few lines of physics: the made-up flywheel of Lesson 55.1</td><td>Yes</td></tr>
+<tr><td><code class="inline">FlywheelIOSparkMax.java</code></td><td>A REV SPARK MAX, the controller we use now: its units, its configuration</td><td>No (needs REV's library and a real controller)</td></tr>
+<tr><td><code class="inline">Flywheel.java</code></td><td>RPM, volts, tolerance, states and commands. It never mentions a SPARK</td><td>Yes, with the simulation IO</td></tr>
+</tbody>
+</table>
+<p>As in Lesson 43.2, the subsystem uses the interface and nothing else, so the real, simulated and test versions are interchangeable. The REV class below is <strong>text only</strong>: checked against REVLib's source, but not run, because it needs the real REV libraries. Other vendors' libraries have different classes and calls, so if the team ever changes controllers, read that vendor's documentation and write a new IO class; the subsystem, the interface, the simulation and the tests stay as they are.</p>
+<h2>The IO Interface and Its Inputs</h2>
+<p>Following Lesson 47.2, the inputs class lives inside the interface and carries <code class="inline">@AutoLog</code>:</p>
+<pre class="code"><code>import org.littletonrobotics.junction.AutoLog;
+
+public interface FlywheelIO
+{
+    @AutoLog
+    public static class FlywheelIOInputs
+    {
+        public boolean connected = false;
+        public double velocityRpm = 0.0;
+        public double appliedVolts = 0.0;
+        public double currentAmps = 0.0;
+    }
+
+    void updateInputs(FlywheelIOInputs inputs);
+
+    void setVoltage(double volts);
+}</code></pre>
+<p>The same habits as Lesson 43.2: the unit is in the name (<code class="inline">velocityRpm</code>, per Lesson 55.1), <code class="inline">appliedVolts</code> is what the controller actually did, and <code class="inline">connected</code> starts false. There is <strong>no position</strong>: this subsystem never needs one. The interface has one method that reads and one that writes, and a flywheel needs no <code class="inline">zeroPosition()</code>.</p>
+<h2>The Simulation</h2>
+<pre class="code"><code>public class FlywheelIOSim implements FlywheelIO
+{
+    private static final double LOOP_SECONDS = 0.02;
+    private static final double KS_VOLTS = 0.2;
+    private static final double KV_VOLTS_PER_RPM = 0.002;
+    private static final double KA_VOLTS_PER_RPM_PER_SECOND = 0.004;
+    private static final double AMPS_PER_VOLT_DIFFERENCE = 3.0;
+
+    private double velocityRpm = 0.0;
+    private double appliedVolts = 0.0;
+
+    @Override
+    public void updateInputs(FlywheelIOInputs inputs)
+    {
+        if (velocityRpm &gt; 0.0 || appliedVolts &gt; KS_VOLTS)
+        {
+            double accelRpmPerSecond =
+                (appliedVolts - KS_VOLTS - KV_VOLTS_PER_RPM * velocityRpm) / KA_VOLTS_PER_RPM_PER_SECOND;
+            velocityRpm = Math.max(0.0, velocityRpm + accelRpmPerSecond * LOOP_SECONDS);
+        }
+
+        double backEmfVolts = KV_VOLTS_PER_RPM * velocityRpm;
+
+        inputs.connected = true;
+        inputs.velocityRpm = velocityRpm;
+        inputs.appliedVolts = appliedVolts;
+        inputs.currentAmps = Math.abs(appliedVolts - backEmfVolts) * AMPS_PER_VOLT_DIFFERENCE;
+    }
+
+    @Override
+    public void setVoltage(double volts)
+    {
+        appliedVolts = volts;
+    }
+
+    // Simulation only, not part of FlywheelIO: a test uses it to pretend a game piece took some speed
+    public void loseRpm(double rpm)
+    {
+        velocityRpm = Math.max(0.0, velocityRpm - rpm);
+    }
+}</code></pre>
+<p>This is Lesson 55.1's model (<code class="inline">kS</code> 0.2, <code class="inline">kV</code> 0.002, <code class="inline">kA</code> 0.004: examples), written as an IO. As in Lesson 43.3 it advances by one fixed loop period, never by the clock, so a run is the same on every laptop. <code class="inline">loseRpm</code> is an extra method of this class only. A test calls it to pretend a game piece took some speed, which is how the tables of Lessons 55.2 and 55.3 were produced.</p>
+<h2>The Real Implementation: REV SPARK MAX, the Controller We Use Now</h2>
+<pre class="code"><code>import com.revrobotics.PersistMode;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.ResetMode;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.util.Signal;
+import org.wpilib.hardware.bus.CANPort;
+
+public class FlywheelIOSparkMax implements FlywheelIO
+{
+    // Example values for this lesson's flywheel, not Shockwave's real ones
+    private static final CANPort CAN_PORT = CANPort.CAN_S0;
+    private static final int CAN_ID = 12;
+    private static final double MOTOR_ROTATIONS_PER_WHEEL_ROTATION = 1.0;
+
+    private final SparkMax motor = new SparkMax(CAN_PORT, CAN_ID, MotorType.kBrushless);
+    private final RelativeEncoder encoder = motor.getEncoder();
+
+    public FlywheelIOSparkMax()
+    {
+        SparkMaxConfig config = new SparkMaxConfig();
+        config.idleMode(IdleMode.kCoast).smartCurrentLimit(40);
+        motor.configure(config, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    }
+
+    @Override
+    public void updateInputs(FlywheelIOInputs inputs)
+    {
+        Signal&lt;Double&gt; velocity = encoder.getVelocity();
+
+        inputs.connected = velocity.isValid();
+        inputs.velocityRpm = velocity.get() / MOTOR_ROTATIONS_PER_WHEEL_ROTATION;
+        inputs.appliedVolts = motor.getAppliedOutput().get() * motor.getBusVoltage().get();
+        inputs.currentAmps = motor.getOutputCurrent().get();
+    }
+
+    @Override
+    public void setVoltage(double volts)
+    {
+        motor.setVoltage(volts);
+    }
+}</code></pre>
+<p>Read it against Lesson 43.2's <code class="inline">ElevatorIOSparkMax</code>. Three lines differ, and each is about the flywheel:</p>
+<ul>
+  <li>**<code class="inline">IdleMode.kCoast</code>.** At 0 volts the flywheel spins down instead of stopping hard (Lesson 55.1). The elevator used brake mode.</li>
+  <li><strong>Velocity only.</strong> <code class="inline">encoder.getVelocity()</code> is the whole reading. REVLib reports it in RPM of the <strong>motor</strong>, so the IO divides by the ratio of motor turns to wheel turns (1.0 here, an example) to give the wheel's RPM. No <code class="inline">/ 60.0</code> is needed, because the velocity is already per minute and the subsystem works in RPM.</li>
+  <li><strong>A current limit chosen for the spin-up.</strong> The 40 A smart current limit is an example. A flywheel at spin-up pulls a lot of current for a short time (Lesson 55.1), so this number is a decision for the real robot, made with a mentor.</li>
+</ul>
+<p>Everything else is the same: the device is made from a CAN port, an ID and a motor type, the configuration is sent with <code class="inline">configure(...)</code> and saved, and <code class="inline">connected</code> is true only when the signal is valid. The CAN ID 12 is an example, not one of the team's.</p>
+<h2>The Subsystem</h2>
+<pre class="code"><code>public class Flywheel implements Mechanism
+{
+    public enum State
+    {
+        IDLE, SPINNING_UP, READY, FEEDING
+    }
+
+    private static final double MAX_SETPOINT_RPM = 5000.0;
+    private static final double TOLERANCE_RPM = 50.0;
+    private static final double READY_SECONDS = 0.25;
+    private static final double MAX_VOLTS = 12.0;
+
+    // Example gains for this lesson's flywheel, not Shockwave's real ones
+    private static final double KS_VOLTS = 0.2;
+    private static final double KV_VOLTS_PER_RPM = 0.002;
+    private static final double KP_VOLTS_PER_RPM = 0.01;
+
+    private final FlywheelIO io;
+    private final FlywheelIOInputsAutoLogged inputs = new FlywheelIOInputsAutoLogged();
+    private final PIDController feedback = new PIDController(KP_VOLTS_PER_RPM, 0.0, 0.0);
+    private final SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(KS_VOLTS, KV_VOLTS_PER_RPM);
+    private final Debouncer readyFilter = new Debouncer(READY_SECONDS, DebounceType.RISING);
+
+    private boolean spinRequested = false;
+    private boolean feedRequested = false;
+    private boolean ready = false;
+    @AutoLogOutput(unit = "rpm")
+    private double setpointRpm = 0.0;
+    @AutoLogOutput(unit = "volts")
+    private double commandedVolts = 0.0;
+
+    public final Trigger feedAllowed = new Trigger(() -&gt; getState() == State.FEEDING);
+
+    public Flywheel(FlywheelIO io)
+    {
+        this.io = io;
+        Scheduler.getDefault().addPeriodic(() -&gt; {
+            io.updateInputs(inputs);
+            Logger.processInputs("Flywheel", inputs);
+            ready = readyFilter.calculate(atSpeed());
+        });
+        setDefaultCommand(coastCommand());
+    }
+
+    public double getVelocityRpm()
+    {
+        return inputs.velocityRpm;
+    }
+
+    private boolean atSpeed()
+    {
+        return spinRequested
+            &amp;&amp; inputs.connected
+            &amp;&amp; Math.abs(setpointRpm - inputs.velocityRpm) &lt;= TOLERANCE_RPM;
+    }
+
+    @AutoLogOutput
+    public boolean isReady()
+    {
+        return ready;
+    }
+
+    @AutoLogOutput
+    public State getState()
+    {
+        if (!spinRequested)
+        {
+            return State.IDLE;
+        }
+        if (!ready)
+        {
+            return State.SPINNING_UP;
+        }
+        return feedRequested ? State.FEEDING : State.READY;
+    }
+
+    private void request(double rpm, boolean feed)
+    {
+        setpointRpm = Math.max(0.0, Math.min(MAX_SETPOINT_RPM, rpm));
+        feedRequested = feed;
+        spinRequested = true;
+    }
+
+    private void release()
+    {
+        spinRequested = false;
+        feedRequested = false;
+    }
+
+    // One pass of the control loop (Lesson 55.1)
+    private void runControl()
+    {
+        double feedforwardVolts = feedforward.calculate(setpointRpm);
+        double feedbackVolts = feedback.calculate(inputs.velocityRpm, setpointRpm);
+        Logger.recordOutput("Flywheel/FeedforwardVolts", feedforwardVolts, Volts);
+        Logger.recordOutput("Flywheel/FeedbackVolts", feedbackVolts, Volts);
+        send(feedforwardVolts + feedbackVolts);
+    }
+
+    // The one private door to the IO: never negative, never above the battery, never when disconnected
+    private void send(double volts)
+    {
+        double limited = Math.max(0.0, Math.min(MAX_VOLTS, volts));
+
+        if (!inputs.connected)
+        {
+            limited = 0.0;
+        }
+        commandedVolts = limited;
+        io.setVoltage(limited);
+    }
+
+    public Command coastCommand()
+    {
+        return runRepeatedly(() -&gt; send(0.0))
+            .withPriority(Command.LOWEST_PRIORITY)
+            .named("Coast Flywheel");
+    }
+
+    public Command spinUpCommand(double rpm)
+    {
+        return run(coroutine -&gt; {
+            request(rpm, false);
+            while (true)
+            {
+                runControl();
+                coroutine.yield();
+            }
+        }).whenExited(this::release).named("Spin Up Flywheel To " + rpm + " RPM");
+    }
+
+    public Command shootCommand(double rpm)
+    {
+        return run(coroutine -&gt; {
+            request(rpm, true);
+            while (true)
+            {
+                runControl();
+                coroutine.yield();
+            }
+        }).whenExited(this::release).named("Shoot At " + rpm + " RPM");
+    }
+}</code></pre>
+<p>The imports it needs, in the order the course uses:</p>
+<pre class="code"><code>import static org.wpilib.units.Units.Volts;
+
+import org.littletonrobotics.junction.AutoLogOutput;
+import org.littletonrobotics.junction.Logger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.Trigger;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.filter.Debouncer.DebounceType;</code></pre>
+<p>Find each lesson in it:</p>
+<ul>
+  <li><strong>Lesson 55.1:</strong> <code class="inline">runControl()</code> adds the feedforward for the setpoint and the feedback on the speed, and <code class="inline">send(...)</code> is the one private door: it limits the voltage to between 0 and 12 and sends nothing when the sensor is not connected, as the elevator's <code class="inline">setVoltage</code> did.</li>
+  <li><strong>Lesson 55.2:</strong> <code class="inline">atSpeed()</code> is the tolerance check and <code class="inline">readyFilter</code> is the rising debounce. Both run in the <strong>refresh job</strong> in the constructor, once per loop, after the IO has filled in the inputs. That is the one place the debouncer is called.</li>
+  <li><strong>Lesson 55.3:</strong> <code class="inline">getState()</code> derives the state, <code class="inline">request</code> and <code class="inline">release</code> change the facts, and <code class="inline">feedAllowed</code> is the trigger other mechanisms use.</li>
+  <li><strong>Lesson 43.1:</strong> the refresh job runs through the scheduler's <code class="inline">addPeriodic</code>, because it reads and records and controls nothing. The control runs inside commands, and a low-priority default command, <code class="inline">coastCommand()</code>, covers the times when nothing else does.</li>
+</ul>
+<h2>What Gets Logged</h2>
+<p>Lesson 47.2's <code class="inline">processInputs</code> records the four inputs under <code class="inline">Flywheel/</code> every loop, and Lesson 47.3's annotations record the decisions under <code class="inline">RealOutputs/Flywheel/</code>:</p>
+<table>
+<thead><tr><th>Key</th><th>What it is</th><th>From</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">Flywheel/Connected</code>, <code class="inline">VelocityRpm</code>, <code class="inline">AppliedVolts</code>, <code class="inline">CurrentAmps</code></td><td>What the hardware reported</td><td>Inputs (<code class="inline">processInputs</code>)</td></tr>
+<tr><td><code class="inline">RealOutputs/Flywheel/SetpointRpm</code></td><td>The speed we asked for, after the limit</td><td><code class="inline">@AutoLogOutput</code> on the field</td></tr>
+<tr><td><code class="inline">RealOutputs/Flywheel/CommandedVolts</code></td><td>The voltage the subsystem sent</td><td><code class="inline">@AutoLogOutput</code> on the field</td></tr>
+<tr><td><code class="inline">RealOutputs/Flywheel/IsReady</code></td><td>The debounced ready</td><td><code class="inline">@AutoLogOutput</code> on <code class="inline">isReady()</code></td></tr>
+<tr><td><code class="inline">RealOutputs/Flywheel/State</code></td><td><code class="inline">IDLE</code>, <code class="inline">SPINNING_UP</code>, <code class="inline">READY</code> or <code class="inline">FEEDING</code></td><td><code class="inline">@AutoLogOutput</code> on <code class="inline">getState()</code></td></tr>
+<tr><td><code class="inline">RealOutputs/Flywheel/FeedforwardVolts</code>, <code class="inline">FeedbackVolts</code></td><td>The two parts of the control</td><td><code class="inline">Logger.recordOutput</code> in <code class="inline">runControl()</code></td></tr>
+</tbody>
+</table>
+<p>Compare the voltage the subsystem <strong>sent</strong> with the voltage the controller <strong>applied</strong> (<code class="inline">CommandedVolts</code> against <code class="inline">AppliedVolts</code>, Lesson 47.3). When they differ a lot, look for a current limit or a fault first. And the graph that explains almost every shooter question puts four lines together (Lesson 49.2): the setpoint, the measured speed, the voltage and the state. A shot that missed, a wheel that never became ready, or a spin-up that took too long all show up there.</p>
+<h2>Tunable Gains</h2>
+<p>Lesson 44.3 put gains behind a <code class="inline">DoubleSupplier</code>, applied only when they change. The same pattern fits here, with the flywheel's two gains: <code class="inline">kP</code> and <code class="inline">kV</code> come in as suppliers, and a small method copies them into the controllers when they have changed and are valid:</p>
+<pre class="code"><code>private void applyGains()
+{
+    double newKp = kP.getAsDouble();
+    if (newKp != appliedKp &amp;&amp; newKp &gt;= 0.0)
+    {
+        feedback.setP(newKp);
+        appliedKp = newKp;
+    }
+
+    double newKv = kV.getAsDouble();
+    if (newKv != appliedKv &amp;&amp; newKv &gt;= 0.0)
+    {
+        feedforward.setKv(newKv);
+        appliedKv = newKv;
+    }
+}</code></pre>
+<p><code class="inline">runControl()</code> calls it first. Only the numbers move: the structure does not. (<code class="inline">setKv</code> is a real method of <code class="inline">SimpleMotorFeedforward</code>, and a negative <code class="inline">kV</code> is refused by its constructor, which is why the check is there.)</p>
+<h2>Putting the Loop on the SPARK Instead</h2>
+<p>Lesson 53.5 explained the other way to close the loop: let the SPARK run the velocity controller and send it a setpoint. Here is how that looks in this chapter's structure, as a <strong>text-only</strong> variant of the IO. Only the IO changes shape: the interface gets a velocity method instead of a voltage one, and the subsystem passes its setpoint and its feedforward voltage down.</p>
+<pre class="code"><code>import com.revrobotics.spark.ClosedLoopSlot;
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkLowLevel.ControlType;
+
+private static final double KP_DUTY_CYCLE_PER_RPM = 0.0008;   // example, in the SPARK's units (Lesson 53.5)
+
+private final SparkClosedLoopController controller = motor.getClosedLoopController();
+
+// In the constructor, before configure(...):
+config.closedLoop.pid(KP_DUTY_CYCLE_PER_RPM, 0.0, 0.0);
+
+// Replaces setVoltage(volts) in the interface and the implementation:
+public void setVelocity(double wheelRpm, double feedforwardVolts)
+{
+    controller.setSetpoint(
+        wheelRpm * MOTOR_ROTATIONS_PER_WHEEL_ROTATION,
+        ControlType.kVelocity,
+        ClosedLoopSlot.kSlot0,
+        feedforwardVolts);
+}</code></pre>
+<p>The four-argument <code class="inline">setSetpoint</code> takes the feedforward in volts, which the SPARK adds after its own control calculation. So the subsystem keeps <code class="inline">SimpleMotorFeedforward</code> (the same <code class="inline">kS</code> and <code class="inline">kV</code> as before) and the SPARK supplies the feedback. Three things to keep straight, all from Lesson 53.5: the <code class="inline">kP</code> is in the SPARK's own units (a fraction of the battery voltage per RPM, not volts per RPM, so it is <strong>not</strong> the number from this chapter); the setpoint for <code class="inline">ControlType.kVelocity</code> is the motor's RPM, hence the multiplication by the ratio; and the loop now runs on the SPARK, so a laptop test can no longer check the feedback, only the state and the ready logic. The simulation IO would need the same <code class="inline">setVelocity</code> method, with a loop of its own. That is why this chapter's subsystem keeps the control in robot code, where the course's tools can run and log every number. There are no exercises on the SPARK code, because it needs the real REV libraries; practice it on the real practice robot with a mentor.</p>
+<h2>Try It Yourself</h2>
+<p>These steps use the plain-Java files from this lesson and the project from Chapter 44, in simulation (Lesson 31.3). The real SPARK class is left out. They were not run in your project when this lesson was written (the state table in Lesson 55.3 came from these classes on the course's code checker). Do not commit these changes.</p>
+<ol>
+  <li>Add <code class="inline">FlywheelIO.java</code>, <code class="inline">FlywheelIOSim.java</code> and <code class="inline">Flywheel.java</code> to your project, with the same <code class="inline">package</code> line as <code class="inline">Robot.java</code>. Your project already has AdvantageKit (Lesson 47.4), which writes <code class="inline">FlywheelIOInputsAutoLogged</code> when it builds.</li>
+  <li>In <code class="inline">Robot.java</code>, create the subsystem with the simulation IO, keeping the IO in a variable, and make it shoot while a button is held, as in Lesson 55.3's Try It Yourself: <code class="inline">FlywheelIOSim io = new FlywheelIOSim();</code>, <code class="inline">Flywheel flywheel = new Flywheel(io);</code> and <code class="inline">driver.rightTrigger().whileTrue(flywheel.shootCommand(3000.0));</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>, click <strong>Teleoperated</strong>, hold the button, and open the log in AdvantageScope (Chapter 49). Add <code class="inline">RealOutputs/Flywheel/SetpointRpm</code>, <code class="inline">Flywheel/VelocityRpm</code> and <code class="inline">RealOutputs/Flywheel/CommandedVolts</code> to a line graph. You should see the voltage sit at 12 V while the wheel accelerates and settle near 6.2 V (the feedforward) as the speed reaches 3000.</li>
+  <li>Add <code class="inline">RealOutputs/Flywheel/State</code> to the graph or the table. It should be <code class="inline">SPINNING_UP</code> for about 2 seconds, then <code class="inline">FEEDING</code> while you hold the button.</li>
+  <li>Wire a spare button, the same way as in step 2, with <code class="inline">.onTrue(Command.noRequirements(coroutine -&gt; io.loseRpm(300.0)).named("Lose RPM"))</code>. It is a simulation-only key press that pretends a game piece left. Press it while the flywheel is <code class="inline">FEEDING</code>. What does the state do? How long is it before <code class="inline">FEEDING</code> returns? (On the course's code checker, the recovery was 0.82 seconds.)</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or delete the added files.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Putting decisions in the IO.</strong> A clamp or a ready check in <code class=\"inline\">FlywheelIOSparkMax</code> would be missing from the simulation and from tests. The IO converts and reports; the subsystem decides.",
+      "<strong>Passing motor RPM up as wheel RPM.</strong> If a gear or belt sits between them, the IO divides by the ratio, so the subsystem always sees the wheel.",
+      "<strong>Leaving the SPARK in brake mode.</strong> At 0 volts the wheel stops hard instead of coasting, and the coast logic of Lesson 55.1 is defeated.",
+      "<strong>Calling the debouncer from the commands.</strong> Commands run only while they own the flywheel. The refresh job runs every loop, once.",
+      "<strong>Logging an input as an output.</strong> <code class=\"inline\">velocityRpm</code> is already in the log. A second copy under <code class=\"inline\">RealOutputs</code> can drift out of step (Lesson 47.3).",
+      "<strong>Mixing the SPARK's gains with WPILib's.</strong> Volts per RPM and duty cycle per RPM look alike and differ by about a factor of 12. Never copy one into the other.",
+      "<strong>Copying a vendor class for another controller.</strong> Libraries differ. Check the vendor's documentation, and change only the IO class."
+    ],
+    takeaways: [
+      "The flywheel has the same four files as the elevator: an IO interface with an <code class=\"inline\">@AutoLog</code> inputs class, a simulation, a real implementation and the subsystem that knows only RPM and volts.",
+      "The inputs carry <code class=\"inline\">velocityRpm</code> (the wheel, after the gear ratio), <code class=\"inline\">appliedVolts</code>, <code class=\"inline\">currentAmps</code> and <code class=\"inline\">connected</code>. There is no position.",
+      "The REV SPARK MAX IO is text only. It sets coast mode and a current limit, converts the motor's RPM to the wheel's, and reports whether its signal is valid.",
+      "The subsystem combines Lessons 55.1 to 55.3: <code class=\"inline\">runControl()</code> for the loop, one private <code class=\"inline\">send(...)</code> that limits the voltage, a refresh job that runs the ready check once per loop, <code class=\"inline\">getState()</code> derived from facts, and commands that set the facts and clean up in <code class=\"inline\">whenExited</code>.",
+      "Log the inputs with <code class=\"inline\">processInputs</code>, the decisions with <code class=\"inline\">@AutoLogOutput</code> and <code class=\"inline\">recordOutput</code>, and read the setpoint, the speed, the voltage and the state on one graph.",
+      "Tunable gains slot in as suppliers, as in Lesson 44.3. The loop can also run on the SPARK, which changes only the IO, and needs the practice robot to try."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 43.1 to 43.4 (the IO layer, the refresh job, the private voltage door, the simulation), 44.1 to 44.3 (the control method, derived state, tunable gains), 47.2 and 47.3 (<code class=\"inline\">@AutoLog</code>, <code class=\"inline\">processInputs</code>, <code class=\"inline\">@AutoLogOutput</code>, <code class=\"inline\">recordOutput</code>), 53.5 (the loop on the SPARK, its units, the four-argument <code class=\"inline\">setSetpoint</code>) and 55.1 to 55.3; REVLib <code class=\"inline\">2027.0.0-alpha-9</code> source (<code class=\"inline\">SparkMax(CANPort, int, MotorType)</code>, <code class=\"inline\">SparkBase.configure(...)</code>, <code class=\"inline\">SparkBaseConfig.IdleMode.kCoast</code> and <code class=\"inline\">smartCurrentLimit</code>, <code class=\"inline\">RelativeEncoder.getVelocity</code> as <code class=\"inline\">Signal&lt;Double&gt;</code> in RPM, <code class=\"inline\">Signal.isValid</code> and <code class=\"inline\">get</code>, <code class=\"inline\">SparkBase.setVoltage</code>, <code class=\"inline\">getAppliedOutput</code>, <code class=\"inline\">getBusVoltage</code>, <code class=\"inline\">getOutputCurrent</code>, <code class=\"inline\">getClosedLoopController</code>, <code class=\"inline\">ClosedLoopConfig.pid</code>, <code class=\"inline\">SparkClosedLoopController.setSetpoint(double, ControlType, ClosedLoopSlot, double)</code> with <code class=\"inline\">ControlType.kVelocity</code> in RPM), both SPARK classes were compiled against that source and not run; <code class=\"inline\">Trigger</code>, <code class=\"inline\">Mechanism</code>, <code class=\"inline\">Command.withTimeout</code>, <code class=\"inline\">SimpleMotorFeedforward.setKv</code> and <code class=\"inline\">Debouncer</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>; the interface, the simulation and the subsystem ran on the real Commands v3 scheduler (alpha 8) with the course's fake clock and small plain-Java stand-ins for <code class=\"inline\">Logger</code> and the two annotations; the gains, limits, ratio, CAN ID and every simulation constant are made-up numbers"
+  },
+};
+
+let currentItem = "55.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

@@ -43,7 +43,7 @@ CHAPTER_SLUGS = {
     34: 'ch34-vendor-units-and-conversions', 35: 'ch35-wpilib-timers', 36: 'ch36-networktables',
     37: 'ch37-wpilib-commands', 38: 'ch38-command-scheduler', 39: 'ch39-wpilib-triggers', 40: 'ch40-robot-alerts',
     41: 'ch41-hardware-fundamentals', 42: 'ch42-vendor-libraries-rev-spark', 43: 'ch43-subsystems-io-layer',
-    44: 'ch44-subsystems-ii-advanced', 45: 'ch45-team-utilities-i', 46: 'ch46-field-constants', 49: 'ch49-advantagescope-i-visualization', 50: 'ch50-advantagescope-ii-custom-3d-assets', 51: 'ch51-troubleshooting-i-runtime-debug', 52: 'ch52-troubleshooting-ii-can-and-sim', 53: 'ch53-control-fundamentals', 54: 'ch54-motion-profiles',
+    44: 'ch44-subsystems-ii-advanced', 45: 'ch45-team-utilities-i', 46: 'ch46-field-constants', 49: 'ch49-advantagescope-i-visualization', 50: 'ch50-advantagescope-ii-custom-3d-assets', 51: 'ch51-troubleshooting-i-runtime-debug', 52: 'ch52-troubleshooting-ii-can-and-sim', 53: 'ch53-control-fundamentals', 54: 'ch54-motion-profiles', 55: 'ch55-flywheel-and-state-coordination', 56: 'ch56-drivetrain-i-kinematics-and-field-relative-driving',
     47: 'ch47-advantagekit-autologging', 48: 'ch48-log-replay',
 }
 
@@ -66,7 +66,7 @@ CHAPTER_NAMES = {
     34: 'Vendor Units & Conversions', 35: 'WPILib Timers', 36: 'NetworkTables', 37: 'WPILib Commands',
     38: 'Command Scheduler', 39: 'WPILib Triggers', 40: 'Robot Alerts',
     41: 'Hardware Fundamentals', 42: 'Vendor Libraries: REV SPARK', 43: 'Subsystems I',
-    44: 'Subsystems II: Advanced', 45: 'Team Utilities I', 46: 'Field Constants', 49: 'AdvantageScope I: Visualization', 50: 'AdvantageScope II: Custom 3D Assets', 51: 'Troubleshooting I: Runtime Debug', 52: 'Troubleshooting II: CAN & Sim', 53: 'Control Fundamentals', 54: 'Motion Profiles',
+    44: 'Subsystems II: Advanced', 45: 'Team Utilities I', 46: 'Field Constants', 49: 'AdvantageScope I: Visualization', 50: 'AdvantageScope II: Custom 3D Assets', 51: 'Troubleshooting I: Runtime Debug', 52: 'Troubleshooting II: CAN & Sim', 53: 'Control Fundamentals', 54: 'Motion Profiles', 55: 'Flywheel & Simple State Coordination', 56: 'Drivetrain I: Kinematics & Field-Relative Driving',
     47: 'AdvantageKit: AutoLogging', 48: 'Log Replay',
 }
 
@@ -83,7 +83,7 @@ CHAPTER_VOICES = {
     32: 'af_jessica', 33: 'bm_fable',
     34: 'am_echo', 35: 'af_heart', 36: 'am_puck', 37: 'bf_emma', 38: 'bm_fable', 39: 'af_jessica', 40: 'am_echo',
     41: 'af_heart', 42: 'am_puck', 43: 'bf_emma',
-    44: 'bm_fable', 45: 'af_jessica', 46: 'am_puck', 49: 'bf_emma', 50: 'af_jessica', 51: 'am_puck', 52: 'bm_fable', 53: 'am_echo', 54: 'af_heart',
+    44: 'bm_fable', 45: 'af_jessica', 46: 'am_puck', 49: 'bf_emma', 50: 'af_jessica', 51: 'am_puck', 52: 'bm_fable', 53: 'am_echo', 54: 'af_heart', 55: 'bf_emma', 56: 'af_jessica',
     47: 'am_echo', 48: 'af_heart',
 }
 
