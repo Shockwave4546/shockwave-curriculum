@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.53 — Control Fundamentals (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.53 — Control Fundamentals</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded; the steps were not run when the lessons were written, and Lesson 53.5's steps are for the practice robot with a mentor).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "53.1": {
+    title: "Why Feedback?",
+    ref: "53.1 — Why Feedback? (WPILIB advanced-controls: control-system-basics, bang-bang, tuning-flywheel; WPILib 2027 BangBangController source, deck control-1)",
+    body: `
+<p>You want a shooter wheel to spin at 3000 RPM. The simplest plan is to give the motor 6 volts and hope. That plan works on the day you test it, with a fresh battery and nothing touching the wheel. A game piece enters the wheel, the battery sags, the gearbox warms up, and the wheel is no longer at 3000. This chapter is about the fix: a program that <strong>looks at what the mechanism is really doing</strong> and keeps correcting. This first lesson explains why that idea is needed and shows the two simplest versions of it. The next lessons build the standard tool, the PID controller, then tuning, then feedforward, and then the same idea running inside the SPARK instead of in your robot code.</p>
+<p>Chapters 44 and 45 already used a <code class="inline">PIDController</code> and a feedforward as parts of a subsystem, and Lesson 42.3 sent a setpoint to a SPARK. Here you find out why those pieces exist, with a made-up flywheel you can run in plain Java.</p>
+<h2>Open Loop: Command and Hope</h2>
+<p><strong>Open loop</strong> means the controller decides an output and never checks the result. Lesson 42.3 used open loop whenever it called <code class="inline">setThrottle</code> or <code class="inline">setVoltage</code>: those calls say how hard to push, not how fast the mechanism should go.</p>
+<p>Here is a practice flywheel that Chapter 53's exercises use. Its numbers are made up, and it stands in for a real wheel: more volts make it spin faster, and a <strong>load</strong> (a game piece rubbing, friction that changed) takes some speed away.</p>
+<pre class="code"><code>class Flywheel
+{
+    private static final double DT = 0.02;                    // one robot loop, in seconds
+    private static final double RPM_PER_VOLT = 480.0;         // steady speed for each volt, no load
+    private static final double TIME_CONSTANT_SECONDS = 0.4;  // how slowly it reaches that speed
+
+    private final double loadRpm;                             // speed the load takes away
+    private double rpm = 0.0;
+
+    Flywheel(double loadRpm)
+    {
+        this.loadRpm = loadRpm;
+    }
+
+    double rpm()
+    {
+        return rpm;
+    }
+
+    void step(double volts)                                   // call once per 20 ms loop
+    {
+        double limited = Math.max(-12.0, Math.min(12.0, volts));
+        double steadyRpm = Math.max(0.0, limited * RPM_PER_VOLT - loadRpm);
+        rpm += (steadyRpm - rpm) * (DT / TIME_CONSTANT_SECONDS);
+    }
+}</code></pre>
+<p>Run it open loop for 150 loops (3 seconds) at 6.0 V, once with no load and once with a load that takes 300 RPM away:</p>
+<pre class="code"><code>Flywheel flywheel = new Flywheel(0.0);
+for (int step = 0; step &lt; 150; step++)
+{
+    flywheel.step(6.0);
+}</code></pre>
+<table>
+<thead><tr><th>Situation</th><th>Speed after 3 seconds</th></tr></thead>
+<tbody>
+<tr><td>No load</td><td>2879 RPM</td></tr>
+<tr><td>300 RPM load</td><td>2579 RPM</td></tr>
+</tbody>
+</table>
+<p>The same 6 V gave two different speeds, and neither is the 3000 RPM we wanted. Open loop cannot tell the difference, because nothing in it ever looks at the speed. Open loop is a fine choice where precision does not matter, such as an intake roller (Lesson 42.3). It is a poor choice for a shooter, an arm that must stop at an angle, or an elevator that must reach a height.</p>
+<h2>Closed Loop: Measure, Compare, Correct</h2>
+<p><strong>Closed loop</strong>, also called <strong>feedback</strong> control, adds a sensor. Every pass of the robot loop (Lesson 35.1) the controller does three things:</p>
+<ol>
+  <li><strong>Measure</strong> what the mechanism is doing, with an encoder (Lesson 41.3).</li>
+  <li><strong>Compare</strong> it with what you want.</li>
+  <li><strong>Correct</strong>: choose an output that should shrink the difference.</li>
+</ol>
+<p>The words for this are worth learning once, because every control guide uses them:</p>
+<table>
+<thead><tr><th>Word</th><th>Meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><strong>Plant</strong></td><td>The thing being controlled: the mechanism and its motor</td><td>The flywheel</td></tr>
+<tr><td><strong>Setpoint</strong></td><td>What you want. Also called the <strong>reference</strong> or the <strong>goal</strong></td><td>3000 RPM</td></tr>
+<tr><td><strong>Measurement</strong></td><td>What the sensor says you have. Also called the <strong>process variable</strong></td><td>2879 RPM</td></tr>
+<tr><td><strong>Error</strong></td><td>Setpoint minus measurement</td><td>3000 - 2879 = 121 RPM</td></tr>
+<tr><td><strong>Output</strong></td><td>What the controller tells the plant to do, also called the <strong>control effort</strong></td><td>Volts</td></tr>
+</tbody>
+</table>
+<pre class="code"><code>setpoint --&gt; (+) --&gt; error --&gt; controller --&gt; output --&gt; plant --&gt; measurement
+              ^ (-)                                                   |
+              +-------------------------------------------------------+</code></pre>
+<p>The last arrow is the "loop": the measurement comes back around and is subtracted from the setpoint. Feedback that subtracts like this is called <strong>negative feedback</strong>, and it is what pushes the error toward zero.</p>
+<p>Two details matter more than they look:</p>
+<ul>
+  <li><strong>The sign of the error.</strong> Error is <em>setpoint minus measurement</em>. When the wheel is too slow, the error is positive and the output should increase. WPILib's controllers take the <strong>measurement first, then the setpoint</strong>: <code class="inline">calculate(measurement, setpoint)</code>. Swapping them flips the sign, and the controller pushes the wrong way (Lesson 44.1 warned about this already).</li>
+  <li><strong>The units.</strong> The error is in the units of the setpoint (RPM, meters, degrees). The output is in whatever the plant accepts, which in this course is <strong>volts</strong>. A controller therefore also has to turn "121 RPM of error" into "some number of volts", and the number that does this is called a <strong>gain</strong>.</li>
+</ul>
+<h2>The Simplest Controller: Bang-Bang</h2>
+<p>If the wheel is too slow, push as hard as you can. If it is fast enough, stop pushing. That is <strong>bang-bang</strong> control: the output is only ever fully on or fully off. WPILib has a class for it, <code class="inline">BangBangController</code>, in the same package as the others you have seen (<code class="inline">org.wpilib.math.controller</code>). It has no gains, so it has nothing to tune:</p>
+<pre class="code"><code>import org.wpilib.math.controller.BangBangController;
+
+BangBangController controller = new BangBangController();
+
+Flywheel flywheel = new Flywheel(0.0);
+for (int step = 0; step &lt; 150; step++)
+{
+    double output = controller.calculate(flywheel.rpm(), 3000.0);   // 1.0 below the setpoint, otherwise 0.0
+    flywheel.step(output * 12.0);                                   // 1.0 means 12 V
+}</code></pre>
+<p>Notice that <code class="inline">calculate</code> returns <strong>0 or 1</strong>, not volts. This code multiplies by 12.0 to make volts. <code class="inline">BangBangController</code> is <strong>asymmetric</strong>: it never pushes in reverse, so it will not try to slow down an over-speeding wheel, it just stops pushing and lets friction do the work. WPILib's documentation gives two warnings about it:</p>
+<ul>
+  <li>It works very well for the <strong>velocity of heavy, high-inertia mechanisms such as a shooter flywheel</strong>, and poorly on almost anything else. A bang-bang arm would slam back and forth.</li>
+  <li>Set the motor controller to <strong>coast mode</strong> first. Brake mode would fight the controller and cause violent oscillation.</li>
+</ul>
+<p>On the practice flywheel, bang-bang gets the wheel to its target and <strong>keeps it there with and without the load</strong>, because it keeps asking for more whenever the wheel is slow. It does not hover exactly on the setpoint, though. In the last second of the 3-second run, the wheel swung between about 2852 and 3135 RPM with no load, and between 2854 and 3108 RPM with the load. The loop only looks once every 20 ms, so each pass overshoots a little. The documentation adds that the constant on and off cycling can loosen bolts and stress gearboxes, which is why bang-bang is used on flywheels and almost nowhere else.</p>
+<h2>The Next Idea: Proportional Control</h2>
+<p>Instead of full on or full off, what if the output <strong>grows with the error</strong>? A small error gets a gentle push, and a large error gets a strong one:</p>
+<pre class="code"><code>private static final double KP_VOLTS_PER_RPM = 0.05;
+
+double error = 3000.0 - flywheel.rpm();
+flywheel.step(KP_VOLTS_PER_RPM * error);</code></pre>
+<p>This is <strong>proportional control</strong>, and the constant is the <strong>proportional gain</strong>, written <code class="inline">kP</code>. Its units make the output come out in volts: here, volts for each RPM of error. A good picture is a spring. A spring pulls harder the farther you stretch it, and a proportional controller "pulls" the mechanism toward the setpoint the same way. WPILib's <code class="inline">PIDController</code> does exactly this when its other two gains are zero, and Lesson 53.2 uses it.</p>
+<p>Try three gains on the practice flywheel, for 3 seconds, with and without the load:</p>
+<table>
+<thead><tr><th>Gain <code class="inline">kP</code></th><th>No load</th><th>300 RPM load</th></tr></thead>
+<tbody>
+<tr><td>0.01</td><td>2483 RPM</td><td>2431 RPM</td></tr>
+<tr><td>0.02</td><td>2717 RPM</td><td>2689 RPM</td></tr>
+<tr><td>0.05</td><td>2880 RPM</td><td>2868 RPM</td></tr>
+</tbody>
+</table>
+<p>Two lessons are in this table. First, a <strong>bigger gain gets closer</strong>, and the load matters less (compare the load column with open loop, where the load cost 300 RPM). Second, <strong>none of them reach 3000</strong>. A proportional controller only makes output when there is an error. To keep the wheel at 3000 against friction it must keep producing about 6 V, and that means it needs an error of 120 or more RPM at all times. The leftover gap is called <strong>steady-state error</strong>.</p>
+<p>So why not use a huge gain? Try <code class="inline">kP = 0.1</code>: in the last second, the wheel swings between about 2850 and 3002 RPM and never settles, and with the load it swings between about 2844 and 3001. Each 20 ms pass corrects by more than the error, so the controller overshoots, then overcorrects the other way. <strong>Too much gain makes a loop oscillate.</strong> (These numbers belong to this made-up wheel and its 0.4 s time constant. A real mechanism has its own limit, which is why gains are found by testing, Lesson 53.3.)</p>
+<h2>Where This Is Going</h2>
+<p>Each idea above has a weakness, and each later lesson in this chapter fixes one:</p>
+<table>
+<thead><tr><th>Idea</th><th>Problem</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Open loop</td><td>Cannot react to anything</td><td>Add a sensor: closed loop</td></tr>
+<tr><td>Bang-bang</td><td>Constant chatter, only good for flywheel speed</td><td>Smooth the output: proportional</td></tr>
+<tr><td>Proportional</td><td>Steady-state error, and oscillation if the gain is too high</td><td>Add I and D terms, and tune them: Lessons <em>PID</em> and <em>Tuning a PID Controller</em></td></tr>
+<tr><td>Any feedback alone</td><td>It waits for an error before it reacts</td><td>Add a guess of the voltage the mechanism needs, before any error: Lesson <em>Feedforward</em></td></tr>
+<tr><td>All of it on the robot's processor</td><td>Sensor data crosses the CAN bus, and code runs every 20 ms</td><td>Run the loop inside the motor controller: Lesson <em>Closed Loop on the Motor Controller (SPARK)</em></td></tr>
+</tbody>
+</table>
+<h2>Try It Yourself</h2>
+<p>These steps use the Chapter 43 and 44 elevator project in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Open the <code class="inline">runControl()</code> method from Lesson 44.1. Temporarily change <code class="inline">KG_VOLTS</code> to <code class="inline">0.0</code>, so the controller has no feedforward. Run <strong>WPILib: Simulate Robot Code</strong>, click <strong>Teleoperated</strong> in the Robot State window and watch the printed position: it settles just short of the goal, the steady-state error from this lesson.</li>
+  <li>Change <code class="inline">KP_VOLTS_PER_METER</code> from 24.0 to 6.0 and run again. The gap should be larger. Then change it to 60.0 and run again: the position should reach the area faster, and may ring before it settles.</li>
+  <li>Write down, for each of the three gains, how far from the goal the elevator stops. Which kind of error is this, and which gain made it smaller?</li>
+  <li>Set the gains back to their lesson values and discard your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Treating open-loop numbers as speeds.</strong> A throttle or voltage is a push, not a speed. The same push gives different speeds as the battery, load and friction change.",
+      "<strong>Swapping the measurement and the setpoint.</strong> <code class=\"inline\">calculate(measurement, setpoint)</code> takes the measurement first. Swapped, the error has the wrong sign and the mechanism runs away from its goal.",
+      "**Forgetting that <code class=\"inline\">BangBangController</code> returns 0 or 1.** It is not volts. Scale it, for example by 12.0, before sending it to a motor.",
+      "<strong>Using bang-bang on anything but the speed of a heavy flywheel.</strong> An arm or an elevator controlled this way slams back and forth.",
+      "<strong>Leaving the motor in brake mode with bang-bang.</strong> The braking fights the controller. Use coast mode.",
+      "<strong>Expecting proportional control alone to reach the setpoint.</strong> It needs an error to make any output, so it stops a little short whenever the mechanism needs a constant push.",
+      "<strong>Cranking the gain to remove the error.</strong> Past some value, each pass overcorrects and the loop oscillates."
+    ],
+    takeaways: [
+      "Open loop commands an output and never checks the result, so load, battery and friction change what you get. Closed loop measures, compares and corrects every loop.",
+      "The error is the setpoint minus the measurement. WPILib's <code class=\"inline\">calculate</code> takes the measurement first and the setpoint second, and the output in this course is in volts.",
+      "<code class=\"inline\">BangBangController</code> returns 0 or 1 and never pushes in reverse. It suits the speed of heavy flywheels, needs coast mode and chatters around the setpoint.",
+      "A proportional controller's output is <code class=\"inline\">kP</code> times the error, like a spring. A larger <code class=\"inline\">kP</code> gets closer, but it never reaches a setpoint that needs a constant push, and too large a <code class=\"inline\">kP</code> oscillates.",
+      "The leftover gap is the steady-state error. The next lessons add I and D, a tuning procedure, feedforward, and the SPARK's own controller."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 35.1, 41.3, 42.3 and 44.1; WPILib's control-system pages in the <code class=\"inline\">wpilib-docs</code> copy (<code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>): <code class=\"inline\">source/docs/software/advanced-controls/introduction/control-system-basics.rst</code> (plant, setpoint, error, open and closed loop), <code class=\"inline\">controllers/bang-bang.rst</code> and <code class=\"inline\">introduction/tuning-flywheel.rst</code> (when bang-bang suits a flywheel, coast mode, the mechanical stress of chatter); <code class=\"inline\">BangBangController</code> (output 0 or 1, asymmetric, the coast-mode warnings) and <code class=\"inline\">PIDController</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">wpimath</code>); the practice flywheel and every number in the tables were run on the course's code checker (alpha 8), with made-up constants · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/control-1.js</code>, slides 2 and 3 (\"The Simple Path\", \"The Need for Feedback\"); the deck says open loop \"commands 50 percent voltage\" with <code class=\"inline\">motor.set(0.5)</code>, which is a duty cycle in Lesson 42.3's terms, and it has no bang-bang or proportional-only step, which this lesson adds because WPILib teaches them first"
+  },
+  "53.2": {
+    title: "PID",
+    ref: "53.2 — PID (WPILib advanced-controls: introduction-to-pid, pidcontroller, common-control-issues; WPILib 2027 PIDController source, Ch.44.1, deck control-1)",
+    body: `
+<p>Lesson 53.1 ended with a proportional controller that comes close but stops short, and that oscillates if its gain is too high. <strong>PID</strong> adds two more terms to fix those problems: <strong>P</strong> for the present, <strong>I</strong> for the past and <strong>D</strong> for the rate of change. This lesson explains what each term does in plain words, then teaches the WPILib class that does the arithmetic for you, <code class="inline">PIDController</code>, including the methods you will use on every robot: tolerances, wrap-around angles and the integral safeguards. Finding good gain values is the next lesson.</p>
+<h2>Three Terms, Added Together</h2>
+<p>A PID controller computes its output as the sum of three terms, each one built from the <strong>error</strong> (setpoint minus measurement):</p>
+<table>
+<thead><tr><th>Term</th><th>Built from</th><th>Plain-words idea</th><th>Picture</th></tr></thead>
+<tbody>
+<tr><td><strong>P</strong>, proportional</td><td>The error right now</td><td>"The farther away, the harder I push"</td><td>A spring pulling toward the setpoint</td></tr>
+<tr><td><strong>I</strong>, integral</td><td>The error added up over time</td><td>"I have been short for a while, so push harder"</td><td>A memory that grows while a gap stays open</td></tr>
+<tr><td><strong>D</strong>, derivative</td><td>How fast the error is changing</td><td>"I am approaching fast, so ease off"</td><td>A damper (a door closer) that resists speed</td></tr>
+</tbody>
+</table>
+<p>Written as a formula, with the three gains <code class="inline">kP</code>, <code class="inline">kI</code> and <code class="inline">kD</code>:</p>
+<pre class="code"><code>output = kP * error  +  kI * (sum of error * time)  +  kD * (change in error / time)</code></pre>
+<p>WPILib's own guide describes the same thing in modern terms: the P term drives the <strong>position error</strong> to zero, the D term drives the <strong>velocity error</strong> to zero, and the I term drives the <strong>total accumulated error</strong> to zero. Because the D term uses the <em>rate</em> of the error, it acts on how fast the mechanism moves toward the setpoint, which is why it can calm down an overshoot.</p>
+<p>The same guide gives advice that surprises many teams: <strong>integral gain is generally not recommended for FRC use.</strong> Most mechanisms need no I term at all, and a mechanism that seems to need one usually has a feedforward that is not accurate enough (Lesson 53.4). Learn what I does, and reach for it last.</p>
+<h2>The PIDController Class</h2>
+<p>WPILib's <code class="inline">PIDController</code> lives in <code class="inline">org.wpilib.math.controller</code>, next to <code class="inline">BangBangController</code> from Lesson 53.1. You create one with the three gains and call <code class="inline">calculate</code> every loop:</p>
+<pre class="code"><code>import org.wpilib.math.controller.PIDController;
+
+PIDController controller = new PIDController(24.0, 0.0, 0.0);   // kP, kI, kD
+
+double volts = controller.calculate(positionMeters, goalMeters);   // measurement first, then setpoint</code></pre>
+<p>This is the same call Lesson 44.1 used inside <code class="inline">runControl()</code>. Four facts about it are worth knowing:</p>
+<ul>
+  <li><strong>It does not clamp.</strong> <code class="inline">calculate</code> returns the raw sum of the three terms. If the output must stay inside what the plant accepts (12 V here), you clamp it yourself, as Lesson 44.1's private voltage method does.</li>
+  <li><strong>It expects regular calls.</strong> The controller assumes you call <code class="inline">calculate</code> once per <strong>period</strong>. The default is <code class="inline">0.02</code> seconds, the robot loop (Lesson 35.1), and a fourth constructor argument sets a different one. The I and D terms use that period, so calling it irregularly gives wrong numbers.</li>
+  <li><strong>Gains must not be negative.</strong> The constructor throws an <code class="inline">IllegalArgumentException</code> for a negative gain. (<code class="inline">setP</code>, <code class="inline">setI</code> and <code class="inline">setD</code> do not check, so a negative value set later is not caught, and it would push the wrong way.) If a mechanism pushes the wrong way, fix its direction (Lesson 41.6) or invert the output, not the gain.</li>
+  <li><strong>Gains can change while it runs.</strong> <code class="inline">setP</code>, <code class="inline">setI</code>, <code class="inline">setD</code> and <code class="inline">setPID</code> exist for online tuning (Lesson 53.3).</li>
+</ul>
+<h3>Units</h3>
+<p>A gain is a unit converter. It turns an error into an output, so its units are <em>output units per error unit</em>. For an elevator controlled in volts, with the position in meters:</p>
+<table>
+<thead><tr><th>Gain</th><th>Unit</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">kP</code></td><td>volts per meter</td><td>24.0: each meter of error is 24 V</td></tr>
+<tr><td><code class="inline">kI</code></td><td>volts per (meter times second)</td><td>20.0</td></tr>
+<tr><td><code class="inline">kD</code></td><td>volts per (meter per second)</td><td>0.5</td></tr>
+</tbody>
+</table>
+<p>The time in the I and D terms is in <strong>seconds</strong>. A gain tuned for meters is wrong if you later give the controller centimeters, or if the volts become a duty cycle between -1 and 1 (the SPARK, Lesson 53.5, works in different units). If the units change, the gains change.</p>
+<h2>Knowing When You Are There</h2>
+<p>You often need to know whether the mechanism has arrived, to end a command or to allow a shot. <code class="inline">PIDController</code> can answer, once you tell it what counts as close enough:</p>
+<pre class="code"><code>controller.setTolerance(0.02);         // within 0.02 (meters, here) counts as at the setpoint
+controller.setTolerance(0.02, 0.05);   // ...and also moving slower than 0.05 per second
+
+if (controller.atSetpoint())
+{
+    // arrived
+}</code></pre>
+<p>Three details matter. The <strong>default tolerance is 0.05 in your measurement units</strong>, which is 5 cm for an elevator in meters and almost nothing for a flywheel in RPM, so always set it. The check is <em>strictly less than</em> the tolerance. And <code class="inline">atSetpoint()</code> is **false until <code class="inline">calculate</code> has been called at least once**, because it needs a measurement.</p>
+<p>Two methods report what the controller sees: <code class="inline">getError()</code> is the error from the last <code class="inline">calculate</code>, and <code class="inline">getErrorDerivative()</code> is its rate of change. (Older guides call these <code class="inline">getPositionError()</code> and <code class="inline">getVelocityError()</code>; the 2027 names are the shorter ones.) If you only give a position tolerance, the speed tolerance is infinite, so a mechanism flying past the goal counts as there. Give both when that matters.</p>
+<h2>Angles That Wrap Around</h2>
+<p>A turret or a swerve module's steering angle is measured on a circle, where 180 degrees and -180 degrees are the same place. Suppose a turret sits at 170 degrees and the goal is -170. The ordinary error is <code class="inline">-170 - 170 = -340</code>, which tells the turret to spin almost a full turn the long way round, when the real gap is 20 degrees the short way. <code class="inline">enableContinuousInput</code> tells the controller the two ends of the range are the same point:</p>
+<pre class="code"><code>PIDController turret = new PIDController(1.0, 0.0, 0.0);
+turret.enableContinuousInput(-180.0, 180.0);
+
+double volts = turret.calculate(170.0, -170.0);   // 20.0, not -340.0</code></pre>
+<p>With continuous input the controller always chooses the <strong>shorter</strong> way. WPILib's guide adds a warning: <strong>only enable it on a mechanism that really can turn without limit.</strong> A turret whose wires would twist, or an arm with a hard stop, must not be told to go the short way through a stop. Use it for a wheel-angle or a gyro heading, and leave it off for anything with a travel limit. Lesson 33.1 introduced <code class="inline">Rotation2d</code>, which does the same wrapping for angles you hold as objects.</p>
+<h2>The I Term and Windup</h2>
+<p>The I term keeps adding up the error while a gap stays open, so it can push a mechanism the last bit the P term cannot. This is also its danger. If the mechanism <strong>cannot move</strong> (a hand holds it, it is jammed, or it has hit a stop), the error does not shrink, the sum grows and grows, and the moment the mechanism is free it shoots far past the setpoint while the sum slowly unwinds. This is <strong>integral windup</strong>.</p>
+<p>To see it, use a practice elevator with example constants (the full class is in this chapter's exercises): its goal is 0.5 m, and it needs about 0.5 V just to hold itself up against gravity. With <code class="inline">kP = 24.0</code> and no I term, it settles at 0.478 m, about 2 cm short. That is the steady-state error of Lesson 53.1, and the same gap as in Lesson 44.1: the 0.5 V of gravity divided by the gain 24.0 is 2.1 cm, and friction adds a little. Adding <code class="inline">kI = 20.0</code> removes the gap, slowly: the elevator is at 0.499 m after 6 seconds, with a small overshoot to 0.516 m on the way.</p>
+<p>Now hold the carriage at the bottom for the first 1.5 seconds, then let it go. These are the highest positions reached afterward, with the same gains (<code class="inline">kP = 24.0</code>, <code class="inline">kI = 20.0</code>) and different safeguards:</p>
+<table>
+<thead><tr><th>Safeguard</th><th>Highest position reached</th></tr></thead>
+<tbody>
+<tr><td>WPILib's default (the I term may contribute at most 1.0, here 1.0 V)</td><td>0.516 m</td></tr>
+<tr><td>Integrator range widened to plus or minus 6 V</td><td>0.688 m</td></tr>
+<tr><td><code class="inline">setIZone(0.05)</code></td><td>0.500 m</td></tr>
+</tbody>
+</table>
+<p><code class="inline">PIDController</code> has three safeguards, and you can see them in the table:</p>
+<pre class="code"><code>controller.setIntegratorRange(-1.0, 1.0);   // the I term can add or subtract at most 1.0 from the output (the default)
+controller.setIZone(0.05);                  // the I term only works when the error is within 0.05
+controller.reset();                         // forget the sum and the previous error</code></pre>
+<p>The <strong>integrator range</strong> limits how much the I term can contribute, in the controller's <em>output</em> units. WPILib's default is plus or minus 1.0, which is one volt here but the entire output range for a controller that works in duty cycle. <strong>I-zone</strong> disables the I term, and clears the sum, whenever the error is bigger than the zone, so the I term only ever works in the final approach. It is off by default, and <code class="inline">Double.POSITIVE_INFINITY</code> also means off. **<code class="inline">reset()</code>** is for a controller that was switched off and is switched on again, so old memory does not leak into the new move. Call it when a command that uses the controller starts.</p>
+<h2>The D Term and Its Kick</h2>
+<p>The D term reacts to the <strong>change</strong> in error, which makes it sensitive in two ways. First, the controller's very first <code class="inline">calculate</code> has no previous error, so it uses zero, and the D term sees the whole error arrive in one 20 ms pass. With <code class="inline">new PIDController(2.0, 0.0, 0.1)</code>, a first call of <code class="inline">calculate(0.0, 1.0)</code> returns <code class="inline">7.0</code>: the P term is 2.0, and the D term is <code class="inline">0.1 * 1.0 / 0.02 = 5.0</code>. A second call with the measurement at 0.5 returns <code class="inline">-1.5</code>, because the error shrank, so D pushes backward. The same kick happens when the setpoint jumps. This is one reason motion profiles, which smooth the setpoint (the lesson <em>Beyond Raw PID</em>, in the next chapter), exist.</p>
+<p>Second, <strong>noise</strong> looks like fast change. An encoder that jumps by 0.2 degrees for one pass makes the error derivative <code class="inline">0.2 / 0.02 = 10</code> degrees per second, and with <code class="inline">kD = 0.1</code> that is a full volt of output from noise alone. Keep <code class="inline">kD</code> as small as works.</p>
+<h2>A PIDController in Its Subsystem</h2>
+<p>Put the pieces together as the Lesson 44.1 subsystem does: one controller held in a field, a tolerance set once, a reset when a command starts, and the output clamped before it reaches the motor:</p>
+<pre class="code"><code>private final PIDController feedback = new PIDController(24.0, 0.0, 0.0);
+
+// in the constructor
+feedback.setTolerance(0.02);
+
+// when a command that uses the controller starts
+feedback.reset();
+
+// every loop, inside runControl()
+double volts = Math.clamp(feedback.calculate(inputs.positionMeters, goalMeters), -12.0, 12.0);</code></pre>
+<p><code class="inline">Math.clamp</code> needs Java 21 or newer, and this course targets Java 25. In Lesson 44.1 the clamp lived in the private voltage method instead, which is the better place when several pieces add into one voltage.</p>
+<h2>Try It Yourself</h2>
+<p>These steps use the Chapter 43 and 44 elevator project in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the <code class="inline">Elevator</code> class from Lesson 44.1, add <code class="inline">feedback.setTolerance(0.02);</code> to the constructor, replacing nothing else, and note that <code class="inline">atGoal()</code> still uses its own constant. Build the project.</li>
+  <li>In <code class="inline">runControl()</code>, add a print line that shows <code class="inline">feedback.getError()</code> once per loop while the move command runs (print rarely, Lesson 51.3, for example only when the position changes by a centimeter). Run <strong>WPILib: Simulate Robot Code</strong> and click <strong>Teleoperated</strong>. The error should start near 0.5 and shrink toward a small number.</li>
+  <li>Change the constructor call to <code class="inline">new PIDController(24.0, 0.0, 0.5)</code> and run again. Does the elevator arrive sooner or later than with no D term? Does the printed error look jumpy?</li>
+  <li>Change the <code class="inline">PIDController</code> line to give a negative gain, such as <code class="inline">-24.0</code>, and run. You should see a stack trace that ends in an <code class="inline">IllegalArgumentException</code> naming Kp (Lesson 51.2 explains how to read it). Put the gain back.</li>
+  <li>Discard your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "**Forgetting that <code class=\"inline\">PIDController</code> does not clamp.** The output can be hundreds of volts for a large error. Clamp it before it reaches the motor.",
+      "<strong>Leaving the default tolerance of 0.05.</strong> It is in your own units, so it is far too loose for meters and far too tight for RPM. Set it with <code class=\"inline\">setTolerance</code>.",
+      "**Calling <code class=\"inline\">atSetpoint()</code> before <code class=\"inline\">calculate</code>.** It returns false until the controller has a measurement.",
+      "**Calling <code class=\"inline\">calculate</code> irregularly.** The I and D terms assume one call per period. Skipping loops or calling twice per loop corrupts them.",
+      "<strong>Using a negative gain to fix a backward mechanism.</strong> The constructor throws an exception. Correct the direction, or invert the output, instead.",
+      "<strong>Enabling continuous input on a mechanism with a hard limit.</strong> The controller would take the short way straight through the stop.",
+      "<strong>Adding I to fix a missing feedforward.</strong> The I term makes the controller slow and prone to windup. Fix the feedforward first.",
+      "<strong>Forgetting that the integrator range is in output units.</strong> The default of plus or minus 1.0 means one volt for a volts controller and the whole range for a duty-cycle one.",
+      "<strong>Not resetting a controller that was switched off.</strong> Old integral memory and the old previous error leak into the new move. Call <code class=\"inline\">reset()</code>."
+    ],
+    takeaways: [
+      "PID output is <code class=\"inline\">kP</code> times the error plus <code class=\"inline\">kI</code> times the accumulated error plus <code class=\"inline\">kD</code> times the error's rate of change: a spring, a memory and a damper.",
+      "<code class=\"inline\">new PIDController(kP, kI, kD)</code> and <code class=\"inline\">calculate(measurement, setpoint)</code> once per loop. It does not clamp, it expects regular calls, and the constructor throws an exception for a negative gain.",
+      "Gain units are output per error: volts per meter for <code class=\"inline\">kP</code>, with seconds in the I and D terms. If the units change, the gains change.",
+      "<code class=\"inline\">setTolerance</code> and <code class=\"inline\">atSetpoint()</code> tell you when a mechanism has arrived. The default tolerance is 0.05 in your units, so set it. <code class=\"inline\">getError()</code> and <code class=\"inline\">getErrorDerivative()</code> report the loop's state.",
+      "<code class=\"inline\">enableContinuousInput(min, max)</code> takes the short way around a circle, and belongs only on mechanisms with no travel limit.",
+      "Integral windup comes from a mechanism that cannot move. Defend with the integrator range (default plus or minus 1.0 in output units), <code class=\"inline\">setIZone</code>, and <code class=\"inline\">reset()</code>. Most FRC mechanisms need no I term.",
+      "The D term kicks on the first call and on setpoint jumps, and it amplifies sensor noise, so keep it small."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 33.1, 35.1, 41.6, 44.1 and 51.2; WPILib's control-system pages in the <code class=\"inline\">wpilib-docs</code> copy (<code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>): <code class=\"inline\">source/docs/software/advanced-controls/introduction/introduction-to-pid.rst</code> (what P, I and D do; I is not recommended for FRC), <code class=\"inline\">controllers/pidcontroller.rst</code> (calculate, tolerances, integrator range, IZone, continuous input, clamping, the continuous-input warning) and <code class=\"inline\">introduction/common-control-issues.rst</code> (integral windup); <code class=\"inline\">PIDController</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">wpimath</code>: the constructors and their non-negative checks, the default tolerance 0.05, the strict comparison in <code class=\"inline\">atSetpoint</code>, <code class=\"inline\">getError</code> and <code class=\"inline\">getErrorDerivative</code>, the integrator clamp of plus or minus 1.0 on the output contribution, I-zone clearing the sum, the first-call derivative, <code class=\"inline\">reset</code>), and the guide's older names <code class=\"inline\">getPositionError</code> and <code class=\"inline\">getVelocityError</code> checked against it; every number in this lesson was run on the course's code checker (alpha 8), with a made-up practice elevator · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/control-1.js</code>, slides 4, 5 and 10 (\"Meet PID\", \"PID in Code\", \"Watch Your Step\"); the deck calls P, I and D \"the present, the past and the future\" (WPILib's guide prefers spring and damper pictures), its code uses <code class=\"inline\">motor.set(output)</code> with the output in the range -1 to 1 (this course sends volts, Lesson 44.1), and its integral-windup warning mentions <code class=\"inline\">setIZone</code> only, while WPILib also offers an integrator range, which is on by default"
+  },
+  "53.3": {
+    title: "Tuning a PID Controller",
+    ref: "53.3 — Tuning a PID Controller (WPILib advanced-controls: tuning-flywheel, tuning-elevator, common-control-issues; Ch.41.6, 45.2, 47.2, 49.2, 49.5, WPILib 2027 PIDController source, deck control-1)",
+    body: `
+<p>A PID controller does nothing useful until its three numbers are right, and nobody can calculate them from the armchair for a real mechanism. <strong>Tuning</strong> means finding them by testing: change a gain, command a small move, watch the response, and decide what to change next. Done carelessly it also breaks mechanisms and fingers. This lesson gives a safe order of work, shows what each gain does to a response with real numbers, teaches you to read the response in AdvantageScope, and shows how to change gains while the robot runs, using the tunable numbers from Chapters 45 and 47.</p>
+<p>One honest limit comes first. This lesson tunes <strong>feedback alone</strong>, which is the right way to learn what P, I and D do, and the right way to tune a mechanism that needs no constant push, such as a turret or a swerve module's steering. For an elevator, an arm or a flywheel, Lesson 53.4 adds feedforward, which changes the order of work and makes the PID part much easier. A final lesson of the next chapter, <em>Tuning, Gotchas and System Identification</em>, collects the whole procedure.</p>
+<h2>The Practice Turret</h2>
+<p>The numbers in this lesson come from a made-up turret, a mass that spins on a bearing and is driven by a motor, written in plain Java (it is in this lesson's exercise). Its constants are examples, not Shockwave's. Every test below is the same: the turret starts at 0 degrees, the setpoint jumps to <strong>10 degrees</strong>, and the controller runs for 250 loops (5 seconds) with only the gains changing. Two numbers describe each response:</p>
+<ul>
+  <li><strong>Overshoot</strong>: how far past the setpoint the turret went at its peak, as a percentage of the 10-degree step.</li>
+  <li><strong>Settling time</strong>: the last moment the turret was farther than 2 percent (0.2 degrees) from the setpoint.</li>
+</ul>
+<p>Why a step of only 10 degrees? A controller's output is capped at 12 V. A large step multiplied by a large <code class="inline">kP</code> asks for far more than 12 V, so the output <strong>saturates</strong>: it is stuck at 12 V no matter what <code class="inline">kP</code> is, and changing <code class="inline">kP</code> appears to do nothing. Small steps keep the output in the range where the gains matter. They are also safer.</p>
+<h2>Before the First Test: Safety</h2>
+<p>Tuning makes the mechanism move in ways the code did not plan, so prepare for that. These steps build on the bring-up checklist in Lesson 41.6:</p>
+<ol>
+  <li><strong>Free the mechanism, or put the robot on blocks,</strong> so a bad gain cannot hit anything or anyone.</li>
+  <li><strong>Limit the output</strong> to something gentle while you tune, using a clamp in your code (Lesson 53.2) or the SPARK's output range (Lesson 41.6), and raise the limit only as you gain confidence.</li>
+  <li><strong>Check the sensor's direction and units first.</strong> A backward encoder turns every gain into positive feedback, and the mechanism runs away (Lesson 41.6).</li>
+  <li><strong>Command small moves</strong> at first.</li>
+  <li><strong>Keep a hand on the stop, with a mentor present.</strong> If anything moves unexpectedly, use the emergency stop, not a polite disable.</li>
+  <li><strong>Know the limits.</strong> Soft limits (Lesson 41.6) stop the mechanism at a position you choose, as a software guard.</li>
+</ol>
+<h2>The Procedure: P, Then D, Then (Maybe) I</h2>
+<p>Start with <strong>all three gains at zero</strong>. Then change one thing at a time, and write down every change and what you saw (Lesson 51.1's habit).</p>
+<h3>Step 1: Raise P</h3>
+<p>Raise <code class="inline">kP</code> in steps, roughly doubling each time, running the 10-degree step after each change. Stop when the response is <strong>fast but starting to overshoot</strong>. WPILib's tuning guide says it plainly: increase <code class="inline">kP</code> until the output oscillates, then reduce it until the oscillation stops. On the practice turret:</p>
+<table>
+<thead><tr><th><code class="inline">kP</code></th><th>Overshoot</th><th>Settling time</th><th>What you see</th></tr></thead>
+<tbody>
+<tr><td>0.1</td><td>none (still at 9.3 degrees after 5 s)</td><td>never within 5 s</td><td>Far too weak: creeps toward the goal and has not arrived</td></tr>
+<tr><td>0.2</td><td>3 percent</td><td>1.76 s</td><td>Slow but clean</td></tr>
+<tr><td>0.5</td><td>26 percent</td><td>1.50 s</td><td>Faster, with a clear overshoot</td></tr>
+<tr><td>1.0</td><td>41 percent</td><td>1.08 s</td><td>Faster still, with a large overshoot</td></tr>
+<tr><td>2.0</td><td>50 percent</td><td>1.16 s</td><td>No faster: the overshoot and ringing grow</td></tr>
+<tr><td>4.0</td><td>47 percent</td><td>1.14 s</td><td>No better</td></tr>
+</tbody>
+</table>
+<p>Notice the pattern. Raising <code class="inline">kP</code> makes the turret quicker only up to a point, and the overshoot grows quickly. Past <code class="inline">kP = 1.0</code> the settling time stops improving. At the lowest gain the push near the goal (0.1 times the remaining error) is smaller than this model's friction, so the turret does not arrive. In real tuning you stop at the largest <code class="inline">kP</code> whose overshoot you can live with, or back off a little from where it starts to ring. For the next step, take <code class="inline">kP = 1.0</code>.</p>
+<h3>Step 2: Add D to Calm the Overshoot</h3>
+<p>The D term pushes against fast movement, so it eases the turret into the setpoint. Keep <code class="inline">kP</code> at 1.0 and raise <code class="inline">kD</code> in steps:</p>
+<table>
+<thead><tr><th><code class="inline">kD</code></th><th>Overshoot</th><th>Settling time</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>41 percent</td><td>1.08 s</td></tr>
+<tr><td>0.02</td><td>28 percent</td><td>0.80 s</td></tr>
+<tr><td>0.05</td><td>13 percent</td><td>0.54 s</td></tr>
+<tr><td>0.1</td><td>none</td><td>0.36 s</td></tr>
+<tr><td>0.2</td><td>none (stops at 9.8 degrees)</td><td>1.16 s</td></tr>
+</tbody>
+</table>
+<p>With <code class="inline">kD = 0.1</code> the turret goes from a 41 percent overshoot and 1.08 seconds to <strong>no overshoot and 0.36 seconds</strong>. Too much D (0.2) makes the turret creep in and stop 0.2 degrees short, and on a real robot too much D also amplifies encoder noise (Lesson 53.2: a 0.2-degree jump in one loop is a full volt at <code class="inline">kD = 0.1</code>), which shows up as buzzing and heat in the motor. Pick the smallest <code class="inline">kD</code> that stops the overshoot.</p>
+<h3>Step 3: I Last, and Often Never</h3>
+<p>The practice turret reached 10.0 degrees without any I term, so there is nothing to fix. Adding <code class="inline">kI = 0.5</code> on top of <code class="inline">kP = 1.0</code> and <code class="inline">kD = 0.1</code> <strong>made things worse</strong>: a 7 percent overshoot and a settling time of 3.4 seconds, because the I term keeps adding up while the turret is still approaching. <code class="inline">kI = 2.0</code> brought the settling time back to 1.14 seconds, still with a 9 percent overshoot. Only add I when the mechanism stops short of the goal and stays there, and then add the smallest value that closes the gap, with I-zone or an integrator range in place (Lesson 53.2). WPILib's guide says most FRC mechanisms need no integral gain, and that a system that seems to need one probably has an inaccurate feedforward.</p>
+<h2>Reading the Response</h2>
+<p>The numbers above are useful, but you will judge most responses by looking at a graph. Log three values every loop: the <strong>setpoint</strong>, the <strong>measurement</strong> and the <strong>output</strong> (Lessons 47.3 and 49.3). In AdvantageScope's <strong>Line Graph</strong> tab (Lesson 49.2), put the setpoint and the measurement on the same axis, and the output on another so that its volts do not squash the position. Then compare the picture with this table:</p>
+<table>
+<thead><tr><th>What the graph shows</th><th>Likely cause</th><th>What to try</th></tr></thead>
+<tbody>
+<tr><td>The measurement creeps toward the setpoint and is slow</td><td><code class="inline">kP</code> too low</td><td>Raise <code class="inline">kP</code></td></tr>
+<tr><td>It stops a little short and stays there</td><td>Steady-state error: friction or gravity not covered</td><td>Raise <code class="inline">kP</code>, add feedforward (Lesson 53.4), or as a last resort a small <code class="inline">kI</code></td></tr>
+<tr><td>It overshoots once, then settles</td><td><code class="inline">kP</code> a bit high, or too little D</td><td>Add or raise <code class="inline">kD</code></td></tr>
+<tr><td>It swings back and forth with a constant size</td><td><code class="inline">kP</code> too high</td><td>Lower <code class="inline">kP</code></td></tr>
+<tr><td>The swings keep growing</td><td>Far too much gain, or a backward sensor</td><td>Lower the gains at once, and check the direction</td></tr>
+<tr><td>The output looks like a buzzing line</td><td><code class="inline">kD</code> too high, noisy sensor</td><td>Lower <code class="inline">kD</code></td></tr>
+<tr><td>The output is flat at the maximum for a long time</td><td>Saturation</td><td>Use a smaller step, or accept that the mechanism's speed is the limit</td></tr>
+<tr><td>It runs straight away from the goal</td><td>The sign is wrong (a swapped <code class="inline">calculate</code> or a backward encoder)</td><td>Fix the direction, never the gain's sign</td></tr>
+</tbody>
+</table>
+<h2>Tuning While the Robot Runs</h2>
+<p>Changing a gain, rebuilding and redeploying takes minutes every time, which is far too slow for the dozens of tries a tune needs. Lesson 44.3 showed how to publish gains as tunable values, Lesson 45.2 turned that into a small <code class="inline">TunableNumber</code> class, and Lesson 47.2 showed the AdvantageKit version. The pattern is the same for every gain:</p>
+<pre class="code"><code>private final PIDController controller = new PIDController(DEFAULT_KP, 0.0, DEFAULT_KD);
+private final TunableNumber kP = new TunableNumber("Elevator/kP", DEFAULT_KP);
+private final TunableNumber kD = new TunableNumber("Elevator/kD", DEFAULT_KD);
+
+private void applyTunables()
+{
+    boolean pChanged = kP.hasChanged(this);
+    boolean dChanged = kD.hasChanged(this);
+    if (pChanged || dChanged)
+    {
+        controller.setPID(Math.clamp(kP.get(), 0.0, MAX_KP), 0.0, Math.clamp(kD.get(), 0.0, MAX_KD));
+    }
+}</code></pre>
+<p>Call both <code class="inline">hasChanged</code> methods before the <code class="inline">if</code>, so each one records what it saw. <code class="inline">setPID</code> exists for online tuning, and the clamp keeps a mistyped value from reaching the mechanism. The gain only reaches the controller when someone changes it.</p>
+<p>Where the values show up depends on your setup (Lesson 49.5): with the team's <code class="inline">TunableNumber</code> on WPILib's <code class="inline">Tunables</code>, a value named <code class="inline">Elevator/kP</code> appears under <code class="inline">/Tunables/Tuning/Elevator/kP</code> and you connect AdvantageScope with <strong>NetworkTables</strong>; with AdvantageKit's <code class="inline">LoggedNetworkNumber</code>, the same name appears as <code class="inline">/Tuning/Elevator/kP</code> and you use <strong>NetworkTables (AdvantageKit)</strong>. Either way, AdvantageScope's tuning mode lets you type a new number into the sidebar while the line graph keeps drawing. Three rules from the earlier lessons still apply:</p>
+<ul>
+  <li><strong>A tuned value is lost when the robot program restarts.</strong> When you find numbers you like, write them into the defaults in code and open a pull request (Lesson 45.2).</li>
+  <li><strong>Tuning mode is off for matches,</strong> so no one can change a gain on the field.</li>
+  <li><strong>Keep the clamp.</strong> A tuning range is a decision to make with a mentor.</li>
+</ul>
+<h2>Try It Yourself</h2>
+<p>These steps use the Chapter 43 and 44 elevator project in simulation (Lesson 31.3), with the tunable gains of Lesson 45.2 (or 47.2 if your project has AdvantageKit). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In <code class="inline">Elevator.java</code>, create <code class="inline">kP</code> and <code class="inline">kD</code> tunables and add <code class="inline">applyTunables()</code> as in this lesson, registered as a side job as in Lesson 45.2. Turn tuning mode on, in a scratch branch only.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>, click <strong>Teleoperated</strong>, and connect AdvantageScope to the simulator as Lesson 49.5 describes for your setup (the sidebar should show the <code class="inline">Tuning</code> values).</li>
+  <li>Graph the elevator position and the goal on one axis. Turn on tuning mode and set <code class="inline">kP</code> to 6, then 24, then 60. For each, note whether the elevator overshoots, rings or stops short.</li>
+  <li>Set <code class="inline">kP</code> back to 24 and raise <code class="inline">kD</code> through 0.2, 0.5 and 1.0. Which value removes the overshoot without making the arrival slow?</li>
+  <li>Write down the numbers you would pick. They are for this simulation only: do not copy them to a real robot.</li>
+  <li>Turn tuning mode off, discard your changes with <code class="inline">git restore</code> (Lesson 30.4), and ask a mentor which gains the real mechanisms use, and who is allowed to tune them.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Changing several gains at once.</strong> You cannot tell which change helped. Change one number, test, write it down.",
+      "<strong>Starting with a big step.</strong> The output saturates and <code class=\"inline\">kP</code> seems to do nothing, and a bad gain is more dangerous. Start small.",
+      "<strong>Tuning with a backward or badly scaled sensor.</strong> Check the direction and units first (Lesson 41.6).",
+      "**Raising <code class=\"inline\">kP</code> until it rings and leaving it there.** Stop at the largest value you can live with, or back off from where it starts to ring.",
+      "<strong>Using D to hide a noisy sensor.</strong> More D makes noise louder. Fix the sensor or lower <code class=\"inline\">kD</code>.",
+      "<strong>Reaching for I first.</strong> I adds overshoot and slowness, and it hides a missing feedforward.",
+      "<strong>Trusting gains from a different mechanism.</strong> Gains depend on the plant, its units and its gearing. A new mechanism, or a new gearbox, means a new tune.",
+      "<strong>Leaving tuning mode on, or forgetting to save the numbers.</strong> Tuned values vanish on restart, and a live tuning mode can be misused on the field."
+    ],
+    takeaways: [
+      "Tuning is testing: command a small move, read the response, change one gain, and write it down.",
+      "Prepare first: free the mechanism, limit the output, check the sensor's direction and units, keep a mentor and the emergency stop at hand, and start with small steps.",
+      "The order is P, then D, then I if at all. Raise <code class=\"inline\">kP</code> until the response is fast but starting to ring and back off, add the smallest <code class=\"inline\">kD</code> that removes the overshoot, and add <code class=\"inline\">kI</code> only for a gap that stays.",
+      "A graph of the setpoint, the measurement and the output tells you what to change: creeping means more P, one overshoot means more D, constant swings mean less P, a buzzing output means less D.",
+      "Gains can be changed live through tunable numbers, applied only when they change and clamped to a safe range, and AdvantageScope's tuning mode edits them. The values vanish on restart, so write the final ones into the code.",
+      "Feedback alone is only part of the answer: Lesson 53.4 adds feedforward, which makes PID tuning much easier."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 41.6, 44.3, 45.2, 47.2, 47.3, 49.2, 49.3 and 49.5; WPILib's control-system pages in the <code class=\"inline\">wpilib-docs</code> copy (<code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>): <code class=\"inline\">source/docs/software/advanced-controls/introduction/tuning-flywheel.rst</code> and <code class=\"inline\">tuning-elevator.rst</code> (raise P until it oscillates then reduce, add I only if output gets stuck, D to damp; feedforward first when there is one), <code class=\"inline\">introduction/common-control-issues.rst</code> (windup, saturation); <code class=\"inline\">PIDController</code> (<code class=\"inline\">setPID</code>) read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">wpimath</code>); the practice turret and every number in the tables were run on the course's code checker (alpha 8), with made-up constants · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/control-1.js</code>, slide 6 (\"The Tuning Procedure\"); the deck says to raise P until the mechanism \"oscillates consistently\" and to \"sprinkle\" I last, which matches WPILib's guide except that this lesson stops at the largest P you can live with rather than at sustained oscillation, which is hard on a real mechanism"
+  },
+  "53.4": {
+    title: "Feedforward",
+    ref: "53.4 — Feedforward (WPILib advanced-controls: feedforward, introduction-to-feedforward, combining-feedforward-feedback, common-control-issues; WPILib 2027 SimpleMotorFeedforward, ElevatorFeedforward, ArmFeedforward source, Ch.44.1, deck control-1)",
+    body: `
+<p>Feedback has one weakness that no tuning removes: it reacts to an error, so it cannot act until the mechanism is already wrong. A flywheel that needs 6 volts to hold 3000 RPM needs an error of 120 RPM before a proportional controller even produces those volts (Lesson 53.1). But you know a lot about your mechanism before it moves: how much friction it has, how hard gravity pulls on it, how fast 12 volts spins it. <strong>Feedforward</strong> uses that knowledge to send the voltage the mechanism should need <em>before</em> any error appears, and feedback only has to fix what the guess got wrong. In WPILib's words, an accurate feedforward is often more important than the feedback.</p>
+<h2>The Voltage Balance</h2>
+<p>A mechanism driven by a DC motor, such as every FRC flywheel, elevator and arm, follows a simple rule about the voltage you apply:</p>
+<pre class="code"><code>voltage = kS * sign(velocity)  +  kG  +  kV * velocity  +  kA * acceleration</code></pre>
+<p>Each term pays for one thing, and each gain has a unit that makes the sum come out in volts:</p>
+<table>
+<thead><tr><th>Gain</th><th>Pays for</th><th>Unit</th><th>Used by</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">kS</code></td><td><strong>Static friction</strong>: the voltage just to get moving. It always opposes the motion, so it follows the sign of the velocity</td><td>volts</td><td>All three classes</td></tr>
+<tr><td><code class="inline">kV</code></td><td><strong>Cruising</strong>: the voltage to hold a speed against back-EMF and friction that grows with speed. Linear for FRC motors</td><td>volts per (unit per second)</td><td>All three</td></tr>
+<tr><td><code class="inline">kA</code></td><td><strong>Acceleration</strong>: the voltage to change speed</td><td>volts per (unit per second squared)</td><td>All three; often omitted, it defaults to zero</td></tr>
+<tr><td><code class="inline">kG</code></td><td><strong>Gravity</strong></td><td>volts</td><td>Elevator and arm</td></tr>
+</tbody>
+</table>
+<p>On an <strong>elevator</strong>, gravity is the same everywhere, so <code class="inline">kG</code> is one constant: the voltage that holds the carriage still. On an <strong>arm</strong>, gravity pulls hardest when the arm is horizontal and not at all when it points straight up, so the term is <code class="inline">kG * cos(angle)</code>, with the angle measured from the <strong>horizontal</strong> in radians (0 means the arm is parallel to the floor). The gains are expressed in whatever units you use for velocity: meters, RPM or radians. WPILib's Java classes just compute in the units of your gains, so keep them consistent.</p>
+<h3>Where the Numbers Come From</h3>
+<ul>
+  <li>**<code class="inline">kG</code>, <code class="inline">kV</code>, <code class="inline">kA</code>** can be estimated by calculation. WPILib's guide points to a calculator called ReCalc, and a first estimate for <code class="inline">kV</code> follows from the equation itself: at a steady speed with no gravity, <code class="inline">kV</code> is about <code class="inline">(voltage - kS) / speed</code>.</li>
+  <li>**<code class="inline">kS</code>** cannot be calculated. It must be measured: it is the voltage at which the mechanism just barely starts to move.</li>
+  <li><strong>Measuring all of them</strong> on the real mechanism is what WPILib's <strong>SysId</strong> tool is for. The last lesson of the next chapter, <em>Tuning, Gotchas and System Identification</em>, covers it.</li>
+  <li>By hand, WPILib's tuning guide sets <code class="inline">kG</code> as high as it can go without the elevator moving up, then raises <code class="inline">kV</code> until the straight parts of the motion have the right slope.</li>
+</ul>
+<p>The gains in this lesson are made-up examples. Shockwave's real gains are a decision for the team's mechanisms and are never copied from a guide.</p>
+<h2>The Three WPILib Classes</h2>
+<p>All three are in <code class="inline">org.wpilib.math.controller</code>, and none of them needs a sensor:</p>
+<pre class="code"><code>import org.wpilib.math.controller.ArmFeedforward;
+import org.wpilib.math.controller.ElevatorFeedforward;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+
+SimpleMotorFeedforward flywheel = new SimpleMotorFeedforward(0.2, 0.002, 0.0008);   // kS, kV, kA
+ElevatorFeedforward elevator = new ElevatorFeedforward(0.1, 0.5, 12.0);             // kS, kG, kV
+ArmFeedforward arm = new ArmFeedforward(0.1, 0.6, 2.0);                             // kS, kG, kV</code></pre>
+<table>
+<thead><tr><th>Class</th><th>For</th><th>Constructor</th><th>Gravity</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">SimpleMotorFeedforward</code></td><td>Flywheels, rollers and drivetrain wheels</td><td><code class="inline">(kS, kV, kA)</code>, and <code class="inline">kA</code> may be left out</td><td>None</td></tr>
+<tr><td><code class="inline">ElevatorFeedforward</code></td><td>Elevators and other lifts</td><td><code class="inline">(kS, kG, kV, kA)</code>, and <code class="inline">kA</code> may be left out</td><td><code class="inline">kG</code></td></tr>
+<tr><td><code class="inline">ArmFeedforward</code></td><td>Arms and pivots</td><td><code class="inline">(kS, kG, kV, kA)</code>, and <code class="inline">kA</code> may be left out</td><td><code class="inline">kG * cos(angle)</code></td></tr>
+</tbody>
+</table>
+<p>Look at the order: the simple class takes <code class="inline">kS, kV, kA</code>, and the other two take <code class="inline">kS, kG, kV, kA</code>. **<code class="inline">kG</code> is in second place** for the elevator and the arm. Swapping <code class="inline">kG</code> and <code class="inline">kV</code> compiles, because both are doubles, and makes a wrong voltage. The constructors also throw an <code class="inline">IllegalArgumentException</code> for a negative <code class="inline">kV</code> or <code class="inline">kA</code>.</p>
+<p>You ask each one for a voltage by giving it the motion you want:</p>
+<pre class="code"><code>double flywheelVolts = flywheel.calculate(3000.0);          // wanted speed in RPM: 6.2 V
+double elevatorVolts = elevator.calculate(0.2);             // wanted speed in meters per second: 3.0 V
+double holdVolts = elevator.calculate(0.0);                 // standing still: just kG, 0.5 V
+double armVolts = arm.calculate(1.0, 0.0);                  // angle in radians, then velocity: 0.324 V</code></pre>
+<p>Notice that at a velocity of 0 the elevator returns only <code class="inline">kG</code>, because <code class="inline">sign(0)</code> is zero, so <code class="inline">kS</code> is not included: the voltage that holds the elevator is not the voltage that gets it moving. The arm's number depends on the angle: with the same <code class="inline">kG</code> of 0.6 V, its holding voltage is 0.6 V when horizontal (angle 0) and almost nothing when vertical (angle 1.5708 radians). The worked example for Lesson 44.1 relied on exactly this.</p>
+<p><strong>Version note:</strong> in WPILib 2027, the two-number form <code class="inline">calculate(a, b)</code> of <code class="inline">SimpleMotorFeedforward</code> and <code class="inline">ElevatorFeedforward</code> means <em>current velocity, next velocity</em>. Older guides, and parts of WPILib's own documentation that have not been updated yet, describe it as <em>velocity, acceleration</em>, which compiles and gives a different voltage: <code class="inline">elevator.calculate(0.2, 0.3)</code> returns 4.2 V on the 2027 class, where the old meaning gives 3.0 V. Use the one-number form until you have a reason not to. <code class="inline">ArmFeedforward</code>'s two-number form is still <em>position, velocity</em>, and its three-number form uses a solver that needs WPILib's native libraries, so it is text only here.</p>
+<h2>Feedforward and Feedback Together</h2>
+<p>The two add. Feedforward supplies the voltage you can predict, and the PID controller fixes whatever is left over:</p>
+<pre class="code"><code>double volts = feedforward.calculate(velocitySetpoint)
+             + feedback.calculate(measurement, positionSetpoint);</code></pre>
+<p>This is the shape of <code class="inline">runControl()</code> in Lesson 44.1, where the velocity was 0.0 because the elevator was holding a goal. For a mechanism that is <em>moving</em>, the feedforward needs the velocity it should have right now. For a flywheel, that is the speed setpoint. For an elevator or an arm moving to a goal, it comes from a <strong>motion profile</strong> that plans the velocity along the way, which is what a later lesson of the next chapter, <em>Beyond Raw PID</em>, builds.</p>
+<p>To see what each half does, run the practice elevator (example gains: <code class="inline">kS = 0.1</code>, <code class="inline">kG = 0.5</code>, <code class="inline">kV = 12.0</code>) following a goal that rises at 0.2 meters per second for 2 seconds. This table shows how far <strong>behind</strong> the goal the carriage was at the end:</p>
+<table>
+<thead><tr><th>Controller</th><th>Behind the goal at 2 s</th></tr></thead>
+<tbody>
+<tr><td>Feedback only, <code class="inline">kP = 24</code></td><td>121 mm</td></tr>
+<tr><td>Feedforward only</td><td>29 mm</td></tr>
+<tr><td>Feedforward plus feedback, <code class="inline">kP = 24</code></td><td>4 mm, slightly ahead</td></tr>
+</tbody>
+</table>
+<p>Feedback alone always lags, because it needs the error to produce the voltage that moves the elevator. Feedforward alone is much closer, because it supplies the cruise voltage from the start, and what remains is the lag while the carriage accelerates, which this simple version ignores. Together they are almost on the goal, with feedback correcting what feedforward missed. Notice too that a much <strong>smaller</strong> <code class="inline">kP</code> is needed: the same run with <code class="inline">kP = 10</code> is 3 mm behind. That is the practical gain: with a good feedforward, PID tuning (Lesson 53.3) is quick, and an integral term is rarely needed.</p>
+<p>**Use <code class="inline">setVoltage</code>.** Feedforward voltages are real volts, so send them to the motor as volts and not as a fraction of the battery. WPILib's guide recommends <code class="inline">setVoltage</code> for exactly this reason, to compensate for the battery sagging. The <code class="inline">ElevatorIO.setVoltage</code> of Lesson 43.2 does that.</p>
+<h2>Drivetrain Parameters</h2>
+<p>A drivetrain is the same problem: two sides, each a motor that must reach a speed. Use one <code class="inline">SimpleMotorFeedforward</code> per side (or the same one if the sides match) and a <code class="inline">PIDController</code> per side on the wheel speed:</p>
+<pre class="code"><code>double leftVolts = feedforward.calculate(leftSpeedSetpoint)
+                 + leftFeedback.calculate(leftSpeed, leftSpeedSetpoint);</code></pre>
+<p>Three more parameters usually belong to a drivetrain, and WPILib has a helper for two of them:</p>
+<ul>
+  <li><strong>Gearing and wheel size</strong> convert encoder rotations into the speed your feedforward and PID work in, using the tools of Lessons 34.3 and 34.4. <code class="inline">kV</code> has the units of whatever speed you choose, so changing the gearing means a new <code class="inline">kV</code>.</li>
+  <li><strong>A slew-rate limiter</strong> limits how quickly a value may change, in units per second: <code class="inline">new SlewRateLimiter(3.0)</code> in <code class="inline">org.wpilib.math.filter</code> limits a joystick input to a change of 3.0 per second, which spares the motors and the carpet. It reads a clock, so it is text only on the course's code checker.</li>
+  <li><strong>A deadband</strong> ignores the small values a joystick reports when it sits still: <code class="inline">MathUtil.applyDeadband(0.04, 0.05)</code> is <code class="inline">0.0</code>, and <code class="inline">MathUtil.applyDeadband(0.5, 0.05)</code> is about <code class="inline">0.474</code>, because the rest of the range is stretched to fill the space that was removed. It lives in <code class="inline">org.wpilib.math.util</code>.</li>
+</ul>
+<p>How far apart the wheels are (the track width) belongs to the geometry of driving, not to feedforward, so it does not appear in these formulas.</p>
+<h2>Try It Yourself</h2>
+<p>These steps use the Chapter 43 and 44 elevator project in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In <code class="inline">runControl()</code> from Lesson 44.1, print <code class="inline">feedforward.calculate(0.0)</code> once when the move command starts. You should see <code class="inline">0.5</code>, the <code class="inline">KG_VOLTS</code> value.</li>
+  <li>Replace the feedforward line with <code class="inline">feedforward.calculate(0.2)</code>, so the elevator is told to move while the goal does not. Run <strong>WPILib: Simulate Robot Code</strong> and click <strong>Teleoperated</strong>. Does the elevator overshoot its goal? Why is a velocity that is not part of a plan a bad idea?</li>
+  <li>Swap two of the numbers in the <code class="inline">ElevatorFeedforward</code> constructor (<code class="inline">kG</code> and <code class="inline">kV</code>) and run again. The elevator should misbehave badly. This is the constructor-order mistake from this lesson. Restore the constructor.</li>
+  <li>Change <code class="inline">KG_VOLTS</code> to <code class="inline">0.3</code>, then <code class="inline">0.7</code>. Does the elevator stop above or below its goal each time, and why? Restore <code class="inline">0.5</code>.</li>
+  <li>Discard your changes with <code class="inline">git restore</code> (Lesson 30.4), then ask a mentor how the team will measure its real gains.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Mixing up the constructor order.</strong> <code class=\"inline\">SimpleMotorFeedforward</code> is <code class=\"inline\">(kS, kV, kA)</code>. <code class=\"inline\">ElevatorFeedforward</code> and <code class=\"inline\">ArmFeedforward</code> are <code class=\"inline\">(kS, kG, kV, kA)</code>. Swapped doubles compile and give wrong voltages.",
+      "**Passing an angle in degrees to <code class=\"inline\">ArmFeedforward</code>.** It wants radians, measured from the horizontal. A 0-degree arm must lie flat. If your encoder zero is elsewhere, add an offset.",
+      "**Using the old meaning of the two-number <code class=\"inline\">calculate</code>.** In 2027 it means current and next velocity, not velocity and acceleration.",
+      "**Using <code class=\"inline\">ElevatorFeedforward</code> on an arm.** An arm's gravity follows the cosine of its angle. A constant <code class=\"inline\">kG</code> is right at one angle and wrong at the others.",
+      "<strong>Mixing units.</strong> <code class=\"inline\">kV</code> in volts per RPM with a velocity in rotations per second is wrong by a factor of 60. The classes never check.",
+      "**Expecting <code class=\"inline\">kS</code> at standstill.** At velocity 0 the class returns no friction term. Holding a position is <code class=\"inline\">kG</code> for gravity, and feedback does the rest.",
+      "<strong>Copying another team's gains.</strong> They belong to another mechanism, with other friction, weight and gearing. Calculate, measure with SysId, then tune.",
+      "<strong>Treating feedforward as a complete controller.</strong> Without feedback it cannot correct a changing load or a wrong model."
+    ],
+    takeaways: [
+      "Feedforward predicts the voltage a mechanism needs from its physics, before any error exists. Feedback then corrects only what the guess missed.",
+      "The voltage balance is <code class=\"inline\">kS * sign(velocity) + kG + kV * velocity + kA * acceleration</code>. For an arm the gravity term is <code class=\"inline\">kG * cos(angle)</code>, with the angle in radians from the horizontal.",
+      "<code class=\"inline\">SimpleMotorFeedforward(kS, kV, kA)</code> suits flywheels and drive wheels, <code class=\"inline\">ElevatorFeedforward(kS, kG, kV, kA)</code> suits lifts, and <code class=\"inline\">ArmFeedforward(kS, kG, kV, kA)</code> suits arms. <code class=\"inline\">kG</code> is second for the last two.",
+      "Ask for a voltage with <code class=\"inline\">calculate(velocity)</code>, or <code class=\"inline\">calculate(angle, velocity)</code> for an arm. At velocity 0 the elevator returns <code class=\"inline\">kG</code>.",
+      "<code class=\"inline\">kG</code>, <code class=\"inline\">kV</code> and <code class=\"inline\">kA</code> can be estimated by calculation. <code class=\"inline\">kS</code> must be measured, and SysId measures everything.",
+      "Add the feedforward and the PID outputs, and send the result as volts. With a good feedforward, the PID part needs much less gain.",
+      "A drivetrain uses a feedforward per side, a slew-rate limiter and a deadband, and the gearing sets the units of <code class=\"inline\">kV</code>."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 34.3, 34.4, 43.2 and 44.1; WPILib's control-system pages in the <code class=\"inline\">wpilib-docs</code> copy (<code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>): <code class=\"inline\">source/docs/software/advanced-controls/controllers/feedforward.rst</code> (the three classes, units, ReCalc, kS measured, setVoltage), <code class=\"inline\">introduction/introduction-to-feedforward.rst</code> (the voltage balance and what each gain pays for), <code class=\"inline\">controllers/combining-feedforward-feedback.rst</code> (adding the outputs), <code class=\"inline\">introduction/tuning-elevator.rst</code> (kG then kV by hand) and <code class=\"inline\">introduction/common-control-issues.rst</code> (voltage sag); <code class=\"inline\">SimpleMotorFeedforward</code>, <code class=\"inline\">ElevatorFeedforward</code>, <code class=\"inline\">ArmFeedforward</code>, <code class=\"inline\">SlewRateLimiter</code> and <code class=\"inline\">MathUtil</code> read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (<code class=\"inline\">wpimath</code>: constructor order, the non-negative checks, the current and next velocity form, the arm's two-number form, the angle from the horizontal); every number was run on the course's code checker (alpha 8) except <code class=\"inline\">SlewRateLimiter</code> and the three-number arm form, which need native libraries; the practice elevator and its table use made-up constants · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/control-1.js</code>, slides 7, 8, 8b and 9 (\"Physics-Based Feedforward\", \"The Winning Combination\", \"Fighting Gravity: kG\", \"Drivetrain Parameters\"); the deck's feedforward constructors and calls (one-number <code class=\"inline\">calculate</code>, <code class=\"inline\">ArmFeedforward.calculate(angle, velocity)</code>) match WPILib 2027, but its <code class=\"inline\">MathUtil</code> is <code class=\"inline\">org.wpilib.math.util.MathUtil</code> now, its <code class=\"inline\">motor.set(...)</code> calls send a duty cycle where this course sends volts, and its drivetrain slide lists the track width and gearing, of which this lesson keeps only gearing because the track width belongs to driving geometry"
+  },
+  "53.5": {
+    title: "Closed Loop on the Motor Controller (SPARK)",
+    ref: "53.5 — Closed Loop on the Motor Controller (SPARK) (REV 63.10, REVLib 2027.0.0-alpha-9 SparkClosedLoopController, ClosedLoopConfig, FeedForwardConfig and SignalsConfig source, Ch.42.3)",
+    body: `
+<p>Everything so far in this chapter ran the control loop in your <strong>robot code</strong>: you read the encoder, <code class="inline">PIDController</code> and the feedforward classes computed a voltage, and you sent that voltage to the motor. There is a second way to close the loop, and Lesson 42.3 already showed its code: give the SPARK a <strong>setpoint</strong> and let the controller inside the SPARK do the loop. Many teams use both, on different mechanisms. This lesson explains what the second approach is, why teams choose it, and exactly how it differs from the first, so you can pick on purpose.</p>
+<p><strong>There are no exercises for this lesson, and that is deliberate.</strong> This code needs the real REV vendor libraries, which need native libraries and a real SPARK, and the practice tools in this course cannot run them. The only honest way to practice it is on the <strong>real practice robot</strong>, so the <strong>Try It Yourself</strong> at the end is a set of steps for the practice robot with a mentor. They were not run when this lesson was written, and each one says so.</p>
+<h2>Two Places for the Loop</h2>
+<p>The same elevator, controlled both ways:</p>
+<pre class="code"><code>In robot code:   encoder -&gt; SPARK -&gt; CAN bus -&gt; robot code -&gt; PIDController + feedforward -&gt; CAN bus -&gt; SPARK -&gt; motor
+On the SPARK:    encoder -&gt; SPARK (loop runs here) -&gt; motor          robot code only sends the setpoint</code></pre>
+<p>In the first picture, every pass of your 20 ms loop (Lesson 35.1) reads the position from the SPARK over the CAN bus, runs WPILib's controllers, and sends a voltage back over the CAN bus. In the second, the encoder is attached to the SPARK (the built-in encoder, or the Through Bore Encoder wired to the SPARK, Lesson 41.3) and the SPARK compares its own sensor reading with the setpoint. Your code sends a new setpoint when it has one, and asks for status when it wants to look.</p>
+<h2>What Is Different</h2>
+<table>
+<thead><tr><th></th><th>Loop in your robot code (Lessons 53.2 to 53.4)</th><th>Loop on the SPARK (Lesson 42.3's API)</th></tr></thead>
+<tbody>
+<tr><td><strong>Where it runs</strong></td><td>The robot's processor, inside your code</td><td>Inside the SPARK</td></tr>
+<tr><td><strong>How often it runs</strong></td><td>Once per robot loop, 20 ms (Lesson 35.1)</td><td>On the SPARK's own schedule, not tied to your loop</td></tr>
+<tr><td><strong>How fresh the measurement is</strong></td><td>As fresh as the last CAN status message, which for encoder position and velocity defaults to <strong>20 ms</strong></td><td>The SPARK reads its own sensor directly</td></tr>
+<tr><td><strong>Units</strong></td><td>Yours: meters, degrees, volts. You choose</td><td>Fixed: motor <strong>rotations</strong> and <strong>RPM</strong>, so you convert with the gear ratio (Lesson 42.3)</td></tr>
+<tr><td><strong>What the PID outputs</strong></td><td>Volts, if you choose volts</td><td>A fraction of the battery, between -1 and 1 (a duty cycle)</td></tr>
+<tr><td><strong>Feedforward</strong></td><td>WPILib's classes, in volts</td><td>The SPARK's own <code class="inline">feedForward</code> gains <code class="inline">kS</code>, <code class="inline">kV</code>, <code class="inline">kA</code>, <code class="inline">kG</code> and <code class="inline">kCos</code>, in volts</td></tr>
+<tr><td><strong>Changing a gain</strong></td><td><code class="inline">setP</code> and friends: instant (Lesson 53.3)</td><td>Sending a new configuration over CAN (Lesson 42.2). Not in a loop</td></tr>
+<tr><td><strong>Seeing inside</strong></td><td>You compute it, so you can log everything</td><td>You must ask for the controller's status signals</td></tr>
+<tr><td><strong>Motion profile</strong></td><td><code class="inline">TrapezoidProfile</code> in your code (the next chapter)</td><td>MAXMotion on the SPARK (Lesson 42.3)</td></tr>
+<tr><td><strong>Can it run on the course's code checker?</strong></td><td>Yes, these are WPILib classes</td><td>No: vendor classes need native libraries</td></tr>
+</tbody>
+</table>
+<h2>Update Rate</h2>
+<p>With the loop in your code, the controller can only react once per robot loop, and it reacts to a measurement that is as old as the last CAN status message. REVLib's <code class="inline">SignalsConfig</code> documentation gives the default period of the encoder position and velocity messages as <strong>20 ms</strong>, so the position your code sees can be nearly a full loop old when <code class="inline">calculate</code> runs, and the voltage it computes then needs another trip over the CAN bus. The SPARK's own loop has neither delay: its sensor is wired to it, and nothing has to cross the bus to close the loop. How often the SPARK runs its loop is a REV specification that the REV pages captured for this course do not state, so this lesson does not give a number.</p>
+<p>Status messages can be sped up (Lesson 41.2 warned about the cost to the bus). The defaults for the closed-loop status signals themselves are 20 ms for the setpoint, the I accumulator and the at-setpoint flag, and 10 ms for the applied output.</p>
+<h2>Units: The Biggest Trap</h2>
+<p>The two approaches speak different units, and a gain only works in the units it was tuned in. WPILib's <code class="inline">PIDController</code> gains are <em>output units per error unit</em>, with seconds in the I and D terms (Lesson 53.2). REV's units page lists the SPARK's gains as <em>duty cycle per rotation</em> for <code class="inline">kP</code>, with <strong>milliseconds</strong> in <code class="inline">kI</code> and <code class="inline">kD</code>, and the setpoint in rotations or RPM. That page describes REVLib 2026, so check any number you rely on against the 2027 documentation. REVLib 2027's own documentation of the output range, <code class="inline">[-1, 1]</code>, agrees that the output is a duty cycle.</p>
+<p>Take an example with made-up numbers: a position loop with <code class="inline">kP = 24</code> volts per meter in WPILib, on an elevator that rises 0.02 meters per motor rotation. One rotation of error is 0.02 meters, which is <code class="inline">24 * 0.02 = 0.48</code> volts. As a fraction of a 12-volt battery that is about <code class="inline">0.04</code> of duty cycle per rotation. So the same behavior needs a <code class="inline">kP</code> of about 24 in WPILib and about 0.04 on the SPARK. The "about" is real: a duty cycle is a fraction of the battery's <strong>actual</strong> voltage, so the same SPARK gain pushes less from a weak battery (the <code class="inline">setThrottle</code> pitfall in Lesson 42.3). Never copy a gain from one world into the other.</p>
+<p>The SPARK's feedforward is in volts, so it keeps its meaning, but it is in RPM and rotations too, so a <code class="inline">kV</code> in volts per meter per second would be wrong.</p>
+<h2>Feedforward on the SPARK</h2>
+<p>The <code class="inline">feedForward</code> part of the closed-loop config takes the same physics as Lesson 53.4. REVLib's own documentation says when each gain applies:</p>
+<pre class="code"><code>config.closedLoop.feedForward
+    .kS(0.1)    // volts to get moving
+    .kV(0.002)  // volts per RPM: not applied in position control
+    .kG(0.5);   // volts to hold an elevator: only in position and MAXMotion position control</code></pre>
+<p>Two gates are easy to miss. <code class="inline">kV</code> is <strong>not applied in position control</strong>, only in velocity modes. <code class="inline">kG</code> and <code class="inline">kCos</code> are applied <strong>only in position and MAXMotion position control</strong>, and they should not both be set: <code class="inline">kG</code> is for an elevator, <code class="inline">kCos</code> is for an arm (and the encoder must read 0 when the arm is horizontal). The numbers here are examples, not tuned values.</p>
+<p>There is also a way to <strong>mix the two approaches</strong>. The four-argument <code class="inline">setSetpoint</code> takes a feedforward in volts, which the SPARK adds after its own control calculation and before its current limits and ramp rates. You can compute that voltage with a WPILib class and let the SPARK do the PID:</p>
+<pre class="code"><code>double volts = elevatorFeedforward.calculate(0.0);   // WPILib's class, in your code
+controller.setSetpoint(rotations, ControlType.kPosition, ClosedLoopSlot.kSlot0, volts);</code></pre>
+<h2>Matching Up the Two Toolboxes</h2>
+<p>Almost everything in Lessons 53.2 to 53.4 has a counterpart on the SPARK, with a different name and different units:</p>
+<table>
+<thead><tr><th>WPILib, in your code</th><th>On the SPARK (REVLib 2027, <code class="inline">config.closedLoop</code>)</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">new PIDController(kP, kI, kD)</code></td><td><code class="inline">.pid(p, i, d)</code>, with four slots <code class="inline">ClosedLoopSlot.kSlot0</code> to <code class="inline">kSlot3</code></td></tr>
+<tr><td><code class="inline">setIZone(zone)</code></td><td><code class="inline">.iZone(zone)</code></td></tr>
+<tr><td><code class="inline">setIntegratorRange(min, max)</code></td><td><code class="inline">.iMaxAccum(max)</code>, which limits the accumulator, not the output</td></tr>
+<tr><td>clamp the output</td><td><code class="inline">.outputRange(min, max)</code>, between -1 and 1</td></tr>
+<tr><td><code class="inline">enableContinuousInput(min, max)</code></td><td><code class="inline">.positionWrappingEnabled(true)</code> and <code class="inline">.positionWrappingInputRange(min, max)</code></td></tr>
+<tr><td><code class="inline">setTolerance</code> and <code class="inline">atSetpoint()</code></td><td><code class="inline">.allowedClosedLoopError(error, slot)</code> and <code class="inline">controller.isAtSetpoint().get()</code></td></tr>
+<tr><td><code class="inline">ElevatorFeedforward</code>, <code class="inline">ArmFeedforward</code>, <code class="inline">SimpleMotorFeedforward</code></td><td><code class="inline">.feedForward</code> with <code class="inline">kS</code>, <code class="inline">kV</code>, <code class="inline">kA</code>, <code class="inline">kG</code> or <code class="inline">kCos</code></td></tr>
+<tr><td><code class="inline">TrapezoidProfile</code></td><td>MAXMotion (Lesson 42.3)</td></tr>
+</tbody>
+</table>
+<p>The SPARK also has a <strong>derivative filter</strong>, <code class="inline">.dFilter(...)</code>, for smoothing a noisy D term, which <code class="inline">PIDController</code> does not offer.</p>
+<h2>Choosing: Why Teams Pick Each</h2>
+<p>Neither approach is better. They trade different things:</p>
+<table>
+<thead><tr><th>Choose the loop on the SPARK when</th><th>Choose the loop in your code when</th></tr></thead>
+<tbody>
+<tr><td>The sensor is wired to the SPARK and a plain position or velocity loop is enough</td><td>The control law needs something the SPARK does not offer: another sensor, a custom profile, a combined calculation</td></tr>
+<tr><td>You want the loop to depend on no CAN round trip</td><td>You want to unit test the control logic and run it on a laptop in plain Java, as in this chapter's exercises</td></tr>
+<tr><td>MAXMotion's trapezoid is the profile you want</td><td>You want a simple, shared way to log every number inside the loop (Lesson 53.3)</td></tr>
+<tr><td>The mechanism is one motor, one sensor and a standard control law</td><td>You want to change gains instantly while tuning</td></tr>
+<tr><td>You use REV's tools to tune and check the SPARK</td><td>You want to be able to swap the motor controller vendor without changing the control code (Lesson 43.3)</td></tr>
+</tbody>
+</table>
+<p>The last row of the right-hand column is the same idea as Chapter 43: control logic in your code, in standard units, is vendor independent, while a loop on the SPARK is tied to REV. Which Shockwave mechanisms use which approach is a team decision, so ask a mentor rather than guessing from this lesson.</p>
+<h2>Try It Yourself</h2>
+<p>These steps are for the team's <strong>practice robot</strong>, with a mentor present, the robot on blocks and the mechanism free to move (Lesson 41.6). They need the real REV libraries, so they cannot run in simulation, and they were <strong>not run</strong> when this lesson was written: tell a mentor if a name or a number differs on your version. Do not commit these changes. Ask a mentor which practice mechanism you may use, and which SPARK it has.</p>
+<ol>
+  <li>Check the SPARK's CAN ID and motor, and the direction of the encoder, as in Lessons 41.2 and 41.6 before any closed loop.</li>
+  <li>In a scratch branch, configure the SPARK as in Lesson 42.3: the primary encoder as feedback, a small <code class="inline">kP</code> such as 0.02, no I or D, and <code class="inline">outputRange(-0.2, 0.2)</code>. Send it with <code class="inline">configure(...)</code> in the constructor (Lesson 42.2).</li>
+  <li>Command a <strong>small</strong> position change, such as <code class="inline">controller.setSetpoint(1.0, ControlType.kPosition)</code> (one motor rotation from the encoder's zero: read where the encoder is first, Lesson 42.4, so you know how far that is). Watch the mechanism. It should move toward the setpoint and stop near it. If it runs away, use the emergency stop and check the encoder's direction (Lesson 41.6).</li>
+  <li>Print <code class="inline">controller.getSetpoint().get()</code> and <code class="inline">controller.isAtSetpoint().get()</code> once a second (not every loop, Lesson 51.3). Note what they report while the mechanism moves and after it stops.</li>
+  <li>Raise <code class="inline">kP</code> in steps, redeploying each time, and note how the response changes. Compare it with what Lesson 53.3 predicted for the practice turret.</li>
+  <li>Ask a mentor to let you try the same move with the loop in your own code, as in Lesson 44.1: a <code class="inline">PIDController</code> and a feedforward sending volts. Write down the differences you notice: units, how quickly it reacted, how easy it was to log.</li>
+  <li>Keep the output range small, discard your changes (<code class="inline">git restore</code>, Lesson 30.4), and tell a mentor what you found.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Copying gains between the two approaches.</strong> WPILib gains are in your units and in volts, with seconds. The SPARK's are in rotations or RPM and duty cycle, with milliseconds. They differ by large factors.",
+      "<strong>Sending a position in mechanism units.</strong> The setpoint is in feedback-sensor rotations or RPM. Convert with the gear ratio (Lesson 42.3).",
+      "**Expecting <code class=\"inline\">kV</code> in position control or <code class=\"inline\">kG</code> in velocity control.** The SPARK only applies them in the modes REVLib lists.",
+      "**Setting both <code class=\"inline\">kG</code> and <code class=\"inline\">kCos</code>.** Use <code class=\"inline\">kG</code> for an elevator and <code class=\"inline\">kCos</code> for an arm, and set the other to zero.",
+      "<strong>Changing gains by reconfiguring every loop.</strong> <code class=\"inline\">configure</code> talks to the SPARK over CAN (Lesson 42.2). Apply a gain only when it changes, and never in a fast loop (Lesson 45.2).",
+      "<strong>Assuming duty cycle is volts.</strong> A duty cycle is a fraction of the real battery voltage, so it weakens as the battery sags.",
+      "<strong>Forgetting that the loop is invisible.</strong> Nothing is logged unless you ask for the status signals, and their default period is 20 ms.",
+      "<strong>Tuning with no output limit.</strong> Use <code class=\"inline\">outputRange</code> on the first runs (Lesson 41.6)."
+    ],
+    takeaways: [
+      "The second way to close the loop is to give the SPARK a setpoint and let its own controller run, with the sensor wired to the SPARK. Lesson 42.3 showed the API.",
+      "The loop in your code runs once per 20 ms loop, on a measurement that can be a CAN status message old. The SPARK's loop reads its own sensor and is not tied to your loop.",
+      "The units differ: yours versus rotations and RPM, volts versus a duty cycle, seconds versus milliseconds. Gains never transfer between the two.",
+      "The SPARK has counterparts for the pieces of this chapter: <code class=\"inline\">pid</code>, <code class=\"inline\">iZone</code>, <code class=\"inline\">iMaxAccum</code>, <code class=\"inline\">outputRange</code>, position wrapping, <code class=\"inline\">allowedClosedLoopError</code>, the <code class=\"inline\">feedForward</code> gains and MAXMotion. <code class=\"inline\">kV</code> applies only in velocity modes, and <code class=\"inline\">kG</code> or <code class=\"inline\">kCos</code> only in position modes.",
+      "A four-argument <code class=\"inline\">setSetpoint</code> lets a WPILib feedforward voltage ride on the SPARK's loop.",
+      "Choose by what the mechanism needs: the SPARK for a simple loop with its own sensor, your code for custom logic, unit tests, easy logging and vendor independence.",
+      "This code needs the real vendor libraries, so it is practiced on the real practice robot, with a mentor."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 35.1, 41.2, 41.3, 41.6, 42.2, 42.3, 43.3 and 45.2; <code class=\"inline\">rev-docs/10-revlib-spark-closed-loop-units.md</code> (REV 63.10; the unit table for the setpoint, the gains, the feedforward gains and MAXMotion, which describes REVLib 2026: duty cycle per rotation, milliseconds in kI and kD); <code class=\"inline\">SparkClosedLoopController</code> (setSetpoint with the arbitrary feedforward in volts, <code class=\"inline\">isAtSetpoint</code>, <code class=\"inline\">getSetpoint</code>), <code class=\"inline\">ClosedLoopConfig</code> (pid, iZone, iMaxAccum, dFilter, outputRange in [-1, 1], allowedClosedLoopError, position wrapping), <code class=\"inline\">FeedForwardConfig</code> (which modes apply kV, kG and kCos) and <code class=\"inline\">SignalsConfig</code> (default status periods of 20 ms and 10 ms) read in the REVLib <code class=\"inline\">2027.0.0-alpha-9</code> source; WPILib's <code class=\"inline\">PIDController</code> (its units) read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> for the comparison; the conversion example uses made-up numbers; nothing in this lesson was run on a SPARK or in simulation, and the SPARK's own loop rate is not stated in the captured REV pages · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/control-1.js</code> has no slide on a motor controller's own loop, so this lesson follows Lesson 42.3, whose source was <code class=\"inline\">vendorlibs-1.js</code> slides 5 and 6 (the deck's TalonFX <code class=\"inline\">PositionVoltage</code> and <code class=\"inline\">Slot0Configs</code> become the SPARK's <code class=\"inline\">setSetpoint</code> and <code class=\"inline\">closedLoop</code> config)"
+  },
+};
+
+let currentItem = "53.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.54 — Motion Profiles (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.54 — Motion Profiles</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps for your own laptop in simulation, or the practice robot with a mentor).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "54.1": {
+    title: "Beyond Raw PID",
+    ref: "54.1 — Beyond Raw PID (WPILib 2027 TrapezoidProfile and ElevatorFeedforward source, Ch.43.3, Ch.44.1, deck control-2)",
+    body: `
+<p>Lesson 44.1 gave the elevator a feedback controller and a feedforward, and the elevator reached its goal. This lesson asks a question that Chapter 44 skipped: <strong>how</strong> does it get there? Give a plain controller a goal that is far away and it charges at the goal as hard as it can. Mechanisms do not like that. The fix is not a better controller. It is a better <strong>setpoint</strong>: instead of handing the controller the final goal, we hand it a plan, a position that moves smoothly from where the mechanism is to where it should be. That plan is a <strong>motion profile</strong>, and this lesson is about why one is needed and what shape it has. The next lesson writes it in code.</p>
+<p>All numbers in this lesson come from the same made-up elevator as Lesson 44.1 (its simulation, 0.5 V of gravity, a 12 V limit, 1.2 m of travel). They are not Shockwave's real numbers.</p>
+<h2>What a Step Setpoint Does</h2>
+<p>Suppose the elevator rests at the bottom and the driver presses a button for 0.5 m. The simplest code sets the goal to 0.5 and lets the controller from Lesson 44.1 run. For the controller, the <strong>setpoint</strong> jumped from 0.0 to 0.5 in a single loop. That is a <strong>step</strong>.</p>
+<p>On the very first loop the error is the whole 0.5 m. With the gain from Lesson 44.1 (<code class="inline">kP</code> = 24 volts per meter) the feedback asks for 24 times 0.5 = 12 volts, and feedforward adds 0.5 V for gravity, so the controller wants 12.5 V. The subsystem's voltage method caps every output at 12 V (Lesson 43.4), so the motor gets <strong>full power for the first loop</strong>, and it keeps getting nearly that much while the error is still large. Then the error shrinks, the voltage shrinks with it, and the last few centimeters are a slow crawl.</p>
+<p>On the course's code checker, the made-up elevator did this:</p>
+<table>
+<thead><tr><th>What happened</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Voltage the controller asked for on the first loop</td><td>12.5 V, capped to 12 V</td></tr>
+<tr><td>Highest acceleration</td><td>about 9.6 m/s², roughly the pull of gravity (1 g)</td></tr>
+<tr><td>Highest speed</td><td>about 0.78 m/s</td></tr>
+<tr><td>Highest motor current (the simulation's own made-up estimate, Lesson 43.3)</td><td>about 29 A</td></tr>
+<tr><td>Time until within 2 cm of the goal</td><td>1.38 s</td></tr>
+</tbody>
+</table>
+<p>A real elevator that is shoved upward at 1 g gets a jolt in its chain or belt, its gears and its frame, and a payload on it (a game piece, for example) gets thrown around. The big current at the start of the move also pulls the battery down, and Lesson 51.4 showed what a sagging battery can lead to. And a harder-pushing controller makes it worse: with <code class="inline">kP</code> = 60 the first loop asks for 30.5 V, and in this simulation the elevator overshoots the goal by about 0.9 cm before settling.</p>
+<p>A step is not "wrong" for every mechanism. A light, slow mechanism that moves a short distance may be fine with one. But for anything heavy, tall or fast, you want to control <strong>how</strong> the mechanism moves, not only <strong>where</strong> it ends up.</p>
+<h2>A Plan Instead of a Jump</h2>
+<p>Think of how you drive a car to a stop sign. You do not floor the pedal until the last second and then slam the brakes. You speed up smoothly, hold a sensible speed, and slow down smoothly so that you stop at the line. A motion profile is exactly that plan, written as a <strong>position and speed for each moment in time</strong>.</p>
+<p>The standard plan is a <strong>trapezoidal profile</strong>. It is called that because a graph of the speed over time looks like a trapezoid:</p>
+<pre class="code"><code>speed
+  |
+  |        ________________
+  |       /                \\
+  |      /                  \\
+  |     /                    \\
+  |____/                      \\____ time
+       1: speed up   2: cruise   3: slow down</code></pre>
+<table>
+<thead><tr><th>Phase</th><th>What the plan does</th></tr></thead>
+<tbody>
+<tr><td>1. Accelerate</td><td>Speed up at a steady rate until the speed limit is reached</td></tr>
+<tr><td>2. Cruise</td><td>Stay at the speed limit</td></tr>
+<tr><td>3. Decelerate</td><td>Slow down at the same steady rate, so that the speed reaches zero exactly at the goal</td></tr>
+</tbody>
+</table>
+<p>The <strong>position</strong> plan that goes with it is smooth: it starts slowly, moves fastest in the middle and eases into the goal. The controller's job changes from "get to 0.5 m" to "follow this moving target", and following a target that moves gently is an easy job.</p>
+<h2>Two Numbers Define the Shape</h2>
+<p>A trapezoid is fully described by two limits, and both are physical:</p>
+<ul>
+  <li><strong>Maximum velocity</strong>: the speed limit during the cruise. For an elevator it is in meters per second.</li>
+  <li><strong>Maximum acceleration</strong>: how quickly the plan may speed up and slow down. For an elevator it is in meters per second squared.</li>
+</ul>
+<p>Their <strong>units must match the units of the position</strong> you give the controller. If the elevator's position is in meters, the limits are in m/s and m/s². An arm whose angle is in radians uses rad/s and rad/s². Nothing checks this for you (Lesson 34.1): a limit in the wrong unit is just a wrong number.</p>
+<p>For the elevator in this lesson we pick 0.6 m/s and 1.5 m/s². The next section shows what those numbers do, and a later section shows where numbers like them should come from.</p>
+<h2>How Long Does a Move Take?</h2>
+<p>A little arithmetic predicts the shape. Speeding up to the limit takes <code class="inline">v / a</code> seconds (with <code class="inline">v</code> the maximum velocity and <code class="inline">a</code> the maximum acceleration) and covers <code class="inline">v² / (2a)</code> meters. Slowing down takes the same time and distance. There are two cases:</p>
+<table>
+<thead><tr><th>Case</th><th>Condition</th><th>Total time</th><th>Peak speed</th></tr></thead>
+<tbody>
+<tr><td><strong>Trapezoid</strong>: the plan reaches the speed limit and cruises</td><td>distance <code class="inline">d</code> is at least <code class="inline">v² / a</code></td><td><code class="inline">d / v + v / a</code></td><td><code class="inline">v</code></td></tr>
+<tr><td><strong>Triangle</strong>: the move is too short to reach the limit</td><td><code class="inline">d</code> is less than <code class="inline">v² / a</code></td><td><code class="inline">2 × √(d / a)</code></td><td><code class="inline">√(a × d)</code></td></tr>
+</tbody>
+</table>
+<p>With 0.6 m/s and 1.5 m/s², the dividing distance is 0.6² / 1.5 = 0.24 m.</p>
+<ul>
+  <li>A <strong>0.5 m</strong> move is longer than that, so it has a cruise: 0.5 / 0.6 + 0.6 / 1.5 = 0.833 + 0.4 = <strong>1.233 s</strong>. The plan speeds up for 0.4 s (covering 0.12 m), cruises for 0.433 s and slows down for 0.4 s.</li>
+  <li>A <strong>0.2 m</strong> move is shorter, so the plan never reaches 0.6 m/s: it takes 2 × √(0.2 / 1.5) = <strong>0.730 s</strong>, with a peak speed of √(1.5 × 0.2) = <strong>0.548 m/s</strong>. A short move is a triangle, not a trapezoid. That is normal.</li>
+</ul>
+<p>WPILib's <code class="inline">TrapezoidProfile</code> (Lesson 54.2) gave the same two times, 1.2333 s and 0.7303 s, when asked.</p>
+<h2>The Step and the Profile, Side by Side</h2>
+<p>Here is the same 0.5 m move on the same elevator, once as a step and once following the profile (0.6 m/s, 1.5 m/s²). The profile run also uses the full package of Lesson 54.3: a profiled controller, a feedforward that knows about the plan, and the same <code class="inline">kP</code> of 24.</p>
+<table>
+<thead><tr><th></th><th>Step</th><th>Profile</th></tr></thead>
+<tbody>
+<tr><td>Voltage on the first loop</td><td>12.5 V asked, 12 V applied</td><td>2.5 V</td></tr>
+<tr><td>Highest acceleration</td><td>9.6 m/s²</td><td>1.7 m/s²</td></tr>
+<tr><td>Highest speed</td><td>0.78 m/s</td><td>0.62 m/s</td></tr>
+<tr><td>Highest motor current (simulated)</td><td>29 A</td><td>6.3 A</td></tr>
+<tr><td>Time until within 2 cm of the goal</td><td>1.38 s</td><td>1.06 s</td></tr>
+</tbody>
+</table>
+<p>The profile does not make the move slow. In this example it gets within 2 cm <strong>sooner</strong>, because the elevator does not spend its last second crawling in on a shrinking error. What changes is that the mechanism now moves the way <strong>you chose</strong>. The acceleration is kept near the limit you set (the small difference is the controller catching up with the plan), and the current is about a fifth of the step's.</p>
+<h2>Where the Limits Come From</h2>
+<p>The limits are not arbitrary and not a matter of taste. A motor can only supply so much, and the limits must be numbers the mechanism can actually follow. WPILib's feedforward classes help: they can calculate the highest velocity and acceleration a mechanism can reach for a given voltage. Using the elevator's feedforward numbers (<code class="inline">kG</code> = 0.5, <code class="inline">kV</code> = 12, <code class="inline">kA</code> = 1.2, with no friction term), 12 V can give:</p>
+<ul>
+  <li>a top speed of (12 − 0.5) / 12 = <strong>0.958 m/s</strong>, with nothing left over to speed up;</li>
+  <li>a start-from-rest acceleration of (12 − 0.5) / 1.2 = <strong>9.58 m/s²</strong>, the same number as the step's highest acceleration above, which is no accident: the step used all 12 V.</li>
+</ul>
+<p>At the cruise speed of 0.6 m/s the elevator already needs 0.5 + 12 × 0.6 = 7.7 V just to keep moving, which leaves 4.3 V to accelerate with. That is why 1.5 m/s² is a comfortable choice: it needs 1.2 × 1.5 = 1.8 V more. We stay well <strong>inside</strong> the limits on purpose. The controller needs spare voltage to correct errors, the battery sags under load (Lesson 41.5), and a real mechanism has friction and other things the simple model leaves out.</p>
+<p>The honest way to find the real numbers is to <strong>measure</strong> the mechanism. Lesson 54.4 covers starting low and raising the limits, and the tool WPILib provides for measuring the feedforward gains.</p>
+<h2>Profiles Are for Position Mechanisms</h2>
+<p>A profile answers the question "how should the position travel from here to there". It fits a mechanism with a <strong>position goal</strong>: an elevator, an arm, a turret. This chapter is about those. A flywheel's goal is a <strong>speed</strong>, and speed control is a different job; the lessons <em>PID</em> and <em>Feedforward</em> in Chapter 53 apply to it.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project from Chapter 44, in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<p>Code for step 1, which prints the plan for a 0.5 m move every 0.2 s:</p>
+<pre class="code"><code>TrapezoidProfile profile = new TrapezoidProfile(new TrapezoidProfile.Constraints(0.6, 1.5));
+TrapezoidProfile.State start = new TrapezoidProfile.State(0.0, 0.0);
+TrapezoidProfile.State goal = new TrapezoidProfile.State(0.5, 0.0);
+for (int i = 1; i &lt;= 7; i++)
+{
+    double seconds = i / 5.0;
+    TrapezoidProfile.State plan = profile.calculate(seconds, start, goal);
+    System.out.println(seconds + " s: position " + plan.position + " m, speed " + plan.velocity + " m/s");
+}</code></pre>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add <code class="inline">import org.wpilib.math.trajectory.TrapezoidProfile;</code> and the lines in the code block above.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. Near the start of the output you should see seven lines. The speed should climb to 0.6, stay there, and fall back to 0.0, and the position should end at 0.5. At 0.4 s the position should be about 0.12 and at 0.8 s about 0.36.</li>
+  <li>Change the goal position to <code class="inline">0.2</code> and run again. The speed should rise to about 0.5 and fall back to 0.0 without ever reaching 0.6: a short move is a triangle. (The lines are 0.2 s apart, so you will not see the exact peak of 0.548.)</li>
+  <li>Change <code class="inline">Constraints(0.6, 1.5)</code> to <code class="inline">Constraints(0.6, 15.0)</code> and run with the goal back at <code class="inline">0.5</code>. The plan now speeds up almost at once. This is close to a step setpoint, and it shows why the acceleration limit matters.</li>
+  <li>Use the formulas in this lesson to predict the total time of the 0.5 m move with <code class="inline">Constraints(0.3, 1.5)</code> (answer: 0.5 / 0.3 + 0.3 / 1.5 = 1.867 s), then change the loop to <code class="inline">i &lt;= 10</code> and check it against the printed lines: the position should reach 0.5 between the 1.8 s line and the 2.0 s line.</li>
+  <li>Delete the added lines and the import when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Expecting a plain controller to move gently.</strong> A far-away goal means a big error, which means a big voltage, however carefully the gains were tuned. Smoothness has to come from the setpoint.",
+      "<strong>Choosing limits by feel instead of from the mechanism.</strong> If the plan asks for more than the motor can deliver, the mechanism falls behind the plan and the error grows (Lesson 54.4).",
+      "<strong>Mixing units.</strong> Position in meters with limits in centimeters per second, or position in rotations with limits in degrees, gives a plan that is wrong by a constant factor and nothing complains.",
+      "<strong>Making the limits huge so that \"the profile gets out of the way\".</strong> A maximum acceleration of 1000 is a step with extra steps.",
+      "<strong>Believing a profile always makes a move slower.</strong> It slows nothing down if the limits are close to what the mechanism can do. In this lesson's example it was faster to within 2 cm.",
+      "<strong>Expecting every move to have a cruise phase.</strong> A short move is a triangle that never reaches the speed limit.",
+      "<strong>Setting the maximum velocity at the mechanism's absolute top speed.</strong> At the top speed there is no voltage left to accelerate or to correct errors. Leave headroom."
+    ],
+    takeaways: [
+      "A step setpoint makes a plain controller charge at the goal: full voltage on the first loop, a large acceleration and a large current, then a slow crawl at the end.",
+      "A motion profile is a plan: a position and speed for each moment, from the current state to the goal. The controller follows the moving plan instead of chasing the goal.",
+      "A trapezoidal profile has three phases (accelerate, cruise, decelerate) and is defined by two limits: maximum velocity and maximum acceleration, in the same units as the position.",
+      "A move of distance <code class=\"inline\">d</code> takes <code class=\"inline\">d / v + v / a</code> seconds if <code class=\"inline\">d</code> is at least <code class=\"inline\">v² / a</code>; a shorter move is a triangle and takes <code class=\"inline\">2 × √(d / a)</code> seconds.",
+      "The limits must come from what the mechanism can really do. A feedforward's <code class=\"inline\">maxAchievableVelocity</code> and <code class=\"inline\">maxAchievableAcceleration</code> give the ceiling for a voltage, and the plan stays well below it.",
+      "A profile fits position mechanisms, such as elevators, arms and turrets."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 43.3 (the simulation and the current estimate), 43.4 (the voltage limit), 44.1 (the elevator, <code class=\"inline\">kP</code>, <code class=\"inline\">kG</code> and the 12 V cap) and 51.4 (brownouts); WPILib's <code class=\"inline\">trapezoidal-profiles.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>) for the idea of a profile and the note that the feedforward classes can compute achievable velocity and acceleration; <code class=\"inline\">TrapezoidProfile</code>, <code class=\"inline\">ElevatorFeedforward</code> (<code class=\"inline\">maxAchievableVelocity</code>, <code class=\"inline\">maxAchievableAcceleration</code>) and <code class=\"inline\">ProfiledPIDController</code> were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source), and every number in the tables was run on the course's code checker (alpha 8) with the elevator simulation of Lessons 43.3 and 44.1 written as plain Java; the formulas for the trapezoid and triangle cases were checked against <code class=\"inline\">TrapezoidProfile.timeLeftUntil</code> (1.2333 s and 0.7303 s); the limits (0.6 m/s, 1.5 m/s²), the gains and the elevator are made up · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/control-2.js</code>, slides 2-3 (\"Beyond Raw PID\", \"The Trapezoid\"); the deck says full speed to the target \"often leads to oscillations\", but in this lesson's simulation a step overshoots only at a high <code class=\"inline\">kP</code> (by 0.9 cm at 60), so the lesson stresses the jolt, the current and the lack of control instead, and the deck's \"strip gears\" is softened to \"stress the gears\" because the simulation cannot show wear"
+  },
+  "54.2": {
+    title: "Profiles in Code",
+    ref: "54.2 — Profiles in Code (WPILib 2027 TrapezoidProfile and ProfiledPIDController source, Ch.35.2, Ch.44.1, Ch.51.4, Lesson 42.3, deck control-2)",
+    body: `
+<p>Lesson 54.1 described the plan: a trapezoid with two limits. WPILib has two classes for it. <code class="inline">TrapezoidProfile</code> makes the plan and does nothing else. <code class="inline">ProfiledPIDController</code> is a <code class="inline">PIDController</code> (Chapter 53) that has a <code class="inline">TrapezoidProfile</code> inside it and follows the plan for you. This lesson shows both, how each is used in a loop, and the few mistakes that catch almost everyone the first time. The numbers in the examples come from runs on the course's code checker; the limits and gains are made up.</p>
+<h2>TrapezoidProfile: Constraints, State and calculate</h2>
+<pre class="code"><code>import org.wpilib.math.trajectory.TrapezoidProfile;
+
+TrapezoidProfile.Constraints constraints = new TrapezoidProfile.Constraints(0.6, 1.5);
+TrapezoidProfile profile = new TrapezoidProfile(constraints);
+
+TrapezoidProfile.State start = new TrapezoidProfile.State(0.0, 0.0);
+TrapezoidProfile.State goal = new TrapezoidProfile.State(0.5, 0.0);
+
+TrapezoidProfile.State plan = profile.calculate(0.4, start, goal);</code></pre>
+<p>Three small pieces:</p>
+<ul>
+  <li><strong><code class="inline">Constraints(maxVelocity, maxAcceleration)</code></strong> holds the two limits from Lesson 54.1, in the units of your position. Both must be <strong>positive</strong>: a zero or negative number throws an <code class="inline">IllegalArgumentException</code> with the message <code class="inline">Constraints must be positive</code>.</li>
+  <li><strong><code class="inline">State(position, velocity)</code></strong> is a point on the plan: where, and how fast. Its two fields, <code class="inline">position</code> and <code class="inline">velocity</code>, are plain public fields.</li>
+  <li><strong><code class="inline">new TrapezoidProfile(constraints)</code></strong> takes only the constraints. The start and the goal are not part of the profile; you give them each time you ask a question.</li>
+</ul>
+<p>The question is <code class="inline">calculate(t, current, goal)</code>: <strong>if the mechanism is in state <code class="inline">current</code> right now and should end in state <code class="inline">goal</code>, what state should it be in <code class="inline">t</code> seconds from now?</strong> It returns a <strong>new</strong> <code class="inline">State</code>; the two you pass in are not changed. A goal state with a velocity of zero means "arrive and stop". The goal may carry a speed (for example <code class="inline">new State(2.0, 1.0)</code> to arrive at 1 m/s), but a stop is what you want almost every time.</p>
+<p>For the 0.5 m move of Lesson 54.1 (0.6 m/s and 1.5 m/s², starting from rest), asking for the state at several times gives:</p>
+<table>
+<thead><tr><th><code class="inline">t</code> (seconds)</th><th><code class="inline">plan.position</code></th><th><code class="inline">plan.velocity</code></th><th>Phase</th></tr></thead>
+<tbody>
+<tr><td>0.2</td><td>0.030</td><td>0.300</td><td>speeding up</td></tr>
+<tr><td>0.4</td><td>0.120</td><td>0.600</td><td>reached the limit</td></tr>
+<tr><td>0.6</td><td>0.240</td><td>0.600</td><td>cruising</td></tr>
+<tr><td>0.8</td><td>0.360</td><td>0.600</td><td>cruising</td></tr>
+<tr><td>1.0</td><td>0.459</td><td>0.350</td><td>slowing down</td></tr>
+<tr><td>1.2</td><td>0.499</td><td>0.050</td><td>almost there</td></tr>
+<tr><td>1.4</td><td>0.500</td><td>0.000</td><td>arrived</td></tr>
+</tbody>
+</table>
+<p>Ask for any time after the end and you get the goal itself.</p>
+<h2>Two Ways to Use calculate</h2>
+<p><strong>Way 1: sample from the start.</strong> Keep the starting state and a stopwatch (Lesson 35.2), and ask for the state at the elapsed time:</p>
+<pre class="code"><code>Timer timer = Timer.createStarted();
+// every loop:
+TrapezoidProfile.State plan = profile.calculate(timer.get(), start, goal);</code></pre>
+<p>This is the picture from the table above. It is simple, but the goal is fixed once the move starts: to change it you must restart the timer with a new start state.</p>
+<p><strong>Way 2: step the plan one loop at a time.</strong> Keep the <strong>latest plan</strong> and advance it by one loop period, which is 0.020 seconds:</p>
+<pre class="code"><code>// every loop:
+plan = profile.calculate(0.020, plan, goal);</code></pre>
+<p>Each call starts from where the previous call ended, so the goal is free to change between calls. WPILib's own class documentation describes this as the intended use of the class: a filter that turns a goal that jumps around into a reference that obeys the limits. This is the way a subsystem uses it, because a subsystem's control code (Lesson 44.1) runs once per loop and the driver can pick a new goal at any time.</p>
+<p>Starting from rest with limits of 1.0 m/s and 2.0 m/s² and a goal of 2.0 m, stepping 125 times reaches the goal exactly (2.5 seconds, which is <code class="inline">2.0 / 1.0 + 1.0 / 2.0</code>), and the state at the end of the last step <strong>equals</strong> the goal state. That makes <code class="inline">plan.equals(goal)</code> a way to ask "has the plan arrived?".</p>
+<p>What happens when the goal changes in the middle of a move? Same limits, goal 2.0 m, and then at 1.2 seconds (after 60 steps) the goal changes to 0.5 m:</p>
+<table>
+<thead><tr><th>Time (seconds)</th><th><code class="inline">plan.position</code></th><th><code class="inline">plan.velocity</code></th></tr></thead>
+<tbody>
+<tr><td>1.2 (goal changes)</td><td>0.950</td><td>1.000</td></tr>
+<tr><td>1.5</td><td>1.160</td><td>0.400</td></tr>
+<tr><td>1.8</td><td>1.190</td><td>−0.200</td></tr>
+<tr><td>2.1</td><td>1.040</td><td>−0.800</td></tr>
+<tr><td>2.4</td><td>0.750</td><td>−1.000</td></tr>
+<tr><td>3.0</td><td>0.500</td><td>0.000</td></tr>
+</tbody>
+</table>
+<p>The plan cannot stop instantly, because that would break the acceleration limit. It <strong>brakes first</strong> (the speed falls from 1.0 to 0), carries on to about 1.20 m, and then comes back to 0.5 m. Changing your mind is safe, and the motion stays smooth, but a plan that is moving takes time and distance to turn around.</p>
+<h2>Asking Questions: timeLeftUntil, duration and isFinished</h2>
+<pre class="code"><code>double seconds = profile.timeLeftUntil(start, goal);   // 2.5 for the 2 m move above
+double total = profile.duration();
+boolean done = profile.isFinished(elapsedSeconds);</code></pre>
+<ul>
+  <li><code class="inline">timeLeftUntil(current, goal)</code> answers "how long would this move take?" without disturbing anything. It is how Lesson 54.1's formula was checked.</li>
+  <li><code class="inline">duration()</code> is the length of the <strong>most recent</strong> <code class="inline">calculate</code> call's plan. Before you have called <code class="inline">calculate</code> at all it is <code class="inline">0.0</code>.</li>
+  <li><code class="inline">isFinished(t)</code> is <code class="inline">t &gt;= duration()</code>. So on a brand new profile, <code class="inline">isFinished</code> is <code class="inline">true</code> for every <code class="inline">t</code>, including zero. Call <code class="inline">calculate</code> first, then ask. Way 1 above can use it with the timer's value; Way 2 does not need it, because of <code class="inline">plan.equals(goal)</code>.</li>
+</ul>
+<h2>The Profile Is Not a Controller</h2>
+<p><code class="inline">TrapezoidProfile</code> produces <strong>setpoints</strong>: a position and a speed. It sends no voltage anywhere. Something else has to turn "be at 0.43 m, moving at 0.35 m/s" into a motor voltage. That can be a feedback controller plus a feedforward (Lesson 54.3), or a controller that lives in the motor controller. WPILib's documentation notes that <code class="inline">TrapezoidProfile</code> used on its own is most useful together with a motor controller that has its own PID. REV's SPARK has a profile built in, <strong>MAXMotion</strong> (Lesson 42.3), so with it you may not need WPILib's profile at all. This chapter keeps the loop on the robot's computer, where you can see and log everything.</p>
+<h2>ProfiledPIDController: Profile and PID in One Object</h2>
+<p>When the plan is followed by a <code class="inline">PIDController</code>, WPILib bundles the two:</p>
+<pre class="code"><code>import org.wpilib.math.controller.ProfiledPIDController;
+
+ProfiledPIDController controller = new ProfiledPIDController(
+    24.0, 0.0, 0.0,
+    new TrapezoidProfile.Constraints(0.6, 1.5));
+controller.setTolerance(0.02);
+
+// once, when the real position is known:
+controller.reset(positionMeters);
+
+// every loop:
+double feedbackVolts = controller.calculate(positionMeters, goalMeters);</code></pre>
+<p>The first three numbers are <code class="inline">kP</code>, <code class="inline">kI</code> and <code class="inline">kD</code>, exactly as in <code class="inline">PIDController</code>, and the fourth argument is the <code class="inline">Constraints</code>. <code class="inline">calculate(measurement, goal)</code> does three things in order, which you can see in WPILib's source:</p>
+<ol>
+  <li>It stores the <strong>goal</strong>.</li>
+  <li>It steps its internal plan forward by one <strong>period</strong> (0.02 s unless you give a different one as the last constructor argument), the same as <code class="inline">plan = profile.calculate(period, plan, goal)</code> above.</li>
+  <li>It runs its PID controller on the <strong>error between the new plan's position and your measurement</strong>, and returns the result.</li>
+</ol>
+<p>So the PID controller is not chasing the goal. It is chasing the <strong>setpoint</strong>, the moving plan. The two words now mean different things:</p>
+<table>
+<thead><tr><th></th><th>Meaning</th><th>How to read it</th></tr></thead>
+<tbody>
+<tr><td><strong>goal</strong></td><td>Where the mechanism should end up</td><td><code class="inline">getGoal()</code> (a <code class="inline">State</code>)</td></tr>
+<tr><td><strong>setpoint</strong></td><td>Where the plan says the mechanism should be <strong>right now</strong></td><td><code class="inline">getSetpoint()</code> (a <code class="inline">State</code>: position and velocity)</td></tr>
+<tr><td><code class="inline">atSetpoint()</code></td><td>The measurement is within tolerance of the setpoint</td><td></td></tr>
+<tr><td><code class="inline">atGoal()</code></td><td>The plan has reached the goal <strong>and</strong> the measurement is within tolerance of it</td><td></td></tr>
+</tbody>
+</table>
+<p>The setpoint has a <strong>velocity</strong>, and that is the reason the profile matters beyond smoothness: Lesson 54.3 feeds that velocity to a feedforward.</p>
+<p>The tolerance matters. If you never call <code class="inline">setTolerance</code>, the position tolerance is <strong>0.05</strong>, in whatever unit your position uses: 5 cm for an elevator in meters, but about 2.9 degrees for an arm in radians. <code class="inline">setTolerance(position)</code> or <code class="inline">setTolerance(position, velocity)</code> sets it on purpose. Also, <code class="inline">atGoal()</code> is <code class="inline">false</code> until <code class="inline">calculate</code> has run at least once.</p>
+<p>Everything else you know from <code class="inline">PIDController</code> carries over: the gains, the integral limits and <code class="inline">enableContinuousInput</code> for a mechanism that wraps around, such as a turret (Chapter 53).</p>
+<h2>Reset: Where Does the Plan Start?</h2>
+<p>A new <code class="inline">ProfiledPIDController</code> starts with a setpoint of <strong>position 0, speed 0</strong>, whatever the mechanism is really doing. If the elevator is resting at 0.8 m and you send it to 0.5 m without telling the controller, the plan starts at 0, the error is 0.8 m the wrong way, and the controller slams the elevator downward. On the course's code checker, with the gains above:</p>
+<table>
+<thead><tr><th>Setup</th><th>First <code class="inline">calculate(0.8, 0.5)</code></th><th>Plan after the call</th></tr></thead>
+<tbody>
+<tr><td>No <code class="inline">reset</code></td><td>−19.2 V (before the 12 V cap)</td><td>position 0.000, speed 0.030</td></tr>
+<tr><td><code class="inline">reset(0.8)</code> first</td><td>−0.007 V</td><td>position 0.800, speed −0.030</td></tr>
+</tbody>
+</table>
+<p>The fix is <code class="inline">reset</code>, which sets the plan to where the mechanism really is and clears the integral term:</p>
+<pre class="code"><code>controller.reset(positionMeters);                          // at rest at this position
+controller.reset(positionMeters, velocityMetersPerSecond); // moving</code></pre>
+<p>Call it <strong>once at startup</strong> (when the first real measurement is available), and <strong>again whenever the mechanism may have moved without this controller</strong>: after the robot was disabled and someone pushed the arm by hand, after the encoder was zeroed (Lesson 41.4), after a different controller drove the mechanism, or after a lost sensor came back.</p>
+<h2>One Call per Loop</h2>
+<p>The plan advances by the <strong>period you gave</strong>, not by the time that really passed. That has two consequences:</p>
+<ul>
+  <li>Call <code class="inline">calculate</code> <strong>once per loop</strong>. Calling it twice per loop makes the plan run twice as fast: in a test, ten loops with two calls each moved the setpoint to 0.120 m, which is where the plan is 0.4 s along, although only 0.2 s had passed. A single call per loop moved it to 0.030 m, the plan's position at 0.2 s.</li>
+  <li>If the loop <strong>overruns</strong> (Lesson 51.4), the plan does not know. It still moves 20 ms per call, so the plan slips behind real time while the mechanism keeps following it. The fix is to cure the overrun.</li>
+</ul>
+<h2>Which One to Use</h2>
+<table>
+<thead><tr><th></th><th><code class="inline">TrapezoidProfile</code> alone</th><th><code class="inline">ProfiledPIDController</code></th></tr></thead>
+<tbody>
+<tr><td>What you get</td><td>A plan: position and speed</td><td>A plan <strong>and</strong> a PID output that follows it</td></tr>
+<tr><td>You write</td><td>The step each loop, the PID call, the combination</td><td>Almost nothing more than for a plain <code class="inline">PIDController</code></td></tr>
+<tr><td>Use with a motor controller's own PID</td><td>Yes: send it the plan's position</td><td>No</td></tr>
+<tr><td>Pass the plan's speed to a feedforward</td><td>Yes: you hold the state yourself</td><td>Yes: <code class="inline">getSetpoint().velocity</code></td></tr>
+</tbody>
+</table>
+<p>For a subsystem that runs its loop on the robot, <code class="inline">ProfiledPIDController</code> is the short way, and Lesson 54.3 uses it. Reach for <code class="inline">TrapezoidProfile</code> itself when the PID runs somewhere else, or when you want to look at the plan directly.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add the imports <code class="inline">org.wpilib.math.controller.ProfiledPIDController</code> and <code class="inline">org.wpilib.math.trajectory.TrapezoidProfile</code>, then add these lines:</li>
+</ol>
+<p>   <code class="inline">ProfiledPIDController controller = new ProfiledPIDController(24.0, 0.0, 0.0, new TrapezoidProfile.Constraints(0.6, 1.5));</code></p>
+<p>   <code class="inline">double volts = controller.calculate(0.8, 0.5);</code></p>
+<p>   <code class="inline">System.out.println("no reset: " + volts + " V, plan at " + controller.getSetpoint().position + " m");</code></p>
+<ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see about <code class="inline">-19.19</code> volts and a plan position of <code class="inline">0.0</code>.</li>
+  <li>Add <code class="inline">controller.reset(0.8);</code> on the line before <code class="inline">calculate</code> and run again. The output should now be about <code class="inline">-0.007</code> volts and a plan position of <code class="inline">0.8</code>.</li>
+  <li>Write a loop that steps a plain <code class="inline">TrapezoidProfile</code> (limits 1.0 and 2.0) toward a goal of 2.0 m, 125 times, starting from a <code class="inline">State(0.0, 0.0)</code>, and print <code class="inline">plan.position</code> and <code class="inline">plan.velocity</code> once at the end. It should print <code class="inline">2.0</code> and <code class="inline">0.0</code>.</li>
+  <li>In the same loop, change the goal to 0.5 after step 60 (use <code class="inline">i &lt;= 60 ? goalFar : goalNear</code>) and print the position and speed at steps 60, 75, 90, 105, 120 and 150. Compare them with the table in this lesson: the position should rise past 1.1 before it comes back to 0.5.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Forgetting <code class=\"inline\">reset</code>.</strong> The plan starts at position 0 and the first output is a violent jump toward 0 if the mechanism is anywhere else.",
+      "<strong>Calling <code class=\"inline\">isFinished</code> on a profile before <code class=\"inline\">calculate</code>.</strong> <code class=\"inline\">duration()</code> is 0.0, so it answers <code class=\"inline\">true</code> at once.",
+      "<strong>Comparing the measurement with the goal to decide the move is done.</strong> Use <code class=\"inline\">atGoal()</code>, which also needs the plan itself to have arrived. A mechanism that passes the goal early is not \"at goal\" while the plan is still on its way.",
+      "<strong>Calling <code class=\"inline\">calculate</code> twice in one loop</strong>, for example once to get the voltage and once to log it. The plan runs at double speed. Call once and keep the result.",
+      "<strong>Leaving the default tolerance of 0.05</strong> on a mechanism whose unit makes 0.05 too big or too small.",
+      "<strong>Mixing up goal and setpoint.</strong> Feedforward wants the setpoint's velocity. <code class=\"inline\">getGoal().velocity</code> is the velocity at the end of the move, normally zero.",
+      "<strong>Examples that give the profile its goal or start in the constructor.</strong> In WPILib 2027 the <code class=\"inline\">TrapezoidProfile</code> constructor takes only the constraints, and <code class=\"inline\">calculate(t, current, goal)</code> takes the start and goal each time. Code written the other way does not match this version.",
+      "<strong>Passing <code class=\"inline\">Constraints</code> that are zero or negative.</strong> It throws on the first run."
+    ],
+    takeaways: [
+      "<code class=\"inline\">TrapezoidProfile</code> makes a plan. <code class=\"inline\">new TrapezoidProfile(constraints)</code> takes the limits, and <code class=\"inline\">calculate(t, current, goal)</code> returns the state the mechanism should be in <code class=\"inline\">t</code> seconds from now.",
+      "In a loop, step the plan: <code class=\"inline\">plan = profile.calculate(0.020, plan, goal)</code>. The goal can change at any time, and the plan stays within the limits, even if it has to brake first.",
+      "<code class=\"inline\">duration()</code> and <code class=\"inline\">isFinished(t)</code> describe the latest <code class=\"inline\">calculate</code> call, so call <code class=\"inline\">calculate</code> before asking.",
+      "<code class=\"inline\">ProfiledPIDController</code> is a PID controller that follows a built-in profile. Its <strong>goal</strong> is where you want to end up and its <strong>setpoint</strong> is where the plan says to be now; the setpoint also has a velocity.",
+      "Call <code class=\"inline\">reset(position)</code> when the real position is known and whenever the mechanism may have moved on its own, or the plan starts at 0.",
+      "Call <code class=\"inline\">calculate</code> once per loop, set the tolerance on purpose, and use <code class=\"inline\">atGoal()</code> to decide a move is done."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 35.2 (<code class=\"inline\">Timer</code>), 41.4 (zeroing an encoder), 42.3 (MAXMotion), 44.1 (the control loop in a subsystem) and 51.4 (loop overruns); WPILib's <code class=\"inline\">trapezoidal-profiles.rst</code> and <code class=\"inline\">profiled-pidcontroller.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>; the second page's description of goal versus setpoint and its note about composing a profile with a smart motor controller's PID carry over); <code class=\"inline\">TrapezoidProfile</code> (constructor, <code class=\"inline\">Constraints</code>, <code class=\"inline\">State</code>, <code class=\"inline\">calculate</code>, <code class=\"inline\">timeLeftUntil</code>, <code class=\"inline\">duration</code>, <code class=\"inline\">isFinished</code>) and <code class=\"inline\">ProfiledPIDController</code> (constructors, <code class=\"inline\">calculate</code>, <code class=\"inline\">reset</code>, <code class=\"inline\">setTolerance</code>, <code class=\"inline\">atGoal</code>, <code class=\"inline\">atSetpoint</code>) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source); every table was run on the course's code checker (alpha 8); the limits and gains are made up · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/control-2.js</code>, slides 4-5 (\"Calculating Setpoints\", \"The Complete Package\"); the deck's code is right for 2027 as far as the constructor and <code class=\"inline\">calculate</code> go, but it never mentions <code class=\"inline\">reset</code>, which is the usual first bug"
+  },
+  "54.3": {
+    title: "The Complete Package",
+    ref: "54.3 — The Complete Package (WPILib 2027 ProfiledPIDController, ElevatorFeedforward and ArmFeedforward source, Commands v3 alpha-8 source, Ch.43, Ch.44.1, Ch.44.3, deck control-2)",
+    body: `
+<p>Lesson 54.2 made a plan and a controller that follows it. Lesson 44.1 added a feedforward for gravity. This lesson puts all three together in the elevator subsystem from Chapters 43 and 44. Nothing about its structure changes: the IO interface, the inputs, the simulation, the commands and the voltage method all stay as they were. Only the inside of <code class="inline">runControl()</code> grows. That is the benefit of the layout from Chapter 43, and this lesson is where it pays off.</p>
+<h2>Three Pieces, Three Questions</h2>
+<table>
+<thead><tr><th>Piece</th><th>Class</th><th>The question it answers</th><th>Looks at</th></tr></thead>
+<tbody>
+<tr><td><strong>Profile</strong></td><td><code class="inline">TrapezoidProfile</code>, inside <code class="inline">ProfiledPIDController</code></td><td>Where should the mechanism be <strong>right now</strong>, and how fast should it be moving?</td><td>The goal, the limits</td></tr>
+<tr><td><strong>Feedforward</strong></td><td><code class="inline">ElevatorFeedforward</code></td><td>What voltage does the <strong>plan</strong> need, if the mechanism behaves as the model says?</td><td>The plan's velocity (and its change)</td></tr>
+<tr><td><strong>Feedback</strong></td><td><code class="inline">ProfiledPIDController</code>'s PID part</td><td>How far off is the real mechanism from the plan, and what small voltage corrects it?</td><td>The measurement and the plan's position</td></tr>
+</tbody>
+</table>
+<p>The three outputs combine simply: the profile supplies the <strong>setpoint</strong> (a position and a velocity), the feedforward turns the velocity into the bulk of the voltage, and the feedback adds a small correction. Because the feedforward already supplies most of the voltage, the feedback only has to fix what the model got wrong, so it can use modest gains and stay calm.</p>
+<h2>One Pass of the Loop</h2>
+<p>This is <code class="inline">runControl()</code> in outline. The order of the steps matters:</p>
+<ol>
+  <li><strong>Feedback first.</strong> <code class="inline">feedback.calculate(position)</code> advances the plan by one loop and returns the PID correction toward the <strong>new</strong> setpoint.</li>
+  <li><strong>Then read the setpoint.</strong> <code class="inline">feedback.getSetpoint().velocity</code> is now the plan's velocity for this loop.</li>
+  <li><strong>Feedforward with two velocities.</strong> <code class="inline">feedforward.calculate(lastSetpointVelocity, nextSetpointVelocity)</code>, where the first number is the plan's velocity in the previous loop and the second is the one you just read.</li>
+  <li><strong>Remember the velocity</strong>, then send <code class="inline">feedbackVolts + feedforwardVolts</code> through the voltage method.</li>
+</ol>
+<p>Why two velocities? In WPILib 2027, <code class="inline">ElevatorFeedforward.calculate(currentVelocity, nextVelocity)</code> asks for the velocity the mechanism has now and the velocity you want it to have one loop later. Their <strong>difference</strong> is the acceleration, so the call includes the <code class="inline">kA</code> term for speeding up and slowing down. (Lesson 44.1 warned that older code passed a velocity and an acceleration to this same call: that compiles and gives the wrong voltage.) The one-number form, <code class="inline">calculate(velocity)</code>, is the same as <code class="inline">calculate(velocity, velocity)</code>: it assumes <strong>no acceleration</strong>.</p>
+<p>For this lesson's elevator (<code class="inline">kS</code> = 0, <code class="inline">kG</code> = 0.5, <code class="inline">kV</code> = 12, <code class="inline">kA</code> = 1.2), on the first loop of a move the plan's velocity goes from 0 to 0.03 m/s:</p>
+<table>
+<thead><tr><th>Call</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">calculate(0.03)</code> (no acceleration)</td><td>0.860 V</td></tr>
+<tr><td><code class="inline">calculate(0.0, 0.03)</code> (speeding up)</td><td>2.486 V</td></tr>
+<tr><td><code class="inline">calculate(0.6, 0.6)</code> (cruising)</td><td>7.700 V (that is <code class="inline">kG</code> + 12 × 0.6)</td></tr>
+<tr><td><code class="inline">calculate(0.0)</code> (stopped)</td><td>0.500 V (that is <code class="inline">kG</code>)</td></tr>
+</tbody>
+</table>
+<p>The difference between the first two rows, about 1.6 V, is the voltage it takes to <strong>accelerate</strong> the carriage. A feedforward that cannot see the acceleration leaves all of it to the feedback. (If <code class="inline">kA</code> is 0, the two-number call gives the same answers as the one-number call, so a forgotten <code class="inline">kA</code> has the same effect.)</p>
+<h2>The Elevator With a Profile</h2>
+<p>Here is the elevator of Lesson 44.1 with the plain <code class="inline">PIDController</code> replaced by a <code class="inline">ProfiledPIDController</code>. The inputs, the IO interface and the simulation (with its gravity constant) are unchanged.</p>
+<pre class="code"><code>public class Elevator implements Mechanism
+{
+    private static final double MIN_METERS = 0.0;
+    private static final double MAX_METERS = 1.2;
+    private static final double MAX_GOAL_METERS = 1.15;
+    private static final double TOLERANCE_METERS = 0.02;
+    private static final double MAX_VOLTS = 12.0;
+
+    // Example limits and gains for this lesson's elevator, not Shockwave's real ones
+    private static final double MAX_VELOCITY_METERS_PER_SECOND = 0.6;
+    private static final double MAX_ACCELERATION_METERS_PER_SECOND_SQUARED = 1.5;
+    private static final double KP_VOLTS_PER_METER = 24.0;
+    private static final double KG_VOLTS = 0.5;
+    private static final double KV_VOLTS_PER_METER_PER_SECOND = 12.0;
+    private static final double KA_VOLTS_PER_METER_PER_SECOND_SQUARED = 1.2;
+
+    private final ElevatorIO io;
+    private final ElevatorInputs inputs = new ElevatorInputs();
+    private final ProfiledPIDController feedback = new ProfiledPIDController(
+        KP_VOLTS_PER_METER, 0.0, 0.0,
+        new TrapezoidProfile.Constraints(
+            MAX_VELOCITY_METERS_PER_SECOND, MAX_ACCELERATION_METERS_PER_SECOND_SQUARED));
+    private final ElevatorFeedforward feedforward = new ElevatorFeedforward(
+        0.0, KG_VOLTS, KV_VOLTS_PER_METER_PER_SECOND, KA_VOLTS_PER_METER_PER_SECOND_SQUARED);
+
+    private double lastSetpointVelocity = 0.0;
+    private boolean needsReset = true;
+
+    public Elevator(ElevatorIO io)
+    {
+        this.io = io;
+        feedback.setTolerance(TOLERANCE_METERS);
+        Scheduler.getDefault().addPeriodic(() -&gt; io.updateInputs(inputs));
+        setDefaultCommand(holdCommand());
+    }
+
+    public double getPositionMeters()
+    {
+        return inputs.positionMeters;
+    }
+
+    public boolean atGoal()
+    {
+        return inputs.connected &amp;&amp; feedback.atGoal();
+    }
+
+    private void setGoal(double meters)
+    {
+        feedback.setGoal(Math.max(MIN_METERS, Math.min(MAX_GOAL_METERS, meters)));
+    }
+
+    // One pass of the control loop: the voltage that follows the plan toward the goal
+    private void runControl()
+    {
+        if (!inputs.connected)
+        {
+            needsReset = true;
+            setVoltage(0.0);
+            return;
+        }
+        if (needsReset)
+        {
+            feedback.reset(inputs.positionMeters, inputs.velocityMetersPerSecond);
+            lastSetpointVelocity = feedback.getSetpoint().velocity;
+            needsReset = false;
+        }
+
+        double feedbackVolts = feedback.calculate(inputs.positionMeters);
+        double nextSetpointVelocity = feedback.getSetpoint().velocity;
+        double feedforwardVolts =
+            feedforward.calculate(lastSetpointVelocity, nextSetpointVelocity);
+        lastSetpointVelocity = nextSetpointVelocity;
+
+        setVoltage(feedbackVolts + feedforwardVolts);
+    }
+
+    private void setVoltage(double volts)
+    {
+        double limited = Math.max(-MAX_VOLTS, Math.min(MAX_VOLTS, volts));
+
+        if (!inputs.connected)
+        {
+            limited = 0.0;
+        }
+        if (inputs.positionMeters &gt;= MAX_METERS &amp;&amp; limited &gt; 0.0)
+        {
+            limited = 0.0;
+        }
+        if (inputs.positionMeters &lt;= MIN_METERS &amp;&amp; limited &lt; 0.0)
+        {
+            limited = 0.0;
+        }
+        io.setVoltage(limited);
+    }
+
+    public Command holdCommand()
+    {
+        return runRepeatedly(this::runControl)
+            .withPriority(Command.LOWEST_PRIORITY)
+            .named("Hold Elevator");
+    }
+
+    public Command moveToCommand(double goalMeters)
+    {
+        return run(coroutine -&gt; {
+            setGoal(goalMeters);
+            while (!atGoal())
+            {
+                runControl();
+                coroutine.yield();
+            }
+        }).named("Move Elevator To " + goalMeters + " m");
+    }
+}</code></pre>
+<p>What changed from Lesson 44.1, and what did not:</p>
+<ul>
+  <li><strong>The goal lives inside the controller.</strong> <code class="inline">setGoal</code> clamps the request and hands it straight to <code class="inline">feedback.setGoal(...)</code>, and <code class="inline">runControl</code> calls <code class="inline">feedback.calculate(position)</code> with no goal. If the goal were only passed inside <code class="inline">runControl</code>, <code class="inline">atGoal()</code> would still compare the <strong>old</strong> goal with the plan, say "yes", and a move command would end before it started.</li>
+  <li><strong><code class="inline">atGoal()</code> asks the controller.</strong> The move ends when the <strong>plan</strong> has reached the goal and the real elevator is within 2 cm of it, not when the elevator merely passes by.</li>
+  <li><strong><code class="inline">needsReset</code></strong> starts the plan from the elevator's real position and speed, using the lesson 54.2 rule. It is set again whenever the inputs say the sensor is not connected, so the plan restarts from the truth when the sensor comes back.</li>
+  <li><strong>One call per loop.</strong> <code class="inline">runControl()</code> is the only place that calls <code class="inline">feedback.calculate</code>, and a command or the default command calls it once per loop, never both.</li>
+  <li><strong>A new move in the middle of a move is smooth.</strong> A command that needs the elevator replaces the running one (Lesson 25.3), and the plan simply continues from where it was and heads for the new goal. On the course's code checker, an elevator sent to 1.0 m and redirected to 0.2 m after 30 loops never moved more than 1.2 cm in one loop, and ended at 0.199.</li>
+  <li><strong>The default command still holds.</strong> After a move ends, <code class="inline">holdCommand</code> keeps calling <code class="inline">runControl()</code>; the plan sits at the goal with a velocity of 0, so the feedforward is <code class="inline">kG</code> alone, as in Lesson 44.1.</li>
+  <li><strong>The limits and gains are constants again</strong>, in the same private-constant style as Lesson 44.1. Chapter 45 moves constants into one place, and Lesson 44.3's tunable-gains pattern extends to the profile: <code class="inline">ProfiledPIDController</code> has <code class="inline">setConstraints</code> for the limits, and <code class="inline">setPID</code> for the gains.</li>
+</ul>
+<h2>What Each Piece Buys You</h2>
+<p>The same 0.5 m move from the bottom, run on the real scheduler with the course's code checker. Each row removes or weakens one piece:</p>
+<table>
+<thead><tr><th>What the controller does</th><th>Move ends after</th><th>Furthest position reached</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Profile, feedback, and <code class="inline">calculate(last, next)</code> (this lesson)</td><td>63 loops (1.26 s)</td><td>0.501 m</td><td>Follows the plan, no overshoot</td></tr>
+<tr><td>Profile, feedback, and <code class="inline">calculate(next)</code> (no acceleration)</td><td>82 loops (1.64 s)</td><td>0.531 m</td><td>The plan runs ahead and the elevator <strong>overshoots</strong> by about 3 cm</td></tr>
+<tr><td>Profile, feedback and a constant <code class="inline">kG</code> only (like Lesson 44.1)</td><td>105 loops (2.10 s)</td><td>0.500 m</td><td>The elevator <strong>lags</strong> the plan and arrives late</td></tr>
+</tbody>
+</table>
+<p>Without a feedforward that knows about the plan's velocity, the feedback has to do all the work of moving, and a PID controller can only act on an error that already exists: the elevator trails the plan, and then, with feedback gains strong enough to catch up, it is still going too fast at the end. Measured another way, the largest gap between the plan and the elevator was 13 mm with the full package, 31 mm with the one-number feedforward and 233 mm with a constant <code class="inline">kG</code>.</p>
+<p>The feedforward is not perfect even in the best row. This simulation updates the elevator in a simple way, and the feedforward formula assumes a slightly different one, so 13 mm of difference remains. That remainder is exactly the job of the feedback. A real mechanism differs from its model by much more, in friction, battery sag and wear, so the feedback is never "just for show".</p>
+<h2>The Same Idea for an Arm</h2>
+<p>An arm follows the same recipe with <code class="inline">ArmFeedforward</code>, with the position in <strong>radians</strong> and the angle 0 meaning horizontal, as in Lesson 42.3:</p>
+<pre class="code"><code>ArmFeedforward feedforward = new ArmFeedforward(kS, kG, kV, kA);</code></pre>
+<p>Its gravity term is <code class="inline">kG × cos(angle)</code>: biggest when the arm is horizontal, zero when it points straight up or down. Its two-number call, <code class="inline">calculate(position, velocity)</code>, takes an <strong>angle and a velocity</strong>, with no acceleration term. A three-number call, <code class="inline">calculate(currentAngle, currentVelocity, nextVelocity)</code>, includes the acceleration the way the elevator's two-number call does. The plan's position is the angle to give it. Two things you can see in WPILib's source: the arm's two-number call is <em>not</em> the same shape as the elevator's two-number call (Lesson 44.5 lists that), and the arm's three-number call, when <code class="inline">kA</code> is 0.1 or more, needs native libraries that our practice tools do not have, so no exercise here uses it. If the arm's angle wraps around, use <code class="inline">enableContinuousInput</code> on the controller (Chapter 53).</p>
+<h2>Try It Yourself</h2>
+<p>Use your project from Lessons 43.1 to 44.1 (do not commit these changes). These steps were not run when this lesson was written, so tell a mentor if a name differs on your version.</p>
+<ol>
+  <li>Replace <code class="inline">Elevator.java</code> with the class in this lesson. Add the imports <code class="inline">org.wpilib.math.controller.ProfiledPIDController</code>, <code class="inline">org.wpilib.math.trajectory.TrapezoidProfile</code> and keep the ones from Lesson 44.1. Keep the gravity constant in <code class="inline">ElevatorIOSim</code>, <code class="inline">moveToCommand(0.5)</code> in <code class="inline">Robot.java</code>, and the printing side job.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and click <strong>Teleoperated</strong> in the Robot State window. The printed position should rise and settle at <code class="inline">0.50</code> in about 1.3 seconds. On the course's code checker the move command ended after 63 loops. Your numbers should be close.</li>
+  <li>Change <code class="inline">feedforward.calculate(lastSetpointVelocity, nextSetpointVelocity)</code> to <code class="inline">feedforward.calculate(nextSetpointVelocity)</code> and run again. On the course's code checker the move command ended after 82 loops instead of 63, and the position went up to about <code class="inline">0.53</code> before coming back to <code class="inline">0.50</code>. Look for a value above <code class="inline">0.50</code> in your printout. (Setting <code class="inline">KA_VOLTS_PER_METER_PER_SECOND_SQUARED</code> to <code class="inline">0.0</code> gave exactly the same result on the checker, because with no <code class="inline">kA</code> the two-number call has nothing to add for acceleration.)</li>
+  <li>Undo step 3. Replace the <code class="inline">feedforwardVolts</code> line with <code class="inline">double feedforwardVolts = KG_VOLTS;</code> and run. On the checker the move ended after 105 loops, and the elevator trailed the plan the whole way: the position arrived late, and a little short (about <code class="inline">0.48</code>) when the move command ended.</li>
+  <li>Undo step 4. Change <code class="inline">MAX_VELOCITY_METERS_PER_SECOND</code> to <code class="inline">0.3</code> and run: the move should take longer, about 1.9 seconds (0.5 / 0.3 + 0.3 / 1.5 = 1.87 s, plus the settling).</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or by deleting the lines.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Feeding the feedforward the goal's velocity.</strong> The goal velocity is 0 for a move that ends at rest. The feedforward needs the <strong>setpoint's</strong> velocity, which is what changes during the move.",
+      "<strong>Using <code class=\"inline\">calculate(velocity)</code> and calling it done.</strong> It compiles, it moves the elevator, and it ignores acceleration: the plan runs ahead of the mechanism and the end of the move overshoots.",
+      "<strong>Mixing up which velocity is \"current\" and which is \"next\".</strong> The first number is last loop's setpoint velocity and the second is this loop's. Swapped, the acceleration has the wrong sign.",
+      "<strong>Reading <code class=\"inline\">getSetpoint()</code> before calling <code class=\"inline\">calculate</code>.</strong> The plan has not advanced yet, so you get last loop's velocity and the feedforward is a loop late.",
+      "<strong>Passing the goal only inside <code class=\"inline\">runControl</code>.</strong> <code class=\"inline\">atGoal()</code> sees the old goal and a move command may finish at once.",
+      "<strong>Forgetting <code class=\"inline\">reset</code>.</strong> The plan starts at position 0 and the first loop slams the elevator toward 0 (Lesson 54.2).",
+      "<strong>A goal at a travel stop.</strong> The stop refuses the small voltage that holds the carriage (Lesson 44.1), so keep goals a little inside it.",
+      "<strong>Using an arm's feedforward calls like an elevator's.</strong> The two-number calls mean different things.",
+      "<strong>Sending the sum around the private voltage method.</strong> The 12 V cap, the <code class=\"inline\">connected</code> check and the travel stops must still apply."
+    ],
+    takeaways: [
+      "A complete mechanism controller has three pieces: a profile (the plan), a feedforward (the voltage the plan needs) and feedback (the correction).",
+      "With a <code class=\"inline\">ProfiledPIDController</code>, one loop pass is: <code class=\"inline\">calculate</code> the feedback, read <code class=\"inline\">getSetpoint().velocity</code>, give the feedforward the last and the new setpoint velocity, remember it, and add the two voltages.",
+      "In WPILib 2027, <code class=\"inline\">ElevatorFeedforward.calculate(current, next)</code> takes two velocities, and their difference supplies the <code class=\"inline\">kA</code> term. The one-number call assumes no acceleration.",
+      "Keep the goal inside the controller and ask it <code class=\"inline\">atGoal()</code>, so that a move ends only when the plan has arrived and the mechanism is close.",
+      "Call <code class=\"inline\">reset</code> when the real position becomes known again, and call <code class=\"inline\">calculate</code> once per loop.",
+      "In the made-up elevator, dropping the acceleration term made it overshoot by 3 cm, and dropping the velocity feedforward made it arrive late. Feedback alone cannot do both jobs."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 25.3 (a command replacing another), 41.4 and 42.3 (the arm's zero position), 43.2-43.4 (IO, simulation, voltage method), 44.1, 44.3, 44.5 (the elevator, the feedforward's two-number meaning, tunable gains) and 54.2; WPILib's <code class=\"inline\">profiled-pidcontroller.rst</code>, <code class=\"inline\">combining-feedforward-feedback.rst</code> and <code class=\"inline\">feedforward.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>; the feedforward page still describes the older velocity-and-acceleration call, which 2027 replaced); <code class=\"inline\">ProfiledPIDController</code> (<code class=\"inline\">calculate</code>, <code class=\"inline\">getSetpoint</code>, <code class=\"inline\">atGoal</code>, <code class=\"inline\">reset</code>, <code class=\"inline\">setGoal</code>), <code class=\"inline\">ElevatorFeedforward.calculate(current, next)</code> and <code class=\"inline\">ArmFeedforward</code> (both <code class=\"inline\">calculate</code> forms) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source; the arm's three-number form, with a <code class=\"inline\">kA</code> of 0.1 or more, loads native libraries that the checker lacks, and was not run); the complete <code class=\"inline\">Elevator</code> above was run on the real Commands v3 scheduler on the course's code checker (alpha 8) with the simulation of Lessons 43.3 and 44.1 (the 63, 82 and 105 loops, the positions and the redirected move come from those runs, and the 13, 31 and 233 mm gaps from a plain-Java loop with the same model); all limits and gains are made up · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/control-2.js</code>, slides 6-7 (\"Proactive Power\", \"Elevator Control\"); the deck runs the controller in the subsystem's <code class=\"inline\">periodic()</code> and calls <code class=\"inline\">ff.calculate(setpoint.velocity)</code>, which in WPILib 2027 is the one-number call that ignores acceleration, so the lesson uses <code class=\"inline\">calculate(last, next)</code> and the private <code class=\"inline\">runControl()</code> of Lesson 44.1"
+  },
+  "54.4": {
+    title: "Tuning, Gotchas and System Identification",
+    ref: "54.4 — Tuning, Gotchas and System Identification (WPILib 2027 SysIdRoutine and ElevatorFeedforward source, wpilib-docs system-identification pages, SysId 2027 tool strings, AdvantageScope export docs, Ch.41.6, Ch.42.3, Ch.44.3, Ch.45.2, Ch.47.3, Ch.49.5, deck control-2)",
+    body: `
+<p>The elevator from Lesson 54.3 follows its plan well because its numbers were chosen to match the simulation. A real mechanism does not come with a label that says its <code class="inline">kG</code>. This lesson is about finding the numbers on a real mechanism safely: the order to tune in, what a wrong number looks like on a graph, the gotchas that cost teams the most time, and <strong>system identification</strong>, a method that <strong>measures</strong> the feedforward numbers instead of guessing. The tuning order here uses the same tools you already know: logging (Chapter 47), AdvantageScope (Chapters 49 and 50) and tuning values (Lessons 44.3 and 45.2). Every simulation number below comes from the made-up elevator of Lesson 54.3.</p>
+<h2>Safety Before Numbers</h2>
+<p>A mechanism under a controller with wrong numbers can move hard and fast. Before you tune anything:</p>
+<ul>
+  <li>Check the encoder's <strong>direction, zero and units</strong> (Lessons 41.4 and 41.6, Chapter 34). A backwards encoder makes a controller push away from its goal.</li>
+  <li>Keep a <strong>mentor</strong> at the Driver Station with a hand on <strong>Disable</strong>, and keep hands, loose clothing and game pieces away from the mechanism.</li>
+  <li>Start with <strong>low limits</strong> and a <strong>low voltage cap</strong> in <code class="inline">setVoltage</code> (Lesson 54.3 caps at 12 V; a first run can use 3 or 4), and with goals well inside the travel stops.</li>
+  <li>Make changes <strong>one number at a time</strong>, and write down each value and what it did.</li>
+</ul>
+<h2>The Order of Tuning</h2>
+<p>Tune from the part of the controller that does the most work to the part that does the least. The order is the one the 6328 deck gave in one line, "feedforward first", with the reasons spelled out:</p>
+<ol>
+  <li><strong>Feedforward first, with the feedback gain at zero.</strong> Hold-and-move the mechanism with voltage alone and get the feedforward right. A good feedforward does most of the work, and an accurate one leaves the feedback almost nothing to fix.</li>
+</ol>
+<p>   - <strong><code class="inline">kG</code></strong> (an elevator's or arm's gravity voltage): the voltage that holds the mechanism still.    - <strong><code class="inline">kS</code></strong> (friction): the smallest voltage that makes it start to move. WPILib's documentation says <code class="inline">kS</code> is nearly impossible to model and must be measured on the real mechanism, while rough values for <code class="inline">kG</code>, <code class="inline">kV</code> and <code class="inline">kA</code> can be calculated from the mechanism's motor, gearing and mass (it names ReCalc, an online calculator).    - <strong><code class="inline">kV</code></strong> (volts for each unit of speed): the voltage at a steady cruise speed, beyond <code class="inline">kG</code> and <code class="inline">kS</code>.    - <strong><code class="inline">kA</code></strong> (volts for each unit of acceleration): last, and often small.</p>
+<ol>
+  <li><strong>Choose conservative limits.</strong> Start with a small maximum velocity and acceleration (Lesson 54.1), from the feedforward's achievable numbers with plenty of margin.</li>
+  <li><strong>Feedback last.</strong> Raise <code class="inline">kP</code> from a small value until the mechanism tracks the plan closely and settles without shaking. Use the procedure from the lesson <em>Tuning a PID Controller</em> in Chapter 53. <code class="inline">kD</code> and <code class="inline">kI</code> are rarely needed when the feedforward is good, and the integral term can wind up during a long move (Chapter 53).</li>
+  <li><strong>Raise the limits step by step.</strong> Increase the maximum velocity, then the maximum acceleration, in small steps. Stop when the plan starts to outrun the mechanism (see below) or the mechanism sounds or looks unhappy. Then back off by a margin.</li>
+  <li><strong>Write the numbers into the code.</strong> A value you tune live is lost when the robot program restarts (Lesson 49.5). Put the final numbers in the defaults and open a pull request (Lesson 45.2).</li>
+</ol>
+<p>The gains can be tuned <strong>live</strong> with the tuning values from Lessons 44.3 and 45.2 and AdvantageScope's tuning mode (Lesson 49.5), so no redeploy is needed for each change. <code class="inline">ProfiledPIDController</code> has <code class="inline">setConstraints</code> for the limits and <code class="inline">setPID</code> for its gains, and <code class="inline">ElevatorFeedforward</code> has setters such as <code class="inline">setKg</code> and <code class="inline">setKv</code>, so a tuning value can be applied the way Lesson 44.3 does, by comparing with the last applied value and updating only when it changed.</p>
+<h2>What to Log, and What to Look For</h2>
+<p>Log these every loop (Lesson 47.3), so the graph can tell the story afterward:</p>
+<pre class="code"><code>Logger.recordOutput("Elevator/GoalMeters", feedback.getGoal().position);
+Logger.recordOutput("Elevator/SetpointMeters", feedback.getSetpoint().position);
+Logger.recordOutput("Elevator/SetpointMetersPerSecond", feedback.getSetpoint().velocity);
+Logger.recordOutput("Elevator/FeedbackVolts", feedbackVolts);
+Logger.recordOutput("Elevator/FeedforwardVolts", feedforwardVolts);</code></pre>
+<p>The measured position, velocity and applied voltage already come from the inputs (Lesson 47.2). In a Line Graph tab (Lesson 49.2), put the <strong>plan</strong> (setpoint position) and the <strong>measurement</strong> (position) on one axis, and the setpoint velocity and the measured velocity on another. The gap between the lines, the <strong>tracking error</strong>, is what you tune against. <code class="inline">FeedbackVolts</code> shows how much work the feedback is doing: with a good feedforward it stays small and the line sits close to zero.</p>
+<h2>What a Wrong Gain Looks Like</h2>
+<p>On the made-up elevator, the true numbers are <code class="inline">kG</code> = 0.5, <code class="inline">kV</code> = 12 and <code class="inline">kA</code> = 1.2, with <code class="inline">kP</code> = 24 and the 0.6 m/s and 1.5 m/s² profile. The table changes <strong>one</strong> feedforward number at a time in the controller (the elevator itself does not change) and records what the 0.5 m move did:</p>
+<table>
+<thead><tr><th>What changed in the feedforward</th><th>Largest gap between plan and elevator</th><th>Furthest position</th><th>Where it ended</th><th>Loops until <code class="inline">atGoal()</code></th></tr></thead>
+<tbody>
+<tr><td>Nothing (the true numbers)</td><td>13 mm</td><td>0.501 m</td><td>0.500 m</td><td>62</td></tr>
+<tr><td><code class="inline">kG</code> = 0.25 (half)</td><td>11 mm</td><td>0.491 m</td><td>0.490 m</td><td>62</td></tr>
+<tr><td><code class="inline">kG</code> = 0.75 (50% more)</td><td>21 mm</td><td>0.511 m</td><td>0.510 m</td><td>62</td></tr>
+<tr><td><code class="inline">kV</code> = 9 (25% low)</td><td>52 mm</td><td>0.500 m</td><td>0.500 m</td><td>84</td></tr>
+<tr><td><code class="inline">kV</code> = 15 (25% high)</td><td>68 mm</td><td>0.553 m</td><td>0.500 m</td><td>83</td></tr>
+<tr><td><code class="inline">kA</code> = 0.6 (half)</td><td>17 mm</td><td>0.517 m</td><td>0.500 m</td><td>62</td></tr>
+<tr><td><code class="inline">kA</code> = 2.4 (double)</td><td>53 mm</td><td>0.500 m</td><td>0.500 m</td><td>84</td></tr>
+</tbody>
+</table>
+<p>Reading the rows:</p>
+<ul>
+  <li><strong>A wrong <code class="inline">kG</code> leaves a constant offset.</strong> The elevator ended 1 cm short with a <code class="inline">kG</code> that was 0.25 V too low and 1 cm high with one 0.25 V too high. The offset is the error in volts divided by <code class="inline">kP</code>: 0.25 V / 24 V per meter = 1.04 cm. A <strong>steady</strong> error that does not go away after the move is a <code class="inline">kG</code> problem, and a larger <code class="inline">kP</code> shrinks it (or fix <code class="inline">kG</code>, which is better).</li>
+  <li><strong>A wrong <code class="inline">kV</code> shows up during the cruise</strong>, as a gap while the speed is steady. Too low and the elevator trails the plan and arrives late. Too high and it runs ahead, overshoots (0.553 m, 5 cm past the goal here) and has to come back.</li>
+  <li><strong>A wrong <code class="inline">kA</code> shows up at the start and the end of the move</strong>, where the speed changes. Too low and the elevator overshoots at the end, because nothing supplies the voltage for slowing down. Too high and it arrives late.</li>
+</ul>
+<p>In this simulation there is no friction, so <code class="inline">kS</code> has no row. On a real mechanism, a <code class="inline">kS</code> that is too low looks like a mechanism that does not start moving until the plan is already ahead of it, and one that stops short and sticks near the goal.</p>
+<p>One more row, because it surprises people: with a good feedforward, even <code class="inline">kP</code> = 0 followed the plan in this simulation (a 12 mm gap). That is only because <strong>the simulation is exactly the model the feedforward describes</strong>. A real mechanism is never exactly its model, so keep a feedback term and let it do the small corrections.</p>
+<h2>When the Limits Are Too High</h2>
+<p>A profile can only ask. If the plan accelerates faster than the motor can, the mechanism falls behind, and the feedback pushes harder, which saturates the voltage cap. On the made-up elevator with the same numbers, but limits of 3.0 m/s and 20 m/s² (far above what 12 V can do):</p>
+<table>
+<thead><tr><th>Limits</th><th>Largest gap</th><th>Loops at the 12 V cap</th><th>Loops until <code class="inline">atGoal()</code></th></tr></thead>
+<tbody>
+<tr><td>0.6 m/s, 1.5 m/s²</td><td>13 mm</td><td>0</td><td>62</td></tr>
+<tr><td>3.0 m/s, 20 m/s²</td><td>326 mm</td><td>10</td><td>78</td></tr>
+</tbody>
+</table>
+<p>The plan ran 33 cm ahead of the elevator, the motor sat at its limit for ten loops, and the move finished <strong>later</strong> than with the modest limits. Asking for too much made it slower. On the graph this looks like the measured line trailing a clean plan, and the voltage line flat against 12. Lower the limits until the voltage line is not touching the cap and the lines track.</p>
+<h2>Gotchas Worth Knowing</h2>
+<table>
+<thead><tr><th>Gotcha</th><th>What happens</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td><strong>Units that do not match</strong></td><td>A limit in m/s with a position in rotations, or gains from one unit used with another, gives numbers that are wrong by a constant factor and no error</td><td>Write the unit in every constant's name (Lesson 45.3) and keep position, limits and gains in the same unit</td></tr>
+<tr><td><strong>A gear ratio changed</strong></td><td>Gains and limits that were in motor units are now wrong (Lesson 42.3)</td><td>Re-measure after any gearbox change</td></tr>
+<tr><td><strong>Goal versus setpoint</strong></td><td>Feedforward fed the goal's velocity, or "done" decided from the measurement alone</td><td>Feedforward gets <code class="inline">getSetpoint().velocity</code>; "done" is <code class="inline">atGoal()</code> (Lessons 54.2 and 54.3)</td></tr>
+<tr><td><strong>No <code class="inline">reset</code></strong></td><td>The plan starts at 0 and the first loop slams the mechanism</td><td><code class="inline">reset</code> when the real position is known and whenever the mechanism may have moved on its own (Lesson 54.2)</td></tr>
+<tr><td><strong>Feedback tuned before feedforward</strong></td><td>A large <code class="inline">kP</code> hides a bad feedforward, shakes the mechanism and has to be re-tuned</td><td>Follow the order above</td></tr>
+<tr><td><strong>Duty cycle instead of voltage</strong></td><td>The same number moves the mechanism differently as the battery sags</td><td>Send feedforward-plus-feedback as a <strong>voltage</strong> (WPILib's documentation says so for exactly this reason)</td></tr>
+<tr><td><strong>A slow loop</strong></td><td>The plan advances 20 ms per call, however long the loop really took (Lesson 54.2)</td><td>Fix overruns first (Lesson 51.4)</td></tr>
+<tr><td><strong>A goal outside the travel</strong></td><td>The plan heads for a position the mechanism cannot reach</td><td>Clamp goals inside the stops (Lesson 54.3)</td></tr>
+<tr><td><strong>A mechanism that wraps around</strong></td><td>The controller takes the long way round</td><td>Use continuous input on the controller (Chapter 53)</td></tr>
+<tr><td><strong>Aggressive limits</strong></td><td>The plan runs away from the mechanism and the move takes longer</td><td>Raise limits in steps and watch the voltage line</td></tr>
+</tbody>
+</table>
+<h2>System Identification: Measuring Instead of Guessing</h2>
+<p>Every number in this chapter so far has been made up. On a real mechanism, you can <strong>measure</strong> the feedforward numbers with <strong>system identification</strong>. WPILib's <strong>SysId</strong> tool does it in two parts: a routine in the robot code that runs the mechanism through scripted tests and logs the result, and the SysId application on a laptop that fits a model to the log and reports <code class="inline">kS</code>, <code class="inline">kV</code> and <code class="inline">kA</code> (and <code class="inline">kG</code> for an elevator or an arm).</p>
+<p>SysId assumes the same models as the WPILib feedforward classes, one for each mechanism type:</p>
+<table>
+<thead><tr><th>SysId analysis</th><th>Model it fits</th><th>Matches</th></tr></thead>
+<tbody>
+<tr><td>Simple motor</td><td><code class="inline">V = kS·sgn(v) + kV·v + kA·a</code></td><td><code class="inline">SimpleMotorFeedforward</code> (flywheels, turrets, horizontal sliders)</td></tr>
+<tr><td>Elevator</td><td><code class="inline">V = kG + kS·sgn(v) + kV·v + kA·a</code></td><td><code class="inline">ElevatorFeedforward</code></td></tr>
+<tr><td>Arm</td><td><code class="inline">V = kG·cos(θ) + kS·sgn(v) + kV·v + kA·a</code></td><td><code class="inline">ArmFeedforward</code></td></tr>
+</tbody>
+</table>
+<p><strong>The four tests.</strong> The routine runs two kinds of test, each forward and backward:</p>
+<ul>
+  <li><strong>Quasistatic:</strong> the voltage ramps up slowly, so slowly that the acceleration is negligible. That isolates <code class="inline">kS</code> and <code class="inline">kV</code>. (The default ramp is 1 volt per second.)</li>
+  <li><strong>Dynamic:</strong> a constant <strong>step voltage</strong> is applied, so the data shows how the mechanism accelerates. That isolates <code class="inline">kA</code>. (The default step is 7 volts.)</li>
+</ul>
+<p>Both stop on a timeout, 10 seconds by default.</p>
+<h3>The Robot Side (Commands v3)</h3>
+<p>In WPILib 2027 with Commands v3, the routine lives in <code class="inline">org.wpilib.command3.sysid</code>. Inside the elevator of Lesson 54.3 it looks like this:</p>
+<pre class="code"><code>private final SysIdRoutine routine = new SysIdRoutine(
+    SysIdRoutine.Config.defaults(),
+    new SysIdRoutine.SysIdMechanism(this::driveVolts, this::logMotion, this));
+
+private void driveVolts(Voltage volts)
+{
+    setVoltage(volts.in(Volts));
+}
+
+private void logMotion(SysIdRoutineLog log)
+{
+    log.motor("elevator")
+        .voltage(Volts.of(inputs.appliedVolts))
+        .linearPosition(Meters.of(inputs.positionMeters))
+        .linearVelocity(MetersPerSecond.of(inputs.velocityMetersPerSecond));
+}
+
+public Command sysIdQuasistatic(SysIdRoutine.Direction direction)
+{
+    return routine.quasistatic(direction);
+}
+
+public Command sysIdDynamic(SysIdRoutine.Direction direction)
+{
+    return routine.dynamic(direction);
+}</code></pre>
+<p>Read it as three small pieces: the <strong>drive</strong> callback receives the voltage the routine wants and sends it to the motor (here through the private <code class="inline">setVoltage</code>, so the <strong>travel stops and the voltage cap still apply</strong>), the <strong>log</strong> callback records the voltage, position and velocity the fit needs, and the <strong>commands</strong> run one test each. The imports are <code class="inline">org.wpilib.command3.sysid.SysIdRoutine</code>, <code class="inline">org.wpilib.sysid.SysIdRoutineLog</code>, <code class="inline">org.wpilib.units.measure.Voltage</code> and the static <code class="inline">Volts</code>, <code class="inline">Meters</code> and <code class="inline">MetersPerSecond</code> from <code class="inline">org.wpilib.units.Units</code>. This code compiled on the course's code checker; it could not run there, because logging needs native libraries.</p>
+<p><code class="inline">Config.defaults()</code> uses the 1 V/s ramp, the 7 V step and the 10 s timeout. A mechanism with a short travel will reach its stop long before ten seconds, so for an elevator build the configuration yourself with a gentler ramp, a lower step and a shorter timeout, with <code class="inline">SysIdRoutine.Config.useDataLog(rampRate, stepVoltage, timeout)</code> (the three arguments are a ramp in volts per second, a voltage and a time, from the units library).</p>
+<p>Bind the four commands to controller buttons (Chapters 38 and 39) that you must <strong>hold</strong>, so that you can stop a test at once by letting go. WPILib's documentation recommends this, and warns that the routine only creates voltage commands: <strong>it is up to you to make sure hard or soft limits stop the mechanism</strong>.</p>
+<h3>The Laptop Side</h3>
+<p>After the tests, get the log file off the robot (the Data Log Tool, Lesson 31.1). WPILib's documentation warns that only a log with a <strong>single routine</strong> in it can be analyzed: if you test one mechanism and then another, get the log off or restart the robot controller in between. Open the SysId tool (VS Code's <em>Start Tool</em> option, or the WPILib Tools shortcut on Windows; Lesson 31.1). Its steps, with labels confirmed in the tool itself:</p>
+<ol>
+  <li>In the <strong>Log Loader</strong> pane, click <strong>Open data log file...</strong>, and choose the log.</li>
+  <li>Find the entry whose name contains "state" and drag it into the <strong>Test State</strong> slot of the <strong>Data Selector</strong>. The routine names it <code class="inline">sysid-test-state-</code> followed by the mechanism's name.</li>
+  <li>Drag the entries for <strong>Position</strong>, <strong>Velocity</strong> and <strong>Voltage</strong> into their slots. Check the <strong>Units</strong> setting: if the log used meters but the analysis expects something else, <strong>Override Units</strong> lets you fix it. The <strong>Analysis Type</strong> must match the mechanism (simple motor, elevator or arm).</li>
+  <li>Load the data and read the Feedforward section: <code class="inline">kS</code>, <code class="inline">kV</code>, <code class="inline">kA</code> (and <code class="inline">kG</code>) appear, with fit diagnostics and plots.</li>
+</ol>
+<p>How good is the fit? WPILib's documentation gives rules of thumb: a simulated-velocity r-squared above about 0.9 is a good fit, the <strong>acceleration</strong> r-squared rarely goes above 0.5 even on good data and below about 0.2 means <code class="inline">kA</code> is doubtful (reduce vibration if you can), and the quasistatic graph of velocity against time should be nearly a straight line while the dynamic one should approach a steady speed like an exponential curve. If the plots look wrong, suspect the setup, not the tool: a wrong <strong>Velocity Threshold</strong> (too low gives a leading tail on the quasistatic plot, too high leaves a gap in the acceleration-velocity plot), a noisy encoder (a larger <strong>Window Size</strong> helps) or a wrong unit.</p>
+<p>SysId can also suggest <strong>feedback</strong> gains. WPILib's documentation calls them educated guesses, a starting point for tuning, and warns that the <strong>controller settings</strong> (the loop period, the output range, whether the loop runs on the robot or on the motor controller, and the units) must match how your loop really works, or the numbers are wrong. If your loop is WPILib's <code class="inline">PIDController</code> on the robot, use the settings for a loop on the robot. For a loop that runs on a SPARK, the settings differ (the lesson <em>Closed Loop on the Motor Controller (SPARK)</em> in Chapter 53).</p>
+<p>If your project uses AdvantageKit (Chapter 47), the log is not a plain WPILib log. AdvantageScope's documentation says that an AdvantageKit log can be exported for SysId with its <strong>AdvantageKit Cycles</strong> option, and that logs made in <strong>simulation</strong> should not be exported for SysId, because SysId needs timestamps that the default export does not give. Real mechanisms only.</p>
+<h2>Try It Yourself</h2>
+<p>Do steps 1 to 3 on your laptop in simulation (Lesson 31.3). Steps 4 to 6 happen <strong>with a mentor, on the practice robot</strong>, never alone. These steps were not run when this lesson was written, so tell a mentor if a name or a label differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>With the elevator of Lesson 54.3 in simulation and a project that has AdvantageKit (Chapter 47), add the lines from the "What to Log" section, run the simulation, and open AdvantageScope on it (Lesson 49.1). Put <code class="inline">SetpointMeters</code> and the position on one Line Graph axis. (Without AdvantageKit, use the printed position from Lesson 44.1 instead.)</li>
+  <li>Change <code class="inline">KG_VOLTS</code> in the <strong>feedforward</strong> only (not in the simulation's <code class="inline">GRAVITY_VOLTS</code>) to <code class="inline">0.25</code>. Run and watch the elevator stop about 1 cm short of 0.50. Change it to <code class="inline">0.75</code> and watch it stop about 1 cm high. Put <code class="inline">KG_VOLTS</code> back to <code class="inline">0.5</code>.</li>
+  <li>Change the limits to <code class="inline">3.0</code> and <code class="inline">20.0</code>. Run again. The position should trail the setpoint, and (if you log the applied volts) the voltage should sit at 12 for several loops. The move should take longer than before. Put the limits back to <code class="inline">0.6</code> and <code class="inline">1.5</code>.</li>
+  <li>With a mentor, find out which Shockwave mechanisms have a feedforward and a profile, and where their numbers came from (a calculation, a SysId run, hand tuning). Ask which of them have <strong>real</strong> numbers and which still have examples.</li>
+  <li>With a mentor, read the team's SysId routine if there is one. Which callbacks does it use? Does the drive callback respect the travel stops?</li>
+  <li>Watch (do not run) a mentor run the four tests on a mechanism with a hand on the hold-to-run button, then open the log in the SysId tool as described in this lesson. Compare the fit's <code class="inline">kV</code> and <code class="inline">kA</code> with what is in the code.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Tuning <code class=\"inline\">kP</code> first.</strong> A strong feedback gain hides a poor feedforward until the battery sags or the mechanism changes.",
+      "<strong>Reading a steady offset as a feedback problem.</strong> A constant gap that stays after the move is usually <code class=\"inline\">kG</code>. Raising <code class=\"inline\">kP</code> only hides it.",
+      "<strong>Raising the limits and the gains at the same time.</strong> If it gets worse you cannot tell which change did it.",
+      "<strong>Copying numbers from another robot.</strong> <code class=\"inline\">kG</code>, <code class=\"inline\">kV</code> and <code class=\"inline\">kA</code> belong to one mechanism, gearbox and weight. A deck, a tutorial or another team's code gives a starting idea, never the answer.",
+      "<strong>Running SysId with no stop plan.</strong> The tests drive the mechanism with voltage and no goal. Keep the travel stops in the drive callback and hold-to-run buttons.",
+      "<strong>Using a log with more than one routine, or a simulation log.</strong> The analysis fails or lies.",
+      "<strong>Trusting the fit without looking at the plots.</strong> The r-squared numbers and the plots say whether the fit is good; the gains alone do not.",
+      "<strong>Keeping the gains only in the live tuning values.</strong> They vanish when the program restarts.",
+      "<strong>Using the deck's SysId code.</strong> <code class=\"inline\">Direction.kForward</code> is gone in 2027 (it is <code class=\"inline\">FORWARD</code>), and the rest is the Commands v2 form; this course uses the Commands v3 class above."
+    ],
+    takeaways: [
+      "Tune in this order: safety checks, then the feedforward (<code class=\"inline\">kG</code>, <code class=\"inline\">kS</code>, <code class=\"inline\">kV</code>, <code class=\"inline\">kA</code>) with feedback off, then conservative limits, then <code class=\"inline\">kP</code>, then raise the limits in steps, then write the numbers into the code.",
+      "On the plan-versus-measurement graph, a constant offset after the move is <code class=\"inline\">kG</code>, a gap during the cruise is <code class=\"inline\">kV</code>, and a gap while speeding up or slowing down is <code class=\"inline\">kA</code>. In this lesson's simulation, a <code class=\"inline\">kG</code> error of 0.25 V left a 1 cm offset at <code class=\"inline\">kP</code> = 24, which is 0.25 divided by 24.",
+      "Limits above what the motor can deliver make the plan outrun the mechanism and the move slower, with the voltage pinned at its cap.",
+      "System identification measures the feedforward gains: four tests (quasistatic and dynamic, forward and backward) are run by a <code class=\"inline\">SysIdRoutine</code> in the robot code, and the SysId application fits the model to the log.",
+      "In Commands v3 the routine is <code class=\"inline\">org.wpilib.command3.sysid.SysIdRoutine</code>, with a drive callback, a log callback and one command per test. Send the drive voltage through the subsystem's private voltage method, and hold-to-run buttons so you can stop.",
+      "Check the fit's diagnostics, make the controller settings match the loop, and use real-mechanism logs only."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 31.1 (the tools), 34 (units), 41.4 and 41.6 (zeroing, first-run safety), 42.3 (units and gear ratio), 44.3, 45.2, 45.3 (tunable values, constants), 47.2 and 47.3 (inputs, <code class=\"inline\">recordOutput</code>), 49.1, 49.2 and 49.5 (AdvantageScope, tuning mode, the <code class=\"inline\">/Tuning</code> path), 51.4 (overruns), 54.1 to 54.3, and <code class=\"inline\">advantagescope/v27-beta-1/11-overview-log-files-export.md</code> (exporting for SysId, \"AdvantageKit Cycles\", no simulation logs); WPILib's <code class=\"inline\">system-identification/</code> pages (<code class=\"inline\">introduction.rst</code>, <code class=\"inline\">creating-routine.rst</code>, <code class=\"inline\">running-routine.rst</code>, <code class=\"inline\">loading-data.rst</code>, <code class=\"inline\">analyzing-gains.rst</code>, <code class=\"inline\">viewing-diagnostics.rst</code>), <code class=\"inline\">controllers/feedforward.rst</code> (kS must be measured; ReCalc) and <code class=\"inline\">combining-feedforward-feedback.rst</code> (voltage, not duty cycle), wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>; <code class=\"inline\">SysIdRoutine</code> (<code class=\"inline\">Config.defaults</code>, <code class=\"inline\">Config.useDataLog</code>, <code class=\"inline\">SysIdMechanism</code>, <code class=\"inline\">Direction</code>, defaults of 1 V/s, 7 V and 10 s), <code class=\"inline\">SysIdRoutineLog</code> and <code class=\"inline\">ElevatorFeedforward</code>'s setters and achievable-limit methods were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source); the SysId labels (Log Loader, Open data log file..., Data Selector, Test State, Override Units, Analysis Type) were found in the 2027 SysId program file (not run), while the docs' \"Gain Settings Preset\", \"Max Acceptable Control Effort\" and \"Diagnostics\" are named differently there and are not used; the two tables of simulation numbers were run on the course's code checker (alpha 8) as plain Java with the model of Lessons 43.3 and 44.1; the routine code above compiled there and was not run; nothing was run on a robot; the elevator numbers are made up · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/control-2.js</code>, slides 8-10 (\"Tuning &amp; Gotchas\", \"Stop Guessing Constants\", \"From Data to Constants\"); the deck's SysId code (<code class=\"inline\">new SysIdRoutine.Config()</code>, <code class=\"inline\">SysIdRoutine.Mechanism</code>, <code class=\"inline\">Direction.kForward</code>) is the Commands v2 form (v2 still exists in 2027 as <code class=\"inline\">org.wpilib.command2.sysid</code>, where the direction is now <code class=\"inline\">Direction.FORWARD</code>, not <code class=\"inline\">kForward</code>), and the Commands v3 form is <code class=\"inline\">Config.defaults()</code>, <code class=\"inline\">SysIdMechanism</code> and <code class=\"inline\">Direction.FORWARD</code>; its advice to \"grab the .wpilog and open it in the SysId tool or AdvantageScope\" is changed because AdvantageScope does not do the fit and its export has the cautions above; its \"kS and kV from quasistatic, kA from dynamic\" is kept as WPILib's documentation words it; its \"Feedforward First\" is kept"
+  },
+};
+
+let currentItem = "54.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
