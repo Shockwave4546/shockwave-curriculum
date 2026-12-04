@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.57 — Drivetrain II: The Swerve Subsystem (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.57 — Drivetrain II: The Swerve Subsystem</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps for your own laptop in simulation, or the practice robot with a mentor).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "57.1": {
+    title: "A Swerve Module and Its IO Layer",
+    ref: "57.1 — A Swerve Module and Its IO Layer (REVLib 2027 SparkMax, RelativeEncoder, SparkAbsoluteEncoder and AbsoluteEncoderConfig source, Lessons 41.3, 41.4, 43.2, 43.3, 47.2, 56.2)",
+    body: `
+<p>"Swerve Kinematics" (Lesson 56.2) ended with a list of commands: a speed and an angle for each of four modules. This chapter builds everything that makes four real modules obey that list. It has four lessons. This one builds <strong>one module's hardware boundary</strong>: what a module is made of, how its sensors and motors are hidden behind an IO interface (Lesson 43.2), and how to line up its zero. Lesson 57.2 puts a controller on top of it, Lesson 57.3 puts four of them in a drive subsystem, and Lesson 57.4 drives the robot. "Odometry and Pose Estimation" comes after that and uses what the modules measure.</p>
+<p>Nothing in the structure is new. A module is a small mechanism with two motors and a sensor, and Chapters 43 and 47 already showed how to wrap one: an inputs class, an interface, a real implementation and a simulation. What is new is the content: two motors in one boundary, an angle that never stops turning, and an offset that has to be measured once per module.</p>
+<h2>One Module: Two Motors and One Sensor</h2>
+<p>A swerve module is a wheel that can both <strong>roll</strong> and <strong>steer</strong>, and it needs three pieces of hardware to do it:</p>
+<table>
+<thead><tr><th>Part</th><th>Job</th><th>What the code needs from it</th></tr></thead>
+<tbody>
+<tr><td><strong>Drive motor</strong> (with the wheel)</td><td>Rolls the wheel</td><td>How far and how fast the wheel has turned; a voltage to command</td></tr>
+<tr><td><strong>Turn motor</strong></td><td>Steers the whole wheel assembly around a vertical axis</td><td>A voltage to command</td></tr>
+<tr><td><strong>Absolute encoder</strong> on the steering shaft</td><td>Measures which way the wheel points</td><td>The angle, from the moment the robot powers on (Lesson 41.3)</td></tr>
+</tbody>
+</table>
+<p>The drive motor's own encoder is a relative encoder (Lesson 41.3): it counts wheel motion since power-up, which is all that speed and distance need. The steering angle is different. When the robot powers on, the wheels can be pointing anywhere, and a robot that does not know where they point cannot drive in the direction it intends. That is the reason for an <strong>absolute</strong> encoder on the steering shaft: it reports the angle from the first loop, with no homing.</p>
+<p>Everything that follows uses an <strong>example module</strong> with the numbers of the team's current modules, which are <strong>REV MAXSwerve</strong> modules with the 14-tooth drive pinion. It has a NEO drive motor and a NEO steering motor, each on its own REV SPARK MAX, a REV Through Bore Encoder on the steering shaft wired to the turn SPARK's data port, a drive reduction of 4.7143 motor turns per wheel turn (worked out below) and a 3 inch wheel, which is a radius of 0.0381 m. The team's CAN IDs are 11 to 14 for the drive motors and 21 to 24 for the turn motors. <strong>The ratio, the wheel size and the CAN IDs are the team's real current numbers. The motor and encoder choices, the current limits and the encoder preset are examples</strong>, and the offsets are measured on the robot (below). All of them belong in the constants (Lesson 45.3), and a mentor confirms them on the real robot.</p>
+<p>The code uses REV's SPARK MAX library, the controller we use now. Other vendors' libraries have different classes and calls. If the team changes controllers, only the real IO class of this lesson changes.</p>
+<h2>What the IO Layer Reports</h2>
+<p>The inputs follow Lesson 43.2's habits: units in the names, what really happened rather than what was asked for, and a <code class="inline">connected</code> flag that starts false. A module has two motors, so it has two sets of fields:</p>
+<pre class="code"><code>import org.littletonrobotics.junction.AutoLog;
+
+public interface ModuleIO
+{
+    @AutoLog
+    public static class ModuleIOInputs
+    {
+        public boolean driveConnected = false;
+        public double drivePositionRad = 0.0;
+        public double driveVelocityRadPerSec = 0.0;
+        public double driveAppliedVolts = 0.0;
+        public double driveCurrentAmps = 0.0;
+
+        public boolean turnConnected = false;
+        public double turnPositionRad = 0.0;
+        public double turnAppliedVolts = 0.0;
+        public double turnCurrentAmps = 0.0;
+    }
+
+    void updateInputs(ModuleIOInputs inputs);
+
+    void setDriveVoltage(double volts);
+
+    void setTurnVoltage(double volts);
+}</code></pre>
+<p>Three choices in it are worth a sentence each:</p>
+<ul>
+  <li><strong>The drive side reports the wheel's turning, in radians and radians per second, not meters.</strong> The wheel's radius is a fact about the wheel, and the gear ratio is a fact about the module. The IO removes the gear ratio, so the subsystem sees the <strong>wheel</strong>. The wheel radius is applied one level up, in Lesson 57.2, where a meter first means something. This is the same split as Lesson 55.4's flywheel: the IO hands up the wheel, the subsystem decides.</li>
+  <li><strong>The turn side reports one angle, <code class="inline">turnPositionRad</code>, straight from the absolute encoder</strong>, after the offset. It reads from 0 up to (but not including) one full turn, in radians, and wraps (Lesson 41.4). There is no turn velocity: nothing in this chapter needs one.</li>
+  <li><strong>Both commands are voltages.</strong> As in Lesson 43.2, voltage means the same on every controller and lets the controller compensate for battery sag. How a voltage turns into motion is the implementation's business, so the same interface fits an implementation that runs the loops on the SPARK (Lesson 53.5). It has no <code class="inline">zeroPosition()</code> method. The steering zero is an offset <strong>inside the SPARK's configuration</strong>, written once, and the drive position needs no zero at all.</li>
+</ul>
+<h2>The Real Implementation: REV SPARK MAX</h2>
+<p>Read this against Lesson 43.2's <code class="inline">ElevatorIOSparkMax</code> and Lesson 55.4's <code class="inline">FlywheelIOSparkMax</code>. It is those two classes side by side, one for each motor:</p>
+<pre class="code"><code>import com.revrobotics.AbsoluteEncoder;
+import com.revrobotics.PersistMode;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.ResetMode;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.AbsoluteEncoderConfig;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
+import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.util.Signal;
+import org.wpilib.hardware.bus.CANPort;
+
+public class ModuleIOSparkMax implements ModuleIO
+{
+    // The team's current modules: REV MAXSwerve with the 14-tooth drive pinion
+    // (REV's MAXSwerve-Java-Template: (45 * 22) / (pinion teeth * 15) = 990 / 210 = 4.7143)
+    private static final double DRIVE_PINION_TEETH = 14.0;
+    private static final double DRIVE_MOTOR_ROTATIONS_PER_WHEEL_ROTATION = (45.0 * 22.0) / (DRIVE_PINION_TEETH * 15.0);
+    // Example values (not checked on the robot yet)
+    private static final CANPort CAN_PORT = CANPort.CAN_S0;
+    private static final boolean DRIVE_INVERTED = false;
+    private static final boolean TURN_INVERTED = false;
+    private static final double TWO_PI = 2.0 * Math.PI;
+
+    private final SparkMax driveMotor;
+    private final SparkMax turnMotor;
+    private final RelativeEncoder driveEncoder;
+    private final AbsoluteEncoder turnEncoder;
+
+    public ModuleIOSparkMax(int driveCanId, int turnCanId, double zeroOffsetRotations)
+    {
+        driveMotor = new SparkMax(CAN_PORT, driveCanId, MotorType.kBrushless);
+        turnMotor = new SparkMax(CAN_PORT, turnCanId, MotorType.kBrushless);
+        driveEncoder = driveMotor.getEncoder();
+        turnEncoder = turnMotor.getAbsoluteEncoder();
+
+        SparkMaxConfig driveConfig = new SparkMaxConfig();
+        driveConfig.idleMode(IdleMode.kBrake).smartCurrentLimit(40).inverted(DRIVE_INVERTED);
+        driveMotor.configure(driveConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+
+        SparkMaxConfig turnConfig = new SparkMaxConfig();
+        turnConfig.idleMode(IdleMode.kBrake).smartCurrentLimit(20).inverted(TURN_INVERTED);
+        turnConfig.absoluteEncoder
+            .apply(AbsoluteEncoderConfig.Presets.REV_ThroughBoreEncoderV2)
+            .zeroOffset(zeroOffsetRotations);
+        turnMotor.configure(turnConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    }
+
+    @Override
+    public void updateInputs(ModuleIOInputs inputs)
+    {
+        Signal&lt;Double&gt; drivePosition = driveEncoder.getPosition();
+        Signal&lt;Double&gt; driveVelocity = driveEncoder.getVelocity();
+        Signal&lt;Double&gt; turnPosition = turnEncoder.getPosition();
+
+        inputs.driveConnected = drivePosition.isValid() &amp;&amp; driveVelocity.isValid();
+        inputs.drivePositionRad = drivePosition.get() * TWO_PI / DRIVE_MOTOR_ROTATIONS_PER_WHEEL_ROTATION;
+        inputs.driveVelocityRadPerSec =
+            driveVelocity.get() * TWO_PI / 60.0 / DRIVE_MOTOR_ROTATIONS_PER_WHEEL_ROTATION;
+        inputs.driveAppliedVolts = driveMotor.getAppliedOutput().get() * driveMotor.getBusVoltage().get();
+        inputs.driveCurrentAmps = driveMotor.getOutputCurrent().get();
+
+        inputs.turnConnected = turnPosition.isValid();
+        inputs.turnPositionRad = turnPosition.get() * TWO_PI;
+        inputs.turnAppliedVolts = turnMotor.getAppliedOutput().get() * turnMotor.getBusVoltage().get();
+        inputs.turnCurrentAmps = turnMotor.getOutputCurrent().get();
+    }
+
+    @Override
+    public void setDriveVoltage(double volts)
+    {
+        driveMotor.setVoltage(volts);
+    }
+
+    @Override
+    public void setTurnVoltage(double volts)
+    {
+        turnMotor.setVoltage(volts);
+    }
+}</code></pre>
+<p>This class is <strong>text only</strong>: it was checked against REVLib's source and compiled against it, but not run, because it needs the real REV libraries and real controllers. The parts that are about a swerve module:</p>
+<ul>
+  <li><strong>Two devices, one class.</strong> The constructor takes the two CAN IDs (Lesson 41.2) and the <strong>zero offset</strong> as arguments, because all four modules use the same class with different numbers (Lesson 57.3). The team's IDs are 11 to 14 for the drive motors and 21 to 24 for the turn motors, and Lesson 57.4 gives the pairing. The CAN port is the same for both: they are on the same bus.</li>
+  <li><strong>The drive conversion.</strong> REVLib reports the drive motor's position in motor rotations and its velocity in motor RPM (Lesson 43.2). Dividing by the reduction (4.7143, worked out in the next section) gives wheel rotations, and multiplying by 2π gives wheel radians. The velocity also divides by 60 to turn minutes into seconds.</li>
+  <li><strong>The turn read.</strong> <code class="inline">getAbsoluteEncoder()</code> is the SPARK's object for an absolute encoder on the data port (Lesson 41.3). Its position is a fraction of a turn from 0 up to 1 (Lesson 41.4), and the IO multiplies by 2π to give radians. The absolute encoder is on the <strong>steering shaft itself</strong>, so there is no gear ratio to remove. If a design puts an encoder somewhere else, the IO divides by that ratio, exactly as it did for the drive.</li>
+  <li><strong>The offset is configuration, not code.</strong> <code class="inline">zeroOffset(...)</code> is in the SPARK's configuration, in the same place as Lesson 41.4's wrist (the encoder preset there and here is the example's Through Bore Encoder; use the one that is really on the robot). The SPARK applies it, so <code class="inline">turnPositionRad</code> is already zeroed.</li>
+  <li><strong>Inversions are named constants.</strong> <code class="inline">DRIVE_INVERTED</code> and <code class="inline">TURN_INVERTED</code> are where a motor's direction is fixed. Both are <code class="inline">false</code> here as examples, and the checks that decide them are in "Zeroing and Direction" below and in Lesson 57.4.</li>
+  <li><strong>Brake mode on both motors.</strong> A module that is not being commanded should hold its angle and not roll freely. The current limits (40 A and 20 A) are examples, decided with a mentor on the real robot (Lesson 41.5).</li>
+</ul>
+<p>REV's own note on the encoder's <code class="inline">inverted(...)</code> setting says that it only applies to an encoder used in brushed mode. This lesson therefore leaves the encoder's own inversion alone, and the direction check below tells you whether you need anything else. Check it on a real module before trusting either setting.</p>
+<h2>Gear Ratio and Wheel Size</h2>
+<p>Two numbers decide whether every distance and speed the robot reports is true, and the team's modules fix both:</p>
+<ul>
+  <li><strong>The gear ratio</strong> is how many times the drive <strong>motor</strong> turns for one turn of the <strong>wheel</strong>. In REV's MAXSwerve template it is <code class="inline">(45.0 * 22) / (pinion teeth * 15)</code>, and the pinion is the small gear on the motor. With the 14-tooth pinion, the team's current choice, it is 45 × 22 / (14 × 15) = 990 / 210 = <strong>4.7143</strong> motor turns per wheel turn. A different pinion has a different number of teeth in the formula and so a different ratio.</li>
+  <li><strong>The wheel size</strong> is 3 inches across, which is a diameter of 0.0762 m and a radius of <strong>0.0381 m</strong>. One turn of the wheel rolls the robot π × 0.0762 = 0.2394 m.</li>
+</ul>
+<p>A reading travels from the motor to meters in three steps, and each step is one line of code in this chapter:</p>
+<table>
+<thead><tr><th>Step</th><th>Arithmetic</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Motor rotations to wheel rotations</td><td>divide by 4.7143</td><td>the IO (this lesson)</td></tr>
+<tr><td>Wheel rotations to wheel radians</td><td>multiply by 2π</td><td>the IO (this lesson)</td></tr>
+<tr><td>Wheel radians to meters</td><td>multiply by the radius, 0.0381 m (the same as wheel rotations times π × diameter)</td><td>the <code class="inline">Module</code> (Lesson 57.2)</td></tr>
+</tbody>
+</table>
+<p>For example, 9.5 motor rotations is 9.5 / 4.7143 = 2.015 wheel rotations, which is 2.015 × 0.2394 = 0.482 m of rolling. Speeds go through the same steps, and a <strong>speed limit</strong> goes through them backward: the example limit of 4.5 m/s (Lesson 57.3) is 4.5 / 0.0381 = 118.1 radians per second at the wheel, and 118.1 × 4.7143 = 556.8 radians per second, which is about 5317 RPM, at the motor. If a limit asks for more motor speed than the motor can really reach, the robot never gets there.</p>
+<p>A wrong number here is not a small error. It multiplies <strong>everything</strong> that is built on the wheel: every distance, every speed and the robot's odometry ("Odometry and Pose Estimation" adds the distances up). With 0.0508 m (a 4 inch wheel) in the code on a 3 inch wheel, the code believes the wheel rolls 0.0508 / 0.0381 = 1.33 times as far as it did, so every distance reads 33 percent too far, and a robot told to drive at 1 m/s really drives at 0.75 m/s. A wrong ratio does the same through the other link. That is why both are named constants, checked against the real modules, and changed in one place if the pinion or the wheels change.</p>
+<h2>The Simulation Implementation</h2>
+<p>As in Lesson 43.3, the simulated module is a few lines of arithmetic that advances one fixed loop period at a time, never by the clock:</p>
+<pre class="code"><code>public class ModuleIOSim implements ModuleIO
+{
+    private static final double LOOP_SECONDS = 0.02;
+    private static final double DRIVE_KS_VOLTS = 0.1;
+    private static final double DRIVE_KV_VOLTS_PER_RAD_PER_SEC = 0.095;
+    private static final double DRIVE_RESPONSE_SECONDS = 0.1;
+    private static final double TURN_RAD_PER_SEC_PER_VOLT = 1.7;
+    private static final double AMPS_PER_VOLT = 2.0;
+
+    private double drivePositionRad = 0.0;
+    private double driveVelocityRadPerSec = 0.0;
+    private double driveAppliedVolts = 0.0;
+    private double turnPositionRad;
+    private double turnAppliedVolts = 0.0;
+
+    public ModuleIOSim(double startAngleRad)
+    {
+        turnPositionRad = wrap(startAngleRad);
+    }
+
+    @Override
+    public void updateInputs(ModuleIOInputs inputs)
+    {
+        double driveTarget = 0.0;
+        if (driveAppliedVolts &gt; DRIVE_KS_VOLTS)
+        {
+            driveTarget = (driveAppliedVolts - DRIVE_KS_VOLTS) / DRIVE_KV_VOLTS_PER_RAD_PER_SEC;
+        }
+        else if (driveAppliedVolts &lt; -DRIVE_KS_VOLTS)
+        {
+            driveTarget = (driveAppliedVolts + DRIVE_KS_VOLTS) / DRIVE_KV_VOLTS_PER_RAD_PER_SEC;
+        }
+        driveVelocityRadPerSec +=
+            (driveTarget - driveVelocityRadPerSec) * (1.0 - Math.exp(-LOOP_SECONDS / DRIVE_RESPONSE_SECONDS));
+        drivePositionRad += driveVelocityRadPerSec * LOOP_SECONDS;
+
+        turnPositionRad = wrap(turnPositionRad + turnAppliedVolts * TURN_RAD_PER_SEC_PER_VOLT * LOOP_SECONDS);
+
+        inputs.driveConnected = true;
+        inputs.drivePositionRad = drivePositionRad;
+        inputs.driveVelocityRadPerSec = driveVelocityRadPerSec;
+        inputs.driveAppliedVolts = driveAppliedVolts;
+        inputs.driveCurrentAmps = Math.abs(driveAppliedVolts) * AMPS_PER_VOLT;
+
+        inputs.turnConnected = true;
+        inputs.turnPositionRad = turnPositionRad;
+        inputs.turnAppliedVolts = turnAppliedVolts;
+        inputs.turnCurrentAmps = Math.abs(turnAppliedVolts) * AMPS_PER_VOLT;
+    }
+
+    @Override
+    public void setDriveVoltage(double volts)
+    {
+        driveAppliedVolts = volts;
+    }
+
+    @Override
+    public void setTurnVoltage(double volts)
+    {
+        turnAppliedVolts = volts;
+    }
+
+    // Like an absolute encoder: the angle always reads from 0 up to (not including) one turn
+    private static double wrap(double radians)
+    {
+        double turn = 2.0 * Math.PI;
+        return radians - turn * Math.floor(radians / turn);
+    }
+}</code></pre>
+<p>Every constant is made up. (The drive's 0.095 volts per radian per second is chosen so that 12 volts gives about 125 radians per second, which is 4.8 m/s on the 0.0381 m radius, a little above the example speed limit of 4.5 m/s.) The model has two halves, and both are deliberately simple:</p>
+<ul>
+  <li><strong>The drive wheel</strong> follows the Lesson 53.4 voltage balance: below <code class="inline">kS</code> volts nothing moves, above it the wheel heads for the speed <code class="inline">(volts − kS) / kV</code>, and it gets there smoothly (a 0.1 second response) instead of instantly.</li>
+  <li><strong>The steering</strong> turns at a rate proportional to the voltage: 1.7 radians per second for each volt, so 12 volts is about 20 radians per second.</li>
+</ul>
+<p>The <code class="inline">wrap</code> method matters. The real absolute encoder reads from 0 up to just under one turn, so the simulation must too. If it let the angle grow past 2π, the simulation would be easier to write and <strong>would hide the bug that Lesson 57.2 exists to prevent</strong>. The wrap uses <code class="inline">Math.floor</code>, as Lesson 41.4 explained, and not <code class="inline">%</code>, which returns a negative number for a negative input. A module that is steered below zero would otherwise read a negative angle that a real encoder never reports.</p>
+<h2>Zeroing and Direction</h2>
+<p>A module's angle is only useful if "zero" means the same thing in every module, and that is <strong>wheel pointing straight forward</strong>, along the robot's +X axis (Lesson 56.2). The absolute encoder's factory zero is a mark on the encoder that has nothing to do with the robot, so each module needs its own measured offset, found by the procedure of Lesson 41.4:</p>
+<ol>
+  <li><strong>Put the robot on blocks</strong>, wheels off the ground (Lesson 41.6), with <strong>all four modules mounted on the robot</strong>, and set every module's offset to <code class="inline">0.0</code>, with no inversion.</li>
+  <li><strong>Point every wheel straight forward, by a measured method.</strong> Do this final alignment with all four modules on the robot, and with the robot's front as the forward direction: "forward" means toward the front of the robot, not toward the front of a module that is sitting on a bench. Do not eyeball it. A common method is to press a straight bar (aluminum tube, for example) against the wheels of the left modules and then the right modules so that each wheel lines up with the frame. A wheel turned half a turn from forward also lines up with the frame, and it would drive backward, so decide with a mentor which end of the wheel counts as the front (the drive-direction check below catches a mistake).</li>
+  <li><strong>Read each module's raw absolute position</strong> (from the REV Hardware Client, or by printing <code class="inline">getAbsoluteEncoder().getPosition()</code>, Lesson 42.4) and write it down.</li>
+  <li><strong>Put each number in the constants</strong>, with a comment saying how and when it was measured, and pass it to that module's <code class="inline">ModuleIOSparkMax</code>.</li>
+  <li><strong>Check:</strong> with the offsets set, the four modules should all report the same angle (about 0) when they point forward, and one reading of 90 degrees (one quarter turn, 0.25 rotations) when the module is turned a quarter turn to the left.</li>
+</ol>
+<p>The offset is the raw reading at the zero position. A module whose wheel points forward at a raw reading of 0.80 gets <code class="inline">zeroOffset(0.80)</code>. Here is what the SPARK's wrap then does to a few raw readings, with the arithmetic of Lesson 41.4 (<code class="inline">raw − offset</code>, wrapped into 0 up to 1):</p>
+<table>
+<thead><tr><th>Raw reading</th><th>Reading after the offset (turns)</th><th>Degrees</th><th>As a <code class="inline">Rotation2d</code></th></tr></thead>
+<tbody>
+<tr><td>0.800 (pointing forward)</td><td>0.000</td><td>0°</td><td>0°</td></tr>
+<tr><td>0.925</td><td>0.125</td><td>45°</td><td>45°</td></tr>
+<tr><td>0.050</td><td>0.250</td><td>90°</td><td>90°</td></tr>
+<tr><td>0.600</td><td>0.800</td><td>288°</td><td>−72°</td></tr>
+</tbody>
+</table>
+<p>The numbers come from a run of that arithmetic on a laptop. The last row is a wheel steered 72 degrees to the <strong>right</strong> of forward: the encoder says 288, and <code class="inline">Rotation2d</code> knows that is the same as −72.</p>
+<h3>A Module Is Not an Arm</h3>
+<p>Lesson 41.4 told you to choose a zero so that the travel never crosses the wrap point, because a controller that sees 0.98 and 0.02 as far apart goes the wrong way. A swerve module cannot do that: <strong>it turns all the way round, repeatedly</strong>, so it crosses the wrap point all the time and no choice of zero avoids it. The fix is not in the offset. It is in the controller: it must treat the angle as a circle. That is <code class="inline">enableContinuousInput</code> of Lesson 53.2, and it is the first thing Lesson 57.2 does.</p>
+<h3>Two Direction Checks</h3>
+<p>Two more facts have to be right before any code controls the module, and both are checked by hand with the robot on blocks (Lesson 57.4 gives the whole list):</p>
+<ul>
+  <li><strong>Turn the module counter-clockwise by hand, seen from above.</strong> The reported angle must <strong>increase</strong>. If it decreases, the encoder counts the wrong way for WPILib's convention (Lesson 33.1), and a position loop would be positive feedback (Lesson 41.6): the wheel would spin without stopping.</li>
+  <li><strong>Turn the wheel by hand so the robot would be pushed forward.</strong> The drive position must <strong>increase</strong>. If it does not, the drive motor's inversion is wrong, and every module would push the robot a different way.</li>
+</ul>
+<p>Write down the result for each module, and fix an inverted one with its inversion constant, never with a minus sign hidden in the control code.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). The real SPARK class is left out. They were not run in your project when this lesson was written (the offset table came from a laptop-side run of the arithmetic, and the simulation from a laptop-side run of the code in this lesson), so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add <code class="inline">ModuleIO.java</code> and <code class="inline">ModuleIOSim.java</code> to your project, with the same <code class="inline">package</code> line as <code class="inline">Robot.java</code>. Your project already has AdvantageKit (Lesson 47.4), which writes <code class="inline">ModuleIOInputsAutoLogged</code> when it builds.</li>
+  <li>In the constructor of your <code class="inline">Robot</code> class, make a simulated module that starts at 350 degrees, and a holder for its inputs: <code class="inline">ModuleIOSim io = new ModuleIOSim(Math.toRadians(350.0));</code> and <code class="inline">ModuleIOInputsAutoLogged inputs = new ModuleIOInputsAutoLogged();</code>.</li>
+  <li>Command the steering motor with a positive voltage and read the angle every loop, inside <code class="inline">Scheduler.getDefault().addPeriodic(...)</code>: <code class="inline">io.setTurnVoltage(2.0);</code>, <code class="inline">io.updateInputs(inputs);</code> and <code class="inline">System.out.println(Math.toDegrees(inputs.turnPositionRad));</code>. Run <strong>WPILib: Simulate Robot Code</strong>. You should see the angle climb past 359 and <strong>continue from about 0</strong>, never above 360.</li>
+  <li>Change the voltage to <code class="inline">-2.0</code> and run again. The angle should fall through 0 and <strong>continue from about 360</strong> (a little under), never below 0.</li>
+  <li>Replace the body of <code class="inline">wrap</code> with <code class="inline">return radians % turn;</code> and run step 4 again. What do you see, and why? (A negative angle appears: <code class="inline">%</code> keeps the sign.) Restore <code class="inline">Math.floor</code>.</li>
+  <li>Set the drive voltage with <code class="inline">io.setDriveVoltage(6.0);</code> and print <code class="inline">inputs.driveVelocityRadPerSec</code>. It should rise smoothly to about 62 radians per second. That is <code class="inline">(6.0 − 0.1) / 0.095</code>.</li>
+  <li>On the practice robot, with a mentor and the robot on blocks, read a module's raw absolute position with the REV Hardware Client and follow the offset procedure above. Write the number down; do not commit it until a mentor has checked it.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Mixing up units at the IO boundary.</strong> The IO reports wheel radians and radians per second, not motor rotations or meters. A conversion done in two places is done wrong in one.",
+      "<strong>Forgetting the gear reduction on the drive side.</strong> The SPARK reports the <strong>motor</strong>. Without the division, the wheel appears to turn 4.7143 times as far as it does.",
+      "<strong>Eyeballing the zero.</strong> A wheel that looks straight is a few degrees off, and four modules a few degrees off in four different directions fight each other.",
+      "<strong>Measuring the offset with an inversion already set.</strong> REVLib defines the offset as measured with the offset at 0 and the encoder not inverted (Lesson 41.4). Measure first, then invert.",
+      "<strong>Reusing one offset for all four modules.</strong> Each encoder is mounted differently, so each module has its own number.",
+      "<strong>Letting the simulated angle grow forever.</strong> The real encoder wraps. A simulation that does not wrap hides the continuous-input bug.",
+      "<strong>Wrapping with <code class=\"inline\">%</code> instead of <code class=\"inline\">Math.floor</code>.</strong> <code class=\"inline\">%</code> keeps the sign of its first operand, so a negative angle stays negative.",
+      "<strong>Skipping the direction checks.</strong> An encoder that counts the wrong way turns the steering loop into positive feedback.",
+      "<strong>Using the wrong wheel size or gear ratio.</strong> Both scale every distance, speed and odometry result by the same factor, and nothing in the code looks wrong. Check them against the real modules: a 3 inch wheel and the 14-tooth pinion.",
+      "<strong>Copying the example numbers from this lesson into the robot.</strong> The ratio, wheel size and CAN IDs are the team's current ones, but the offsets, current limits and encoder preset are examples. If the team changes its pinion, wheels or modules, the ratio and wheel size change with them."
+    ],
+    takeaways: [
+      "A swerve module has a drive motor with a wheel, a turn motor, and an absolute encoder on the steering shaft, so the angle is known from the first loop.",
+      "Its IO has two motors' worth of inputs, each with its own <code class=\"inline\">connected</code> flag, reports the wheel in radians and radians per second and the steering angle in radians, and takes two voltages as commands.",
+      "The SPARK MAX implementation (text only) converts REVLib's motor rotations and RPM to wheel units, reads <code class=\"inline\">getAbsoluteEncoder()</code> for the angle, and puts the zero offset in the SPARK's configuration.",
+      "The team's MAXSwerve modules have a drive reduction of 4.7143 motor turns per wheel turn (45 × 22 / (14 × 15), the 14-tooth pinion) and a 3 inch wheel, a radius of 0.0381 m. The IO divides by the ratio to get wheel turns, and the <code class=\"inline\">Module</code> multiplies by the radius to get meters, so a wrong value scales every distance, speed and odometry result.",
+      "The simulation is a few lines of arithmetic that advances one loop period at a time, and it wraps its angle into 0 up to one turn like the real encoder.",
+      "Each module's zero offset is measured with the wheel pointing straight forward by a measured method, written in the constants, and different for every module.",
+      "A module crosses the wrap point all the time, so the fix is a controller with continuous input, not a different zero.",
+      "Before any control: turn the module counter-clockwise by hand and see the angle increase, and turn the wheel forward and see the drive position increase."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 41.3 and 41.4 (absolute encoders, the zero offset, the wrap), 41.6 (the order of a bring-up, the direction check), 42.4 (reading signals), 43.2 and 43.3 (the IO interface, the SPARK implementation, the simulation), 45.3 (constants), 47.2 (<code class=\"inline\">@AutoLog</code>), 53.2 (continuous input), 53.4 (the voltage balance), 53.5 (the loop on the SPARK), 55.4 (the same file set for a flywheel) and 56.2 (the module layout, forward is zero); the AdvantageKit Spark swerve template (<code class=\"inline\">advantagekit/v27-alpha-7/getting-started-template-projects-spark-swerve-template.md</code>, which covers the setup order: the turn position must increase counter-clockwise, the drive position must increase when the wheel is pushed forward, a straight object is pressed against the modules to align them, and the aligned readings become the zero offsets; its own project uses a software offset and on-controller loops, and this lesson differs on both); REVLib <code class=\"inline\">2027.0.0-alpha-9</code> (source and compiled jar: <code class=\"inline\">SparkMax(CANPort, int, MotorType)</code>, <code class=\"inline\">getEncoder</code>, <code class=\"inline\">getAbsoluteEncoder</code>, <code class=\"inline\">RelativeEncoder.getPosition</code> and <code class=\"inline\">getVelocity</code> as <code class=\"inline\">Signal&lt;Double&gt;</code> in rotations and RPM, <code class=\"inline\">SparkAbsoluteEncoder.getPosition</code>, <code class=\"inline\">AbsoluteEncoderConfig.Presets.REV_ThroughBoreEncoderV2</code> and <code class=\"inline\">zeroOffset</code> with its range of [0, 1), <code class=\"inline\">SparkBaseConfig.inverted</code>, <code class=\"inline\">idleMode</code> and <code class=\"inline\">smartCurrentLimit</code>); <code class=\"inline\">ModuleIOSparkMax</code> was compiled against that jar and not run; the unit of the absolute encoder's <code class=\"inline\">getPosition</code> (a fraction of a turn) is taken from the offset's documented range of [0, 1) and was not run on hardware; the interface, the simulation and the offset arithmetic were run on a laptop-side Java with WPILib <code class=\"inline\">v2027.0.0-alpha-8</code> (the plain arithmetic and the simulation need no WPILib classes); the ratio (4.7143) and the wheel size (3 inch, 0.0381 m radius) come from REV's MAXSwerve-Java-Template Constants.java (the 14-tooth pinion is its default, the reduction is (45.0 * 22) / (pinion teeth * 15.0) and the wheel diameter is 0.0762 m) and are the team's current modules, the CAN IDs are the team's standard, and the current limits, encoder preset and every simulation constant are made-up numbers"
+  },
+  "57.2": {
+    title: "Controlling One Module",
+    ref: "57.2 — Controlling One Module (WPILib 2027 PIDController, SimpleMotorFeedforward, SwerveModuleVelocity and SwerveModulePosition source, Lessons 53.2, 53.4, 55.4, 56.2, 57.1)",
+    body: `
+<p>Lesson 57.1 gave one module a hardware boundary: it reports its angle and its wheel, and it accepts two voltages. This lesson puts a <strong>brain</strong> on top of it. The brain takes one <code class="inline">SwerveModuleVelocity</code> from Lesson 56.2 (a speed and an angle) and turns it into those two voltages, and it is a plain class named <code class="inline">Module</code>. By the end, one module can be told "1 meter per second at 90 degrees" and will get there, whichever way it was pointing.</p>
+<p>Nothing here is a new control idea. It is two loops you have already met, each placed where its measurement lives, and the module logic from Lesson 56.2 placed in front of them.</p>
+<h2>Two Loops, Two Motors</h2>
+<p>A module needs two separate controllers, one for each motor:</p>
+<table>
+<thead><tr><th></th><th>Turn loop</th><th>Drive loop</th></tr></thead>
+<tbody>
+<tr><td><strong>What it controls</strong></td><td>The steering angle</td><td>The wheel's speed</td></tr>
+<tr><td><strong>Measurement</strong></td><td><code class="inline">turnPositionRad</code> from the absolute encoder</td><td><code class="inline">driveVelocityRadPerSec</code> times the wheel radius</td></tr>
+<tr><td><strong>Setpoint</strong></td><td>The command's <code class="inline">angle</code></td><td>The command's <code class="inline">velocity</code></td></tr>
+<tr><td><strong>Control law</strong></td><td>Feedback only (a PID with only a P)</td><td>Feedforward plus a little feedback</td></tr>
+<tr><td><strong>Special need</strong></td><td>The angle is a circle</td><td>A units conversion</td></tr>
+<tr><td><strong>From</strong></td><td>Lesson 53.2</td><td>Lesson 53.4</td></tr>
+</tbody>
+</table>
+<p>The turn loop is a <strong>position</strong> loop and the drive loop is a <strong>velocity</strong> loop. Lesson 55.1 explained that the second kind lives on feedforward: a spinning wheel needs a steady voltage just to keep its speed, and feedback only trims what is left. A steering angle has no such steady voltage. Once the wheel points the right way, the motor needs almost nothing, so feedback does the whole job.</p>
+<h2>The Turn Loop and the Circle</h2>
+<p>The turn loop is a <code class="inline">PIDController</code> with only a P term (Lesson 53.2). The error is in radians and the output is in volts, so <code class="inline">kP</code> is <strong>volts per radian</strong>. With the example value of 8.0, an error of half a radian (about 29 degrees) asks for 4 volts.</p>
+<p>The new part is that the angle is a circle, which is exactly the trap Lesson 57.1 ended on. Suppose the wheel points at 170 degrees and the target is −170. They are only 20 degrees apart. An ordinary controller sees an error of −170 − 170 = −340 degrees and drives the wrong way round. <code class="inline">enableContinuousInput</code> fixes it by telling the controller that the two ends of the range are the same point (Lesson 53.2):</p>
+<pre class="code"><code>turnFeedback.enableContinuousInput(-Math.PI, Math.PI);</code></pre>
+<p>On a laptop, the same call to <code class="inline">calculate</code> for that case gave very different answers:</p>
+<table>
+<thead><tr><th>Controller</th><th>Measurement</th><th>Setpoint</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>No continuous input</td><td>170°</td><td>−170°</td><td><strong>−47.47 V</strong> (clamped to −12 V on the robot, and the wrong direction)</td></tr>
+<tr><td>Continuous input, −π to π</td><td>170°</td><td>−170°</td><td><strong>+2.79 V</strong> (20 degrees the short way)</td></tr>
+</tbody>
+</table>
+<p>The first row is a wheel that spins nearly a full turn the wrong way, and does it whenever a command crosses the wrap point, which in a swerve is <strong>often</strong>. WPILib's guide adds a warning that applies the other way too: only enable continuous input on something that really can turn without limit. A module can. An arm cannot.</p>
+<p>The numbers passed to <code class="inline">calculate</code> are <code class="inline">getAngle().getRadians()</code> (the measurement) and <code class="inline">ready.angle.getRadians()</code> (the setpoint), both from <code class="inline">Rotation2d</code>. A <code class="inline">Rotation2d</code> has already wrapped its angle into −180 to 180 degrees (Lesson 33.1), which is the same range as the controller.</p>
+<h2>The Drive Loop and Units</h2>
+<p>The drive loop works in the <strong>same units as the command</strong>: meters per second. The IO reports wheel radians per second (Lesson 57.1), so the <code class="inline">Module</code> converts at the door, once:</p>
+<pre class="code"><code>double metersPerSecond = inputs.driveVelocityRadPerSec * WHEEL_RADIUS_METERS;</code></pre>
+<p>A point on the rim of a wheel moves at the radius times the angular speed, which is the same relation as Lesson 34.3. The wheel radius is the team's 3 inch wheel (Lesson 57.1): 0.0762 m across, so 0.0381 m. The line is the same as wheel turns times the circumference, because one turn is 2π radians and rolls π × 0.0762 m. A wrong radius scales every speed the module believes it has, and every distance it reports, so check it against the real wheel. After this one line, nothing in the module thinks about radians again.</p>
+<p>The control law is Lesson 53.4's: the feedforward gives the voltage the wheel needs to hold the wanted speed, and a little feedback trims the error.</p>
+<ul>
+  <li><code class="inline">new SimpleMotorFeedforward(kS, kV)</code> with the example values <code class="inline">kS</code> = 0.1 volts and <code class="inline">kV</code> = 2.49 volts per meter per second. As Lesson 53.4 said, <code class="inline">kV</code> has the units of whatever speed you choose, so the same wheel in radians per second would have a different number. (2.49 is the simulation's 0.095 volts per radian per second divided by the wheel radius, 0.0381 m, so the simulation matches. A smaller wheel needs more volts per meter per second for the same speed, which is why a <code class="inline">kV</code> cannot be copied between wheel sizes.)</li>
+  <li><code class="inline">new PIDController(kP, 0.0, 0.0)</code> on the speed, with an example <code class="inline">kP</code> of 0.4 volts per meter per second. This is a small trim: a 1 m/s error adds 0.4 volts.</li>
+</ul>
+<p>At the real robot's top speed the feedforward alone is most of the voltage: <code class="inline">kS</code> plus <code class="inline">kV</code> times 4.5 m/s is about 11.3 volts, and the feedback only closes the small gap. All four gains here are examples. Shockwave's own <code class="inline">kS</code> and <code class="inline">kV</code> are measured on the real module (Lesson 54.4) and live in the constants.</p>
+<h2>Before the Loops: optimize and cosineScale</h2>
+<p>The command that arrives at the module is the output of the kinematics and of desaturation (Lesson 56.2). It is not yet the command the loops should follow. The module's own state matters, because <strong>what the wheel should do depends on where it points right now</strong>:</p>
+<pre class="code"><code>Rotation2d current = getAngle();
+SwerveModuleVelocity ready = wanted.optimize(current).cosineScale(current);</code></pre>
+<p>Lesson 56.2 explained both: <code class="inline">optimize</code> flips the speed and adds 180 degrees when the turn would be more than 90 degrees, and <code class="inline">cosineScale</code> multiplies the speed by the cosine of the angle error, so the wheel does not drive hard in the wrong direction while it is still turning. Both return <strong>new</strong> objects, so the module follows <code class="inline">ready</code>, never <code class="inline">wanted</code>. The same current angle goes into both.</p>
+<h2>The Module Class</h2>
+<p>Here is the whole class. It does not know what a SPARK is, only the <code class="inline">ModuleIO</code> interface:</p>
+<pre class="code"><code>import org.littletonrobotics.junction.Logger;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+
+public class Module
+{
+    private static final double WHEEL_DIAMETER_METERS = 0.0762;   // the team's 3 inch wheel
+    private static final double WHEEL_RADIUS_METERS = WHEEL_DIAMETER_METERS / 2.0;
+    private static final double MAX_VOLTS = 12.0;
+
+    // Example gains for this lesson's module, not Shockwave's real ones
+    private static final double DRIVE_KS_VOLTS = 0.1;
+    private static final double DRIVE_KV_VOLTS_PER_MPS = 2.49;
+    private static final double DRIVE_KP_VOLTS_PER_MPS = 0.4;
+    private static final double TURN_KP_VOLTS_PER_RAD = 8.0;
+
+    private final int index;
+    private final ModuleIO io;
+    private final ModuleIOInputsAutoLogged inputs = new ModuleIOInputsAutoLogged();
+    private final PIDController turnFeedback = new PIDController(TURN_KP_VOLTS_PER_RAD, 0.0, 0.0);
+    private final PIDController driveFeedback = new PIDController(DRIVE_KP_VOLTS_PER_MPS, 0.0, 0.0);
+    private final SimpleMotorFeedforward driveFeedforward =
+        new SimpleMotorFeedforward(DRIVE_KS_VOLTS, DRIVE_KV_VOLTS_PER_MPS);
+
+    public Module(int index, ModuleIO io)
+    {
+        this.index = index;
+        this.io = io;
+        turnFeedback.enableContinuousInput(-Math.PI, Math.PI);
+    }
+
+    // Once per loop, from the drivetrain's refresh job
+    public void periodic()
+    {
+        io.updateInputs(inputs);
+        Logger.processInputs("Drive/Module" + index, inputs);
+    }
+
+    public Rotation2d getAngle()
+    {
+        return new Rotation2d(inputs.turnPositionRad);
+    }
+
+    public double getPositionMeters()
+    {
+        return inputs.drivePositionRad * WHEEL_RADIUS_METERS;
+    }
+
+    public double getVelocityMetersPerSecond()
+    {
+        return inputs.driveVelocityRadPerSec * WHEEL_RADIUS_METERS;
+    }
+
+    public SwerveModulePosition getPosition()
+    {
+        return new SwerveModulePosition(getPositionMeters(), getAngle());
+    }
+
+    public SwerveModuleVelocity getVelocity()
+    {
+        return new SwerveModuleVelocity(getVelocityMetersPerSecond(), getAngle());
+    }
+
+    // Runs one pass of both control loops and returns the command that was really used
+    public SwerveModuleVelocity runSetpoint(SwerveModuleVelocity wanted)
+    {
+        Rotation2d current = getAngle();
+        SwerveModuleVelocity ready = wanted.optimize(current).cosineScale(current);
+
+        double turnVolts = turnFeedback.calculate(current.getRadians(), ready.angle.getRadians());
+        double driveVolts = driveFeedforward.calculate(ready.velocity)
+            + driveFeedback.calculate(getVelocityMetersPerSecond(), ready.velocity);
+        send(driveVolts, turnVolts);
+
+        return ready;
+    }
+
+    public void stop()
+    {
+        send(0.0, 0.0);
+    }
+
+    // The one private door to the IO: never above the battery, never when a sensor is missing
+    private void send(double driveVolts, double turnVolts)
+    {
+        double drive = Math.clamp(driveVolts, -MAX_VOLTS, MAX_VOLTS);
+        double turn = Math.clamp(turnVolts, -MAX_VOLTS, MAX_VOLTS);
+
+        if (!inputs.driveConnected || !inputs.turnConnected)
+        {
+            drive = 0.0;
+            turn = 0.0;
+        }
+        io.setDriveVoltage(drive);
+        io.setTurnVoltage(turn);
+    }
+}</code></pre>
+<p>The structure is the same as Lesson 55.4's flywheel, one level down:</p>
+<ul>
+  <li><strong><code class="inline">periodic()</code> reads and <code class="inline">runSetpoint(...)</code> controls.</strong> Reading happens once per loop, whether anyone is commanding the module or not, so the logs and the measured states are always fresh. Control happens only when a command asks for it. Lesson 57.3 shows who calls each.</li>
+  <li><strong><code class="inline">send(...)</code> is the one private door.</strong> It limits both voltages to the battery and sends zero to <strong>both</strong> motors when either sensor is missing. A steering loop with no angle reading is dangerous (Lesson 41.6), and a drive loop with no speed reading is blind.</li>
+  <li><strong><code class="inline">runSetpoint</code> returns <code class="inline">ready</code>.</strong> The drivetrain logs it next to what was asked for, and the difference between the two is the clearest picture of what <code class="inline">optimize</code> and <code class="inline">cosineScale</code> did.</li>
+  <li><strong><code class="inline">getPosition()</code> and <code class="inline">getVelocity()</code> are measured values,</strong> a distance and an angle, and a speed and an angle. <code class="inline">SwerveModulePosition</code> is the class WPILib's odometry takes, and "Odometry and Pose Estimation" uses it. (In WPILib 2026 the field was named <code class="inline">distanceMeters</code>; in 2027 it is <code class="inline">distance</code>.) This lesson only produces it.</li>
+  <li><strong>Nothing in the class names a vendor.</strong> It runs on the real SPARK IO, on the simulation and on a test fake.</li>
+</ul>
+<h2>Watching It Work</h2>
+<p>Here is one module in the simulation of Lesson 57.1 with this <code class="inline">Module</code>, from a run on a laptop. Each row is a loop of 20 ms. The command is 1 m/s:</p>
+<table>
+<thead><tr><th>Command</th><th>Loop</th><th>Angle</th><th>Wheel speed</th><th>Speed the module used</th></tr></thead>
+<tbody>
+<tr><td>1 m/s at 90°, starting at 0°</td><td>0</td><td>0.0°</td><td>0.00</td><td>0.00 (a 90° error: <code class="inline">cosineScale</code> says wait)</td></tr>
+<tr><td></td><td>5</td><td>71.3°</td><td>0.45</td><td>0.95</td></tr>
+<tr><td></td><td>10</td><td>86.2°</td><td>0.82</td><td>1.00</td></tr>
+<tr><td></td><td>30</td><td>90.0°</td><td>1.00</td><td>1.00</td></tr>
+<tr><td>1 m/s at −170°, starting at 170°</td><td>0</td><td>170.0°</td><td>0.00</td><td>0.94 (20° error, cos 20° ≈ 0.94)</td></tr>
+<tr><td></td><td>5</td><td>−174.1°</td><td>0.68</td><td>1.00</td></tr>
+<tr><td></td><td>20</td><td>−170.0°</td><td>0.99</td><td>1.00</td></tr>
+<tr><td>1 m/s at 170°, starting at 0°</td><td>0</td><td>0.0°</td><td>0.00</td><td>−0.98 at −10° (<code class="inline">optimize</code>)</td></tr>
+<tr><td></td><td>10</td><td>−9.6°</td><td>−0.90</td><td>−1.00</td></tr>
+<tr><td></td><td>30</td><td>−10.0°</td><td>−1.00</td><td>−1.00</td></tr>
+</tbody>
+</table>
+<p>Read the three cases as three of the tools:</p>
+<ul>
+  <li><strong>The first</strong> is <code class="inline">cosineScale</code>. For the first loops the module barely drives, and the wheel's speed comes in as the angle lines up: the robot is not pushed sideways while the module steers.</li>
+  <li><strong>The second</strong> is continuous input. The wheel goes from 170 through 180 to −174 and settles at −170, a 20 degree turn. It never swings the long way round.</li>
+  <li><strong>The third</strong> is <code class="inline">optimize</code>. The command is 170 degrees, but the wheel turns only 10 degrees, to −10, and <strong>rolls backward</strong> at 1 m/s, which pushes the robot the same way. Notice the negative speed: it is legal (Lesson 56.2), so nothing may clamp it to zero.</li>
+</ul>
+<h2>Tuning Order</h2>
+<p>Tune in the order that each loop depends on the last, with the robot on blocks (Lesson 41.6):</p>
+<ol>
+  <li><strong>Turn loop first.</strong> It needs no wheel speed and no floor. Start with a small <code class="inline">kP</code> and command a step of a few degrees, then a larger one. Watch the angle and the command together (Lesson 49.2). If the wheel overshoots and rings, lower the gain. If it creeps, raise it. Check a step across the wrap point too: from 170 to −170 and back.</li>
+  <li><strong>Drive loop next.</strong> Command a speed and watch the wheel's speed. Measure <code class="inline">kS</code> and <code class="inline">kV</code> first and let feedforward do most of the work (Lesson 54.4), then add the small <code class="inline">kP</code>.</li>
+  <li><strong>Only then both at once,</strong> with a heading that changes, and finally on the floor at low speed.</li>
+</ol>
+<p>The loops can also run on the SPARK instead of the robot's code, as Lesson 53.5 explained for a flywheel. Only the IO changes: the interface would take a position and a velocity setpoint in place of two voltages, and the <code class="inline">Module</code> would pass its targets down. The structure, <code class="inline">optimize</code>, <code class="inline">cosineScale</code> and the logs stay the same. This chapter keeps the loops in the robot's code because that is where you can see them, log them and test them. Keep the choice in mind if the loop rate or the CAN bus ever becomes the limit.</p>
+<h2>Try It Yourself</h2>
+<p>These steps use the plain-Java files from Lesson 57.1 and this lesson, in simulation (Lesson 31.3). The real SPARK class is left out. They were not run in your project when this lesson was written (the table of rows came from these classes run on a laptop), so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add <code class="inline">Module.java</code> to your project next to <code class="inline">ModuleIO.java</code> and <code class="inline">ModuleIOSim.java</code>, with the same <code class="inline">package</code> line as <code class="inline">Robot.java</code>.</li>
+  <li>In the constructor of your <code class="inline">Robot</code> class, make a module that starts at 170 degrees: <code class="inline">Module module = new Module(0, new ModuleIOSim(Math.toRadians(170.0)));</code>. Give the scheduler two jobs, in this order: <code class="inline">Scheduler.getDefault().addPeriodic(module::periodic);</code> and <code class="inline">Scheduler.getDefault().addPeriodic(() -&gt; module.runSetpoint(new SwerveModuleVelocity(1.0, Rotation2d.fromDegrees(-170.0))));</code>. Add the imports <code class="inline">org.wpilib.command3.Scheduler</code>, <code class="inline">org.wpilib.math.geometry.Rotation2d</code> and <code class="inline">org.wpilib.math.kinematics.SwerveModuleVelocity</code>.</li>
+  <li>Print <code class="inline">module.getAngle().getDegrees()</code> and <code class="inline">module.getVelocityMetersPerSecond()</code> in a third periodic job. Run <strong>WPILib: Simulate Robot Code</strong> and click <strong>Teleoperated</strong> (Lesson 43.4). You should see the angle go from 170 through 180 to about −174 and settle at −170, with the speed rising toward 1.0 (the rows of the table above).</li>
+  <li>Comment out the <code class="inline">enableContinuousInput</code> line and run again. The angle should now travel the long way round, through 90, 0 and −90, before reaching −170. Put the line back.</li>
+  <li>Change the command to <code class="inline">new SwerveModuleVelocity(1.0, Rotation2d.fromDegrees(170.0))</code> with a starting angle of 0. You should see a negative speed and an angle that settles at about −10.</li>
+  <li>Change <code class="inline">DRIVE_KP_VOLTS_PER_MPS</code> to 0.0. The speed should still settle almost exactly on the command, only more slowly, because the feedforward does most of the work and the feedback only speeds up the last part. Put it back.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Leaving continuous input off.</strong> The module works until a command crosses the wrap point, then a wheel spins the long way round. The bug looks random until you plot the angle.",
+      "<strong>Enabling continuous input with the wrong range.</strong> The range is −π to π for radians. Degrees in a radians controller (or the reverse) makes the \"same point\" wrong.",
+      "<strong>Following <code class=\"inline\">wanted</code> instead of <code class=\"inline\">ready</code>.</strong> The loops must follow what <code class=\"inline\">optimize</code> and <code class=\"inline\">cosineScale</code> returned. Both return new objects and leave the old one alone.",
+      "<strong>Passing different current angles to <code class=\"inline\">optimize</code> and <code class=\"inline\">cosineScale</code>.</strong> Read the angle once and use it for both.",
+      "<strong>Clamping the drive speed to zero or more.</strong> After <code class=\"inline\">optimize</code> a negative speed is normal.",
+      "<strong>Mixing meters and radians.</strong> The measurement and the setpoint of the drive loop must both be in meters per second. A setpoint in meters per second against a measurement in radians per second looks like a bad gain.",
+      "<strong>Using the gains of one wheel for another.</strong> <code class=\"inline\">kV</code> depends on the wheel radius and the gearing. A different wheel or ratio needs a measured <code class=\"inline\">kV</code>.",
+      "<strong>Tuning both loops at once.</strong> A turn loop that rings looks like a drive problem, and the reverse. Do the turn loop first.",
+      "<strong>Letting a missing sensor keep driving.</strong> If either sensor is disconnected, send zero to both motors."
+    ],
+    takeaways: [
+      "A <code class=\"inline\">Module</code> ties the IO to a setpoint with two loops: a turn position loop and a drive velocity loop.",
+      "The turn loop is a P-only <code class=\"inline\">PIDController</code> in volts per radian with <code class=\"inline\">enableContinuousInput(-Math.PI, Math.PI)</code>, so it always takes the short way round.",
+      "The drive loop works in meters per second (the IO's radians per second times the wheel radius) with <code class=\"inline\">SimpleMotorFeedforward(kS, kV)</code> plus a small P.",
+      "Before the loops, the module follows <code class=\"inline\">wanted.optimize(current).cosineScale(current)</code>, and both calls return new objects.",
+      "<code class=\"inline\">periodic()</code> reads once per loop; <code class=\"inline\">runSetpoint(...)</code> controls when a command asks, returns what it really used, and goes through one private <code class=\"inline\">send(...)</code> that limits the voltage and zeroes both motors if a sensor is missing.",
+      "The module exposes its measured position and velocity (a distance and an angle, a speed and an angle) for logging and odometry.",
+      "Tune the turn loop first, then the drive loop, with the robot on blocks."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 33.1 (<code class=\"inline\">Rotation2d</code>), Lesson 34.3 (rim speed from angular speed), Lesson 41.6 (on blocks, the bring-up order), Lesson 49.2 (plotting a setpoint and a measurement), Lesson 53.2 (<code class=\"inline\">PIDController</code>, <code class=\"inline\">enableContinuousInput</code> and its warning), Lesson 53.4 (<code class=\"inline\">SimpleMotorFeedforward</code>, units of <code class=\"inline\">kV</code>), Lesson 53.5 (the loop on the SPARK), Lesson 54.4 (measuring <code class=\"inline\">kS</code> and <code class=\"inline\">kV</code>), Lessons 55.1 and 55.4 (velocity loops, the private door, read versus control) and Lessons 56.2 and 57.1; the AdvantageKit Spark swerve template (<code class=\"inline\">advantagekit/v27-alpha-7/getting-started-template-projects-spark-swerve-template.md</code>: tune the turn loop first, plot the measured and optimized setpoint states, gains for simulation kept separately); <code class=\"inline\">PIDController</code> (<code class=\"inline\">enableContinuousInput</code>, <code class=\"inline\">calculate</code>), <code class=\"inline\">SimpleMotorFeedforward</code> (<code class=\"inline\">calculate(double)</code>), <code class=\"inline\">SwerveModuleVelocity</code> (<code class=\"inline\">velocity</code>, <code class=\"inline\">angle</code>, <code class=\"inline\">optimize</code>, <code class=\"inline\">cosineScale</code>) and <code class=\"inline\">SwerveModulePosition</code> (<code class=\"inline\">distance</code>, <code class=\"inline\">angle</code>) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files); the <code class=\"inline\">Module</code> class ran with <code class=\"inline\">ModuleIOSim</code> on the real Commands v3 scheduler (alpha 8) with the course's fake clock and small plain-Java stand-ins for <code class=\"inline\">Logger</code> and the annotations, and the rows of the table, the −47.47 V and +2.79 V numbers came from those runs; the 2026 field name <code class=\"inline\">distanceMeters</code> is from WPILib 2026; the wheel radius is the team's (a 3 inch wheel, from REV's MAXSwerve-Java-Template Constants.java), and the gains and every simulation constant are made-up numbers"
+  },
+  "57.3": {
+    title: "The Drive Subsystem",
+    ref: "57.3 — The Drive Subsystem (WPILib 2027 SwerveDriveKinematics, SwerveModuleVelocity, Rotation2d and Commands v3 Mechanism source, AdvantageScope swerve tab docs, Lessons 43.1, 43.4, 47.2, 47.3, 56.2, 56.3, 57.1, 57.2)",
+    body: `
+<p>One module can now follow a command (Lesson 57.2). This lesson builds the part that owns <strong>four</strong> of them: the <code class="inline">Drive</code> subsystem. It takes a <code class="inline">ChassisVelocities</code> for the whole robot, runs Lesson 56.2's chain (kinematics, then desaturation) and hands one command to each module. It also owns the gyro, the logs, and the stopping behaviors. The driver's stick and the first drive are Lesson 57.4.</p>
+<p>Think of the layers as a stack. At the bottom is hardware, behind IO interfaces (Lesson 57.1). Above it, one <code class="inline">Module</code> per wheel (Lesson 57.2). Above that, this subsystem, which is the only class that knows there are four modules, where they are, and what the robot as a whole is doing. Everything above (the driver's command, autonomous, and later the pose estimator) talks to <code class="inline">Drive</code> and nothing else.</p>
+<h2>The Files</h2>
+<table>
+<thead><tr><th>File</th><th>What it knows</th><th>Runs on a laptop?</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">GyroIO.java</code>, <code class="inline">GyroIOSim.java</code></td><td>The robot's heading, behind an interface</td><td>Yes (plain Java)</td></tr>
+<tr><td><code class="inline">ModuleIO.java</code>, <code class="inline">ModuleIOSim.java</code>, <code class="inline">ModuleIOSparkMax.java</code></td><td>One module's hardware (Lesson 57.1)</td><td>The simulation: yes. The SPARK class: no</td></tr>
+<tr><td><code class="inline">Module.java</code></td><td>One module's two loops (Lesson 57.2)</td><td>Yes</td></tr>
+<tr><td><code class="inline">Drive.java</code></td><td>Four modules, the kinematics, the gyro, the logs</td><td>Yes, with the simulation IO</td></tr>
+</tbody>
+</table>
+<h2>The Gyro Behind an Interface</h2>
+<p>The subsystem needs one fact from the gyro: the robot's heading (Lesson 56.3). The gyro is a <strong>sensor</strong>, so it gets the same treatment as a motor: an IO interface, with the real device behind one implementation and a simulation behind another. The team's gyro is a CTRE Pigeon 2. The team may change gyros later, and the interface hides which one is in use.</p>
+<pre class="code"><code>import org.littletonrobotics.junction.AutoLog;
+
+public interface GyroIO
+{
+    @AutoLog
+    public static class GyroIOInputs
+    {
+        public boolean connected = false;
+        public double yawPositionRad = 0.0;
+        public double yawVelocityRadPerSec = 0.0;
+    }
+
+    void updateInputs(GyroIOInputs inputs);
+}</code></pre>
+<p>The yaw is <strong>continuous</strong>, in radians, counter-clockwise positive (Lesson 41.4): three full turns read about 18.85, not 0, and <code class="inline">Rotation2d</code> wraps it when it is used. The simulation is a few lines:</p>
+<pre class="code"><code>public class GyroIOSim implements GyroIO
+{
+    private double yawPositionRad = 0.0;
+    private double yawVelocityRadPerSec = 0.0;
+
+    @Override
+    public void updateInputs(GyroIOInputs inputs)
+    {
+        inputs.connected = true;
+        inputs.yawPositionRad = yawPositionRad;
+        inputs.yawVelocityRadPerSec = yawVelocityRadPerSec;
+    }
+
+    // Simulation only, not part of GyroIO: the robot code turns the simulated robot by what the wheels did
+    public void turn(double omegaRadPerSec, double seconds)
+    {
+        yawPositionRad += omegaRadPerSec * seconds;
+        yawVelocityRadPerSec = omegaRadPerSec;
+    }
+}</code></pre>
+<p>A simulated gyro has nothing to measure, so it needs to be told how the robot turned. <code class="inline">turn</code> is an extra method of this class only (like <code class="inline">loseRpm</code> in Lesson 55.4): Lesson 57.4 calls it with the spin that the <strong>wheels</strong> produced. The real implementation, for the team's Pigeon 2, reads the gyro as Lesson 42.4 did and fills the same three fields. It needs the vendor's library, so it is not written here. If the team changes gyros, only that class changes, and the <code class="inline">Drive</code> below never does.</p>
+<h2>The Drive Class</h2>
+<pre class="code"><code>import org.littletonrobotics.junction.Logger;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+
+public class Drive implements Mechanism
+{
+    // Order everywhere: front left, front right, back left, back right (Lesson 56.2)
+    private static final Translation2d[] MODULE_LOCATIONS = {
+        new Translation2d(0.3, 0.3),
+        new Translation2d(0.3, -0.3),
+        new Translation2d(-0.3, 0.3),
+        new Translation2d(-0.3, -0.3)
+    };
+    private static final double MAX_MODULE_SPEED_METERS_PER_SECOND = 4.5;
+
+    private final SwerveDriveKinematics kinematics = new SwerveDriveKinematics(MODULE_LOCATIONS);
+    private final GyroIOInputsAutoLogged gyroInputs = new GyroIOInputsAutoLogged();
+    private final Module[] modules = new Module[4];
+    private final Rotation2d[] xAngles = new Rotation2d[4];
+
+    private Rotation2d yawAtZero = Rotation2d.ZERO;
+
+    public Drive(GyroIO gyroIO, ModuleIO frontLeft, ModuleIO frontRight, ModuleIO backLeft, ModuleIO backRight)
+    {
+        ModuleIO[] ios = {frontLeft, frontRight, backLeft, backRight};
+        for (int i = 0; i &lt; 4; i++)
+        {
+            modules[i] = new Module(i, ios[i]);
+            xAngles[i] = new Rotation2d(MODULE_LOCATIONS[i].getX(), MODULE_LOCATIONS[i].getY());
+        }
+
+        Scheduler.getDefault().addPeriodic(() -&gt; {
+            gyroIO.updateInputs(gyroInputs);
+            Logger.processInputs("Drive/Gyro", gyroInputs);
+            for (Module module : modules)
+            {
+                module.periodic();
+            }
+            Logger.recordOutput("SwerveStates/Measured", getModuleVelocities());
+            Logger.recordOutput("SwerveChassisSpeeds/Measured", getChassisVelocities());
+        });
+        setDefaultCommand(stopCommand());
+    }
+
+    public SwerveModuleVelocity[] getModuleVelocities()
+    {
+        SwerveModuleVelocity[] measured = new SwerveModuleVelocity[4];
+        for (int i = 0; i &lt; 4; i++)
+        {
+            measured[i] = modules[i].getVelocity();
+        }
+        return measured;
+    }
+
+    public ChassisVelocities getChassisVelocities()
+    {
+        return kinematics.toChassisVelocities(getModuleVelocities());
+    }
+
+    // Lesson 56.3: the gyro's reading since the last zero, plus where "away from the driver" is on the field
+    public Rotation2d heading()
+    {
+        Rotation2d away = AllianceFlip.isRed() ? Rotation2d.ZERO : Rotation2d.PI;
+        return new Rotation2d(gyroInputs.yawPositionRad).minus(yawAtZero).plus(away);
+    }
+
+    public void zeroHeading()
+    {
+        yawAtZero = new Rotation2d(gyroInputs.yawPositionRad);
+    }
+
+    // Robot-relative velocities in, one pass of every module's control out
+    public void runVelocity(ChassisVelocities robotRelative)
+    {
+        SwerveModuleVelocity[] wanted = kinematics.toSwerveModuleVelocities(robotRelative);
+        SwerveModuleVelocity[] limited =
+            SwerveDriveKinematics.desaturateWheelVelocities(wanted, MAX_MODULE_SPEED_METERS_PER_SECOND);
+
+        SwerveModuleVelocity[] used = new SwerveModuleVelocity[4];
+        for (int i = 0; i &lt; 4; i++)
+        {
+            used[i] = modules[i].runSetpoint(limited[i]);
+        }
+        Logger.recordOutput("SwerveStates/Setpoints", limited);
+        Logger.recordOutput("SwerveStates/SetpointsOptimized", used);
+        Logger.recordOutput("SwerveChassisSpeeds/Setpoints", robotRelative);
+    }
+
+    public void stopWithX()
+    {
+        SwerveModuleVelocity[] wanted = new SwerveModuleVelocity[4];
+        SwerveModuleVelocity[] used = new SwerveModuleVelocity[4];
+        for (int i = 0; i &lt; 4; i++)
+        {
+            wanted[i] = new SwerveModuleVelocity(0.0, xAngles[i]);
+            used[i] = modules[i].runSetpoint(wanted[i]);
+        }
+        Logger.recordOutput("SwerveStates/Setpoints", wanted);
+        Logger.recordOutput("SwerveStates/SetpointsOptimized", used);
+    }
+
+    public Command stopCommand()
+    {
+        return runRepeatedly(() -&gt; runVelocity(new ChassisVelocities()))
+            .withPriority(Command.LOWEST_PRIORITY)
+            .named("Stop Drive");
+    }
+
+    public Command xCommand()
+    {
+        return runRepeatedly(this::stopWithX).named("Stop With X");
+    }
+}</code></pre>
+<p>(<code class="inline">AllianceFlip.isRed()</code> is the Lesson 46.4 class. It reads the Driver Station, so it is <strong>text only</strong> here, and the examples below use a stand-in that always says red.) Find each earlier lesson in it:</p>
+<ul>
+  <li><strong>Lesson 43.1:</strong> the refresh job runs through the scheduler's <code class="inline">addPeriodic</code>, because it reads and records and controls nothing. Control happens inside commands, and a lowest-priority default command, <code class="inline">stopCommand()</code>, covers the times when nothing else does. (Lesson 57.4 replaces the default with the driver's command.)</li>
+  <li><strong>Lesson 56.2:</strong> <code class="inline">runVelocity</code> is the whole chain in four lines. <code class="inline">toSwerveModuleVelocities</code> is the inverse kinematics, <code class="inline">desaturateWheelVelocities</code> scales all four by the same factor if any module would exceed the limit, and the module does <code class="inline">optimize</code> and <code class="inline">cosineScale</code> itself (Lesson 57.2), because only it knows its own angle.</li>
+  <li><strong>Lesson 56.3:</strong> <code class="inline">heading()</code> is the gyro's reading since the last zero, plus the direction "away from the driver" for the current alliance. <code class="inline">zeroHeading()</code> is what the driver's button calls. The alliance is asked every loop and never stored.</li>
+  <li><strong>Lesson 57.2:</strong> each module's <code class="inline">runSetpoint</code> returns the command it really used, so the subsystem can log what was asked and what was done side by side.</li>
+</ul>
+<p>The module order is the order in <code class="inline">MODULE_LOCATIONS</code>, and it is also the order of the four IO objects the constructor takes, of the <code class="inline">modules</code> array, and of every array that is logged. It is the one decision made once and used everywhere (Lesson 56.2): index 1 means front right in all of them. The locations are 0.3 m from the center, a made-up 0.6 m square.</p>
+<h2>The Chain, in Numbers</h2>
+<p>Here is <code class="inline">runVelocity</code> on a hard request, from a laptop run of the real kinematics. The driver asks for 4.0 m/s forward and a spin of 6.0 rad/s, and the example module limit is 4.5 m/s:</p>
+<table>
+<thead><tr><th>Order</th><th>Front left</th><th>Front right</th><th>Back left</th><th>Back right</th></tr></thead>
+<tbody>
+<tr><td>Inverse kinematics (wanted)</td><td>2.84 m/s at 39°</td><td>6.07 m/s at 17°</td><td>2.84 m/s at −39°</td><td>6.07 m/s at −17°</td></tr>
+<tr><td>After <code class="inline">desaturateWheelVelocities</code> (limited)</td><td>2.11 m/s at 39°</td><td>4.50 m/s at 17°</td><td>2.11 m/s at −39°</td><td>4.50 m/s at −17°</td></tr>
+</tbody>
+</table>
+<p>The two right-hand modules asked for 6.07 m/s, more than 4.5, so <strong>every</strong> module was scaled by 4.5 / 6.07 = 0.74. The angles did not change and the ratios between modules did not change: the robot still travels the same shape of motion, only slower. If each module had been cut to 4.5 on its own, the two slow ones would not have been cut at all, and the robot would have gone somewhere different from where the driver pointed it.</p>
+<h2>Logging: What to Record</h2>
+<p>The three groups of data, with the keys from the code above (Lessons 47.2 and 47.3):</p>
+<table>
+<thead><tr><th>Key</th><th>What it is</th><th>From</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">Drive/Gyro/...</code> and <code class="inline">Drive/Module0</code> to <code class="inline">Drive/Module3</code> (the inputs)</td><td>What the hardware reported</td><td><code class="inline">processInputs</code></td></tr>
+<tr><td><code class="inline">RealOutputs/SwerveStates/Measured</code></td><td>The four modules' measured speed and angle</td><td><code class="inline">recordOutput</code> in the refresh job</td></tr>
+<tr><td><code class="inline">RealOutputs/SwerveChassisSpeeds/Measured</code></td><td>The robot's measured motion, worked out from the wheels</td><td>The same job, using <code class="inline">toChassisVelocities</code></td></tr>
+<tr><td><code class="inline">RealOutputs/SwerveStates/Setpoints</code></td><td>What the kinematics asked for, after desaturation</td><td><code class="inline">recordOutput</code> in <code class="inline">runVelocity</code></td></tr>
+<tr><td><code class="inline">RealOutputs/SwerveStates/SetpointsOptimized</code></td><td>What each module really followed (after <code class="inline">optimize</code> and <code class="inline">cosineScale</code>)</td><td><code class="inline">recordOutput</code> in <code class="inline">runVelocity</code></td></tr>
+<tr><td><code class="inline">RealOutputs/SwerveChassisSpeeds/Setpoints</code></td><td>What the driver (or autonomous) asked for</td><td><code class="inline">recordOutput</code> in <code class="inline">runVelocity</code></td></tr>
+</tbody>
+</table>
+<p>The two arrays are of <code class="inline">SwerveModuleVelocity</code> and the two single values of <code class="inline">ChassisVelocities</code>. AdvantageScope's <strong>Swerve</strong> tab reads exactly those types, as an array of module velocities and a chassis velocity, and draws them as arrows on a diagram of the robot, with the robot's rotation if you give it one. WPILib's classes support the struct format that AdvantageKit and AdvantageScope read, so one line of <code class="inline">recordOutput</code> should be all it takes. Lesson 49.2's graph for a shooter question puts the setpoint and the measured value on one plot, and the same works here. Plot <code class="inline">Setpoints</code> against <code class="inline">Measured</code> for one module's speed and one module's angle. A module that lags, overshoots or rings shows in one picture, and it is how Lesson 57.2's gains get tuned.</p>
+<p>The measured chassis velocity is worth a second look. <code class="inline">getChassisVelocities()</code> runs the kinematics <strong>backward</strong> (Lesson 56.2): four measured modules in, the robot's real <code class="inline">vx</code>, <code class="inline">vy</code> and <code class="inline">omega</code> out. It is what the robot actually did, as opposed to what it was told. "Odometry and Pose Estimation" builds on exactly this direction.</p>
+<h2>Stopping: Zero Speed and the X</h2>
+<p>There are two different stops, and they do different jobs:</p>
+<ul>
+  <li><strong><code class="inline">runVelocity(new ChassisVelocities())</code></strong> asks for zero. Lesson 56.2 showed that a stopped chassis returns each module's <strong>last angle</strong> with a speed of 0, so the wheels stay where they were, and the drive motors (in brake mode, Lesson 57.1) hold the robot against a gentle push. This is the default.</li>
+  <li><strong><code class="inline">stopWithX()</code></strong> turns every wheel so that it points along the line from the center of the robot to that module, forming an X. A wheel can only roll along the direction it points, so with all four pointing at the center, <strong>any</strong> push on the robot has some part across at least one wheel's rolling direction. The robot resists being pushed or spun. It is what a robot does while it waits to be scored on, or while a defender leans on it.</li>
+</ul>
+<p>The X angles come from the module locations themselves: the direction of the vector from the center to the module. That is <code class="inline">new Rotation2d(x, y)</code>:</p>
+<pre class="code"><code>xAngles[i] = new Rotation2d(MODULE_LOCATIONS[i].getX(), MODULE_LOCATIONS[i].getY());</code></pre>
+<p>For the example layout, in order, this gives 45°, −45°, 135° and −135°. (In WPILib 2027, <code class="inline">Translation2d.getAngle()</code> returns an <code class="inline">Optional&lt;Rotation2d&gt;</code>, because the angle of a zero vector does not exist. Building the <code class="inline">Rotation2d</code> from the two components avoids that for a module that is not at the center.) Each module still runs <code class="inline">optimize</code>, so a wheel never turns more than 90 degrees to get into the X:</p>
+<table>
+<thead><tr><th>Module</th><th>X angle</th><th>From pointing forward (0°), <code class="inline">optimize</code> gives</th><th>Turns</th></tr></thead>
+<tbody>
+<tr><td>Front left</td><td>45°</td><td>0.0 m/s at 45°</td><td>45°</td></tr>
+<tr><td>Front right</td><td>−45°</td><td>0.0 m/s at −45°</td><td>45°</td></tr>
+<tr><td>Back left</td><td>135°</td><td>−0.0 m/s at −45°</td><td>45°</td></tr>
+<tr><td>Back right</td><td>−135°</td><td>−0.0 m/s at 45°</td><td>45°</td></tr>
+</tbody>
+</table>
+<p>The back wheels are told 135° and −135°, which is more than 90° away from 0, so <code class="inline">optimize</code> points them at −45° and 45° instead and reverses their (zero) speed. The wheel's line is the same either way. A laptop run of the simulation settled in exactly that X: 45°, −45°, −45° and 45°, with zero speed.</p>
+<p>A robot should not hold an X forever without a reason. The wheels are in brake mode and fight any push, so a driver who pushes the stick while an X is held needs the X command to end first. Lesson 57.4 puts it on a button that is held, so releasing the button ends it and the default command takes over.</p>
+<h2>Try It Yourself</h2>
+<p>These steps use the plain-Java files from Lessons 57.1 and 57.2 and this lesson, in simulation (Lesson 31.3). The real SPARK class is left out. They were not run in your project when this lesson was written (the numbers in the tables came from these classes run on a laptop), so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add <code class="inline">GyroIO.java</code>, <code class="inline">GyroIOSim.java</code> and <code class="inline">Drive.java</code> to your project, next to the module files. You need the Lesson 46.4 <code class="inline">AllianceFlip</code> class too; if your project does not have it yet, write a two-line stand-in that returns <code class="inline">true</code> from <code class="inline">isRed()</code>.</li>
+  <li>In the constructor of your <code class="inline">Robot</code> class, create the subsystem with simulated IO, keeping the gyro in a variable: <code class="inline">GyroIOSim gyro = new GyroIOSim();</code> and <code class="inline">Drive drive = new Drive(gyro, new ModuleIOSim(0.0), new ModuleIOSim(0.0), new ModuleIOSim(0.0), new ModuleIOSim(0.0));</code>.</li>
+  <li>Print what the wheels would be told, without any hardware: <code class="inline">System.out.println(SwerveDriveKinematics.desaturateWheelVelocities(kinematics.toSwerveModuleVelocities(new ChassisVelocities(4.0, 0.0, 6.0)), 4.5)[1].velocity);</code> with the same four locations as in the class. You should see <code class="inline">4.5</code>. Remove the <code class="inline">desaturate</code> call and you should see about <code class="inline">6.07</code>.</li>
+  <li>Hold the X with a button in the simulation: <code class="inline">driver.a().whileTrue(drive.xCommand());</code> (the <code class="inline">driver</code> controller of Lesson 56.4's Try It Yourself). Run <strong>WPILib: Simulate Robot Code</strong>, click <strong>Teleoperated</strong>, hold the button, and open the log in AdvantageScope (Chapter 49). Add <code class="inline">RealOutputs/SwerveStates/Measured</code> to the Swerve tab. You should see the four wheels settle into an X, and return to the default stop when the button is released.</li>
+  <li>Plot <code class="inline">RealOutputs/SwerveStates/Setpoints</code> and <code class="inline">RealOutputs/SwerveStates/SetpointsOptimized</code> for the back left module during step 4. They should differ in the angle and the sign: the optimized one points at −45° (the setpoint says 135°).</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4), or delete the added files.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>A different module order in different places.</strong> The kinematics, the IO objects, the <code class=\"inline\">modules</code> array and the logs must all use the same order. Nothing reports the mix-up, and modules swap corners.",
+      "<strong>Desaturating after the modules have been commanded.</strong> Desaturation changes the four commands together. It has to come before any module acts.",
+      "<strong>Cutting each module to the limit separately.</strong> That changes the ratios between modules and so the direction of travel. Use <code class=\"inline\">desaturateWheelVelocities</code>.",
+      "<strong>Throwing away the return of <code class=\"inline\">desaturateWheelVelocities</code> or <code class=\"inline\">runSetpoint</code>.</strong> Both give back what was really used. The first returns a new array, and the second is what to log.",
+      "<strong>Logging only what was asked for.</strong> The setpoint with no measurement cannot show a lagging module. Log both, and the optimized setpoint too.",
+      "<strong>Putting a decision in the IO.</strong> A clamp or a ready check in the SPARK class would be missing from the simulation and from tests. The IO converts and reports.",
+      "<strong>Storing the alliance.</strong> <code class=\"inline\">heading()</code> and the driver's command ask each loop (Lesson 46.4).",
+      "<strong>Giving the drive a default command that moves it.</strong> The default should stop the robot, so a robot with no driver does nothing.",
+      "<strong>Holding the X while trying to drive.</strong> The X is a command that owns the drivetrain, and the driver's command waits until it ends.",
+      "<strong>Using <code class=\"inline\">getAngle()</code> on a <code class=\"inline\">Translation2d</code> as if it returned a <code class=\"inline\">Rotation2d</code>.</strong> In 2027 it returns an <code class=\"inline\">Optional</code>."
+    ],
+    takeaways: [
+      "The <code class=\"inline\">Drive</code> subsystem owns four <code class=\"inline\">Module</code>s, the kinematics and the gyro, and is the only class that knows there are four modules and where they are.",
+      "The gyro sits behind its own IO interface, with continuous yaw in radians, a simulation that is told how the robot turned, and a real implementation that fills the same fields.",
+      "<code class=\"inline\">runVelocity(ChassisVelocities)</code> takes robot-relative velocities, converts them with <code class=\"inline\">toSwerveModuleVelocities</code>, desaturates them, and gives each module its command. Each module does <code class=\"inline\">optimize</code> and <code class=\"inline\">cosineScale</code> itself.",
+      "Desaturation scales all four modules by the same factor, so angles and ratios stay the same and the robot only goes slower.",
+      "Log the inputs with <code class=\"inline\">processInputs</code>, then the measured, setpoint and optimized module velocities, and the measured and wanted chassis velocities, and plot a setpoint against its measurement to see how a module behaves.",
+      "The measured chassis velocity is the kinematics run backward on the measured modules: what the robot really did.",
+      "Stopping has two forms: zero speed (the wheels keep their angles) and the X, with each wheel pointing along the line from the center to its module, built with <code class=\"inline\">new Rotation2d(x, y)</code>.",
+      "The refresh job reads and records every loop. Commands control. A lowest-priority default command stops the robot."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 33.1 (<code class=\"inline\">Rotation2d</code>), Lesson 41.4 (continuous yaw), Lesson 42.4 (reading the Pigeon 2), Lesson 43.1 (the refresh job and default commands), Lesson 46.4 (<code class=\"inline\">AllianceFlip.isRed()</code>), Lessons 47.2 and 47.3 (<code class=\"inline\">processInputs</code>, <code class=\"inline\">recordOutput</code>), Lesson 49.2 (plotting a setpoint against a measurement), Lesson 55.4 (the same structure for a flywheel), Lessons 56.2 and 56.3 (the kinematics chain, <code class=\"inline\">heading()</code>) and Lessons 57.1 and 57.2; AdvantageScope's Swerve tab reference (<code class=\"inline\">advantagescope/v27-beta-1/23-tab-reference-swerve.md</code>: module velocities, chassis velocities and rotation, published as structs of <code class=\"inline\">SwerveModuleVelocity[]</code>, <code class=\"inline\">ChassisVelocities</code> and <code class=\"inline\">Rotation2d</code>); AdvantageKit's supported-types page (<code class=\"inline\">advantagekit/data-flow/05-supported-types.md</code>) and its Spark swerve template (<code class=\"inline\">advantagekit/v27-alpha-7/getting-started-template-projects-spark-swerve-template.md</code>, whose logged keys <code class=\"inline\">SwerveStates/Measured</code>, <code class=\"inline\">SwerveStates/SetpointsOptimized</code> and <code class=\"inline\">SwerveChassisSpeeds/Measured</code> this lesson follows); <code class=\"inline\">SwerveDriveKinematics</code> (constructor, <code class=\"inline\">toSwerveModuleVelocities</code>, <code class=\"inline\">toChassisVelocities</code>, <code class=\"inline\">desaturateWheelVelocities</code>), <code class=\"inline\">SwerveModuleVelocity</code> (struct support), <code class=\"inline\">Translation2d.getAngle</code> (returns an <code class=\"inline\">Optional</code>) and <code class=\"inline\">Mechanism</code> (<code class=\"inline\">runRepeatedly</code>, <code class=\"inline\">setDefaultCommand</code>, <code class=\"inline\">withPriority</code>) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code>; the <code class=\"inline\">Drive</code> class, the gyro simulation and both tables ran on the real Commands v3 scheduler (alpha 8) and the real <code class=\"inline\">SwerveDriveKinematics</code> on a laptop-side Java with the matrix library it needs, with the course's fake clock and small plain-Java stand-ins for <code class=\"inline\">Logger</code>, the annotations and <code class=\"inline\">AllianceFlip</code>; that AdvantageKit's <code class=\"inline\">recordOutput</code> accepts the 2027 <code class=\"inline\">SwerveModuleVelocity[]</code> was not run (the struct support was confirmed in WPILib, and AdvantageKit's page lists struct-compatible types); the module locations, limits and every simulation constant are made-up numbers"
+  },
+  "57.4": {
+    title: "Driving It",
+    ref: "57.4 — Driving It (WPILib 2027 Commands v3 Mechanism, CommandXboxController, RobotBase source, Lessons 41.6, 43.4, 56.3, 56.4, 57.1-57.3)",
+    body: `
+<p>Everything is built: four modules (Lesson 57.2) inside a <code class="inline">Drive</code> subsystem (Lesson 57.3), and a teleop command whose front half Lesson 56.4 wrote and whose back half was marked "Drivetrain II fills this in". This lesson joins them. It adds the driver's command to the subsystem, wires the robot, runs it in simulation, and then gives the checklist for the first time a real robot moves. The checklist is the most important part: a swerve drive with a wrong offset or a wrong direction does not fail politely, and every item on it was learned the hard way by someone.</p>
+<h2>The Driver's Command, Finished</h2>
+<p>Lesson 56.4 built the front of the pipe (sticks, deadband, shaping, scaling) and wrote its last line as <code class="inline">drive(field.toRobotRelative(heading()))</code>, with <code class="inline">drive</code> as a placeholder for "the one door through which the drivetrain accepts a chassis motion". That door now exists, and it is called <code class="inline">runVelocity</code> (Lesson 57.3). Here is the command, with Lesson 56.3's alliance step in the place that lesson reserved for it. Add these constants and this method to <code class="inline">Drive</code>:</p>
+<pre class="code"><code>private static final double MAX_SPEED_METERS_PER_SECOND = 4.0;
+private static final double MAX_SPIN_RADIANS_PER_SECOND = 6.0;
+
+public Command driveCommand(DoubleSupplier forward, DoubleSupplier left, DoubleSupplier spin)
+{
+    return runRepeatedly(() -&gt; {
+        double[] translation = Stick.shape(forward.getAsDouble(), left.getAsDouble());
+        double rotation = Stick.shapeOne(spin.getAsDouble());
+
+        double side = AllianceFlip.isRed() ? 1.0 : -1.0;   // Lesson 56.3: blue's sticks point the other way
+        ChassisVelocities field = new ChassisVelocities(
+            side * translation[0] * MAX_SPEED_METERS_PER_SECOND,
+            side * translation[1] * MAX_SPEED_METERS_PER_SECOND,
+            rotation * MAX_SPIN_RADIANS_PER_SECOND);
+
+        runVelocity(field.toRobotRelative(heading()));
+    }).whenCanceled(() -&gt; runVelocity(new ChassisVelocities())).named("Teleop Drive");
+}</code></pre>
+<p>The imports to add are <code class="inline">java.util.function.DoubleSupplier</code> and the <code class="inline">Command</code> already imported. <code class="inline">Stick.shape</code> and <code class="inline">Stick.shapeOne</code> are the helper methods of Lesson 56.4 (deadband, squaring, magnitude cap), and the speeds are the example limits of Lesson 56.4, 4.0 m/s and 6.0 rad/s. They sit <strong>below</strong> the module limit of 4.5 m/s on purpose (Lesson 54.1): at the top speed there is no voltage left to correct anything.</p>
+<p>The command's order is the order of Lesson 56.4's table: stick values, then the alliance and the heading, then the kinematics (inside <code class="inline">runVelocity</code>). Lesson 56.3's cancelling result is worth repeating: with a gyro zeroed by the button, the alliance's sign flip and the half turn in <code class="inline">heading()</code> cancel, so a red and a blue robot drive the same way right after a zero, which is the check to run on the real robot.</p>
+<p>When another command takes over (the X, or autonomous later), <code class="inline">whenCanceled</code> sends one stop request to the modules. The new command's first loop immediately replaces it. It matters only when nothing else follows.</p>
+<h2>Wiring the Robot</h2>
+<p>All of this goes in the <code class="inline">Robot</code> class. The IO is chosen <strong>once, at construction</strong> (Lesson 43.4), and the rest of the robot never asks which it got:</p>
+<pre class="code"><code>import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.button.CommandXboxController;
+import org.wpilib.framework.RobotBase;</code></pre>
+<pre class="code"><code>// In DriveConstants.java. The CAN IDs are the team's standard; the offsets are measured as in Lesson 57.1
+// Module order: front left, front right, back left, back right
+public static final int[] DRIVE_CAN_IDS = {11, 12, 13, 14};
+public static final int[] TURN_CAN_IDS = {21, 22, 23, 24};
+public static final double[] ZERO_OFFSET_ROTATIONS = {0.0, 0.0, 0.0, 0.0};   // placeholders, not measurements</code></pre>
+<pre class="code"><code>// In the Robot constructor
+boolean real = RobotBase.isReal();   // decided once, here, and nowhere else (Lesson 43.4)
+
+GyroIOSim gyroSim = new GyroIOSim();   // used only in simulation
+GyroIO gyroIO = real ? new GyroIOReal() : gyroSim;   // GyroIOReal: the class you write for the team's Pigeon 2 (Lesson 42.4)
+
+ModuleIO[] moduleIos = new ModuleIO[4];
+for (int i = 0; i &lt; 4; i++)
+{
+    moduleIos[i] = real
+        ? new ModuleIOSparkMax(
+            DriveConstants.DRIVE_CAN_IDS[i], DriveConstants.TURN_CAN_IDS[i], DriveConstants.ZERO_OFFSET_ROTATIONS[i])
+        : new ModuleIOSim(0.0);
+}
+
+drive = new Drive(gyroIO, moduleIos[0], moduleIos[1], moduleIos[2], moduleIos[3]);
+
+if (!real)
+{
+    // Simulation only: the simulated robot turns by what its wheels did (Lesson 57.3)
+    Scheduler.getDefault().addPeriodic(() -&gt; gyroSim.turn(drive.getChassisVelocities().omega, 0.02));
+}
+
+CommandXboxController driver = new CommandXboxController(0);
+
+drive.setDefaultCommand(drive.driveCommand(
+    () -&gt; -driver.getLeftY(),
+    () -&gt; -driver.getLeftX(),
+    () -&gt; -driver.getRightX()));
+driver.menu().onTrue(Command.noRequirements(coroutine -&gt; drive.zeroHeading()).named("Zero Heading"));
+driver.x().whileTrue(drive.xCommand());</code></pre>
+<p>(<code class="inline">drive</code> is a field of <code class="inline">Robot</code>, <code class="inline">final Drive drive;</code>. <code class="inline">GyroIOReal</code> stands for the class the team writes for its Pigeon 2 (the team may change gyros, and <code class="inline">GyroIO</code> hides which one), and <code class="inline">AllianceFlip</code> is from Lesson 46.4, so the real-robot choices and the alliance are <strong>text only</strong>.) Read it for what it shows:</p>
+<ul>
+  <li><strong>The four arrays are the module order.</strong> Index 0 is front left in the CAN IDs, the offsets, the IO objects and, in Lesson 57.3, the kinematics. The order is front left, front right, back left, back right, so the drive and turn pairs are 11 and 21, 12 and 22, 13 and 23, and 14 and 24. That pairing belongs to this example's module order: it is right only if the real IDs on the real corners match it. A pair of IDs swapped between two corners is the same bug as a swapped kinematics order, and the same cure: one order, written down.</li>
+  <li><strong>The stick signs are the ones of Lesson 56.4:</strong> negative on all three axes, because WPILib's sticks read forward, left and left-spin as negative.</li>
+  <li><strong><code class="inline">setDefaultCommand</code> replaces the <code class="inline">stopCommand()</code></strong> that the <code class="inline">Drive</code> constructor installed. With no driver input (or no gamepad), the sticks read zero and the robot stops by itself. If nothing at all is set, the drive does nothing in teleop (Lesson 56.4).</li>
+  <li><strong>The Zero Heading button is a one-shot</strong> that requires no mechanism, because it only changes a stored offset (Lesson 43.4). It belongs under the driver's thumb, away from the movement sticks.</li>
+  <li><strong>The button mapping is a choice, and it changes with each year's game.</strong> This example puts Zero Heading on the menu button and the X stop on the X button, and next season's drivers and game may want something else. Every student on the drive team must know how to change it: each <code class="inline">driver.menu().onTrue(...)</code> or <code class="inline">driver.x().whileTrue(...)</code> line binds one button to one command, so moving Zero Heading to another button means changing the button name before <code class="inline">onTrue</code> (for example, <code class="inline">driver.y()</code>) and nothing else. Change it in one place, tell the drivers, and test it in simulation before the robot.</li>
+  <li><strong>The X is held, not toggled.</strong> <code class="inline">whileTrue</code> runs it while the button is down and cancels it on release, and the default command takes over again. A toggle that stays on is a drive that "does not respond" after someone forgets.</li>
+  <li><strong>The only difference between real and simulated is which classes are made.</strong> <code class="inline">real</code> is read once and used to pick the gyro and the four modules, and the subsystem cannot tell which it got. The simulated gyro is told how the robot turned, from the wheels, only in simulation.</li>
+</ul>
+<h2>A Simulated Drive</h2>
+<p>Before touching the robot, run it in simulation. From a laptop run of this code on the real Commands v3 scheduler, with the example limits above, the sticks forward at half and then spinning at half:</p>
+<table>
+<thead><tr><th>Time</th><th>Sticks</th><th>Four modules (front left, front right, back left, back right)</th><th>Robot</th><th>Heading</th></tr></thead>
+<tbody>
+<tr><td>0.30 s</td><td>forward, half</td><td>0.69 m/s at 0° on all four</td><td><code class="inline">vx</code> 0.69</td><td>0°</td></tr>
+<tr><td>0.70 s</td><td>forward, half</td><td>0.79 m/s at 0° on all four</td><td><code class="inline">vx</code> 0.79</td><td>0°</td></tr>
+<tr><td>1.70 s</td><td>spin, half (just started)</td><td>−0.33 at −42°, 0.52 at 42°, −0.33 at 42°, 0.52 at −42°</td><td><code class="inline">omega</code> 1.01</td><td>5.7°</td></tr>
+<tr><td>2.10 s</td><td>spin, half</td><td>−0.50 at −45°, 0.50 at 45°, −0.50 at 45°, 0.50 at −45°</td><td><code class="inline">omega</code> 1.18</td><td>31.9°</td></tr>
+<tr><td>3.00 s</td><td>released</td><td>0 at −45°, 45°, 45°, −45°</td><td>0</td><td>60.8°</td></tr>
+</tbody>
+</table>
+<p>Check what the numbers say, because each is something you should be able to predict:</p>
+<ul>
+  <li><strong>0.79 m/s is half a stick, shaped:</strong> the deadband makes 0.5 into 0.4444, squaring makes it 0.1975, and 0.1975 times 4.0 m/s is 0.79 (Lesson 56.4's numbers). The speed climbs toward it over about half a second because the wheels take time to respond.</li>
+  <li><strong>The spin is 0.1975 times 6.0, about 1.19 rad/s,</strong> so each wheel moves at 1.19 times its distance from the center, 0.42 m, which is the 0.50 m/s you see.</li>
+  <li><strong>The spin wheels point at ±45°</strong>, not 135° and −135° as Lesson 56.2's table shows. Those are the same lines: <code class="inline">optimize</code> reversed the back-left and the front-left wheels (their negative speeds) so that no wheel turned more than 90 degrees from where it started.</li>
+  <li><strong>The heading grew by about 60 degrees</strong> while the robot spun, in the counter-clockwise direction, and stopped when the sticks were released. The gyro followed the wheels, as the simulation's <code class="inline">turn</code> was told to.</li>
+  <li><strong>A robot that does not match these numbers has a bug in the code you wrote, not in the hardware.</strong> The simulation is the place to find it.</li>
+</ul>
+<p>The last row shows something worth noticing: with the sticks released, the speed is zero and the angles <strong>stay</strong> where the spin left them (Lesson 56.2's stopped-chassis rule). They do not snap to forward.</p>
+<h2>The First Drive on a Real Robot</h2>
+<p>Do not enable a swerve robot until every row has been done in order. Each row checks the thing the next one depends on (Lesson 41.6), and the early ones are on blocks:</p>
+<table>
+<thead><tr><th>Step</th><th>What to check</th><th>Done when</th></tr></thead>
+<tbody>
+<tr><td>1. Wheels up</td><td>Robot on blocks, all four wheels clear, a mentor beside it, the emergency stop known (Lesson 31.4), the Driver Station in its Utility mode (Lesson 41.6)</td><td>Nobody is near a wheel</td></tr>
+<tr><td>2. Bus</td><td>All eight SPARKs (IDs 11 to 14 and 21 to 24) and the Pigeon 2 are on the CAN bus, each with a unique, labeled ID (Lessons 41.1 and 41.2)</td><td><code class="inline">connected</code> is true for every device in the log</td></tr>
+<tr><td>3. Low limits</td><td><code class="inline">MAX_SPEED_METERS_PER_SECOND</code>, the module limit and the current limits are set <strong>low</strong> for the first run (for example a quarter of the final values)</td><td>Written in the constants with a comment</td></tr>
+<tr><td>4. Zero offsets</td><td>Each module's offset measured with all four modules on the robot and the wheel pointing toward the robot's front (Lesson 57.1)</td><td>All four angles read about 0 when pointing forward</td></tr>
+<tr><td>5. Turn direction</td><td>Turn each module counter-clockwise by hand, seen from above</td><td>The reported angle <strong>increases</strong></td></tr>
+<tr><td>6. Drive direction</td><td>Turn each wheel by hand so the robot would be pushed forward</td><td>The drive position <strong>increases</strong></td></tr>
+<tr><td>7. Robot-relative first</td><td>Replace <code class="inline">field.toRobotRelative(heading())</code> with <code class="inline">field</code> for one test, so the gyro and the alliance are out of the picture</td><td>Forward, sideways and spin each look right</td></tr>
+<tr><td>8. Forward test</td><td>Stick forward: all four wheels point at 0° and roll forward</td><td>Each wheel rolls the same way</td></tr>
+<tr><td>9. Sideways test</td><td>Stick left: all four wheels turn to 90° and roll</td><td>The wheels turn, then the robot would move left</td></tr>
+<tr><td>10. Spin test</td><td>Spin stick left: the wheels point around a circle (Lesson 56.2), and the robot would turn counter-clockwise</td><td>AdvantageScope's Swerve tab shows arrows in a circle</td></tr>
+<tr><td>11. Gyro</td><td>Turn the robot counter-clockwise by hand: the logged yaw increases (Lesson 41.4)</td><td>A positive change</td></tr>
+<tr><td>12. Field-relative</td><td>Put the heading back (remove the step 7 change), press the Zero Heading button with the robot facing away from the driver, then run Lesson 56.3's test: face field +Y, push for field +X, and a red driver's robot should move to its right</td><td>The robot moves the way the stick says</td></tr>
+<tr><td>13. The X</td><td>Hold the X button: the wheels settle into an X</td><td>The wheels do not turn more than 90°</td></tr>
+<tr><td>14. Floor, slowly</td><td>In an open space, with a mentor and the emergency stop: low speeds only. Then raise the limits one step at a time</td><td>Written down, with the date</td></tr>
+</tbody>
+</table>
+<p>Two habits sit under all of these. <strong>Keep the log open</strong> (Chapter 49): the Swerve tab, the setpoint against the measurement for a module's angle, and the gyro. Many of the faults below are visible in the picture before they are visible on the robot. And <strong>change one thing at a time</strong>: a robot-relative test that works and a field-relative test that does not isolate the gyro in a single step.</p>
+<h3>When It Goes Wrong</h3>
+<p>Almost every first-drive problem looks like one of these:</p>
+<table>
+<thead><tr><th>Symptom</th><th>Likely cause</th></tr></thead>
+<tbody>
+<tr><td>A module spins round and round and never settles</td><td>The turn direction is wrong (positive feedback, Lesson 41.6), or the continuous input is off or has the wrong range</td></tr>
+<tr><td>One wheel rolls <strong>backward</strong> while the others roll forward</td><td>That module's drive motor is inverted, or its zero is half a turn off</td></tr>
+<tr><td>The robot drives in a curve when pushed straight forward</td><td>A zero offset is a few degrees off in at least one module</td></tr>
+<tr><td>Wheels twitch or buzz at rest</td><td>The turn <code class="inline">kP</code> is too high (Lesson 57.2), or the absolute encoder reading is noisy</td></tr>
+<tr><td>Pushing forward turns the robot, or a spin pushes it sideways</td><td>The module order or a module location sign is wrong (Lesson 56.2), in the kinematics, the IO objects or the logs</td></tr>
+<tr><td>A module turns toward the right place but the robot slides sideways</td><td>The cosine scaling is missing, or the same current angle was not used for both steps</td></tr>
+<tr><td>Right when facing away from the driver, wrong after turning</td><td>The gyro counts clockwise, or <code class="inline">toFieldRelative</code> was used in place of <code class="inline">toRobotRelative</code> (Lesson 56.3)</td></tr>
+<tr><td>Right for one alliance and backward for the other</td><td>The alliance step is missing or inverted</td></tr>
+<tr><td>The sticks do nothing</td><td>No default command was set (Lesson 56.4), or the controller is not on port 0</td></tr>
+<tr><td>Works in simulation, wrong on the robot</td><td>The real encoder or gyro counts the other way, the real offsets are not entered, or an inversion is wrong. Compare against the checks above</td></tr>
+<tr><td>A module's <code class="inline">connected</code> is false</td><td>A CAN ID, a cable or the wrong class in the real IO (Lesson 41.2)</td></tr>
+</tbody>
+</table>
+<p>Each cause is checked with something that takes a minute: print one number, turn one thing by hand, or plot one pair of lines. None of them is cured by guessing at gains.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3), except the last, which needs the practice robot and a mentor. They were not run in your project when this lesson was written (the table came from the same classes run on a laptop), so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add the constants, the <code class="inline">driveCommand</code> method and the imports above to your <code class="inline">Drive</code> class, and the <code class="inline">Stick</code> helper from Lesson 56.4's work if your project does not have it yet.</li>
+  <li>In the constructor of your <code class="inline">Robot</code> class, write the simulation choices only (the real ones need the real classes): <code class="inline">GyroIOSim gyroSim = new GyroIOSim();</code>, four <code class="inline">new ModuleIOSim(0.0)</code>, the <code class="inline">Drive</code>, and the periodic job that calls <code class="inline">gyroSim.turn(drive.getChassisVelocities().omega, 0.02)</code>.</li>
+  <li>Plug a gamepad into your laptop (Lesson 39.2), set the default command as above, run <strong>WPILib: Simulate Robot Code</strong> and click <strong>Teleoperated</strong>. Push the left stick forward by half. In AdvantageScope's Swerve tab, you should see four arrows pointing forward, and <code class="inline">RealOutputs/SwerveChassisSpeeds/Measured</code> should settle near 0.79.</li>
+  <li>Push the right stick to the left by half. You should see the four arrows pointing around a circle, and the heading (<code class="inline">Drive/Gyro/YawPositionRad</code>) increasing.</li>
+  <li>Press the X button. The wheels should settle into an X, and return to the default behavior when you release it.</li>
+  <li>Spin the simulated robot to about 60 degrees, press the Zero Heading button (the menu button in this example), then push the stick forward. With an always-red stand-in for the alliance, the heading is 0 after the press, so all four arrows in the Swerve tab should point straight forward, which is Lesson 56.3's "right after zeroing" check.</li>
+  <li>Introduce a bug on purpose and find it in the log: in <code class="inline">driveCommand</code>, swap <code class="inline">translation[0]</code> and <code class="inline">translation[1]</code>. Predict what the robot does when you push forward, then check. Put it back.</li>
+  <li>On the practice robot, with a mentor, wheels up, work down the first-drive table as far as step 6. Record each module's two direction checks. Do not enable beyond that without a mentor.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Enabling before the offsets and directions are checked.</strong> A wrong direction is not a small error: it is a motor driving the wrong way with full authority.",
+      "<strong>Skipping the wheels-up first run.</strong> A module that spins up wrongly on the floor can move a whole robot.",
+      "<strong>Starting at full speed limits.</strong> Keep the first run slow and raise the limits in steps (Lesson 54.1).",
+      "<strong>Testing everything at once.</strong> Do robot-relative first, then the gyro, then field-relative.",
+      "<strong>Different orders in the CAN ID arrays, the offsets and the kinematics.</strong> One module order, everywhere.",
+      "<strong>Fixing a direction with a minus sign in the control code.</strong> Use the inversion constants, so the IO still reports the truth.",
+      "<strong>Making the X a toggle.</strong> A held button cannot be forgotten.",
+      "<strong>Zeroing the gyro with the robot facing the wrong way.</strong> The Zero Heading button assumes the robot points away from the driver (Lesson 56.3).",
+      "<strong>Trusting that simulation proves the hardware.</strong> The simulation checks your logic. The directions, offsets and gains still have to be proven on the real robot.",
+      "<strong>Copying the offsets or limits from this lesson.</strong> The CAN IDs are the team's standard (check them against the labels on the real robot), but the offsets are placeholders and the limits are examples."
+    ],
+    takeaways: [
+      "The driver's command from Lesson 56.4 finishes in <code class=\"inline\">Drive</code>: sticks, then the alliance step, then <code class=\"inline\">runVelocity(field.toRobotRelative(heading()))</code>, with the robot's own limits in constants below the module limit.",
+      "The robot chooses real or simulated IO once, in its constructor, and installs the driver's command as the drive's default command, with a held button for the X and a one-shot Zero Heading button.",
+      "Which button does what is a choice that changes with each year's game: each binding is one line, and every student on the drive team must know how to change it.",
+      "The simulation should reproduce numbers you can predict: a half stick is 0.79 m/s, a half spin is about 1.19 rad/s, and stopped wheels keep their angles.",
+      "The first drive is a sequence: wheels up, bus, low limits, offsets, direction checks, robot-relative tests, gyro, field-relative, the X, then the floor slowly.",
+      "Direction faults are checked by hand, and fixed with inversion constants, never with a hidden minus sign.",
+      "Most first-drive symptoms point to a small set of causes: a wrong direction, a wrong offset, a wrong order, a missing default command or a gyro that counts the other way."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 31.4 (the emergency stop), Lesson 39.2 (the controller), Lessons 41.1 and 41.2 (the CAN bus and IDs), Lesson 41.4 (yaw direction), Lesson 41.6 (the bring-up order, the direction check, wheels on blocks), Lesson 43.4 (choosing the IO at construction, one-shot commands), Lesson 46.4 (<code class=\"inline\">AllianceFlip.isRed()</code>), Chapter 49 (reading the log), Lesson 54.1 (limits below the top speed), Lessons 56.2 to 56.4 (the kinematics, field-relative driving, the teleop command) and Lessons 57.1 to 57.3; the AdvantageKit Spark swerve template (<code class=\"inline\">advantagekit/v27-alpha-7/getting-started-template-projects-spark-swerve-template.md</code>: set the module limits and offsets, check the turn position increases counter-clockwise and the drive position increases forward, align the modules with a straight object, measure the real top speed, tune the turn loop first); <code class=\"inline\">CommandXboxController</code> (<code class=\"inline\">a</code>, <code class=\"inline\">x</code>, <code class=\"inline\">menu</code>, <code class=\"inline\">getLeftY</code>), <code class=\"inline\">Command.noRequirements</code>, <code class=\"inline\">Trigger.whileTrue</code> and <code class=\"inline\">onTrue</code>, <code class=\"inline\">Mechanism.setDefaultCommand</code> and <code class=\"inline\">RobotBase.isReal</code> were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files); the full simulated run ran on the real Commands v3 scheduler (alpha 8) with the course's fake clock and small plain-Java stand-ins for <code class=\"inline\">Logger</code>, the annotations, <code class=\"inline\">Stick</code> and <code class=\"inline\">AllianceFlip</code>; replacing the default command with <code class=\"inline\">setDefaultCommand</code> after the constructor's own, and the X command taking over and handing back, were run the same way; the <code class=\"inline\">Robot</code> wiring was compiled against the WPILib jars with a stand-in for the real gyro class and was not run (it needs <code class=\"inline\">CommandXboxController</code> and a real or simulated robot); the speeds, limits, CAN IDs and offsets are made-up numbers"
+  }
+};
+
+let currentItem = "57.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

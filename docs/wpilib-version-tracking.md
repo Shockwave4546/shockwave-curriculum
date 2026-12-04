@@ -162,3 +162,26 @@ Read in allwpilib `v2027.0.0-alpha-8` sources/class files and REVLib 2027 alpha-
 - **REVLib 2027 alpha-9 (text only):** `SparkMax(CANPort, int, MotorType)`, `IdleMode.kCoast`, `smartCurrentLimit(int)`, `getVelocity` as `Signal<Double>` in RPM, `setVoltage`, `getClosedLoopController()`, `closedLoop.pid`, `setSetpoint(double, ControlType.kVelocity[, ClosedLoopSlot.kSlot0, double])`. Not stated in source: SPARK velocity averaging/filtering and onboard loop rate.
 - **Unconfirmed:** which alliance driver faces which direction (derived from 46.1 + general layout); `XboxController` deadband setters vs `CommandXboxController.getHID()` (returns `CommandGenericHID`).
 - **Decisions:** Ch.55 flywheel kept in RPM (Joe, 12-04-2026) although 34.4 teaches SI/Units through the IO layer; ready tolerance, debounce window, 0–12 V clamp and every plant constant are labeled examples.
+
+## Ch.57-58 (Drivetrain II, Odometry & Pose Estimation) — 12-04-2026
+
+Sources: allwpilib `v2027.0.0-alpha-8` class files, REVLib `2027.0.0-alpha-9`, AdvantageKit Spark swerve template (v27-alpha-7 capture).
+
+**Version-sensitive APIs used**
+- `SwerveModulePosition(distance, angle)`: fields `distance`, `angle` (2026: `distanceMeters`; the rename is from memory, not source-checked).
+- Odometry/estimator: `getPose()` (no `getPoseMeters`); `resetPosition(gyro, positions, pose)`, `resetPose`, `resetTranslation`, `resetRotation`; estimator `getEstimatedPosition`, `update`, `updateWithTime`, `addVisionMeasurement(pose, ts[, stdDevs])`, `setVisionMeasurementStdDevs`, `sampleAt` (Optional).
+- `VecBuilder` in `org.wpilib.math.linalg`; `Rotation2d.ZERO`/`PI` (no `kZero`); `Pose2d.ZERO`.
+- `Translation2d.getAngle()` returns `Optional<Rotation2d>` (X-stop uses `new Rotation2d(x, y)`).
+- `SwerveDriveKinematics.desaturateWheelVelocities` is static; `SwerveModuleVelocity` has struct/proto support.
+- `CommandXboxController.menu()`/`view()` exist, no `start()`; `Mechanism.setDefaultCommand` can replace an earlier default.
+- REVLib 2027: `SparkMax(CANPort, id, MotorType)`; `getAbsoluteEncoder()`, `AbsoluteEncoderConfig.Presets.REV_ThroughBoreEncoderV2` + `zeroOffset` [0,1); `RelativeEncoder` reads return `Signal` in motor rotations/RPM; `inverted(...)` on the absolute encoder (REVLib note says brushed-mode only; AK template uses it; lesson relies on the direction check).
+
+**Piston limits**: ran `Pose2d`, `Transform2d`, `Twist2d`, `Rotation2d`, `SwerveModulePosition`, `SwerveModuleVelocity`, `DifferentialDriveOdometry`, `PIDController`, `SimpleMotorFeedforward`, `ChassisVelocities`, `MathUtil`. NOT: `SwerveDriveKinematics`, `SwerveDriveOdometry`, `SwerveDrivePoseEstimator`, `VecBuilder` (EJML). Real swerve classes were run on a laptop-side JVM (alpha-8 jars + EJML + natives, capped). A Debian 13 + natives Piston rebuild would unlock real swerve exercises.
+
+**Unconfirmed**: estimator trust gain `σ_state/(σ_state+σ_vision)` per axis and default std devs (0.1 state / 0.9 vision) are inferred from runs, not source; absolute-encoder position unit (fraction of a turn) inferred from `zeroOffset` range; AdvantageKit `recordOutput` of `SwerveModuleVelocity[]` not run; 58.4 drift/sampling statements come from docs/template.
+
+**Docs wrong for 2027**: WPILib `swerve-drive-odometry.rst` (`getPoseMeters`, 0° faces opponent station, start pose (5.0, 13.5) in old frame); `state-space-pose-estimators.rst` links a 2024 release; WPILib swerve pages show 2026 names; REV docs describe REVLib 2026; AdvantageKit template uses `SwerveModuleState`, `ChassisSpeeds`, `CANSparkMax`, on-controller loops and software offsets.
+
+**Open for Joe**: gyro product + who writes `GyroIOReal`; module hardware, ratios, wheel size, CAN IDs, limits, gains; encoder preset; zero-heading via `resetRotation` (58.3) vs the 56.3/57.3 software offset; reset pose at auto start; controller layout (menu = zero heading, X = X-stop); alignment procedure/forward end.
+
+**Ch.57-58 revision (Joe's answers, 12-04-2026)**: team modules are REV MAXSwerve, 14T pinion, reduction (45 x 22)/(14 x 15) = 4.7143:1, wheel 3 in (0.0762 m diameter), per REVrobotics/MAXSwerve-Java-Template `Constants.java` (checked 12-04-2026). CAN IDs: drive 11-14, turn 21-24 (pairing order FL, FR, BL, BR is the example's). Gyro: CTRE Pigeon 2 (may move to Pigeon 3; no code written). Start pose: set once at robot init, robot placed at the known start (no reset at auto start). Button label: Zero Heading. Ch.57 sim drive kV changed 0.12 -> 0.095 V per rad/s (module kV 2.49 V per m/s). Unverified: `ModuleIOSparkMax` not recompiled after the ratio edit; NEO/NEO 550/encoder hardware named as examples pending mentor confirmation; NEO free speed not stated.

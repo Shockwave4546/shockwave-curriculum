@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.58 — Odometry &amp; Pose Estimation (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.58 — Odometry &amp; Pose Estimation</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps for your own laptop in simulation, or the practice robot with a mentor).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "58.1": {
+    title: "What Odometry Is",
+    ref: "58.1 — What Odometry Is (WPILib 2027 SwerveDriveOdometry, SwerveModulePosition, Odometry and DifferentialDriveOdometry source, Ch.33.1, Ch.46.1, Lessons 56.2 and 56.3)",
+    body: `
+<p>Lessons 56.1 to 56.4 told the wheels what to do. This chapter is about the opposite question: <strong>where did the robot end up?</strong> A robot that knows where it is on the field can drive to a spot, line up for a shot, and follow an autonomous path. The robot has no GPS, so it works the position out from what it can measure: how far each wheel rolled, which way each wheel pointed, and which way the robot turned. Adding those small moves up, loop after loop, is called <strong>odometry</strong>. This lesson shows what goes in, what comes out, and how WPILib 2027's <code class="inline">SwerveDriveOdometry</code> does the adding. The sources of those measurements (the module IO and the gyro) come from "Drivetrain II: The Swerve Subsystem" and Lesson 41.4, and later lessons here keep the answer honest.</p>
+<h2>Dead Reckoning in One Picture</h2>
+<p>Sailors called it <strong>dead reckoning</strong>: start from a known place, then keep adding "I sailed this far in this direction". Odometry does the same every 20 ms loop:</p>
+<ol>
+  <li>Start from the <strong>last pose</strong> (where the robot was).</li>
+  <li>Measure how far the robot <strong>moved</strong> since the last loop, in its own frame (forward, left, and how much it turned).</li>
+  <li>Turn that small move into the field's frame, using the robot's heading, and add it to the last pose.</li>
+</ol>
+<p>The result is the <strong>new pose</strong>, and the next loop starts from it. A <code class="inline">Pose2d</code> (Lesson 33.3) is the answer: an X and a Y in meters and a heading, all in the 2027 field frame of Lesson 46.1 (origin at the center of the field, +X toward the blue wall, +Y left, counter-clockwise positive).</p>
+<p>Notice what odometry <strong>cannot</strong> do: it can only add to something that already exists. The first pose has to be given (Lesson 58.3), and an error made in one loop is carried into every later loop (Lesson 58.4).</p>
+<h2>What Goes In: Positions, Not Velocities</h2>
+<p>Lesson 56.2's <code class="inline">SwerveModuleVelocity</code> says how fast a module is going and which way it points. That is what you <strong>command</strong>. Odometry needs something different: <strong>how far each wheel has rolled</strong>. That is a <code class="inline">SwerveModulePosition</code>:</p>
+<pre class="code"><code>import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+
+SwerveModulePosition position = new SwerveModulePosition(1.0, Rotation2d.fromDegrees(90.0));
+System.out.println(position);</code></pre>
+<pre class="code"><code>SwerveModulePosition(Distance: 1.00 m, Angle: Rotation2d(Rads: 1.57, Deg: 90.00))</code></pre>
+<p>It has two public fields: <strong><code class="inline">distance</code></strong>, the total meters the wheel's contact point has rolled, and <strong><code class="inline">angle</code></strong>, the direction the wheel points (0 is straight forward, counter-clockwise positive, as in Lesson 56.2). Two details matter:</p>
+<ul>
+<li><strong><code class="inline">distance</code> is a running total</strong>, not a speed and not "how far in the last loop". It grows as the wheel rolls forward and <strong>shrinks</strong> if the wheel rolls backward. The odometry subtracts the last loop's total itself, so you hand it the same kind of number every loop.</li>
+<li><strong>It is in meters at the wheel</strong>, not motor rotations. The conversion is the one from Lesson 56.1, in two steps: the motor's rotations <strong>divided by the gear ratio</strong> give wheel rotations, and each wheel rotation is one circumference, <strong><code class="inline">Math.PI * wheelDiameter</code></strong>, of rolling. The team's current modules are REV MAXSwerve modules with a 3 inch wheel (0.0762 m across, so a circumference of 0.239 m) and, with the 14-tooth pinion, a drive gear ratio of 45 x 22 / (14 x 15) = 4.7143 motor turns per wheel turn. So 16 motor rotations are 16 / 4.7143 = 3.394 wheel rotations, which is 3.394 x 0.239 = 0.8125 meters. Do that conversion in <strong>one</strong> place, in the module (Lesson 34.4).
+<p>Those two numbers are the only link between the motors and the pose, so a wrong one is a wrong pose. A wheel size entered too big makes every distance, every speed and every odometry result too big by the same fraction (a wheel entered as 0.1 m instead of 0.0762 m reports 31% too far), and the speed limits you convert between meters per second and motor speed shift by the same fraction. The gear ratio works the same way, in the other direction. Both numbers are about the team's current modules and change if the modules do.</p></li>
+</ul>
+<p>(In WPILib 2026 and earlier the field was <code class="inline">distanceMeters</code>. In 2027 it is <code class="inline">distance</code>.)</p>
+<p>Odometry takes an <strong>array</strong> of positions, one per module, in the same order as the kinematics (Lesson 56.2). The order is the same decision again: front left, front right, back left, back right.</p>
+<h2>SwerveDriveOdometry</h2>
+<p>The class lives in <code class="inline">org.wpilib.math.kinematics</code>. You build it from the <strong>kinematics</strong> (it needs the module locations), the gyro's current angle, the modules' current positions, and, optionally, the pose the robot starts on:</p>
+<pre class="code"><code>import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveDriveOdometry;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+
+SwerveDriveKinematics kinematics = new SwerveDriveKinematics(
+    new Translation2d(0.3, 0.3), new Translation2d(0.3, -0.3),
+    new Translation2d(-0.3, 0.3), new Translation2d(-0.3, -0.3));       // the example robot of Lesson 56.2
+
+SwerveModulePosition[] zero = {
+    new SwerveModulePosition(), new SwerveModulePosition(),
+    new SwerveModulePosition(), new SwerveModulePosition()};            // distance 0, angle 0
+
+SwerveDriveOdometry odometry = new SwerveDriveOdometry(kinematics, Rotation2d.ZERO, zero);</code></pre>
+<p>Without the fourth argument the robot starts at X 0, Y 0, heading 0. Every loop you call <code class="inline">update</code> with the gyro angle and the positions, and it returns the new pose. <code class="inline">getPose()</code> returns the same pose without updating anything:</p>
+<pre class="code"><code>Pose2d pose = odometry.update(gyroAngle, positions);</code></pre>
+<p>These are the answers for the example robot, run on a laptop-side Java with WPILib's math libraries and the matrix library that <code class="inline">SwerveDriveKinematics</code> needs (the course's code checker does not have it):</p>
+<table>
+<thead><tr><th>Update (gyro angle, every module's position)</th><th>New pose (X, Y, heading)</th></tr></thead>
+<tbody>
+<tr><td>Start</td><td>(0.00, 0.00, 0°)</td></tr>
+<tr><td>0°, all modules at 1.0 m pointing 0°</td><td>(1.00, 0.00, 0°)</td></tr>
+<tr><td>the same positions again</td><td>(1.00, 0.00, 0°): nothing new rolled</td></tr>
+<tr><td>0°, all modules at 1.0 m pointing 90°</td><td>(0.00, 1.00, 0°): sideways, still facing 0°</td></tr>
+<tr><td>90°, all modules at 1.0 m pointing 0°</td><td>(0.64, 0.64, 90°)</td></tr>
+<tr><td>90°, modules still, from the start</td><td>(0.00, 0.00, 90°): turned in place</td></tr>
+</tbody>
+</table>
+<p>(Each row starts from a fresh odometry at the origin, except the "same positions again" row, which follows the second row.)</p>
+<p>Read the rows as a picture. Row 3 shows that <strong>calling <code class="inline">update</code> twice with the same numbers does nothing</strong>: odometry adds only what changed. Row 4 is a robot that slid left without turning (every module pointing 90°, Lesson 56.2): the pose moved 1 m along +Y and the heading did not change. Row 5 is the interesting one: the wheels rolled 1 m <strong>while</strong> the robot turned a quarter turn, so the path was an <strong>arc</strong>, and the pose ends at (0.64, 0.64) facing +Y instead of at (1, 0).</p>
+<h2>How One Update Works</h2>
+<p>You can do one odometry step by hand with three plain WPILib geometry classes, and every number below runs on the course's code checker. The update has three parts.</p>
+<p><strong>First</strong>, the kinematics turns "how far did each module roll, pointing which way" into one small robot-relative move. It is the wheels-to-robot direction of Lesson 56.2, applied to <strong>positions</strong> instead of velocities, and it gives a <code class="inline">Twist2d</code>: a forward move <code class="inline">dx</code>, a left move <code class="inline">dy</code>, and a turn <code class="inline">dtheta</code> (meters and radians). That is <code class="inline">kinematics.toTwist2d(oldPositions, newPositions)</code>.</p>
+<p><strong>Second</strong>, the gyro <strong>replaces the turn</strong>. Instead of the turn the wheels imply, the odometry uses how much the <strong>gyro's angle changed</strong> since the last loop. Section "Why the Heading Comes from the Gyro" below says why.</p>
+<p><strong>Third</strong>, the small move becomes a new pose. A <code class="inline">Twist2d</code> says "moved forward <code class="inline">dx</code> while turning <code class="inline">dtheta</code>" and <code class="inline">exp()</code> turns that into the <code class="inline">Transform2d</code> an arc produces (it knows the path curves). <code class="inline">Pose2d.transformBy</code> adds that to the old pose:</p>
+<pre class="code"><code>import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Twist2d;
+
+Pose2d old = new Pose2d(1.0, 2.0, Rotation2d.fromDegrees(90.0));
+Twist2d move = new Twist2d(1.0, 0.0, Math.PI / 2.0);     // 1 m forward while turning a quarter turn
+
+System.out.println(move.exp());
+System.out.println(old.transformBy(move.exp()));</code></pre>
+<pre class="code"><code>Transform2d(Translation2d(X: 0.64, Y: 0.64), Rotation2d(Rads: 1.57, Deg: 90.00))
+Pose2d(Translation2d(X: 0.36, Y: 2.64), Rotation2d(Rads: 3.14, Deg: 180.00))</code></pre>
+<p>The robot was at (1, 2) facing +Y. It moved 1 m "forward" (which was toward +Y) while turning left a quarter turn. The arc's own numbers are (0.64, 0.64) <strong>in the robot's starting frame</strong>, and <code class="inline">transformBy</code> rotates them by the old heading into the field, so the robot ends at (0.36, 2.64) facing 180 degrees. <code class="inline">Twist2d</code> and <code class="inline">Transform2d</code> are the Lesson 33.4 classes; the arc is exactly the row 5 answer of the table above, just started from a different pose.</p>
+<p>The Coding exercise of this lesson writes the simplest version of this loop yourself, with small steps and no arc.</p>
+<h2>Why the Heading Comes from the Gyro</h2>
+<p>The wheels can also tell you how much the robot turned: the four modules of a spinning robot roll in a circle (Lesson 56.2). The odometry <strong>ignores</strong> that and uses the gyro. Here is the test, run on the example robot. Every module rolled 0.2 m in the directions of a spin to the left (135°, 45°, -135°, -45°), but the gyro said the robot did not turn at all:</p>
+<ul>
+<li><code class="inline">kinematics.toTwist2d</code> on those positions says the robot turned 0.47 rad (about 27 degrees).</li>
+<li><code class="inline">odometry.update(Rotation2d.ZERO, ...)</code> with the same positions gave a pose with heading <strong>0°</strong> and position (0.00, 0.00).</li>
+</ul>
+<p>The pose followed the gyro. There are two reasons this is the right choice:</p>
+<ul>
+<li><strong>A gyro measures rotation directly.</strong> Wheels measure it <strong>indirectly</strong>: they have to roll without slipping for the arithmetic to hold. In a spin, or when the robot is pushed, a wheel can skid, and then the wheels' answer is wrong while the gyro's is not.</li>
+<li><strong>Heading is needed everywhere.</strong> Field-relative driving (Lesson 56.3) reads the heading every loop. A heading that drifts only slowly is much better than one that picks up an error each time a wheel slips.</li>
+</ul>
+<p>The same fact explains the first argument of every <code class="inline">update</code>: it is <strong>the gyro's angle, as a <code class="inline">Rotation2d</code></strong>, counter-clockwise positive and continuous, the same number Lesson 56.3 used. It comes from the gyro IO as a sensor behind an interface, like any other sensor (Lessons 41.4 and 43.2). The team's gyro is a CTRE Pigeon 2; the team may change gyros, and the <code class="inline">GyroIO</code> interface hides it. Odometry does not care which gyro it is, only that the angle increases as the robot turns left.</p>
+<p>One more consequence. Odometry uses <strong>changes</strong> in the gyro angle, so the gyro does not have to read the field heading at power-up. A gyro that reads 37° when the robot is switched on is fine: the odometry stores the difference between the pose's starting heading and the gyro's starting angle, and adds it every loop. On the checker's run with a gyro reading 37° at power-up and a starting pose at (6.0, -3.0) facing 180°, the first update with the gyro still at 37° gave heading 180°, and a gyro at 47° (a 10° turn left) gave -170°. That is why Lesson 58.3 can set the starting pose without touching the gyro.</p>
+<h2>The Same Idea with Two Wheels</h2>
+<p>A differential drive (Lesson 56.1) has the same shape with less in it, and WPILib's <code class="inline">DifferentialDriveOdometry</code> is plain Java that runs on the course's code checker. It takes the gyro angle and the <strong>left and right distances</strong> in meters. The two sides' average is the forward move, and the gyro gives the turn:</p>
+<pre class="code"><code>import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.DifferentialDriveOdometry;
+
+DifferentialDriveOdometry odometry = new DifferentialDriveOdometry(Rotation2d.ZERO, 0.0, 0.0);
+
+System.out.println(odometry.update(Rotation2d.ZERO, 1.0, 1.0));
+System.out.println(odometry.update(Rotation2d.fromDegrees(90.0), 2.0, 2.0));</code></pre>
+<pre class="code"><code>Pose2d(Translation2d(X: 1.00, Y: 0.00), Rotation2d(Rads: 0.00, Deg: 0.00))
+Pose2d(Translation2d(X: 1.64, Y: 0.64), Rotation2d(Rads: 1.57, Deg: 90.00))</code></pre>
+<p>The second update rolled both sides another 1 m while the gyro turned to 90°: the same arc as before, from (1, 0). Left and right disagreeing does not change the heading either: with left 0.5 m and right 1.5 m and the gyro at 0°, the pose was (1.00, 0.00, 0°). The team's drivetrain is swerve, and everything after this section is swerve, but if a practice robot is ever a differential drive, this is the class.</p>
+<h2>Where This Goes in the Code</h2>
+<p>Odometry is a tool the drive subsystem owns, <strong>not</strong> a subsystem of its own. The drive subsystem's refresh job (Lesson 47.2) reads the modules and the gyro through their IO, and then makes one <code class="inline">update</code> call with those same readings. Lesson 58.2 replaces <code class="inline">SwerveDriveOdometry</code> with a class that does the same job and can accept vision, and builds the subsystem code around it. Everything that wants to know where the robot is asks the subsystem for a pose, and does not keep its own copy.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add the imports <code class="inline">org.wpilib.math.geometry.Rotation2d</code>, <code class="inline">org.wpilib.math.kinematics.DifferentialDriveOdometry</code>, then add these lines:<p><code class="inline">DifferentialDriveOdometry odometry = new DifferentialDriveOdometry(Rotation2d.ZERO, 0.0, 0.0);</code></p><p><code class="inline">System.out.println(odometry.update(Rotation2d.ZERO, 1.0, 1.0));</code></p><p><code class="inline">System.out.println(odometry.update(Rotation2d.fromDegrees(90.0), 2.0, 2.0));</code></p></li>
+</ol>
+<ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">X: 1.00, Y: 0.00</code> and then <code class="inline">X: 1.64, Y: 0.64</code> with a heading of 90 degrees.</li>
+  <li>Add the swerve version: <code class="inline">SwerveDriveKinematics</code> with the four 0.3 m locations of Lesson 56.2, an array of four <code class="inline">new SwerveModulePosition()</code> for the start, and a <code class="inline">SwerveDriveOdometry</code> built from them, with <code class="inline">Rotation2d.ZERO</code> as the gyro angle.</li>
+  <li>Print <code class="inline">odometry.update(Rotation2d.ZERO, positions)</code> where every position is <code class="inline">new SwerveModulePosition(1.0, Rotation2d.ZERO)</code>. You should see <code class="inline">X: 1.00, Y: 0.00</code>. Print it a second time with the same positions: nothing should change.</li>
+  <li>Change the update to <code class="inline">Rotation2d.fromDegrees(90.0)</code> with the same positions from a fresh odometry. You should see about <code class="inline">X: 0.64, Y: 0.64</code> and a heading of 90 degrees.</li>
+  <li>Make every position <code class="inline">new SwerveModulePosition(0.2, Rotation2d.fromDegrees(...))</code> with the angles 135, 45, -135 and -45 (front left first) and update with <code class="inline">Rotation2d.ZERO</code> as the gyro angle. The heading should stay at 0 degrees: the pose follows the gyro.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Passing velocities instead of positions.</strong> <code class=\"inline\">SwerveModulePosition</code> is a running distance in meters. Giving it meters per second makes the pose creep by the wrong amount and nothing complains.",
+      "<strong>Resetting the distance each loop.</strong> The odometry subtracts the last total. If the total drops back to 0 every loop, the pose jumps backward by the last loop's distance each time.",
+      "<strong>Motor rotations instead of wheel meters.</strong> Skipping the gear ratio and the circumference makes the pose move by a constant wrong factor (Lesson 56.1's conversion, in one place).",
+      "<strong>A different module order than the kinematics.</strong> Modules swap corners without an error (Lesson 56.2).",
+      "<strong>A gyro that counts clockwise.</strong> The heading goes the wrong way when the robot turns, and the pose drifts off in the wrong direction. Check it with Lesson 41.4's \"turn it counter-clockwise\" test.",
+      "<strong>Reading each module at a different moment.</strong> Read the four modules and the gyro together, once per loop, and use those numbers for the update.",
+      "<strong>Calling <code class=\"inline\">update</code> twice per loop.</strong> A second call with new readings adds a second step. Call it once, with the loop's readings.",
+      "<strong>Expecting the wheels to correct the heading.</strong> The heading follows the gyro. A robot that does not know its heading is lost, whatever the wheels say.",
+      "<strong>Using the 2026 names.</strong> <code class=\"inline\">getPoseMeters()</code> is <code class=\"inline\">getPose()</code> in WPILib 2027, and <code class=\"inline\">SwerveModulePosition.distanceMeters</code> is <code class=\"inline\">distance</code>."
+    ],
+    takeaways: [
+      "Odometry is dead reckoning: start from a known pose and add the robot's small move each loop, in the field's frame.",
+      "<code class=\"inline\">SwerveModulePosition(distance, angle)</code> is one module's running distance in meters (it can shrink when the wheel rolls backward) and the way it points; odometry takes an array of them in the kinematics' order.",
+      "<code class=\"inline\">SwerveDriveOdometry(kinematics, gyroAngle, positions[, startPose])</code>; <code class=\"inline\">update(gyroAngle, positions)</code> returns the new <code class=\"inline\">Pose2d</code>, and <code class=\"inline\">getPose()</code> returns it without updating.",
+      "One update turns the change in the positions into a robot-relative <code class=\"inline\">Twist2d</code>, replaces the turn with the gyro's change, and adds the arc with <code class=\"inline\">Pose2d.transformBy(twist.exp())</code>.",
+      "The heading comes from the gyro, not the wheels, because the gyro measures turning directly and the wheels can slip; only <strong>changes</strong> in the gyro angle matter, so the gyro need not read the field heading at power-up.",
+      "Updating twice with the same readings changes nothing, and an update with new readings adds exactly the new move.",
+      "Odometry belongs to the drive subsystem, which updates it once per loop and answers every \"where am I?\" question.",
+      "<code class=\"inline\">DifferentialDriveOdometry(gyroAngle, leftMeters, rightMeters)</code> is the two-wheel version of the same idea."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 33.1 (<code class=\"inline\">Rotation2d</code>), Lesson 33.3 (<code class=\"inline\">Pose2d</code>), Lesson 33.4 (<code class=\"inline\">Twist2d</code>, <code class=\"inline\">Transform2d</code>, <code class=\"inline\">transformBy</code>), Lesson 34.4 (convert units in one place), Lesson 41.4 (the gyro's heading), Lesson 43.2 (a sensor behind an interface), Lesson 46.1 (the 2027 field frame), Lesson 47.2 (the refresh job) and Lessons 56.1 to 56.3; WPILib's <code class=\"inline\">swerve-drive-odometry.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>; it shows the idea (a running distance per module, the gyro angle, the kinematics, a starting pose) but still uses <code class=\"inline\">getPoseMeters</code>, which is <code class=\"inline\">getPose</code> in 2027, and its note that 0 degrees faces \"the opponent's alliance station\" and its starting pose of (5.0, 13.5) belong to the 2026 field frame, so the course follows Lesson 46.1 instead); <code class=\"inline\">SwerveDriveOdometry</code> (constructors, <code class=\"inline\">update</code>, <code class=\"inline\">resetPosition</code>), <code class=\"inline\">Odometry</code> (<code class=\"inline\">getPose</code>, <code class=\"inline\">update</code>, the stored heading offset), <code class=\"inline\">SwerveModulePosition</code> (<code class=\"inline\">distance</code>, <code class=\"inline\">angle</code>), <code class=\"inline\">SwerveDriveKinematics.toTwist2d</code>, <code class=\"inline\">DifferentialDriveOdometry</code> and <code class=\"inline\">Twist2d.exp</code> were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files); the <code class=\"inline\">Pose2d</code>, <code class=\"inline\">Twist2d</code>, <code class=\"inline\">SwerveModulePosition</code> and <code class=\"inline\">DifferentialDriveOdometry</code> numbers were run on the course's code checker (alpha 8), while every <code class=\"inline\">SwerveDriveOdometry</code> and <code class=\"inline\">SwerveDriveKinematics</code> number was run on a laptop-side Java with WPILib alpha 8 and the matrix library it needs; the module size is made up, while the wheel size and gear ratio are the team's current REV MAXSwerve numbers (3 inch wheel, 14-tooth pinion; REV's <code class=\"inline\">MAXSwerve-Java-Template</code> <code class=\"inline\">Constants.java</code>: <code class=\"inline\">kDrivingMotorReduction = (45.0 * 22) / (kDrivingMotorPinionTeeth * 15)</code> with a wheel diameter of 0.0762 m)"
+  },
+  "58.2": {
+    title: "The Pose Estimator",
+    ref: "58.2 — The Pose Estimator (WPILib 2027 SwerveDrivePoseEstimator and PoseEstimator source, Lessons 43.4, 47.3 and 58.1)",
+    body: `
+<p>Lesson 58.1's <code class="inline">SwerveDriveOdometry</code> is enough to track a pose, but it has one weakness: it believes the wheels and the gyro completely, and it has no way to take advice. WPILib 2027 has a second class with the same inputs and the same answer, which <strong>can</strong> take advice from another sensor, and the robot's code uses that class from the start. This lesson shows it, the numbers that decide how much each source is trusted, and the rule that the estimator is <strong>the one place</strong> the robot's pose lives. The vision chapters add the advice; this lesson only builds the place where it will go.</p>
+<h2>A Drop-In Replacement</h2>
+<p><code class="inline">SwerveDrivePoseEstimator</code> is built with the same arguments as the odometry (kinematics, gyro angle, module positions, starting pose), is updated with the same two numbers, and gives the same answer:</p>
+<pre class="code"><code>import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+
+SwerveDrivePoseEstimator estimator =
+    new SwerveDrivePoseEstimator(kinematics, Rotation2d.ZERO, zero, Pose2d.ZERO);
+
+Pose2d pose = estimator.update(gyroAngle, positions);</code></pre>
+<p>(<code class="inline">kinematics</code>, <code class="inline">zero</code> and the example robot are the ones from Lesson 58.1.) <code class="inline">update</code> returns the new estimated pose, and <code class="inline">getEstimatedPosition()</code> returns the current one without updating. On a laptop-side Java with WPILib's math libraries and the matrix library, a robot that rolled every module 1.0 m forward gave exactly the same pose from the estimator and the odometry: (1.00, 0.00, 0°). With nobody calling the vision method, the estimator <strong>is</strong> odometry. That is the point of it: use the estimator now, and the vision method can be added later without changing the rest of the robot.</p>
+<p><code class="inline">update</code> stamps each reading with the robot's clock. <code class="inline">updateWithTime(timestampSeconds, gyroAngle, positions)</code> lets you give your own time instead, which is what the examples in this course do so that the numbers do not depend on a clock. A real robot uses <code class="inline">update</code>.</p>
+<p>(The two classes name their getter differently: an odometry object's pose is <code class="inline">getPose()</code> (Lesson 58.1), and an estimator's is <code class="inline">getEstimatedPosition()</code>.)</p>
+<h2>What the Estimator Adds: A Way to Take Advice</h2>
+<p>Another system, such as a camera that sees an AprilTag, can tell the robot <strong>where it thinks the robot is on the field</strong>. That is a pose, not a move. The estimator has a method for it:</p>
+<pre class="code"><code>estimator.addVisionMeasurement(visionPose, timestampSeconds, visionStandardDeviations);</code></pre>
+<p>This lesson does <strong>not</strong> teach where such a pose comes from. That is the work of the vision chapters (PhotonVision, then "AprilTags and Pose"). What you need to know now is only that <strong>this hook exists</strong>, that it takes a pose, the time the pose was measured, and how much to trust it, and that it nudges the estimate <strong>toward</strong> the measurement instead of replacing it. How far it nudges is decided by the numbers in the next section.</p>
+<p>The timestamp matters because a camera's picture is old by the time the code sees it. The estimator keeps a short history of its own poses and applies the correction <strong>to the pose from that moment</strong>, then replays the wheel and gyro updates since. On a laptop-side run, a robot that was at 1.0 m (by odometry) at time 0.02 s and at 3.0 m by 0.06 s received a measurement stamped 0.02 s saying "I was at 1.5 m". The estimator moved the old pose halfway (1.25 m) and carried the correction forward, so the current pose went from 3.00 to <strong>3.25</strong>. Blending the old measurement with the current 3.00 instead would have been wrong, and the timestamp is what prevents it.</p>
+<h2>Standard Deviations: How Much to Trust Each Source</h2>
+<p>A <strong>standard deviation</strong> is a measure of how far a source's errors typically spread. A <strong>small</strong> number means the source is usually close to the truth, and a <strong>large</strong> number means it is often far off. The estimator takes two sets of them, each with three numbers in the same order: <strong>X in meters, Y in meters, heading in radians</strong>.</p>
+<ul>
+<li>The <strong>state</strong> standard deviations describe how much to doubt the odometry (the wheels and the gyro).</li>
+<li>The <strong>vision</strong> standard deviations describe how much to doubt each vision measurement.</li>
+</ul>
+<p>You give them as a <code class="inline">Matrix</code> built with <code class="inline">VecBuilder.fill(x, y, theta)</code> from <code class="inline">org.wpilib.math.linalg</code>, in the longer constructor:</p>
+<pre class="code"><code>import org.wpilib.math.linalg.VecBuilder;
+
+SwerveDrivePoseEstimator estimator = new SwerveDrivePoseEstimator(
+    kinematics, Rotation2d.ZERO, zero, Pose2d.ZERO,
+    VecBuilder.fill(0.1, 0.1, 0.1),      // state: odometry doubt, example numbers
+    VecBuilder.fill(0.5, 0.5, 0.5));     // vision: measurement doubt, example numbers</code></pre>
+<p>You can leave the two matrices out. The estimator then behaves as if the state were (0.1, 0.1, 0.1) and the vision (0.9, 0.9, 0.9): on the laptop-side run, an estimator with no matrices and one built with those numbers gave exactly the same result for the same measurement. Two other calls change the vision numbers later: <code class="inline">setVisionMeasurementStdDevs(matrix)</code> for all future measurements, and a version of <code class="inline">addVisionMeasurement</code> with a matrix argument for one measurement only (the camera is less sure when the target is far away, and each measurement can say so).</p>
+<p>The numbers decide <strong>how far</strong> a measurement moves the estimate, <strong>for each axis separately</strong>. Here is what the laptop-side runs showed for a robot at 1.0 m by odometry, and a vision measurement at 2.0 m at the same moment:</p>
+<table>
+<thead><tr><th>State std dev</th><th>Vision std dev</th><th>Estimate after the measurement</th><th>Fraction of the way to the vision pose</th></tr></thead>
+<tbody>
+<tr><td>0.1</td><td>0.1</td><td>1.50</td><td>0.50</td></tr>
+<tr><td>0.1</td><td>0.4</td><td>1.20</td><td>0.20</td></tr>
+<tr><td>0.1</td><td>1.0</td><td>1.09</td><td>0.09</td></tr>
+<tr><td>0.1</td><td>0.01</td><td>1.91</td><td>0.91</td></tr>
+<tr><td>0.2</td><td>0.2</td><td>1.50</td><td>0.50</td></tr>
+<tr><td>0.05</td><td>0.15</td><td>1.25</td><td>0.25</td></tr>
+</tbody>
+</table>
+<p>The last three rows give the rule away. With the state's number written as <strong>σ_state</strong> and the vision's as <strong>σ_vision</strong>, the estimate moves this fraction of the way to the measurement:</p>
+<p><strong>gain = σ_state / (σ_state + σ_vision)</strong></p>
+<p>The 0.2 and 0.2 row gives the same 0.50 as 0.1 and 0.1, so only the <strong>ratio</strong> matters. Equal doubt means a halfway meeting. Vision four times as doubtful as the odometry (0.4 against 0.1) moves the estimate a fifth of the way. Vision very sure (0.01) moves almost all the way. The estimator does this separately for X, Y and heading: with a vision doubt of 0.1 in X and 0.4 in Y and the measurement 1 m away in both, the estimate moved 0.50 in X and 0.20 in Y.</p>
+<p>Two edge cases from the same runs: a state standard deviation of <strong>0</strong> means "the odometry is perfect", so the gain is 0 and the measurement is <strong>ignored</strong> (the estimate stayed at 1.00), and a vision standard deviation of 0 with a non-zero state number means "the measurement is perfect", so the gain is 1 and the estimate <strong>jumps to it</strong> (2.00). The Coding exercise of this lesson writes this rule, including the zero case, for one axis. WPILib's estimator is a more careful machine than this one line (it runs the correction against its stored history), but for one axis and one measurement at the same moment, the line matches every row above.</p>
+<p>The choice of numbers is a <strong>tuning</strong> job, like the gains of Chapter 53: they are about <strong>your</strong> robot's sensors, so they are measured and adjusted, not guessed. The examples here are made up. The vision chapters say how to pick the vision numbers; the state numbers are the doubt about wheels and gyro, which Lesson 58.4 explains.</p>
+<h2>One Source of Pose</h2>
+<p>The estimator is the robot's one answer to "where am I?". It follows from how the corrections work: a vision measurement moves <strong>this</strong> estimator's pose and nobody else's. If the robot has two separate objects each tracking a pose, such as an odometry for autonomous and an estimator for the dashboard, only one of them is ever corrected, and the two slowly disagree. So:</p>
+<ul>
+<li><strong>One estimator</strong>, owned by the drive subsystem (the subsystem of "Drivetrain II: The Swerve Subsystem").</li>
+<li><strong>One update per loop</strong>, in that subsystem's refresh job, with the loop's readings (Lesson 58.1).</li>
+<li><strong>Everyone else asks the subsystem.</strong> The teleop command's heading (Lesson 56.3), the autonomous routines, the logging and the vision code all read <code class="inline">getPose()</code>, and none of them keeps a copy or builds its own pose.</li>
+</ul>
+<p>Here is the shape of it. The kinematics, the module positions and the gyro angle come from the subsystem's IO (the module IO and the gyro IO), as in Lesson 43.2. The team's gyro is a CTRE Pigeon 2; the team may change gyros, and the <code class="inline">GyroIO</code> interface hides it:</p>
+<pre class="code"><code>public class Drive
+{
+    private final SwerveDrivePoseEstimator poseEstimator;
+    // ... modules, gyro IO, kinematics (Drivetrain II) ...
+    // modulePositions() = each module's getPosition() (Lesson 57.2), in module order
+
+    // The refresh job: runs once per loop, after the IO has been read
+    private void updatePose()
+    {
+        poseEstimator.update(new Rotation2d(gyroInputs.yawPositionRad), modulePositions());
+        Logger.recordOutput("Drive/Pose", poseEstimator.getEstimatedPosition());
+    }
+
+    public Pose2d getPose()
+    {
+        return poseEstimator.getEstimatedPosition();
+    }
+
+    public Rotation2d getHeading()
+    {
+        return getPose().getRotation();
+    }
+}</code></pre>
+<p>This code is text only: it needs the drive subsystem, the IO and the logging library, which the course's code checker does not have. <code class="inline">Logger.recordOutput("Drive/Pose", pose)</code> is Lesson 47.3's call for a pose, and <code class="inline">Drive/Pose</code> is a name for the example. Notice that <code class="inline">getHeading()</code> now comes <strong>from the estimator's pose</strong>, not from the raw gyro. Lesson 56.3's <code class="inline">heading()</code> was the gyro minus an offset kept in software. The estimator keeps that offset itself (Lesson 58.3), so it <strong>replaces</strong> the zero-offset code, and a vision correction to the heading, if one is ever added, reaches the field-relative driving too.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add the Lesson 58.1 kinematics and the <code class="inline">zero</code> positions, plus the imports <code class="inline">org.wpilib.math.estimator.SwerveDrivePoseEstimator</code> and <code class="inline">org.wpilib.math.linalg.VecBuilder</code>. Then build the estimator with the longer constructor, using <code class="inline">VecBuilder.fill(0.1, 0.1, 0.1)</code> for the state and <code class="inline">VecBuilder.fill(0.1, 0.1, 0.1)</code> for the vision.</li>
+  <li>Call <code class="inline">estimator.updateWithTime(0.02, Rotation2d.ZERO, positions)</code> where every position is <code class="inline">new SwerveModulePosition(1.0, Rotation2d.ZERO)</code>, and print the result. Run <strong>WPILib: Simulate Robot Code</strong>. You should see <code class="inline">X: 1.00, Y: 0.00</code>.</li>
+  <li>Add <code class="inline">estimator.addVisionMeasurement(new Pose2d(2.0, 0.0, Rotation2d.ZERO), 0.02);</code>, which uses the vision numbers you gave the estimator, and print <code class="inline">estimator.getEstimatedPosition()</code>. You should see <code class="inline">X: 1.50</code>.</li>
+  <li>Change the vision numbers to <code class="inline">VecBuilder.fill(0.4, 0.4, 0.4)</code> and run again. You should see about <code class="inline">X: 1.20</code>.</li>
+  <li>Change the state numbers to <code class="inline">VecBuilder.fill(0.0, 0.0, 0.0)</code> and run again. The measurement should be ignored: <code class="inline">X: 1.00</code>.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Two pose objects.</strong> A separate odometry and a separate estimator in one robot drift apart, and only one is corrected. Keep one estimator.",
+      "<strong>Updating twice, or not at all.</strong> One <code class=\"inline\">update</code> per loop with that loop's readings. A pose that never changes usually means <code class=\"inline\">update</code> is not being called.",
+      "<strong>Reading the pose before the update.</strong> Use the answer of this loop's update, or call <code class=\"inline\">getEstimatedPosition()</code> after it.",
+      "<strong>Reading the heading from the gyro in one place and the estimator in another.</strong> They differ by the offset and by any correction. Take the heading from the estimator.",
+      "<strong>Big numbers for \"trust me\".</strong> A larger standard deviation means <strong>less</strong> trust. The state number goes <strong>up</strong> to distrust the odometry; the vision number goes up to distrust the camera.",
+      "<strong>Only the size mattering, not the ratio.</strong> Doubling both standard deviations changes nothing. Change one of them to change how the sources are weighted.",
+      "<strong>Heading in degrees in the matrix.</strong> The third number is radians. A standard deviation of 5 means 5 radians (almost a full turn), which says \"I know nothing\".",
+      "<strong>Passing the wrong clock to <code class=\"inline\">updateWithTime</code>.</strong> The vision timestamps and the updates must use the same clock, or the correction is applied to the wrong moment. A robot calls <code class=\"inline\">update</code> and gives vision timestamps in the robot's clock.",
+      "<strong>Building the state numbers from guesses and forgetting them.</strong> They are tuning numbers. Put them in the constants (Lesson 45.3) with a comment saying how they were chosen."
+    ],
+    takeaways: [
+      "<code class=\"inline\">SwerveDrivePoseEstimator</code> takes the same inputs as <code class=\"inline\">SwerveDriveOdometry</code>, and with no vision measurements it gives the same pose; use it from the start.",
+      "<code class=\"inline\">update(gyroAngle, positions)</code> returns the new estimate, <code class=\"inline\">getEstimatedPosition()</code> returns the current one, and <code class=\"inline\">updateWithTime(seconds, ...)</code> lets you supply the time yourself.",
+      "<code class=\"inline\">addVisionMeasurement(pose, timestampSeconds, standardDeviations)</code> is the hook that a later chapter uses: it moves the estimate toward a measured pose, and the timestamp makes the correction apply to the moment the measurement was taken.",
+      "Standard deviations are trust: a smaller number means more trust. The state numbers are the doubt about the odometry, the vision numbers the doubt about each measurement, in the order X (meters), Y (meters), heading (radians), built with <code class=\"inline\">VecBuilder.fill</code>.",
+      "For one axis, the estimate moves <code class=\"inline\">σ_state / (σ_state + σ_vision)</code> of the way to a measurement at the same moment; only the ratio matters, a state number of 0 ignores vision, and a vision number of 0 jumps to it.",
+      "The estimator is the robot's one source of pose: one object, owned by the drive subsystem, updated once per loop, and read by everyone else through the subsystem.",
+      "The heading for field-relative driving should come from the estimator's pose."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 43.2 (the IO layer), Lesson 43.4 (the subsystem and its periodic job), Lesson 45.3 (constants), Lesson 47.3 (<code class=\"inline\">Logger.recordOutput</code> of a pose), Lesson 56.3 (the heading) and Lesson 58.1; WPILib's <code class=\"inline\">state-space-pose-estimators.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>; its idea that a smaller standard deviation means more trust, that the estimators match odometry when only <code class=\"inline\">update</code> is called, and that vision heading should be doubted heavily carry over, but its code listings still link to a 2024 release); <code class=\"inline\">SwerveDrivePoseEstimator</code> (constructors, <code class=\"inline\">updateWithTime</code>) and <code class=\"inline\">PoseEstimator</code> (<code class=\"inline\">update</code> reads <code class=\"inline\">MathSharedStore.getTimestamp</code>, <code class=\"inline\">getEstimatedPosition</code>, <code class=\"inline\">addVisionMeasurement</code> with and without a matrix, <code class=\"inline\">setVisionMeasurementStdDevs</code>, <code class=\"inline\">resetPosition</code>) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files); the default standard deviations (0.1 state and 0.9 vision), the gain table, the edge cases, the per-axis result and the latency-compensated result were run on a laptop-side Java with WPILib alpha 8 and the matrix library it needs (the course's code checker does not have it), and the gain formula σ_state / (σ_state + σ_vision) was found from those runs, not from the source (no Javadoc or source file for the estimator was available); the drive subsystem code was not compiled or run; every standard deviation is a made-up example"
+  },
+  "58.3": {
+    title: "Resetting and Showing the Pose",
+    ref: "58.3 — Resetting and Showing the Pose (WPILib 2027 PoseEstimator reset methods and Odometry source, Ch.46.3, Ch.46.4, Ch.47.3, Ch.49.4, Lesson 56.3)",
+    body: `
+<p>An estimator only adds. It needs a pose to start from, and it can be told again when the truth is known better than the estimate, such as when a driver says "the robot is facing away from me right now". The team's way to start is simple: the pose is <strong>set once, when the robot code initializes</strong>, and the robot is then <strong>placed on the known start location</strong> before autonomous. Nothing needs to reset the pose when autonomous starts. This lesson covers the calls that set the pose, the difference between <strong>zeroing the gyro</strong> and <strong>resetting the pose</strong> (the question Lesson 56.3 left open), the starting pose on each alliance, and how to <strong>see</strong> the pose on the field so mistakes show up as a picture.</p>
+<h2>What a Starting Pose Must Be</h2>
+<p>At power-up the robot knows nothing. Its gyro (the team's Pigeon 2) reads whatever it reads, and its wheels read zero. The estimator needs a <code class="inline">Pose2d</code> on the field, in the 2027 frame of Lesson 46.1: center origin, +X toward the blue wall, +Y left, counter-clockwise positive. Lesson 46.3 wrote the starting spots <strong>once, for the blue alliance</strong>:</p>
+<pre class="code"><code>Pose2d start = FieldConstants.Blue.Start.MIDDLE;   // (7.0, 0.0), facing 180 degrees</code></pre>
+<p>Look at the heading: <strong>180 degrees, not 0.</strong> A blue robot starts at the blue wall (+X) and faces <strong>into the field</strong>, toward -X. That is the first thing students get wrong. The gyro's number is irrelevant to it (Lesson 58.1: odometry uses <strong>changes</strong> in the gyro), so the starting pose, not the gyro, is what makes the heading mean something.</p>
+<p>A red robot gets its version from the alliance flip of Lesson 46.4. On the example field, which is <strong>rotated</strong>, the flip turns the pose half a turn about the center:</p>
+<pre class="code"><code>Pose2d red = start.rotateBy(Rotation2d.PI);          // (-7.0, 0.0), facing 0 degrees</code></pre>
+<p>On the course's code checker that gave X -7.00, Y 0.00 and a heading of 0 degrees: the red robot is at the red wall and faces +X, into the field. Use <code class="inline">AllianceFlip.apply(start)</code> from Lesson 46.4 in the real code, which reads the field's symmetry and the alliance. Two rules from that lesson carry over unchanged. <strong>Ask for the alliance at the moment you use it</strong>, and <strong>never store the answer</strong>. The robot is often powered on before the Driver Station says which alliance it is on, so an alliance read once in a constructor and kept can be the wrong one for the whole match. With that in mind, the start pose is <strong>set once, at robot initialization</strong>, to the known start pose, and the robot is then <strong>placed</strong> (moved by hand) to that spot on the field before autonomous. There is no reset when autonomous starts: the pose is already the start pose, and the only job left is to put the robot where the pose says it is. If a start pose depends on the alliance, flip it at the moment you ask for the alliance (Lesson 46.4), never from a stored copy. Which of the three spots the robot is on is a choice made before each match; how the choice reaches the code belongs to the autonomous chapters.</p>
+<h2>The Reset Calls</h2>
+<p><code class="inline">SwerveDrivePoseEstimator</code> (and <code class="inline">SwerveDriveOdometry</code>, which has the same methods) has four ways to set the pose. All four exist on both, and these results come from a laptop-side Java with WPILib's math libraries and the matrix library:</p>
+<table>
+<thead><tr><th>Call</th><th>What it sets</th><th>What it keeps</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">resetPosition(gyroAngle, positions, pose)</code></td><td>the whole pose</td><td>nothing: you give the gyro angle and module positions <strong>right now</strong></td></tr>
+<tr><td><code class="inline">resetPose(pose)</code></td><td>the whole pose</td><td>the last gyro reading and module positions it was given</td></tr>
+<tr><td><code class="inline">resetTranslation(translation)</code></td><td>X and Y only</td><td>the heading</td></tr>
+<tr><td><code class="inline">resetRotation(rotation)</code></td><td>the heading only</td><td>X and Y</td></tr>
+</tbody>
+</table>
+<p><code class="inline">resetPosition</code> is the full one, and it has a rule: pass it <strong>the current gyro angle and the current module positions</strong>, because it records them as the new starting point. WPILib's own documentation says that if you ever reset the gyro or the wheel encoders, <code class="inline">resetPosition</code> <strong>must</strong> be called with the new readings. If you give it numbers that are not what the sensors read right now, the next update sees a jump.</p>
+<p><code class="inline">resetPose</code> is the easy one. It takes only the pose and reuses the readings from the last update. These are the results, on odometry for a robot whose gyro read 57° at the last update:</p>
+<table>
+<thead><tr><th>Step</th><th>Pose (X, Y, heading)</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">resetPose((1, 1), heading 0°)</code></td><td>(1.00, 1.00, 0°)</td></tr>
+<tr><td>gyro now reads 67°: turned 10° left since the reset</td><td>(1.00, 1.00, <strong>10°</strong>)</td></tr>
+<tr><td>modules roll another 1.0 m</td><td>(1.98, 1.17, 10°)</td></tr>
+</tbody>
+</table>
+<p>The heading counts from the pose you set, in the <strong>same direction</strong> as the gyro: the 10° came from the gyro changing by 10°, and the 1 m of rolling went along that 10° heading, so the pose moved mostly in X with a little in Y. Nothing about the wheels' totals had to be reset: <code class="inline">resetPose</code> reuses them, and the odometry took only the <strong>new</strong> 1.0 m.</p>
+<p><code class="inline">resetTranslation</code> and <code class="inline">resetRotation</code> change one half of the pose. On the same odometry, after <code class="inline">resetTranslation((5, 5))</code> the pose was (5.00, 5.00, 10°), and after <code class="inline">resetRotation(180°)</code> it was (5.00, 5.00, 180°). A later 10° turn gave -170°.</p>
+<h2>Gyro Zero or Pose Reset?</h2>
+<p>Lesson 56.3 had a <strong>Zero Heading</strong> button. When pressed, the code remembered the gyro's reading, and the heading was the gyro's reading minus that, plus 0 degrees for red or 180 degrees for blue (the robot facing away from its driver). That worked, but it <strong>kept a second heading</strong> outside the pose. With a pose estimator, the pose already is the one heading, and it has the offset built in. So the Zero Heading button, in the pose version, is a reset of the <strong>rotation only</strong> (it does the same job as Lesson 56.3's button, through the pose instead of a second offset):</p>
+<pre class="code"><code>// The Zero Heading button: the robot faces away from its driver right now.
+// Red faces +X (0 degrees) and blue faces -X (180 degrees), as in Lesson 56.3.
+boolean red = AllianceFlip.isRed();
+poseEstimator.resetRotation(red ? Rotation2d.ZERO : Rotation2d.PI);</code></pre>
+<p>This is text only (it needs the Driver Station's library for <code class="inline">isRed</code>). The position is untouched: on a laptop-side run, an estimator with the robot at (6.00, 0.00) facing 180° and a gyro that read 12° the whole time went to (6.00, 0.00) facing <strong>0°</strong> after <code class="inline">resetRotation(Rotation2d.ZERO)</code>, and one more metre of rolling gave (7.00, 0.00, 0°). The gyro was never touched.</p>
+<p>That last point is the rule. <strong>Do not reset the gyro itself.</strong> Lesson 41.4 explained that a gyro reset blocks the robot's loop while it waits for the device, and it also needs a matching <code class="inline">resetPosition</code>. The estimator makes it unnecessary, because the offset lives in the pose. To see what the mistake costs: if the gyro is zeroed behind the estimator's back (it read 12° at the last update and reads 0° now), the next update sees a turn of -12°, and on the run the heading changed from 0° to <strong>-12°</strong> with the robot standing still.</p>
+<table>
+<thead><tr><th>What you want</th><th>What to call</th></tr></thead>
+<tbody>
+<tr><td>The driver says "the robot faces away from me"</td><td><code class="inline">resetRotation(...)</code> (the button above)</td></tr>
+<tr><td>The robot code starts, and the start spot is known</td><td><code class="inline">resetPose(startPose)</code> <strong>once</strong>, at initialization; then place the robot on that spot</td></tr>
+<tr><td>The robot is moved by hand and the new place is known exactly</td><td><code class="inline">resetTranslation(...)</code> or <code class="inline">resetPose(...)</code></td></tr>
+<tr><td>Gyro or encoders were reset (avoid this)</td><td><code class="inline">resetPosition(gyroAngle, positions, pose)</code> with the new readings</td></tr>
+</tbody>
+</table>
+<h2>Showing the Pose</h2>
+<p>A pose is three numbers, and three numbers hide mistakes. A robot at (7, 0) facing 180° is where it should be at the start of the match. A robot at (-7, 0) facing 0° has the numbers of a robot at the <strong>red</strong> wall: the same field, the other end. Both look like a fine pose in the log. Drawn on a field, one is next to the blue wall and one is not. So log the pose, and look at it:</p>
+<pre class="code"><code>Logger.recordOutput("Drive/Pose", poseEstimator.getEstimatedPosition());</code></pre>
+<p>That is the call of Lesson 47.3 for a pose. In AdvantageScope's <strong>2D Field</strong> tab (Lesson 49.4), drag the <code class="inline">Drive/Pose</code> entry into <strong>Poses</strong>, and choose the <strong>Robot</strong> object. A few checks for every new pose:</p>
+<ul>
+<li><strong>Check the coordinate system first.</strong> The viewer must be set to the 2027 numbers (Lesson 49.4): its setting is <strong>Center/Red (Systemcore)</strong>, and a viewer set to the old Blue Wall system draws a 2027 pose in the mirror-image place, turned around. The pose in the log does not say which system it uses.</li>
+<li><strong>Read the numbers against something you know.</strong> At the start of autonomous the pose is a spot on the field. Expand the pose in the sidebar, read its X and Y, and compare with where the robot is standing. For the blue middle start of the example field, that is (7.0, 0.0) and 180°.</li>
+<li><strong>Drive and watch.</strong> Push the robot forward by hand, or drive it in simulation, and see that the drawn robot moves the same way and the same distance. A robot that moves the wrong way is a gyro sign or a module order problem (Lessons 41.4 and 56.2). A robot that moves the right way by the wrong amount is a wheel-size problem (Lesson 58.4).</li>
+<li><strong>Spin it.</strong> Turn the robot left by hand: the heading should increase, and the drawn robot should turn left.</li>
+</ul>
+<p>Later, when a second source of pose exists, the <strong>Ghost</strong> object of Lesson 49.4 shows two poses at once, so you can see how far apart they are. For now one robot is enough.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add the imports <code class="inline">org.wpilib.math.geometry.Pose2d</code> and <code class="inline">org.wpilib.math.geometry.Rotation2d</code>, then add these lines:<p><code class="inline">Pose2d blue = new Pose2d(7.0, 0.0, Rotation2d.fromDegrees(180.0));</code></p><p><code class="inline">System.out.println(blue.rotateBy(Rotation2d.PI));</code></p></li>
+</ol>
+<ol>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see a pose at about <code class="inline">X: -7.00, Y: 0.00</code> with a heading of about 0 degrees (it may print <code class="inline">-0.00</code>).</li>
+  <li>Add the Lesson 58.2 estimator, built with <code class="inline">blue</code> as its starting pose and a gyro angle of <code class="inline">Rotation2d.fromDegrees(12.0)</code>. Call <code class="inline">updateWithTime(0.02, Rotation2d.fromDegrees(12.0), positions)</code> with every position at <code class="inline">new SwerveModulePosition(0.0, Rotation2d.ZERO)</code> and print it. You should see <code class="inline">X: 7.00, Y: 0.00</code> and a heading of 180 degrees.</li>
+  <li>Update again with every position at 1.0 m (same gyro angle). You should see about <code class="inline">X: 6.00</code> and still 180 degrees.</li>
+  <li>Call <code class="inline">estimator.resetRotation(Rotation2d.ZERO)</code> and print the pose. You should see <code class="inline">X: 6.00</code> and a heading of 0 degrees.</li>
+  <li>Update with every position at 2.0 m. You should see about <code class="inline">X: 7.00</code> and 0 degrees.</li>
+  <li>Then update with the gyro angle <code class="inline">Rotation2d.ZERO</code> instead of 12 degrees. The heading should change by -12 degrees even though the robot did not move: this is what resetting a gyro behind the estimator's back does.</li>
+  <li>If your drive code already logs a pose, drag it into <strong>Poses</strong> of the 2D Field tab and check the <strong>Coordinate System</strong> setting (Lesson 49.4).</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>A starting heading of 0 for a blue robot.</strong> Blue starts facing -X, so its heading is 180° (in the example field). A heading of 0 makes \"forward\" in field-relative driving go the wrong way until the driver presses the button.",
+      "<strong>Placing the robot somewhere other than the start pose.</strong> The pose is set once, at initialization, so the robot has to be moved to that spot before autonomous. A robot on the wrong spot starts with a wrong pose, and the field view of this lesson shows it.",
+      "<strong>Storing the flipped pose.</strong> A copy made for one alliance stays wrong if the alliance changes. Flip when you use it, and ask for the alliance right then (Lesson 46.4).",
+      "<strong>Resetting the gyro and not the estimator.</strong> The next update sees the gyro jump as a turn. Use <code class=\"inline\">resetRotation</code> and leave the gyro alone.",
+      "<strong>Giving <code class=\"inline\">resetPosition</code> old readings.</strong> It wants the gyro angle and module positions <strong>now</strong>. Use <code class=\"inline\">resetPose</code> when you only have a pose.",
+      "<strong>Using <code class=\"inline\">resetPose</code> when you meant only the heading.</strong> It moves the position too. <code class=\"inline\">resetRotation</code> changes only the heading.",
+      "<strong>Zeroing with the robot facing the wrong way.</strong> The Zero Heading button assumes the robot faces away from the driver (Lesson 56.3).",
+      "<strong>Trusting a pose because it looks reasonable.</strong> Check the viewer's coordinate system and compare the numbers with a known spot (Lesson 49.4).",
+      "<strong>Logging the pose under a different name each time.</strong> Use one key, such as <code class=\"inline\">Drive/Pose</code>, so the field view and the log analysis always find it."
+    ],
+    takeaways: [
+      "A starting pose is required: the blue start spots face the field, so their heading is 180° in the example field, and the red version comes from the alliance flip (a half turn about the center on a rotated field).",
+      "The team sets the starting pose <strong>once, at robot initialization</strong>, and then places the robot on that known start location before autonomous; there is no reset when autonomous starts. If the alliance matters, ask for it when you use it and never store it.",
+      "<code class=\"inline\">resetPosition(gyroAngle, positions, pose)</code> sets everything from the readings of right now; <code class=\"inline\">resetPose(pose)</code> sets the pose and reuses the last readings; <code class=\"inline\">resetTranslation</code> keeps the heading; <code class=\"inline\">resetRotation</code> keeps the position.",
+      "After <code class=\"inline\">resetPose</code>, later gyro changes still add to the heading you set, and later wheel rolling adds only the new distance.",
+      "The Zero Heading button becomes <code class=\"inline\">resetRotation(...)</code> (0° for a red driver facing away, 180° for blue), because the estimator already holds the offset; do not reset the gyro.",
+      "Log the pose with <code class=\"inline\">Logger.recordOutput</code> and look at it in the 2D Field tab: check the coordinate system, compare with a known spot, and drive it to see the direction and distance."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 41.4 (the gyro reset and its cost), Lesson 46.1 (the 2027 field frame), Lesson 46.3 (<code class=\"inline\">FieldConstants.Blue.Start</code>), Lesson 46.4 (<code class=\"inline\">AllianceFlip</code>, asking for the alliance and not storing it), Lesson 47.3 (<code class=\"inline\">Logger.recordOutput</code> of a pose), Lesson 49.4 (the 2D Field tab, the coordinate system setting, the Robot and Ghost objects), Lesson 56.3 (the Zero Heading button) and Lessons 58.1 and 58.2; WPILib's <code class=\"inline\">swerve-drive-odometry.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>; its warning that <code class=\"inline\">resetPosition</code> must be called with the new readings after a gyro or encoder reset carries over; its examples and its starting pose use the 2026 field frame); <code class=\"inline\">Odometry</code> and <code class=\"inline\">PoseEstimator</code> (<code class=\"inline\">resetPosition</code>, <code class=\"inline\">resetPose</code>, <code class=\"inline\">resetTranslation</code>, <code class=\"inline\">resetRotation</code>) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files); every reset result was run on a laptop-side Java with WPILib alpha 8 and the matrix library it needs (the course's code checker does not have it), and the half-turn start pose was run on the course's code checker; the start spots and field are the made-up example of Lesson 46.1"
+  },
+  "58.4": {
+    title: "Why Odometry Drifts",
+    ref: "58.4 — Why Odometry Drifts (WPILib 2027 SwerveDriveOdometry source, Lessons 41.4, 51.4, 56.3 and 58.1 to 58.3)",
+    body: `
+<p>Odometry is accurate for a few seconds and untrustworthy over a whole match. This is not a bug in WPILib, and no setting removes it. It comes from what odometry <strong>is</strong>: a running total of small measurements, each a little wrong, and nothing in the total ever pulls it back toward the truth. This lesson shows where the errors come from, how they grow, how to <strong>measure</strong> them on your own robot with two simple drives, and why a second sensor is the fix that the next chapters build.</p>
+<h2>Everything Is Added, Nothing Is Corrected</h2>
+<p>Lesson 58.1's odometry takes the readings of this loop, works out a small move, and adds it to the last pose. A small error in a move is added too, and the next loop starts from the wrong pose, so the error stays. Nothing in the loop ever says "you are not where you think". Two kinds of error matter most, and they grow differently:</p>
+<ul>
+<li><strong>A scale error</strong> is a <strong>fraction of the distance</strong>. If the wheels roll 3% less than the odometry thinks, a 2 m move is wrong by 6 cm and a 10 m move by 30 cm. The error grows with the <strong>distance traveled</strong>.</li>
+<li><strong>A heading error</strong> bends <strong>everything after it</strong>. If the heading is off by an angle, each meter driven afterwards lands a little to the side, by about <code class="inline">distance * sin(error)</code>. On the course's code checker, 5 m driven with a heading 1° off ends 8.7 cm to the side, and 10 m driven with 2° off ends 34.9 cm to the side. A heading error is expensive: 1° of heading puts about as much error <strong>sideways</strong> (1.7% of the distance driven afterwards) as a 1.7% scale error puts along the line of travel.</li>
+</ul>
+<p>The sources behind these two:</p>
+<table>
+<thead><tr><th>Source</th><th>Which error</th><th>What causes it</th></tr></thead>
+<tbody>
+<tr><td><strong>Wheel slip</strong></td><td>scale</td><td>The wheel turns more (or less) than the robot moves: hard acceleration, a wheel on a slick spot, a robot being pushed</td></tr>
+<tr><td><strong>A wrong wheel size</strong></td><td>scale</td><td>The effective radius of a wheel changes as it wears, is replaced, or squashes into the carpet. A wheel size in the code that is off by 3% is a 3% scale error until it is fixed</td></tr>
+<tr><td><strong>Gyro drift</strong></td><td>heading</td><td>A gyro's reading (the team's CTRE Pigeon 2, for example) wanders slowly even when the robot is still. Lesson 56.3's "the robot slowly turns off over a match" is this</td></tr>
+<tr><td><strong>Bumps and collisions</strong></td><td>both</td><td>A wheel lifted off the floor still turns. A hit moves the robot while the wheels do not, so the pose does not follow. The gyro can also be jolted</td></tr>
+<tr><td><strong>Wrong measurements</strong></td><td>scale or heading</td><td>A module location typed wrong, or a gear ratio not checked, changes every turn or every distance by the same fraction</td></tr>
+<tr><td><strong>Reading at different moments</strong></td><td>small, both</td><td>If the modules and the gyro are read at slightly different times, a fast move adds a small error each loop</td></tr>
+</tbody>
+</table>
+<p>WPILib's own documentation says the same in one sentence: odometry only uses encoders and a gyro, so its estimate drifts over time, especially when the robot touches other robots, and it is usually very accurate during <strong>autonomous</strong>, when the robot has not been hit yet. The wheel size is worth a special mention: the AdvantageKit swerve template recommends measuring the effective wheel radius again from time to time, because wear and the carpet change it, and that matters a lot for odometry.</p>
+<h2>A Drive You Can Try: The Square</h2>
+<p>You can see the error on a real robot, or in simulation. The simplest test is to <strong>drive a square</strong> and see how close the pose comes to where it started. The robot drives a side, turns 90° to the left in place, drives again, and so on, four sides, ending where it began. The closing error is the distance between where the odometry <strong>says</strong> the robot ended and the starting point. (A pose that says the robot ended exactly where it started is not proof the robot did, as the next section shows.)</p>
+<p>Here is a simple model of the test. Side <code class="inline">i</code> (0 to 3) is driven along the true heading <code class="inline">90 * i</code> degrees, but the odometry's heading includes the gyro's error, which grows by <code class="inline">err</code> degrees each side, and the odometry's distance is <code class="inline">scale</code> times the true one. The odometry then places each side at its <strong>measured</strong> heading and length. This model is the Coding exercise of this lesson, and it matched the results of a real <code class="inline">SwerveDriveOdometry</code> fed with these sides, run on a laptop-side Java with WPILib's math libraries and the matrix library:</p>
+<table>
+<thead><tr><th>Side</th><th>Wheel scale</th><th>Gyro error per side</th><th>Closing error (odometry end to start)</th></tr></thead>
+<tbody>
+<tr><td>2.0 m</td><td>1.00</td><td>1°</td><td>9.8 cm</td></tr>
+<tr><td>2.0 m</td><td>1.03</td><td>0°</td><td><strong>0 cm</strong></td></tr>
+<tr><td>2.0 m</td><td>1.03</td><td>1°</td><td>10.1 cm</td></tr>
+<tr><td>2.0 m</td><td>0.97</td><td>-1°</td><td>9.7 cm</td></tr>
+<tr><td>3.0 m</td><td>1.00</td><td>2°</td><td>29.1 cm</td></tr>
+</tbody>
+</table>
+<p>The second row is the lesson in the table: <strong>a wheel scale error alone gives a closing error of zero.</strong> Every side is 3% too long, so the four sides still cancel and the square closes perfectly on paper, because the pose is a <strong>scaled copy</strong> of the true path. Returning to the start finds <strong>heading</strong> errors and <strong>uneven</strong> slip, and it does <strong>not</strong> find a wheel size that is wrong the same way on every wheel. A small closing error does not mean the wheel size is right.</p>
+<p>So make <strong>two</strong> tests:</p>
+<ol>
+  <li><strong>Out and back or a square</strong> finds heading drift and uneven slip. Look at the closing error, and look at the heading too: a robot that turned four times 90° should have a pose heading of 0° (mod 360°) if the gyro is good.</li>
+  <li><strong>A straight line of known length</strong> finds the wheel size. Drive the robot 3 m by the pose, as measured from a tape on the floor, and compare the pose's distance with the tape's distance. If the pose says 3.00 m and the tape says 2.91 m, the real wheel is 0.97 times the size the code thinks, so multiply the wheel diameter in the constants (Lesson 45.3) by <code class="inline">2.91 / 3.00 = 0.97</code>. For the team's 3 inch wheel that is 0.0762 m x 0.97 = 0.0739 m (about 2.91 inches): a change of only 2.3 mm in the diameter is the whole 3% error, which is why the wheel size has to be <strong>measured</strong>, not copied from a catalog. Remember what that number does (Lesson 58.1): it sets how many meters one wheel rotation is, so it scales every distance, every speed and every pose the odometry gives. Do this on the same floor the robot will play on, with its battery and its wheels as they will be in a match. The tape readings are a made-up example; the 3 inch wheel is the team's current one.</li>
+</ol>
+<p>(A third useful test: pick the robot up or push it by hand with the wheels held still. The wheels do not turn, so the pose should <strong>not</strong> move. That shows, in one picture, why a hit makes odometry wrong: the robot moved and the pose did not.)</p>
+<h2>What the Numbers Mean for a Match</h2>
+<p>A robot drives hard for a whole match and gets hit. As a made-up example, a scale error of 2% on a robot that drives 100 m over a match is 2 m of error. Even a heading error of 0.1° that is never corrected, followed by 100 m of driving, is 17 cm to the side. And slips and bumps add errors that cannot be predicted, one after the other. That is why a drive-to-a-spot command that trusts odometry alone works well in autonomous and badly in the last minute of a match.</p>
+<p>The robot can reduce the drift by good habits: well-measured wheel size, a gyro that is mounted firmly and zeroed once (Lesson 41.4), reading all the sensors together (Lesson 58.1), and a drive command that does not spin the wheels (the slew limiting of Lesson 56.4 and the current limits of Lesson 41.5). Some teams also read the sensors faster than the 50 Hz loop for the odometry, which the AdvantageKit swerve template does (100 Hz by default) for the module encoders and the gyro together. None of this removes the drift. It only slows it.</p>
+<h2>Why a Second Sensor Helps</h2>
+<p>The fix is a sensor that measures where the robot <strong>is</strong>, not how far it has moved. A camera that sees an AprilTag at a known place on the field can work out the robot's pose directly, from nothing but the picture and the field layout of Lesson 46.2. Its error does <strong>not</strong> add up: the pose computed from one picture is as good as the picture and has nothing to do with the last picture. But the camera has its own flaws: it is noisy, it is <strong>late</strong> (the picture is old by the time the code has it), and it sees nothing when no tag is in view.</p>
+<p>The two sensors fail in <strong>opposite</strong> ways:</p>
+<table>
+<thead><tr><th></th><th>Odometry</th><th>A camera that sees tags</th></tr></thead>
+<tbody>
+<tr><td>Error over time</td><td><strong>grows</strong> without limit</td><td>does not grow</td></tr>
+<tr><td>Short-term</td><td>smooth, fast, never blank</td><td>noisy, late, sometimes absent</td></tr>
+<tr><td>Knows</td><td>how the robot <strong>moved</strong></td><td>where the robot <strong>is</strong></td></tr>
+</tbody>
+</table>
+<p>That is why the estimator of Lesson 58.2 exists: the odometry fills in the smooth short-term motion, and each vision measurement pulls the pose back toward the truth, by an amount the standard deviations decide. The state standard deviations of that lesson are exactly this lesson's question: <strong>how much do you doubt the wheels and the gyro?</strong> A robot with worn wheels and a lot of contact should doubt its odometry more (a larger state number, so vision moves it further). The vision chapters, PhotonVision and "AprilTags and Pose", build the other half: how a camera gets a pose and how to choose the vision numbers.</p>
+<p>Until then, <strong>know what your odometry is worth</strong>: good for autonomous and for short moves, to be rechecked with the square and the tape before every event.</p>
+<h2>Try It Yourself</h2>
+<p>These steps are for your own laptop in simulation, and then for the practice robot <strong>with a mentor</strong>, in a clear space and with the robot's wheels on the floor. They were not run when this lesson was written, so tell a mentor if anything differs. Do not commit these changes.</p>
+<ol>
+  <li>Make sure the drive subsystem logs its pose (Lessons 58.2 and 58.3), and that the 2D Field tab shows it.</li>
+  <li>In simulation, drive the robot in a square with the sticks (or an autonomous command, if you have one): a side, a left turn, and so on, four sides. Note the pose at the start and at the end from the log. The closing error in simulation should be small, because a simulated robot has no slip. Write it down.</li>
+  <li>On the practice robot, with a mentor, put a tape measure on the floor. Drive the robot straight by hand-commanded driving (or an autonomous command) until the pose says it has moved 3.00 meters. Measure where it really is. If the two numbers differ, work out <code class="inline">tape / pose</code> and tell a mentor, who decides whether to change the wheel diameter in the constants.</li>
+  <li>Drive the square on the practice robot (a mentor chooses a safe space) and record the closing error and the final heading. Repeat with the practice robot on carpet if there is carpet.</li>
+  <li>With the wheels held still, ask a mentor to push the robot a short distance by hand. Watch the pose: it should not move.</li>
+  <li>Do not change any constant yourself. Give the numbers to a mentor.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Expecting odometry to stay right.</strong> It drifts by design. Plan for drift: set the start pose carefully (Lesson 58.3), measure the wheel size, and add vision (the next chapters).",
+      "<strong>Trusting the square to check the wheel size.</strong> A scale error alone closes the square perfectly. Use the straight line and a tape measure for the wheel size.",
+      "<strong>Checking on the wrong floor.</strong> A bench with smooth tile and a carpeted field give different slip and different wheel sizes. Test where you will play.",
+      "<strong>Fixing a heading problem with the wheel size, or the other way around.</strong> A heading error makes a sideways error that grows with distance; a scale error is along the line of travel. Look at which direction the pose is off.",
+      "<strong>A gyro that is loose or on a vibrating plate.</strong> The heading drifts or jumps. Mount it firmly and check it with Lesson 41.4.",
+      "<strong>Not recording the test.</strong> Log the pose (Lesson 58.3) while you drive the square, so the closing error is a number you can compare after a change of wheels.",
+      "<strong>Guessing the wheel size.</strong> Measure it, and measure it again after the wheels are replaced or worn.",
+      "<strong>Using one odometry for everything for a whole match.</strong> The pose in the last minute is less reliable than in the first 15 seconds."
+    ],
+    takeaways: [
+      "Odometry only adds. Its errors are added too, and nothing pulls the pose back to the truth.",
+      "A <strong>scale error</strong> (wheel slip, a wrong wheel size) grows with the distance traveled; a <strong>heading error</strong> (gyro drift, a jolt) bends everything driven afterwards, by about <code class=\"inline\">distance * sin(error)</code>, and costs much more.",
+      "The main causes: slip, a wheel size that is wrong or has changed, gyro drift, bumps and collisions, and wrong measurements of the robot.",
+      "Drive a <strong>square</strong> to find heading drift and uneven slip, and a <strong>straight line against a tape measure</strong> to find the wheel size: a square closes perfectly with a wheel size that is wrong in the same way on every wheel.",
+      "To correct the wheel size, multiply it by <code class=\"inline\">tape distance / pose distance</code>.",
+      "Odometry is good for autonomous and short moves, and unreliable over a whole match, especially after contact.",
+      "A camera that sees tags has the opposite error: it does not grow, but it is noisy, late and sometimes absent. The pose estimator combines the two, and the state standard deviations say how much to doubt the odometry."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 41.4 (the gyro), Lesson 41.5 (current limits), Lesson 45.3 (constants), Lesson 46.2 (the field layout), Lesson 56.3 (the slow heading drift), Lesson 56.4 (slew limiting) and Lessons 58.1 to 58.3; WPILib's <code class=\"inline\">swerve-drive-odometry.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>, not captured in <code class=\"inline\">other-reference-repo</code>: the note that odometry drifts, especially in contact, and is usually very accurate in autonomous); <code class=\"inline\">advantagekit/v27-alpha-7/getting-started-template-projects-spark-swerve-template.md</code> (the advice to measure the effective wheel radius again because of wear and carpet, and the 100 Hz default odometry frequency); the sine figures were run on the course's code checker (plain Java), and the square model was matched against <code class=\"inline\">SwerveDriveOdometry</code> (read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> class files) on a laptop-side Java with WPILib alpha 8 and the matrix library it needs; the percentages, tape readings and 100 m of match driving are made-up examples, while the 3 inch wheel (0.0762 m) is the team's current REV MAXSwerve wheel, and gyro drift and faster sensor reading are described from the sources above, not measured here"
+  }
+};
+
+let currentItem = "58.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
