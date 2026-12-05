@@ -44,7 +44,7 @@ Prices API, 2026-10-07) and should be re-checked before a purchase.
 >
 > **10-28-2026: Java Tracks.** The academy serves every lesson and worked example of Java I, Java II and
 > Optional Advanced on one page, at `/java-tracks/` (with a PDF), linked from the Tracks page. Rebuild it
-> with the academy's `python3 scripts/java-tracks.py` after bumping the submodule. Run it from a regular
+> with the academy's `python3 scripts/library.py` after bumping the submodule. Run it from a regular
 > terminal (Ctrl+Alt+T): the snap Chromium that prints the PDF won't start inside the Claude app. The
 > same applies to the bootcamp guide's PDF.
 >
