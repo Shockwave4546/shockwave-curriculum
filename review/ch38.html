@@ -374,7 +374,7 @@ public class DriveThenShoot implements OpMode
         RobotModeTriggers.autonomous().onTrue(Autos.driveThenShoot(robot.drive, robot.shooter));
     }
 }</code></pre>
-      <p>Lesson 25.7 started the routine from <code class="inline">start()</code>; binding it to <code class="inline">RobotModeTriggers.autonomous()</code> (true while autonomous is enabled; its siblings are <code class="inline">teleop()</code>, <code class="inline">utility()</code> and <code class="inline">disabled()</code>) is another way, and it needs no <code class="inline">start()</code> at all. Either way the routine is in the opmode scope, so when the opmode ends, the routine is canceled with no cleanup code from you. The opmode constructor runs when the opmode is <strong>selected</strong> on the Driver Station, while the robot is still disabled, so scheduling a command that moves a mechanism directly in the constructor does not work (Lesson 38.4).</p>
+      <p><strong>Disabling does not end this scope:</strong> the opmode is still selected, so a routine that is only waiting can carry on after the next enable, and bindings made in the constructor pile up, one copy per enable cycle. Lesson 38.5 gives the team's cure. Lesson 25.7 started the routine from <code class="inline">start()</code>; binding it to <code class="inline">RobotModeTriggers.autonomous()</code> (true while autonomous is enabled; its siblings are <code class="inline">teleop()</code>, <code class="inline">utility()</code> and <code class="inline">disabled()</code>) is another way, and it needs no <code class="inline">start()</code> at all. Either way the routine is in the opmode scope, so when the opmode ends, the routine is canceled with no cleanup code from you. The opmode constructor runs when the opmode is <strong>selected</strong> on the Driver Station, while the robot is still disabled, so scheduling a command that moves a mechanism directly in the constructor does not work (Lesson 38.4).</p>
       <h2>Robot-Mode Scopes</h2>
       <p>Not every project uses opmodes. A program built on <code class="inline">TimedRobot</code> still has <code class="inline">autonomousInit()</code>, <code class="inline">teleopInit()</code> and friends, but the Driver Station has not selected an opmode, so the opmode scope does not exist. In WPILib 2027, the scheduler fills that gap with three <strong>robot-mode scopes</strong>: <strong>autonomous</strong>, <strong>teleop</strong> and <strong>utility</strong>. Code that runs when no opmode is selected, and that is not inside a command, gets the scope of the robot's current mode:</p>
       <pre class="code"><code>public class Robot extends TimedRobot
@@ -405,7 +405,7 @@ public class DriveThenShoot implements OpMode
 }</code></pre>
       <p>In earlier 2027 previews, the same code had no mode scopes: both lines would land in the global scope, so the autonomous routine had to be canceled by hand and the teleop binding stayed active in every mode afterward. Disabled has <strong>no</strong> scope of its own, because it would collide with the global scope; code that runs while disabled and outside any opmode is global. A trigger <strong>object</strong> created in a robot-mode scope is kept alive like a global (a trigger cached in <code class="inline">autonomousInit()</code> and reused in <code class="inline">teleopInit()</code> keeps working), while its <strong>bindings</strong> still use the mode scope.</p>
       <h2>The Global Scope</h2>
-      <p>The widest scope is <strong>global</strong>: always active, and never cleaned up by the scheduler. WPILib guarantees you are in it only in the <code class="inline">Robot</code> class's <strong>constructor and field initializers</strong>, and in the code they call (such as your mechanism constructors). Put in the global scope only what should always exist: default commands, driver controls and basic safety bindings.</p>
+      <p>The widest scope is <strong>global</strong>: always active, and never cleaned up by the scheduler. WPILib guarantees you are in it only in the <code class="inline">Robot</code> class's <strong>constructor and field initializers</strong>, and in the code they call (such as your mechanism constructors). Put in the global scope only what should work <strong>anytime</strong>: stop and hold default commands and basic safety bindings. Driver controls belong in the teleop opmode (Lesson 38.5).</p>
       <pre class="code"><code>public class Robot extends OpModeRobot
 {
     private final Arm arm = new Arm();
@@ -456,7 +456,7 @@ public class DriveThenShoot implements OpMode
       "A binding made inside a command's body lives only while the command runs, and a default command set there is restored when it exits.",
       "An opmode's constructor, <code class=\"inline\">start()</code> and <code class=\"inline\">periodic()</code> are in the opmode scope, so a routine scheduled there is canceled when the opmode ends; <code class=\"inline\">RobotModeTriggers.autonomous()</code> and its siblings tell you the enabled mode.",
       "Projects without opmodes get autonomous, teleop and utility scopes; disabled has none, and code there is global.",
-      "Global is guaranteed only in the <code class=\"inline\">Robot</code> constructor and field initializers, and is where default commands and basic driver controls belong."
+      "Global is guaranteed only in the <code class=\"inline\">Robot</code> constructor and field initializers, and is where only things meant to work anytime belong."
     ],
     prov: "other-reference-repo: wpilib/commands-v3/07-scopes.rst (WPILIB 27.7), 12-troubleshooting.rst (WPILIB 27.12, a binding that goes away); behavior and names checked against allwpilib v2027.0.0-alpha-8 (commandsv3/…/command3/BindingScope.java, Scheduler.java, Trigger.java, button/RobotModeTriggers.java) and v2027.0.0-alpha-7; the captured page uses RobotModeTriggers.enabled(), which does not exist in the source, so autonomous() is used here; the robot-mode scopes (autonomous, teleop and utility) exist only in alpha 8 · Deck context: none (the 6328 deck has no scopes slide; Commands v2 had no scopes)"
   },
@@ -584,7 +584,165 @@ second.onTrue(Command.noRequirements(coroutine -&gt; Scheduler.getDefault().canc
       "When something does not run, check in order: refused, disabled, binding scope, same instance, cached trigger."
     ],
     prov: "other-reference-repo: wpilib/commands-v3/12-troubleshooting.rst (WPILIB 27.12: a command that does not restart, a trigger that does not update, resource conflicts), 02-how-it-works.rst (WPILIB 27.2); behavior and names checked against allwpilib v2027.0.0-alpha-8 (commandsv3/…/command3/Scheduler.java, Mechanism.java, Trigger.java, Coroutine.java) and run on v2027.0.0-alpha-7; controllableDuringDisabled() and the RequiresUnsafeMechanisms result exist only in alpha 8 · Deck context: mechacoder-test/src/lessons/wpilib-sched.js, slide 9 (\"Scheduler Gotchas\", Commands v2: its ignoringDisable and subsystem-lockout points are replaced by Gotcha 3 and Lesson 38.2)"
+  },
+  "38.5": {
+    title: "Op Modes",
+    ref: "38.5 — Op Modes (WPILib 2027 OpMode and OpModeRobot, Commands v3 scopes; team rules)",
+    body: `
+<p>An <strong>opmode</strong> is one selectable mode of robot behavior: a class marked <code class="inline">@Autonomous</code>, <code class="inline">@Teleop</code> or <code class="inline">@Utility</code> (Lesson 25.7). In older projects, you picked an autonomous routine and teleop was whatever the robot did the rest of the time. With opmodes, every mode has to say <strong>what the robot is set up to do</strong>. This lesson covers how a match runs your opmodes, where each command belongs, and how to make every opmode start and end in a known state.</p>
+<h2>How a Match Runs Your OpModes</h2>
+<p>Before a match, the drive team picks <strong>one autonomous opmode and one teleop opmode</strong> on the Driver Station. The field controls the Driver Station, and the Driver Station controls the robot: the field decides when you are enabled and in which mode, and it does not choose your opmodes.</p>
+<table><tr><th>Step</th><th>What happens in your code</th></tr><tr><td>An opmode is selected</td><td>Its <strong>constructor</strong> runs, while the robot is disabled</td></tr><tr><td>Selected and disabled</td><td><code class="inline">disabledPeriodic()</code> runs over and over</td></tr><tr><td>Enabled</td><td><code class="inline">start()</code> runs once, then <code class="inline">periodic()</code> every loop</td></tr><tr><td>Disabled, or another opmode selected while enabled</td><td><code class="inline">end()</code> runs, then <code class="inline">close()</code>, and the object is thrown away</td></tr><tr><td>End of autonomous</td><td>The Driver Station switches to your teleop opmode, which is built fresh</td></tr></table>
+<p>If the same opmode is still selected after a disable, the robot builds a <strong>new object</strong> of it. There is no <code class="inline">init()</code> method: the constructor does that job.</p>
+<h2>Auto, Teleop or Anytime</h2>
+<p>Every command, button binding and default command should have a period that you can name. Where you write the line decides it (Lesson 38.3):</p>
+<table><tr><th>The command should work in</th><th>Start or bind it in</th></tr><tr><td>Autonomous only</td><td>an autonomous opmode</td></tr><tr><td>Teleop only</td><td>a teleop opmode</td></tr><tr><td>Anytime</td><td>the <code class="inline">Robot</code> constructor</td></tr></table>
+<p><strong>Anytime is a decision, not a leftover.</strong> A joystick drive command set as the default in <code class="inline">Robot</code> is also the default in autonomous, where a leaning stick can move the robot between steps. Driver controls belong in the teleop opmode.</p>
+<h2>What Carries Over</h2>
+<p>The opmode object is thrown away, but your <strong>mechanisms live in <code class="inline">Robot</code></strong> and keep every value they hold: goals, state machine states, remembered flags. Nothing clears them when a period ends. A shooter left in "spinning" stays "spinning" until your code changes it.</p>
+<p>Reset what describes <strong>what the robot is trying to do</strong>. Do <strong>not</strong> reset what the robot <strong>knows about the world</strong>, such as its pose on the field and its gyro heading.</p>
+<h2>Two Ways the Automatic Cleanup Misses</h2>
+<p>The scheduler cancels an opmode's commands and bindings when that opmode is <strong>no longer selected</strong>. Disabling does not change the selection. Both of these were run on the real Commands v3 scheduler:</p>
+<table><tr><th>What was done</th><th>Result</th></tr><tr><td>Autonomous disabled while its routine was waiting between steps, same opmode still selected</td><td>The routine kept running and could carry on after the next enable</td></tr><tr><td>A button bound in a teleop opmode's constructor, then three disable and enable cycles</td><td>One press ran the command <strong>4 times</strong>: each new object added another binding</td></tr></table>
+<p>The cure for both is the same: put each period's work inside <strong>one command</strong> that <code class="inline">start()</code> schedules and <code class="inline">end()</code> cancels. Everything created inside that command is removed with it (Lesson 38.3).</p>
+<h2>A Team Parent Class</h2>
+<p>Nobody should have to remember that in every opmode, so the team writes it once, in a parent class:</p>
+<pre class="code"><code>public abstract class TeamOpMode implements OpMode
+{
+    protected final Robot robot;
+
+    protected TeamOpMode(Robot robot)
+    {
+        this.robot = robot;
+    }
+
+    @Override
+    public final void start()
+    {
+        robot.resetToSafeState();
+        onStart();
+    }
+
+    @Override
+    public final void end()
+    {
+        onEnd();
+        robot.resetToSafeState();
+    }
+
+    protected void onStart() {}
+
+    protected void onEnd() {}
+}</code></pre>
+<p><code class="inline">start()</code> and <code class="inline">end()</code> are <code class="inline">final</code> (Lesson 23.1), so no child can replace them. A child adds its own steps in <code class="inline">onStart()</code> and <code class="inline">onEnd()</code>, which are called <strong>between</strong> the steps the team requires. <code class="inline">resetToSafeState()</code> is a method on your <code class="inline">Robot</code> that calls a plain reset method on each mechanism. It is not a command: <code class="inline">end()</code> often runs while the robot is already disabled, when a command that needs a mechanism is refused.</p>
+<h2>Autonomous and Teleop Parents</h2>
+<p>Each kind of opmode gets one more layer that does the scheduling and the canceling:</p>
+<pre class="code"><code>public abstract class AutoOpMode extends TeamOpMode
+{
+    private Command running;
+
+    protected AutoOpMode(Robot robot)
+    {
+        super(robot);
+    }
+
+    protected abstract Command routine();
+
+    @Override
+    protected final void onStart()
+    {
+        running = routine();
+        Scheduler.getDefault().schedule(running);
+    }
+
+    @Override
+    protected final void onEnd()
+    {
+        Scheduler.getDefault().cancel(running);
+    }
+}</code></pre>
+<pre class="code"><code>public abstract class TeleopOpMode extends TeamOpMode
+{
+    private Command controls;
+
+    protected TeleopOpMode(Robot robot)
+    {
+        super(robot);
+    }
+
+    protected abstract void bindControls();
+
+    @Override
+    protected final void onStart()
+    {
+        controls = Command.noRequirements(coroutine -&gt; {
+            bindControls();
+            coroutine.park();
+        }).named("Teleop Controls");
+        Scheduler.getDefault().schedule(controls);
+    }
+
+    @Override
+    protected final void onEnd()
+    {
+        Scheduler.getDefault().cancel(controls);
+    }
+}</code></pre>
+<p>A real opmode is then short, and has nothing to forget:</p>
+<pre class="code"><code>@Autonomous(name = "Drive Then Shoot")
+public class DriveThenShoot extends AutoOpMode
+{
+    public DriveThenShoot(Robot robot)
+    {
+        super(robot);
+    }
+
+    @Override
+    protected Command routine()
+    {
+        return Autos.driveThenShoot(robot.drive, robot.shooter);
+    }
+}</code></pre>
+<pre class="code"><code>@Teleop
+public class DriverTeleop extends TeleopOpMode
+{
+    public DriverTeleop(Robot robot)
+    {
+        super(robot);
+    }
+
+    @Override
+    protected void bindControls()
+    {
+        robot.drive.setDefaultCommand(robot.drive.joystickCommand(robot.driverController));
+        robot.driverController.rightBumper().whileTrue(robot.intake.ejectCommand());
+    }
+}</code></pre>
+<p>(<code class="inline">joystickCommand</code> stands for your drivetrain's driver command, such as the one in Lesson 57.4.) With these parents, one press ran its command once after every enable, the default drive command was in place while teleop was enabled, and it was gone after <code class="inline">end()</code>.</p>
+<h2>The Danger in Overriding</h2>
+<p>Overriding <strong>replaces</strong> the parent's method (Lesson 18.1). If a parent's <code class="inline">end()</code> stops motors and a child writes its own <code class="inline">end()</code> without calling <code class="inline">super.end()</code>, the stop is gone. Nothing warns you, and the code compiles. This is why the team's <code class="inline">start()</code> and <code class="inline">end()</code> are <code class="inline">final</code>.</p>
+<p><code class="inline">final</code> protects only what is marked. A child can still do unwise things in its constructor or <code class="inline">periodic()</code>, so mentors check every opmode in code review: the team's checklist is <code class="inline">docs/code-review-checklist.md</code>.</p>
+<h2>Try It Yourself</h2>
+<p>Use your robot project in desktop simulation (Lesson 31.3). Do not commit these changes. These steps were not run in your project when this lesson was written.</p>
+<ol><li>In a teleop opmode's constructor, bind a button to a command that prints a line.</li><li>Enable teleop and press the button once. Then disable and enable three times, and press it once again. Count the lines.</li><li>Move the binding into a command that <code class="inline">start()</code> schedules and <code class="inline">end()</code> cancels. Repeat step 2.</li><li>Add a field to a mechanism, change it in teleop, then enable autonomous and print it.</li><li>Undo your changes.</li></ol>
+    `,
+    pitfalls: [
+      "<strong>Binding buttons in an opmode's constructor.</strong> Each disable and enable with the same opmode selected adds another copy.",
+      "<strong>Putting driver controls in <code class=\"inline\">Robot</code>.</strong> They then work in autonomous too.",
+      "<strong>Expecting a period change to clear mechanism values.</strong> It does not. Reset goals and states yourself.",
+      "<strong>Resetting the pose or gyro with the goals.</strong> What the robot knows must survive.",
+      "<strong>Overriding a parent method without keeping its work.</strong> Safety steps disappear silently."
+    ],
+    takeaways: [
+      "The drive team picks an autonomous and a teleop opmode before a match, and each opmode object is built fresh and thrown away when it ends.",
+      "Every command has a period: autonomous opmode, teleop opmode, or <code class=\"inline\">Robot</code> for anytime.",
+      "Mechanisms keep their values from one period to the next.",
+      "Disabling does not end an opmode's scope, so schedule each period's work in <code class=\"inline\">start()</code> and cancel it in <code class=\"inline\">end()</code>.",
+      "A team parent class with <code class=\"inline\">final</code> <code class=\"inline\">start()</code> and <code class=\"inline\">end()</code> makes every opmode start and end the same way."
+    ],
+    prov: "WPILib <code class=\"inline\">v2027.0.0-alpha-8</code> source (<code class=\"inline\">opmode/OpMode.java</code>, <code class=\"inline\">framework/OpModeRobot.java</code>, <code class=\"inline\">command3/BindingScope.java</code>), WPILib's OpModes documentation and the FIRST Driver Station introduction (docs.wpilib.org); the scheduler results and the parent classes were run with the alpha 8 jars on a laptop with a stand-in for the opmode number, the enabled flag, the clock and the buttons, not in a robot simulation or on a robot"
   }
+
 };
 
 let currentItem = "38.1";

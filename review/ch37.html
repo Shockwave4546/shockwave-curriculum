@@ -484,7 +484,7 @@ if (result.timedOut())
 </table>
       <p>A timeout that is ignored is the most dangerous choice, because it looks like safety while it does nothing.</p>
       <h2>Leave Everything Safe</h2>
-      <p>An autonomous routine ends in one of three ways: it finishes, a step gives up with <code class="inline">return</code>, or the scheduler cancels it when autonomous ends (Lesson 25.3: the routine is scoped to the autonomous opmode). Only the first two let your code run to the end. A <strong>canceled</strong> command stops where it last yielded, so the code after that line never runs. Two habits keep the robot safe in all three cases:</p>
+      <p>An autonomous routine ends in one of three ways: it finishes, a step gives up with <code class="inline">return</code>, or the scheduler cancels it when autonomous ends (Lesson 25.3: the routine is scoped to the autonomous opmode; disabling alone does not end that scope, see Lesson 38.5). Only the first two let your code run to the end. A <strong>canceled</strong> command stops where it last yielded, so the code after that line never runs. Two habits keep the robot safe in all three cases:</p>
       <ul>
   <li>Every command that starts a motor stops it in its cleanup, <code class="inline">whenCanceled(...)</code> or <code class="inline">whenExited(...)</code> (Lesson 25.2). The small commands above did this, which is why the rollers stopped when the deadline canceled them.</li>
   <li>Anything you <code class="inline">fork</code> inside the routine is a child, so it is canceled when the routine ends. You do not need to track it.</li>

@@ -132,20 +132,45 @@ const DATA = {
         <span class="t">System</span>.out.<span class="me">println</span>(<span class="s">"Intake online: "</span> + <span class="me">getName</span>());
     }
 }</code></pre>
+      <h2>The Danger: Overriding Away Important Code</h2>
+<p>An override <strong>replaces</strong> the parent's method. Whatever the parent's version did stops happening, and nothing warns you. Suppose <code class="inline">Mechanism.stop()</code> is where a team put its safety step:</p>
+<pre class="code"><code>public class Mechanism
+{
+    public void stop() { System.out.println("motor power set to zero"); }
+}
+
+public class Elevator extends Mechanism
+{
+    @Override
+    public void stop() { System.out.println("elevator lights off"); } // the motor is never stopped
+}</code></pre>
+<p>This compiles and runs, and the elevator's motor keeps going. Before you override a method, <strong>read the parent's version</strong>. If its work still has to happen, call it with <code class="inline">super.stop();</code> (Lesson 18.2). Calling <code class="inline">super</code> depends on every author remembering it, so when a step must never be skipped, the parent should lock the method with <code class="inline">final</code> and give subclasses a separate method to add to:</p>
+<pre class="code"><code>public class Mechanism
+{
+    public final void stop()
+    {
+        System.out.println("motor power set to zero"); // always happens
+        onStop();
+    }
+
+    protected void onStop() {} // subclasses add their own steps here
+}</code></pre>
       <h2>Preventing an Override: final</h2>
       <p>A method declared <code class="inline">final</code> can't be overridden: if <code class="inline">RobotPart</code> declared <code class="inline">public final String getName()</code>, any subclass that tried to write its own <code class="inline">getName()</code> would fail to compile. A whole class can be <code class="inline">final</code> too, which means it can't be extended at all — <code class="inline">String</code> is one, so <code class="inline">class MyString extends String</code> doesn't compile. Lesson 23.1 covers <code class="inline">final</code> in full.</p>
     `,
     pitfalls: [
-      "Mismatching the signature and expecting an override anyway. Changing the parameter list (even by adding one parameter) makes it an overload, not an override — the original method is still inherited unchanged, sitting alongside the new one.",
-      "Forgetting <code class=\"inline\">@Override</code>. Skipping it doesn't break anything when the signature is right, but it removes the compiler's safety net against typos — always include it when overriding.",
-      "Changing only the return type. <code class=\"inline\">public int stop()</code> next to a superclass's <code class=\"inline\">public void stop()</code> doesn't compile — <code class=\"inline\">int</code> isn't compatible with <code class=\"inline\">void</code>, so it's neither a valid override nor a valid overload."
+      "<strong>Mismatching the signature and expecting an override anyway.</strong> Changing the parameter list (even by adding one parameter) makes it an overload, not an override \u2014 the original method is still inherited unchanged, sitting alongside the new one.",
+      "<strong>Forgetting <code class=\"inline\">@Override</code>.</strong> Skipping it doesn't break anything when the signature is right, but it removes the compiler's safety net against typos \u2014 always include it when overriding.",
+      "<strong>Replacing a method that did something important.</strong> An override drops the parent's work unless you call <code class=\"inline\">super</code>; read the parent's version first, especially for anything that keeps people or hardware safe.",
+      "<strong>Changing only the return type.</strong> <code class=\"inline\">public int stop()</code> next to a superclass's <code class=\"inline\">public void stop()</code> doesn't compile \u2014 <code class=\"inline\">int</code> isn't compatible with <code class=\"inline\">void</code>, so it's neither a valid override nor a valid overload."
     ],
     takeaways: [
       "Overriding replaces an inherited method with a new version in the subclass: same name and parameter list, with a return type that's the same or a subtype (covariant).",
-      "<code class=\"inline\">@Override</code> isn't required, but should always be used — it turns a signature typo into a compile error instead of a silent, unrelated new method.",
-      "Overloading is different: same name, different parameter list — in the same class, or added in a subclass — not to be confused with overriding.",
+      "<code class=\"inline\">@Override</code> isn't required, but should always be used \u2014 it turns a signature typo into a compile error instead of a silent, unrelated new method.",
+      "Overloading is different: same name, different parameter list \u2014 in the same class, or added in a subclass \u2014 not to be confused with overriding.",
       "Two methods can never differ only in return type.",
       "Inherited getters/setters remain the only way to reach a superclass's private fields, even from within the subclass.",
+      "An override can silently drop the parent's safety steps: call <code class=\"inline\">super</code>, or have the parent mark the method <code class=\"inline\">final</code> and offer a separate method to extend.",
       "A <code class=\"inline\">final</code> method can't be overridden, and a <code class=\"inline\">final</code> class (like <code class=\"inline\">String</code>) can't be extended."
     ],
     prov: "csawesome-2026: unit-5-inheritance-optional/5.03-overriding-methods.md (CSA 5.3) · Deck context: mechacoder-test/src/lessons/java-2.js, slide 5 (\"Polymorphism: Many Forms\")"

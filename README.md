@@ -44,6 +44,10 @@ narrated lessons (Kokoro TTS). Exercises are Multiple Choice, Micro-Parsons and,
 - The learning site (lessons, in-browser code checking, accounts) lives in
   [`shockwave-programming-academy`](../shockwave-programming-academy) and is deployed. Sections from Ch.29 on are
   staff-only until a mentor has reviewed them.
+- Team decisions: `docs/team-decisions.md`.
+- Mentor and student code review checklist: `docs/code-review-checklist.md`.
+- Team rules (12-05-2026): an unknown alliance is treated as Red 1; every command has a period (Auto, Teleop or
+  Anytime); opmodes start and end through the team parent class (Lesson 38.5).
 - Version-sensitive facts, unconfirmed items and open questions: `docs/wpilib-version-tracking.md`.
   Per-chapter authoring briefs: `docs/new-chapters/`.
 

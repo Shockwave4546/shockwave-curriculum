@@ -217,3 +217,11 @@ Sources: PhotonVision repo `main` (commit 592690a, 12-02-2026; docs read as page
 - Unconfirmed: autonomous period length (left unstated), field behavior between auto and teleop, default-selected opmode. Not run: opmodes, `Selectable`/`Tunables`, logging, Try It steps, hardware/sim. Piston: routine timings 8.16 s / 9.56 s / 3.00 s.
 - 6328 deck is 2026-style (`autonomousInit`, `SendableChooser`, Commands v2 groups, odometry reset at auto start, unverified 15 s).
 - Follow-ups for Joe: Lesson 25.7 says auto needs no separate cancel (not true for disable with the same opmode selected); Lesson 57.4 sets the joystick default in `Robot` (also runs between auto steps; 62.1 recommends teleop opmode); Ch.61.4 drive-assist refuses goals over 3 m (start-to-pickup is 3.54 m; 62.2 uses its own command). Open: multi start-spot choice vs one-time pose set; alliance unknown at init; opmode-per-routine vs Selectable; safe fallback routine.
+
+## Ch.38.5 (Op Modes) and consistency pass — 12-05-2026 (alpha-8 source and scheduler runs)
+- A disable ends and discards the opmode object but the selected opmode ID is unchanged, so its scope stays active: a waiting routine survives, and constructor bindings accumulate (one press ran 4 times after 3 disable/enable cycles). Binding inside a command scheduled in `start()` and canceled in `end()` fixes both. Re-check on new releases.
+- Run with a stand-in for opmode ID, enabled flag, clock and buttons (plain `Trigger`); NOT run with real controller triggers, in simulation or on a robot.
+- FMS: match mode takes one auto and one teleop opmode (docs.wpilib.org OpModes, FIRST DS introduction); FIRST DS README still says no current FIRST FMS is supported. Not confirmed on hardware.
+- `MatchState.getAlliance()` is empty until a station is reported; team rule is to assume Red 1.
+- PhotonLib: newest numbered 2027 release targets alpha-6; only the dev snapshot builds against alpha-8 (needs CameraServer and AprilTag vendordeps). Not installed or run.
+- Follow-ups from Ch.62 now handled: 25.7 warning, 57.4 default moved to teleop opmode, unknown alliance = Red 1.

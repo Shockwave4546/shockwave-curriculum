@@ -204,7 +204,7 @@ WPILIB ESSENTIALS  (renamed from "WPILib Deep Dive", Joe 11-30-2026)
 35  WPILib Timers                           (6328 wpilib-timer)
 36  NetworkTables                           (6328 wpilib-nt)
 37  WPILib Commands                         (6328 wpilib-cmd)    builds on Ch.25, doesn't repeat it
-38  Command Scheduler                       (6328 wpilib-sched)  builds on Ch.25
+38  Command Scheduler                       (6328 wpilib-sched)  builds on Ch.25; 38.5 Op Modes added 12-05-2026
 39  WPILib Triggers                         (6328 wpilib-trig)   builds on Ch.25
 40  Robot Alerts                            (6328 wpilib-alert)
 HARDWARE

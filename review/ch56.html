@@ -439,7 +439,7 @@ boolean red = AllianceFlip.isRed();                 // Lesson 46.4: ask every lo
 double fieldVx = red ? forward : -forward;
 double fieldVy = red ? left : -left;
 ChassisVelocities field = new ChassisVelocities(fieldVx, fieldVy, omega);</code></pre>
-<p><code class="inline">AllianceFlip.isRed()</code> is the one from Lesson 46.4, and it is <strong>text only</strong> here because reading the alliance needs the Driver Station's library. The rule from that lesson applies in full: ask <strong>each loop</strong>, never keep the answer, and fall back to blue when the alliance is unknown. The robot's own spin (<code class="inline">omega</code>) needs no change: left turns are left turns for both drivers.</p>
+<p><code class="inline">AllianceFlip.isRed()</code> is the one from Lesson 46.4, and it is <strong>text only</strong> here because reading the alliance needs the Driver Station's library. The rule from that lesson applies in full: ask <strong>each loop</strong>, never keep the answer, and fall back to Red 1 when the alliance is unknown. The robot's own spin (<code class="inline">omega</code>) needs no change: left turns are left turns for both drivers.</p>
 <p>This is <strong>not</strong> the alliance flip of Lesson 46.4. That one moves *places* on the field (a scoring target, a starting pose) to the other alliance's side. This one decides which way <strong>the driver's stick</strong> points. Both ask the same question, "are we red?", and neither is stored.</p>
 <h2>Zeroing the Gyro</h2>
 <p>The whole calculation is right only if the gyro's heading matches the robot's real heading on the field. The gyro starts with a heading of 0 at power-up, wherever the robot happens to point, so something has to line the two up. There are two ways, and they work together:</p>
@@ -591,7 +591,7 @@ double limited = forwardLimiter.calculate(requestedForward);</code></pre>
     }).whenCanceled(() -&gt; drive(new ChassisVelocities())).named("Teleop Drive");
 }</code></pre>
 <p>(<code class="inline">Stick.shape</code> and <code class="inline">Stick.shapeOne</code> are our own small helper methods for stages 2 and 3; the alliance step of Lesson 56.3 goes where the <code class="inline">field</code> object is built, and <code class="inline">heading()</code> is the Lesson 56.3 heading.) The command hands the <strong>suppliers</strong> to the drivetrain, as Lesson 39.2 described, because the sticks must be read again every loop.</p>
-<p>The robot's code makes it the <strong>default command</strong>, the one the scheduler runs whenever nothing else needs the drivetrain (Lesson 43.4):</p>
+<p>The robot's code makes it the <strong>default command</strong>, the one the scheduler runs whenever nothing else needs the drivetrain (Lesson 43.4). Set it for teleop only, in your teleop opmode's <code class="inline">bindControls()</code> (Lesson 38.5):</p>
 <pre class="code"><code>CommandXboxController driver = new CommandXboxController(0);
 
 drivetrain.setDefaultCommand(drivetrain.driveCommand(

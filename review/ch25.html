@@ -631,6 +631,13 @@ mechanisms/         <span class="c">one file per mechanism, like ExampleMechanis
     }
 }</code></pre>
       <p>Because the routine is scheduled inside the autonomous opmode, the scheduler cancels it automatically when autonomous ends — there's no separate "cancel autonomous when teleop starts" step. The <code class="inline">name</code> shown on the Driver Station defaults to the class name if you leave it out.</p>
+      <p><strong>Warning: disabling is not the same as switching opmodes.</strong> If the robot is disabled while the same autonomous opmode stays selected, a routine that is only waiting between steps is not canceled, and it can carry on when the robot is enabled again. Cancel it in the opmode's <code class="inline">end()</code> method too:</p>
+<pre class="code"><code>@Override
+public void end()
+{
+    Scheduler.getDefault().cancel(routine);
+}</code></pre>
+      <p>Lesson 38.5 (Op Modes) covers this in full, including a team parent class that does the cancel for you. Button bindings made in an opmode's constructor, like the one above, have a related problem that the same lesson solves.</p>
       <p>Passing the <code class="inline">Robot</code> into each opmode's constructor is <strong>dependency injection</strong> (first seen in Lesson 25.2's factories): each opmode is handed exactly what it works with, instead of reaching for global variables.</p>
       <h2>Constants: One Place for Every Tunable Number</h2>
       <pre class="code"><code><span class="k">public final class</span> <span class="t">IntakeConstants</span>

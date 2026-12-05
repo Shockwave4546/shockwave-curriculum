@@ -160,10 +160,10 @@ System.out.println(twice.equals(bluePickup));</code></pre>
     <pre class="code"><code>import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchState;
 
-// Add to AllianceFlip. Whether we are red RIGHT NOW. If the alliance is not known yet, assume blue.
+// Add to AllianceFlip. Whether we are red RIGHT NOW. If the alliance is not known yet, assume Red 1.
 public static boolean isRed()
 {
-    return MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED;
+    return MatchState.getAlliance().orElse(Alliance.RED) == Alliance.RED;
 }
 
 public static Translation2d apply(Translation2d blue)
@@ -175,16 +175,16 @@ public static Pose2d apply(Pose2d blue)
 {
     return apply(blue, isRed(), FieldConstants.SYMMETRY);
 }</code></pre>''',
-        "speak": 'Add these to the alliance flip class. Is red asks the match state, falling back to blue if the alliance is unknown. The two apply methods return the red version of a blue spot if red, and the blue spot itself if not.',
+        "speak": 'Add these to the alliance flip class. Is red asks the match state, falling back to red if the alliance is unknown. The two apply methods return the red version of a blue spot if red, and the blue spot itself if not.',
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Two Decisions Inside isRed()</h2><ul>
-      <li><span class="num">1</span><span>What to do when the alliance is unknown: Shockwave's rule is to assume blue</span></li>
-      <li><span class="num">2</span><span>orElse(Alliance.BLUE) always gives the code an answer, and on the 2027 field blue needs no flip</span></li>
+      <li><span class="num">1</span><span>What to do when the alliance is unknown: Shockwave's rule is to assume Red 1</span></li>
+      <li><span class="num">2</span><span>orElse(Alliance.RED) always gives the code an answer, but it is a guess until the Driver Station reports</span></li>
       <li><span class="num">3</span><span>The answer is not stored anywhere</span></li>
       <li><span class="num">4</span><span>isRed() asks every time, so the real alliance takes over as soon as it is reported</span></li>
     </ul></div>''',
-        "speak": "Two decisions are inside is red. First, what to do when the alliance is unknown. Shockwave's rule is to assume blue: or else blue always gives the code an answer, and blue needs no flip. Second, the answer is not stored anywhere. Is red asks every time it is called, so as soon as the Driver Station reports the real alliance, the right answer takes over.",
+        "speak": "Two decisions are inside is red. First, what to do when the alliance is unknown. Shockwave's rule is to assume red one, the red alliance and station one: or else red always gives the code an answer. It is a guess, so a blue robot gets red answers until the Driver Station reports. Second, the answer is not stored anywhere. Is red asks every time it is called, so as soon as the Driver Station reports the real alliance, the right answer takes over.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">When to Flip</h2><ul>
@@ -280,7 +280,7 @@ class AllianceFlipTest
       <li><span class="num">1</span><span>Using the rotated formula on a mirrored field, or the reverse: check one tag pair, record it in SYMMETRY</span></li>
       <li><span class="num">2</span><span>Adding 180 degrees to a mirrored heading: it is 180 degrees minus heading</span></li>
       <li><span class="num">3</span><span>Reading the alliance once and storing it: ask every time you use a spot</span></li>
-      <li><span class="num">4</span><span>Calling get() on the alliance Optional: use orElse(Alliance.BLUE)</span></li>
+      <li><span class="num">4</span><span>Calling get() on the alliance Optional: use orElse(Alliance.RED)</span></li>
     </ul></div>''',
         "speak": 'Common pitfalls. Using the rotated formula on a mirrored field, or the reverse: check one matching pair of tags and record the answer in symmetry. Adding one hundred eighty degrees to a mirrored heading, when it is one hundred eighty minus heading. Reading the alliance once and storing it. And calling get on the alliance optional, when it is empty before the Driver Station speaks. Use or else blue.',
     },
@@ -303,10 +303,10 @@ class AllianceFlipTest
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Key Takeaways, Part 2</h2><ul>
       <li><span class="num">1</span><span>A pure flip with a switch over Symmetry runs and tests anywhere; flipping twice returns the original</span></li>
-      <li><span class="num">2</span><span>MatchState.getAlliance() returns an Optional&lt;Alliance&gt;, empty when the Driver Station has not said; Shockwave falls back to blue and asks every time</span></li>
+      <li><span class="num">2</span><span>MatchState.getAlliance() returns an Optional&lt;Alliance&gt;, empty when the Driver Station has not said; Shockwave falls back to red one and asks every time</span></li>
       <li><span class="num">3</span><span>Flip at the moment of use and never store the result; never flip a measured pose or a layout tag</span></li>
     </ul></div>''',
-        "speak": 'A pure flip function with a switch over the symmetry enum can be run and unit tested anywhere, and flipping twice must return the original. Match state get alliance returns an optional, empty when the Driver Station has not said. Shockwave falls back to blue and asks again every time. And flip at the moment of use and never store the result, because the alliance can change after startup. Never flip a measured pose or a tag pose from the layout.',
+        "speak": 'A pure flip function with a switch over the symmetry enum can be run and unit tested anywhere, and flipping twice must return the original. Match state get alliance returns an optional, empty when the Driver Station has not said. Shockwave falls back to red one and asks again every time. And flip at the moment of use and never store the result, because the alliance can change after startup. Never flip a measured pose or a tag pose from the layout.',
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Try It Yourself</h2><ul>
