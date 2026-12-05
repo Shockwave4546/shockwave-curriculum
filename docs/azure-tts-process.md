@@ -1,5 +1,8 @@
 # Azure Speech TTS — narration generation recipe
 
+> **History (noted 12-05-2026).** All narration, Ch.1 and Ch.25 included, is now built with Kokoro: see
+> [kokoro-tts-process.md](kokoro-tts-process.md). The Azure voices below are no longer used.
+
 Confirmed working process for generating lesson narration audio (used for Ch.1). Reuse this directly for future chapters instead of re-deriving it.
 
 ## Azure resource details

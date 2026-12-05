@@ -4,6 +4,7 @@ Answers from Joe that lessons and code should follow. Newest first. Version fact
 `wpilib-version-tracking.md`.
 
 ## 12-05-2026
+- **Published Curriculum Ledger page:** to be updated; blocked until a session is signed into the account that owns it.
 - **Laptops:** each student has their own laptop running full WPILib simulation. This is a requirement. VMs (our own
   or cloud, or another team's) are the fallback. A virtual gamepad or key mapping covers a missing controller.
 - **The course is an on-ramp**, not the whole thing: lessons teach one piece at a time and are not expected to snap

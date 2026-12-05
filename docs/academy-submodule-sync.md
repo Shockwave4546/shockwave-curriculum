@@ -24,8 +24,7 @@ until the submodule is updated.
 3. In `shockwave-programming-academy`, update the submodule to the new commit:
    ```bash
    cd content/shockwave-curriculum
-   git checkout main   # or: git fetch && git checkout <new-sha>
-   git pull
+   git fetch && git checkout <new-sha>   # this repo's branch is master
    cd ../..
    git add content/shockwave-curriculum
    git commit -m "Bump shockwave-curriculum submodule to <short-sha>"
@@ -36,6 +35,9 @@ until the submodule is updated.
 4. If the academy dev server (`npm run dev`) is already running, no restart is needed for
    content changes — `@nuxt/content` picks up file changes in `content/` via its own
    watcher. A restart *is* needed if `content.config.ts` itself changed.
+
+Pushing does not publish the site: build and deploy with Part 8 of the academy's
+`docs/deploy-azure-academy.md`.
 
 ## Local-only preview shortcut (never a substitute for the above)
 

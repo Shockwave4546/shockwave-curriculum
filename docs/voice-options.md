@@ -1,5 +1,8 @@
 # Voice options
 
+> **History (noted 12-05-2026).** All narration, Ch.1 and Ch.25 included, is now built with Kokoro: see
+> [kokoro-tts-process.md](kokoro-tts-process.md). The Azure voices below are no longer used.
+
 Azure Speech voice candidates explored for narrating lessons, kept so this doesn't
 need to be re-derived next time we want to add more options. Samples live in
 `docs/voice-samples/` (same narration line for every candidate, so they're directly

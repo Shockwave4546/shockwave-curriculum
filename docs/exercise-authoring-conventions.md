@@ -2,7 +2,7 @@
 
 ## The three-tier model
 
-Every Ch.1-9 lesson (`lessons/chNN-*/N.N-*.md`) now has two companion files:
+Every lesson (`lessons/chNN-*/N.N-*.md`) has two companion files:
 
 1. **`examples/chNN-*/N.N-*.md`** — a worked example: one fresh problem, fully solved,
    walked step by step. Not something the student attempts — it's the "I do" step between
@@ -10,9 +10,8 @@ Every Ch.1-9 lesson (`lessons/chNN-*/N.N-*.md`) now has two companion files:
 2. **`exercises/chNN-*/N.N-*.md`** — one Multiple Choice question and one Micro-Parsons
    (scrambled-code-reordering) problem. This is the beginner-tier exercise type, chosen
    over free-text "debug this program" exercises (which Ch.1-2 originally used and have
-   since been rewritten) because it needs no code-execution backend. An advanced tier
-   (text-submit, checked live against Piston) is planned for later chapters but not yet
-   designed.
+   since been rewritten) because it needs no code-execution backend. The advanced tier, Coding exercises run on Piston, is built:
+   see "Coding exercises" below.
 
 Both companion files must:
 - Use a **fresh scenario**, different from the lesson's own example and from each other
@@ -202,8 +201,7 @@ FRC only: never use FTC-only classes (`org.wpilib.hardware.expansionhub.*`).
 
 ## Coding exercises (advanced tier, Piston-checked)
 
-Designed 2026-09-22. First exercise authored 2026-10-05 (10.3); not yet wired into the app —
-see "What's still open" below. Applies to Ch.10+ `exercises/chNN-*/N.N-*.md` files as an optional
+Designed 2026-09-22. First exercise authored 2026-10-05 (10.3). Coding exercises are now live in the academy app. Applies to Ch.10+ `exercises/chNN-*/N.N-*.md` files as an optional
 third `## Coding` section alongside the existing `## Multiple Choice` and
 `## Micro-Parsons` sections — not a separate file or tree. Present only for lessons that
 get this tier; MC/Micro-Parsons keep existing independently (per the Academy app's
@@ -462,7 +460,9 @@ apply to all new or edited content:
 - Keep derived copies in sync in the same pass: narration script (`narrated-lessons/_build/`),
   `review/chNN.html` (checked by `tools/check_lesson_review_consistency.py`).
 
-## Piston local dev environment (set up 2026-09-20, not yet wired into any exercise)
+## Piston local dev environment (set up 2026-09-20)
+
+> Noted 12-05-2026: exercises now use Piston; the paragraph below describes the state at setup.
 
 A working self-hosted Piston instance already exists on Joe's dev machine — nothing here
 is designed or wired into exercises yet, but the execution backend the advanced tier will

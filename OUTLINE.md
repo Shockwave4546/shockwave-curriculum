@@ -28,6 +28,8 @@ Ledger update leaves the Ledger stale** — this already happened once (the whol
 status went unsynced for a while). Update both in the same pass, don't defer the Ledger sync to
 "later."
 
+**12-05-2026:** the published page is behind the repo file: the account signed in here cannot reach it.
+
 **Numbering rule**: every chapter number is a pure organizational label — it never carries a
 CSA reference itself. Every actual piece of content (existing or new) is a numbered item
 underneath its chapter, even when there's only one. "Item" is a placeholder term, not "lesson"
