@@ -233,8 +233,8 @@ DRIVETRAIN & POSE  (new section, Joe 12-04-2026: swerve main path + short differ
 57  Drivetrain II: The Swerve Subsystem   (new; written 12-04-2026, voice Puck)
 58  Odometry & Pose Estimation   (new; written 12-04-2026, voice Fable; vision measurements join in Ch.60)
 VISION
-59  PhotonVision                            (new; 6328's vision lesson is Limelight)
-60  AprilTags & Pose                        (6328 vision-1; vision as a second sensor into the pose estimator)
+59  PhotonVision                            (new; 6328's vision lesson is Limelight)  [written 12-04-2026, voice Echo]
+60  AprilTags & Pose                        (6328 vision-1; vision as a second sensor into the pose estimator)  [written 12-04-2026, voice Heart]
 AUTONOMOUS & PATHS
 61  Autonomous I                            (6328 auto-1)
 62  Autonomous II: PathPlanner & Trajectories (6328 auto-2)

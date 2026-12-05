@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.60 — AprilTags &amp; Pose (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.60 — AprilTags &amp; Pose</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps for your own laptop in simulation, or the practice robot with a mentor).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "60.1": {
+    title: "AprilTags and the Field Layout",
+    ref: "60.1 — AprilTags and the Field Layout (PhotonVision docs: coordinate systems, 3D tracking, MultiTag; PhotonLib PhotonPoseEstimator source; WPILib 2027 Pose3d/Transform3d; Lessons 33.4, 46.1, 46.2, 58.4)",
+    body: `
+<p>Lesson 58.4 ended with a promise: a camera that sees an AprilTag can tell the robot <strong>where it is</strong>, and its error does not add up the way odometry's does. This chapter keeps that promise. The camera chapter ("PhotonVision": its lessons "What Vision Gives a Robot", "Reading Results from Code" and "The Vision IO Layer and Simulation") shows how to get a camera's results into the robot code. This lesson is about what one result <strong>means</strong>: how a tag the camera sees, plus a table of where the tags really are, turns into a pose on the field.</p>
+<p>We keep using the made-up example field of Lesson 46.1 (16 m by 8 m, center origin, +X toward the blue wall) and the six tags of Lesson 46.2. Nothing here is a real game's field.</p>
+<h2>Two Things You Know, One You Want</h2>
+<p>A tag gives you a chain of three frames, written with the <code class="inline">[start]To[end]</code> names of Lesson 33.4:</p>
+<table>
+<thead><tr><th>Name</th><th>What it is</th><th>Where it comes from</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">fieldToTag</code></td><td>where the tag really is on the field</td><td>the <strong>layout</strong> (Lesson 46.2), known before the match</td></tr>
+<tr><td><code class="inline">cameraToTag</code></td><td>where the tag is, <strong>as the camera sees it</strong></td><td>measured by the vision system from the picture</td></tr>
+<tr><td><code class="inline">fieldToCamera</code></td><td>where the camera is on the field</td><td><strong>what we want</strong></td></tr>
+</tbody>
+</table>
+<p>The first two are known, and the third is the one the robot needs. The chain goes field, to tag, <strong>back</strong> to the camera, so <code class="inline">cameraToTag</code> has to be turned around with <code class="inline">inverse()</code> (Lesson 33.4):</p>
+<pre class="code"><code>fieldToCamera = fieldToTag  then  cameraToTag.inverse()</code></pre>
+<p>In code, with WPILib's 3D classes (a tag has a height, so the layout and the vision system both use <code class="inline">Pose3d</code> and <code class="inline">Transform3d</code>; Lesson 46.2 introduced <code class="inline">Pose3d</code>). Here is tag 1 of the example field, and a camera that is at (5.0, 1.0), 0.5 m above the floor, turned 30 degrees to the left. These are made-up numbers chosen so we know the right answer:</p>
+<pre class="code"><code>import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
+
+Pose3d tag1 = new Pose3d(8.0, 2.0, 1.5, Rotation3d.fromDegrees(0.0, 0.0, 180.0));
+Pose3d camera = new Pose3d(5.0, 1.0, 0.5, Rotation3d.fromDegrees(0.0, 0.0, 30.0));
+
+// What a vision system would report: the tag as seen from the camera
+Transform3d cameraToTag = new Transform3d(camera, tag1);
+System.out.println(cameraToTag.getTranslation());
+System.out.printf("yaw %.1f degrees%n", Math.toDegrees(cameraToTag.getRotation().getZ()));</code></pre>
+<pre class="code"><code>Translation3d(X: 3.10, Y: -0.63, Z: 1.00)
+yaw 150.0 degrees</code></pre>
+<p>Read it as the camera does. The tag is 3.1 m <strong>ahead</strong> (along the camera's X), 0.63 m to the <strong>right</strong> (Y is negative), and 1.0 m <strong>higher</strong> (1.5 m minus the camera's 0.5 m). The tag faces -X on the field and the camera faces 30 degrees, so the tag is turned 150 degrees from the camera's point of view. In a real robot nobody builds <code class="inline">cameraToTag</code> from a known camera pose: it <strong>arrives</strong> from the vision system. We built it backward only so that we can check the way forward:</p>
+<pre class="code"><code>Pose3d recovered = tag1.transformBy(cameraToTag.inverse());
+System.out.println(recovered.toPose2d());</code></pre>
+<pre class="code"><code>Pose2d(Translation2d(X: 5.00, Y: 1.00), Rotation2d(Rads: 0.52, Deg: 30.00))</code></pre>
+<p>The chain gave the camera's pose back: (5.0, 1.0) facing 30 degrees. <code class="inline">toPose2d()</code> (Lesson 46.2) drops the height, because the pose estimator of Lesson 58.2 works in 2D. The camera is not the robot, though: the next lesson, "Where the Camera Is", turns a camera pose into a robot pose.</p>
+<p><strong>Which way do the camera's axes point?</strong> PhotonVision's coordinate-system page says it follows WPILib's robot and field frames: the camera's origin is the focal point of the lens, <strong>X points out of the camera, Y points left and Z points up</strong>. That is the same handedness as the robot's axes, and the reason <code class="inline">cameraToTag</code> above has +X for "ahead". (OpenCV, the library inside many vision tools, uses a different camera convention; PhotonVision converts it for you, so you never see it.) The tag's own frame has its X axis pointing <strong>out of the visible face</strong>, which is why a robot facing a tag head-on sees the tag turned 180 degrees about the vertical axis. That matches Lesson 46.2: a tag with zero rotation faces +X, and our tag 1, on the blue wall, has a yaw of 180.</p>
+<h2>A Measurement Is Only as Good as the Layout</h2>
+<p>The calculation above trusts <code class="inline">fieldToTag</code> completely. If the layout says tag 1 is at x = 8.0 and it is really at 7.9, <strong>every</strong> pose computed from tag 1 is wrong by 0.1 m, however good the picture was. That is why Lesson 46.2 told you to load the official layout instead of typing one, and why Lesson 46.2's pitfall about last year's layout matters even more here. Three more rules from PhotonVision's documentation:</p>
+<ul>
+<li><strong>The robot and the coprocessor must use the same layout.</strong> The coprocessor needs the layout too, for the multi-tag solution below. PhotonVision's docs say it ships with one layout, that an updated layout JSON is imported through the settings of the web page, and that there is currently no way to change it from the robot's code. PhotonVision's multi-tag page warns that some seasons have more than one layout (for example welded or AndyMark field variants) and that using the wrong one gives a wrong pose. Which variant your events use is a question for a mentor.</li>
+<li><strong>The frame must match.</strong> The layout, the coprocessor and the estimator all have to use the <strong>2027 center-origin frame</strong> of Lesson 46.1. PhotonVision's multi-tag page says its field-to-camera result is "by convention on the blue alliance wall", which describes the 2026 and earlier frame. The course follows Lesson 46.1, and the check below finds a mismatch.</li>
+<li><strong>Check one tag by hand.</strong> Put the robot at a spot you measured with a tape, facing a tag, and compare the vision pose with where you put it (Lesson 60.2 and 60.4). A mirrored or shifted answer means a frame or layout mistake, not a vision problem.</li>
+</ul>
+<h2>One Tag, or Many</h2>
+<p>A single tag gives one <code class="inline">cameraToTag</code>, and with it a pose. That works, but a single tag is a weak measurement for three reasons:</p>
+<ul>
+<li><strong>Range.</strong> The camera finds the tag's four corners in the picture to within some small angle. A small error in angle becomes a bigger error in position the farther away the tag is: for a made-up 1 degree error, the position is off sideways by about distance times 0.0175, which is 1.7 cm from 1 m away and <strong>10.5 cm</strong> from 6 m away. A tag far away is a weak measurement, so the code must trust it less (Lesson 60.3).</li>
+<li><strong>Ambiguity.</strong> The camera sees a flat square as four corners in a flat picture, and a tag viewed nearly head-on can fit <strong>two</strong> different real positions: the picture would look nearly the same. The solver picks one, and sometimes it picks the wrong one, so the pose appears to <strong>flip</strong> between two answers from one frame to the next. PhotonVision reports a <strong>pose ambiguity</strong> for each tag: the ratio of the errors of its two candidate solutions, so a small number means one solution fits much better and a number approaching 1 means the two fit nearly equally. PhotonVision's docs suggest rejecting single-tag poses with an ambiguity above <strong>0.2</strong>. A target that is not an AprilTag, or a result with no 3D data, reports -1, which is never a good measurement. Mounting a camera at an angle, so it rarely looks straight at a tag, makes ambiguity less likely.</li>
+<li><strong>Jumpiness.</strong> One tag's pose changes noticeably from frame to frame.</li>
+</ul>
+<p>The fix for all three is to use <strong>several tags at once</strong>. With <strong>multi-tag</strong>, the vision system solves one position for the camera from the corners of every tag it sees, knowing where each tag is. Two tags in the picture pin the pose far more firmly than one, and the ambiguity largely disappears. In PhotonVision, multi-tag runs on the coprocessor (so it costs the roboRIO nothing), must be switched on in the web page, needs a calibrated camera and an accurate layout, and arrives in the result as a field-to-camera transform for the whole frame. When only one tag is in view, a robot falls back to the single-tag answer and trusts it less. Lesson 60.3 shows the code that tries multi-tag first and falls back.</p>
+<h2>Deciding What a Tag Is Worth</h2>
+<p>So a vision measurement comes with questions about its own quality, and the robot has data to answer them:</p>
+<table>
+<thead><tr><th>Question</th><th>Where the answer comes from</th></tr></thead>
+<tbody>
+<tr><td>How many tags made this pose?</td><td>the result (one, or several)</td></tr>
+<tr><td>How far away were they?</td><td>the length of each <code class="inline">cameraToTag</code> translation</td></tr>
+<tr><td>How ambiguous was it?</td><td>the tag's pose ambiguity (single tag only)</td></tr>
+<tr><td>Is the pose even possible?</td><td>the layout and the field's size (Lesson 60.4)</td></tr>
+</tbody>
+</table>
+<p>Lessons 60.3 and 60.4 turn those answers into the two decisions the robot has to make: <strong>how much to trust</strong> a measurement, and <strong>whether to use it at all</strong>.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in a scratch Java file in your robot project (as in Lesson 46.2's <code class="inline">GeometryPlay.java</code>). They were not run when this lesson was written beyond the code of the lesson, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add the imports <code class="inline">org.wpilib.math.geometry.Pose3d</code>, <code class="inline">Rotation3d</code> and <code class="inline">Transform3d</code>, then paste the <code class="inline">tag1</code>, <code class="inline">camera</code> and <code class="inline">cameraToTag</code> lines of this lesson into <code class="inline">main</code> and print the translation and the yaw. You should see <code class="inline">X: 3.10, Y: -0.63, Z: 1.00</code> and about 150 degrees.</li>
+  <li>Add the <code class="inline">recovered</code> lines and print <code class="inline">recovered.toPose2d()</code>. You should see <code class="inline">X: 5.00, Y: 1.00</code> and 30 degrees.</li>
+  <li>Now leave out <code class="inline">.inverse()</code> (<code class="inline">tag1.transformBy(cameraToTag).toPose2d()</code>) and print the result again. You should see about <code class="inline">X: 4.90, Y: 2.63</code> and a heading of -30 degrees: not where the camera is, and not even close in heading. The chain went the wrong way.</li>
+  <li>Change the camera to <code class="inline">new Pose3d(2.0, 0.0, 0.5, Rotation3d.fromDegrees(0.0, 0.0, 0.0))</code> and repeat steps 1 and 2: the tag is now 6.0 m ahead and 2.0 m to the left.</li>
+  <li>Pick tag 5 of Lesson 46.2 (0.0, 4.0, 1.2, yaw -90 degrees) and a camera you choose. Work out by hand which way the tag appears (ahead or behind, left or right), then check it by printing <code class="inline">new Transform3d(camera, tag5).getTranslation()</code>.</li>
+  <li>Delete the added lines when you are done. The PhotonVision parts of this chapter need a camera, a coprocessor and the PhotonLib library, so they are shown as text and tried on the practice robot with a mentor.</li>
+</ol>
+`,
+    pitfalls: [
+      "**Forgetting <code class=\"inline\">inverse()</code>.** <code class=\"inline\">fieldToTag.transformBy(cameraToTag)</code> gives a pose that is nowhere near the camera (in this lesson's example, 4.90, 2.63 facing -30 degrees instead of 5.00, 1.00 facing 30). The chain goes back to the camera, so the transform must be turned around.",
+      "**Reading <code class=\"inline\">cameraToTag</code> as a field position.** It is a transform in the camera's frame (X ahead, Y left, Z up), not a place on the field.",
+      "<strong>Trusting the layout without checking it.</strong> One wrong tag, or the wrong season's file, puts every pose computed from that tag off by the same amount.",
+      "<strong>Different layouts on the robot and the coprocessor.</strong> The two have to agree, including which field variant an event uses.",
+      "<strong>A mismatch in the field's frame.</strong> A layout, a viewer or a doc written for the 2026 origin gives mirrored poses against Lesson 46.1's center origin.",
+      "<strong>Using a single far-away tag as if it were a close one.</strong> A small angle error becomes a large position error with distance.",
+      "<strong>Accepting any ambiguity.</strong> A single tag with high ambiguity can flip to a wrong pose. Reject it, or use multi-tag.",
+      "<strong>Treating -1 as a number.</strong> An ambiguity of -1 means \"no ambiguity data\", not \"perfect\"."
+    ],
+    takeaways: [
+      "A tag measurement chains three frames: <code class=\"inline\">fieldToTag</code> (from the layout), <code class=\"inline\">cameraToTag</code> (from the picture), and the camera's field pose, found with <code class=\"inline\">fieldToTag.transformBy(cameraToTag.inverse())</code>.",
+      "Tags and cameras are 3D (<code class=\"inline\">Pose3d</code>, <code class=\"inline\">Transform3d</code>); <code class=\"inline\">toPose2d()</code> flattens the result for the 2D estimator.",
+      "PhotonVision's camera frame has X out of the lens, Y left and Z up, like the robot's; a tag's X axis points out of its visible face.",
+      "The pose is only as good as the layout: use the official one, the same on the robot and the coprocessor, in the 2027 center-origin frame, and check one tag by hand.",
+      "A single tag is weak: its error grows with distance, a nearly head-on tag can flip between two poses (ambiguity), and it jumps from frame to frame.",
+      "Pose ambiguity is a ratio of the errors of the two candidate solutions; reject single-tag poses above about 0.2, and treat -1 as no data.",
+      "Multi-tag solves one pose from all visible tags on the coprocessor, which removes most of the ambiguity and noise; a robot falls back to a single tag when only one is in view, and trusts it less."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 33.4 (<code class=\"inline\">[start]To[end]</code> chains and <code class=\"inline\">inverse()</code>), Lesson 46.1 (the 2027 field frame), Lesson 46.2 (the layout, <code class=\"inline\">Pose3d</code>, tag poses), Lesson 58.2 (the 2D estimator), Lesson 58.4 (why a second sensor) and the chapter \"PhotonVision\" by title; PhotonVision's <code class=\"inline\">coordinate-systems.md</code>, <code class=\"inline\">3D-tracking.md</code>, <code class=\"inline\">multitag.md</code>, <code class=\"inline\">about-apriltags.md</code> and <code class=\"inline\">robot-pose-estimator.md</code> (docs.photonvision.org, <code class=\"inline\">/en/latest/docs/apriltag-pipelines/coordinate-systems.html</code>, <code class=\"inline\">/3D-tracking.html</code>, <code class=\"inline\">/multitag.html</code> and <code class=\"inline\">/en/latest/docs/programming/photonlib/robot-pose-estimator.html</code>; page sources read in the PhotonVision repository, <code class=\"inline\">main</code>, commit <code class=\"inline\">592690a</code>, 12-04-2026; the ambiguity ratio and the 0.2 advice are from <code class=\"inline\">3D-tracking.md</code>; its remark that the multi-tag result is \"by convention on the blue alliance wall\" is the 2026 convention, so the course follows Lesson 46.1 instead); WPILib's <code class=\"inline\">apriltag-intro.rst</code> (wpilib-docs <code class=\"inline\">main</code>, commit <code class=\"inline\">6e596bf</code>: the 36h11 family and the 2D-to-3D ambiguity); <code class=\"inline\">PhotonTrackedTarget.getPoseAmbiguity</code> and <code class=\"inline\">TrackedTarget</code> (default -1) and <code class=\"inline\">PhotonPoseEstimator</code> (a result with an ambiguity of -1 is skipped as a non-fiducial) read in the PhotonVision repository, <code class=\"inline\">main</code>; the <code class=\"inline\">Pose3d</code>, <code class=\"inline\">Transform3d</code> and <code class=\"inline\">Rotation3d</code> numbers were run on the course's code checker (WPILib alpha 8); the 1-degree range figures are made-up arithmetic; the example field and the camera pose are made up · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/vision-1.js</code> (2026, a Limelight-flavored deck used here for concepts only: fiducials, the pixels-to-pose chain, the layout and its field variants, why single-tag vision is unreliable, multi-tag); its <code class=\"inline\">AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField)</code> is WPILib 2026's class, which WPILib 2027 replaces with <code class=\"inline\">Field</code>"
+  },
+  "60.2": {
+    title: "Where the Camera Is",
+    ref: "60.2 — Where the Camera Is (PhotonVision docs: robot-pose-estimator and coordinate systems; PhotonLib PhotonPoseEstimator source; WPILib 2027 Transform3d, Rotation3d, Units; Lessons 33.4, 45.3, 60.1)",
+    body: `
+<p>Lesson 60.1 found where the <strong>camera</strong> is on the field. The robot's pose estimator (Lesson 58.2) wants where the <strong>robot</strong> is. The two are different places: the camera is bolted to the frame, maybe 30 cm ahead of the center, half a meter up, and tilted. The one fixed fact that connects them is the <strong>robot-to-camera transform</strong>, and it is the number most often wrong in a vision system. A wrong transform gives a pose that looks fine when the robot is parked and goes wrong the moment the robot turns. This lesson shows how to write the transform, the mistakes that go with it, and a check that finds them.</p>
+<h2>One Fixed Transform</h2>
+<p>Following Lesson 33.4's <code class="inline">[start]To[end]</code> names, the transform is called <code class="inline">robotToCamera</code>: the camera's position and rotation <strong>in the robot's frame</strong>. It is measured once, written once, and never changes (unless the camera is on a moving mount). With it, the chain from a tag grows one link:</p>
+<pre class="code"><code>fieldToRobot = fieldToTag  then  cameraToTag.inverse()  then  robotToCamera.inverse()</code></pre>
+<p>The first two links are Lesson 60.1's. The third goes from the camera back to the robot, so, again, the transform is turned around with <code class="inline">inverse()</code>. PhotonLib's <code class="inline">PhotonPoseEstimator</code> (Lesson 60.3) is built from the layout and the <code class="inline">robotToCamera</code> transform, and does this chain for you, <strong>but only if the transform is right</strong>.</p>
+<h2>Writing the Transform</h2>
+<p>A <code class="inline">Transform3d</code> is a <code class="inline">Translation3d</code> (X, Y, Z in meters) and a <code class="inline">Rotation3d</code>. The numbers are in the <strong>robot's frame</strong>, the one from Lesson 33.1: <strong>X forward, Y left, Z up</strong>, rotation counter-clockwise positive. PhotonVision's docs say the same: the camera-to-robot transform is defined in the robot coordinate frame, translation in meters and rotation in <strong>radians</strong>. Here is a front-facing camera on the example robot. All the numbers are made up for the example:</p>
+<pre class="code"><code>import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Translation3d;
+
+Transform3d robotToFront = new Transform3d(
+    new Translation3d(0.30, 0.00, 0.50),          // 0.30 m forward, centered, 0.50 m up
+    Rotation3d.fromDegrees(0.0, -20.0, 0.0));     // roll, pitch, yaw: tilted up 20 degrees
+
+Pose3d robot = new Pose3d(6.0, 2.0, 0.0, new Rotation3d());
+System.out.println(robot.transformBy(robotToFront));</code></pre>
+<pre class="code"><code>Pose3d(Translation3d(X: 6.30, Y: 2.00, Z: 0.50), Rotation3d(Quaternion(0.9848077530122081, 0.0, -0.17364817766693036, 0.0)))</code></pre>
+<p>The robot is at (6.0, 2.0) facing +X, so its camera is at (6.3, 2.0), 0.5 m up, with a rotation that is a tilt rather than a turn. Here is how to read the three angles of a <code class="inline">Rotation3d</code>, in the order <code class="inline">roll, pitch, yaw</code>:</p>
+<ul>
+<li><strong>Yaw</strong> turns about the vertical axis: counter-clockwise (to the left) is positive. A camera that looks out the <strong>left</strong> side of the robot has a yaw of +90 degrees, and one that looks <strong>backward</strong> has 180.</li>
+<li><strong>Pitch</strong> tilts about the left-right axis. Positive pitch tips the nose <strong>down</strong>, so a camera tilted <strong>up</strong> has a <strong>negative</strong> pitch. We checked it: a <code class="inline">-20</code> degree pitch turns a vector that pointed along +X into one that also points up, <code class="inline">(0.94, 0.00, 0.34)</code>.</li>
+<li><strong>Roll</strong> tilts about the forward axis, which a camera mount rarely does. Leave it at 0 unless the camera really is rolled.</li>
+</ul>
+<p><code class="inline">Rotation3d.fromDegrees(roll, pitch, yaw)</code> takes degrees. The plain constructor <code class="inline">new Rotation3d(roll, pitch, yaw)</code> takes <strong>radians</strong>: that is the difference between <code class="inline">Rotation3d.fromDegrees(0.0, -20.0, 0.0)</code> and <code class="inline">new Rotation3d(0.0, Units.degreesToRadians(-20.0), 0.0)</code>, which are the same rotation. The robot's origin is the point the drive's pose means (Lesson 58.2): <strong>this course puts the origin on the floor under the center of the drivetrain, so Z is height above the floor.</strong> The PhotonVision docs say "the center of the robot"; whichever you choose, use it for every camera, and use the same one the CAD measurements come from. A Z measured from the wrong origin makes the 3D pose float or sink (Lesson 60.4's "off the floor" check finds it).</p>
+<p>Here are the other mounts you will see on robots. Each is a made-up example:</p>
+<table>
+<thead><tr><th>Camera</th><th>Translation (X, Y, Z)</th><th>Rotation (roll, pitch, yaw)</th></tr></thead>
+<tbody>
+<tr><td>Front, tilted up</td><td>(0.30, 0.00, 0.50)</td><td>(0, -20 degrees, 0)</td></tr>
+<tr><td>Rear</td><td>(-0.30, 0.00, 0.50)</td><td>(0, 0, 180 degrees)</td></tr>
+<tr><td>Left side</td><td>(0.00, 0.30, 0.50)</td><td>(0, 0, 90 degrees)</td></tr>
+</tbody>
+</table>
+<p>On the checker, the rear camera of a robot at (6.0, 2.0) facing +X is at (5.70, 2.00) facing 180 degrees, and the left camera is at (6.00, 2.30) facing 90 degrees: one behind, one to the left, both looking away from the robot's heading, as they should.</p>
+<p>Keep these in the constants class (Lesson 45.3), one per camera, next to the camera's name. PhotonVision's docs and AdvantageKit's vision template both put them in a vision constants class:</p>
+<pre class="code"><code>public final class VisionConstants
+{
+    private VisionConstants() {}
+
+    // The camera name must match the name set on the coprocessor (camera chapter). Example name.
+    public static final String FRONT_CAMERA_NAME = "front";
+
+    // Measured from the robot's CAD, then checked with a known tag (below). Example numbers.
+    public static final Transform3d ROBOT_TO_FRONT_CAMERA = new Transform3d(
+        new Translation3d(0.30, 0.00, 0.50),
+        Rotation3d.fromDegrees(0.0, -20.0, 0.0));
+}</code></pre>
+<p>This code is text only: the <code class="inline">Transform3d</code> lines run on the course's code checker, but the class belongs in your robot project.</p>
+<h2>Why the Whole 3D Transform Matters</h2>
+<p>A student might say "the robot only drives on the floor, so I will use a 2D camera offset (X, Y, and yaw) and ignore the height and tilt". That works only for a camera that is not tilted. A tilted camera's measurement (<code class="inline">cameraToTag</code>) is in the camera's <strong>tilted</strong> frame, so the tilt has to be undone in 3D, and then you flatten the answer. On the checker, with the front camera above and the robot at (6.0, 2.0) facing +X, a tag 2 m ahead:</p>
+<ul>
+<li>Doing the chain in 3D and flattening at the end (<code class="inline">toPose2d()</code>) gave the robot at <strong>(6.00, 2.00)</strong>, right.</li>
+<li>Flattening both transforms first and composing in 2D gave <strong>(5.76, 2.00)</strong>: <strong>24 cm wrong</strong>, from a camera tilted only 20 degrees.</li>
+</ul>
+<p>So the rule is: <strong>compose in 3D, flatten last.</strong> PhotonLib's pose estimator does exactly that (its poses are <code class="inline">Pose3d</code>, and you call <code class="inline">toPose2d()</code> when you hand the pose to the 2D estimator, Lesson 60.3).</p>
+<h2>The Mistakes</h2>
+<p>Every mistake in this table has the same sign: the pose looks fine, until the robot moves. The sizes are computed for the front camera above, with the robot at (6.0, 2.0) facing +X looking at a tag 2 m ahead, with each mistake made alone (the rows about a left offset, units and a side camera are worked out by hand):</p>
+<table>
+<thead><tr><th>Mistake</th><th>What goes wrong</th><th>Error in the robot's pose</th></tr></thead>
+<tbody>
+<tr><td>Camera offset left as zero</td><td>The camera's pose is used as the robot's</td><td>0.30 m too far ahead, and it <strong>circles</strong> when the robot spins</td></tr>
+<tr><td>Forward offset typed with the wrong sign (-0.30)</td><td>The offset is added instead of removed</td><td>0.60 m too far ahead</td></tr>
+<tr><td>Left offset typed with the wrong sign (a camera that has one)</td><td>The same, sideways</td><td>twice the offset, to one side</td></tr>
+<tr><td>Using <code class="inline">robotToCamera</code> where its inverse is needed (no <code class="inline">inverse()</code>)</td><td>The transform goes the wrong way</td><td>0.41 m too far ahead and 1.07 m too high</td></tr>
+<tr><td>Degrees in a constructor that wants radians</td><td><code class="inline">new Rotation3d(0, -20, 0)</code> is a tilt of 20 radians (about 3.2 turns)</td><td>a tilt of about 66 degrees instead of 20, wrong by about 46 degrees</td></tr>
+<tr><td>Inches in a field that wants meters</td><td>12 means 12 m instead of 0.3048 m</td><td>the pose lands off the field</td></tr>
+<tr><td>Yaw sign for a side camera</td><td>A camera on the left looking left typed as -90</td><td>the pose is turned 180 degrees from the truth</td></tr>
+<tr><td>Forgetting the height (Z)</td><td>The 3D pose is too low or too high</td><td>the vertical error shows in Lesson 60.4's floor check, and a tilted camera's horizontal answer is off too</td></tr>
+</tbody>
+</table>
+<p>The units rows are worth a rule of their own. Convert once, at the point the number is written: <code class="inline">Units.inchesToMeters(12.0)</code> is 0.3048, and <code class="inline">Rotation3d.fromDegrees(...)</code> or <code class="inline">Units.degreesToRadians(...)</code> makes the angle radians (Lesson 34.4: convert units in one place). Never type a bare number that does not say its unit.</p>
+<h2>Checking It with a Known Tag</h2>
+<p>The numbers come from CAD or a tape measure, and a mount can be a few centimeters or a few degrees off its drawing, so <strong>always test the finished transform</strong>. Two checks:</p>
+<ol>
+  <li><strong>Park it.</strong> Put the robot at a spot you can measure on the real field or a taped-out layout, facing a tag, with the robot's pose known to the centimeter (measure from the tag's base with a tape, not from the pose the code reports). Compare the vision pose with the tape's pose. If the vision pose is ahead of the truth by the camera's forward offset, the offset was left out or has the wrong sign. If it is mirrored or shifted by a lot, look at the layout and the frame (Lesson 60.1) before the transform.</li>
+  <li><strong>Spin it.</strong> Keep a tag in view and <strong>turn the robot in place by hand</strong>, slowly, through a quarter turn. A correct transform gives a position that <strong>stays still</strong> while only the heading changes. A wrong camera offset makes the position travel on a <strong>circle</strong>, with a radius equal to the error. On the checker, with the 0.30 m offset ignored, the vision pose of a robot parked at (6.0, 2.0) was (6.30, 2.00) at heading 0 degrees, (6.00, 2.30) at 90 degrees and (5.70, 2.00) at 180 degrees: a circle of radius 0.30 m around the true position, while the robot did not move.</li>
+</ol>
+<p>For the spin check, log the vision pose and look at it (Lesson 60.4 shows how); a circle is easy to see in the field view.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in a scratch Java file (as in Lesson 60.1). They were not run when this lesson was written beyond the code of the lesson, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add the imports for <code class="inline">Pose3d</code>, <code class="inline">Rotation3d</code>, <code class="inline">Transform3d</code> and <code class="inline">Translation3d</code> (all in <code class="inline">org.wpilib.math.geometry</code>), then paste the <code class="inline">robotToFront</code> and <code class="inline">robot</code> lines and print <code class="inline">robot.transformBy(robotToFront)</code>. You should see <code class="inline">X: 6.30, Y: 2.00, Z: 0.50</code>.</li>
+  <li>Print <code class="inline">new Translation3d(1.0, 0.0, 0.0).rotateBy(robotToFront.getRotation())</code>. You should see a positive Z, about 0.34: the camera looks up. Change the pitch to <code class="inline">+20.0</code> and run it again: Z goes negative, because positive pitch tips the nose down.</li>
+  <li>Make a rear camera, <code class="inline">new Transform3d(new Translation3d(-0.30, 0.0, 0.50), Rotation3d.fromDegrees(0.0, 0.0, 180.0))</code>, and print <code class="inline">robot.transformBy(rear).toPose2d()</code>. You should see <code class="inline">X: 5.70, Y: 2.00</code> and a heading of 180 degrees.</li>
+  <li>Make a left camera, at (0.0, 0.3, 0.5) with a yaw of 90 degrees. You should see the camera at <code class="inline">X: 6.00, Y: 2.30</code>, heading 90 degrees.</li>
+  <li>Do the chain both ways. Build a tag 2 m ahead of the tilted camera of step 1 (<code class="inline">new Pose3d(8.0, 2.0, 1.5, Rotation3d.fromDegrees(0.0, 0.0, 180.0))</code> with the robot at (6.0, 2.0)), find <code class="inline">cameraToTag</code> with <code class="inline">new Transform3d(robot.transformBy(robotToFront), tag)</code>, and recover the robot with <code class="inline">tag.transformBy(cameraToTag.inverse()).transformBy(robotToFront.inverse())</code>. You should see the robot at <code class="inline">X: 6.00, Y: 2.00</code>.</li>
+  <li>Type the forward offset as <code class="inline">-0.30</code> in <code class="inline">robotToFront</code> for the recovery only and run step 5 again. You should see the robot at about <code class="inline">X: 6.60</code>, 0.6 m from the truth: the mistake the table calls the wrong sign.</li>
+  <li>Delete the added lines when you are done. The park-and-spin checks need the real robot and a camera, so they are done on the practice robot with a mentor, and the camera's transform is entered in the project's vision constants only by a mentor.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Skipping the check.</strong> A transform from CAD can still be wrong by centimeters or degrees. Park and spin the robot with a tag in view.",
+      "<strong>Reversed direction.</strong> <code class=\"inline\">robotToCamera</code> goes from the robot to the camera. A transform measured the other way must be inverted before it is used.",
+      "<strong>Degrees where radians are wanted.</strong> Use <code class=\"inline\">Rotation3d.fromDegrees</code> (or <code class=\"inline\">Units.degreesToRadians</code>) so the unit is visible.",
+      "<strong>Inches or centimeters in a meters field.</strong> Convert at the point you write the number.",
+      "<strong>A pitch with the wrong sign.</strong> Positive pitch tips the nose down, so a camera tilted up is negative.",
+      "<strong>Flattening before composing.</strong> Compose in 3D and call <code class=\"inline\">toPose2d()</code> last, especially for a tilted camera.",
+      "<strong>Different origins for different cameras.</strong> Use one robot origin for every camera.",
+      "<strong>A camera that moved.</strong> A bumped mount makes the transform wrong. Re-check after a crash, and keep the mount rigid.",
+      "<strong>One transform for two cameras.</strong> Each camera has its own name and its own <code class=\"inline\">robotToCamera</code>."
+    ],
+    takeaways: [
+      "The robot's pose from a tag needs one more fixed link: <code class=\"inline\">fieldToRobot = fieldToTag</code>, then <code class=\"inline\">cameraToTag.inverse()</code>, then <code class=\"inline\">robotToCamera.inverse()</code>.",
+      "<code class=\"inline\">robotToCamera</code> is a <code class=\"inline\">Transform3d</code> in the robot's frame (X forward, Y left, Z up): translation in meters, rotation as roll, pitch, yaw, counter-clockwise positive.",
+      "Positive pitch tips the nose down, so a camera tilted up has a negative pitch; yaw +90 is a camera looking left and 180 is one looking backward.",
+      "<code class=\"inline\">Rotation3d.fromDegrees(...)</code> takes degrees and the plain constructor takes radians; convert units in one place, at the point the number is written.",
+      "Compose the chain in 3D and flatten last: flattening first put a 20-degree tilted camera's example robot 24 cm wrong.",
+      "Every camera gets its own <code class=\"inline\">Transform3d</code>, written once in the constants next to the camera's name; the course's robot origin is on the floor under the drivetrain's center.",
+      "Mistakes in the transform hide while the robot is parked: check it by parking at a measured pose facing a tag, and by spinning the robot in place, where a good transform keeps the position still."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 33.1 (the robot's axes), Lesson 33.4 (<code class=\"inline\">[start]To[end]</code> chains and <code class=\"inline\">inverse()</code>), Lesson 34.4 (convert units in one place), Lesson 45.3 (the constants class), Lesson 58.2 (the pose the estimator keeps), Lesson 60.1 and the chapter \"PhotonVision\" by title; PhotonVision's <code class=\"inline\">robot-pose-estimator.md</code> and <code class=\"inline\">coordinate-systems.md</code> (docs.photonvision.org, <code class=\"inline\">/en/latest/docs/programming/photonlib/robot-pose-estimator.html</code> and <code class=\"inline\">/en/latest/docs/apriltag-pipelines/coordinate-systems.html</code>; page sources read in the PhotonVision repository, <code class=\"inline\">main</code>, commit <code class=\"inline\">592690a</code>, 12-04-2026: the transform is robot to camera, in the robot frame, translation in meters and rotation in radians, \"from the center of the robot\"); the <code class=\"inline\">PhotonPoseEstimator</code> constructor and <code class=\"inline\">getRobotToCameraTransform</code> (PhotonVision <code class=\"inline\">main</code>); AdvantageKit's vision template <code class=\"inline\">VisionConstants.java</code> (the <code class=\"inline\">robotToCamera0</code> tilted-camera example with a negative pitch; read in the AdvantageKit 2027 template sources) for the idea of one constants class with a name and a transform per camera; the <code class=\"inline\">Transform3d</code>, <code class=\"inline\">Rotation3d</code> and <code class=\"inline\">Units</code> numbers and the flatten-first comparison were run on the course's code checker (WPILib alpha 8); the camera mounts, the 20-degree tilt and the 2 m tag range are made up, and the course's floor-level robot origin is the course's own choice (to be confirmed by Joe), not PhotonVision's · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/vision-1.js</code>, slide 6 (\"Where's the Camera?\": the robot-to-camera <code class=\"inline\">Transform3d</code>, measured from CAD and verified by hand); the deck's example transform is its own made-up one"
+  },
+  "60.3": {
+    title: "The Pose Estimator Gets a Second Sensor",
+    ref: "60.3 — The Pose Estimator Gets a Second Sensor (PhotonLib PhotonPoseEstimator, EstimatedRobotPose, PhotonPipelineResult source; PhotonVision docs: robot-pose-estimator; WPILib 2027 PoseEstimator source; Lessons 43.2, 47.2, 58.2, 60.1, 60.2)",
+    body: `
+<p>Lesson 58.2 built a place for vision in the drive subsystem: an estimator with an <code class="inline">addVisionMeasurement</code> method that nobody called yet. This lesson calls it. There are three jobs: turn a camera result into a robot pose (<code class="inline">PhotonPoseEstimator</code>), hand that pose to the drive's estimator with the right <strong>timestamp</strong>, and say <strong>how much to trust it</strong> (the standard deviations of Lesson 58.2). The camera chapter's lessons "Reading Results from Code" and "The Vision IO Layer and Simulation" cover getting the results; this lesson starts from a result in hand.</p>
+<p>All the PhotonLib code here is <strong>text only</strong>. It needs the PhotonLib library, a camera and a coprocessor, which the course's code checker does not have. What the checker can run, the plain pose math and the trust numbers, is shown with its results.</p>
+<h2>From a Result to a Robot Pose</h2>
+<p>PhotonLib has a class that does Lesson 60.2's chain, <code class="inline">PhotonPoseEstimator</code>. Its documentation says to make <strong>one for each camera</strong>, built from the layout and that camera's <code class="inline">robotToCamera</code> transform:</p>
+<pre class="code"><code>PhotonCamera camera = new PhotonCamera(VisionConstants.FRONT_CAMERA_NAME);
+PhotonPoseEstimator estimator = new PhotonPoseEstimator(
+    FieldLayout.LAYOUT, VisionConstants.ROBOT_TO_FRONT_CAMERA);</code></pre>
+<p><code class="inline">FieldLayout.LAYOUT</code> is Lesson 46.2's <code class="inline">Field</code> (the same one for the whole robot), and the transform is Lesson 60.2's. The estimator then has one method per <strong>strategy</strong>, all named <code class="inline">estimate&lt;Strategy&gt;Pose</code> and all taking a pipeline result from the camera. These are the ones that matter, from PhotonVision's documentation:</p>
+<table>
+<thead><tr><th>Method</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">estimateCoprocMultiTagPose(result)</code></td><td>Uses the multi-tag solution the <strong>coprocessor</strong> computed from every visible tag (Lesson 60.1). The docs recommend it for all teams as the most accurate. It must be enabled in the PhotonVision web page</td></tr>
+<tr><td><code class="inline">estimateLowestAmbiguityPose(result)</code></td><td>Picks the visible tag with the lowest ambiguity and computes a pose from that one tag</td></tr>
+<tr><td><code class="inline">estimateClosestToCameraHeightPose(result)</code>, <code class="inline">estimateClosestToReferencePose(result, pose)</code>, <code class="inline">estimateAverageBestTargetsPose(result)</code></td><td>Other ways to choose among, or combine, the single-tag candidates</td></tr>
+<tr><td><code class="inline">estimateRioMultiTagPose(...)</code></td><td>An older multi-tag solve on the roboRIO; the docs say not to use it</td></tr>
+<tr><td><code class="inline">estimatePnpDistanceTrigSolvePose(result)</code> and <code class="inline">estimateConstrainedSolvepnpPose(...)</code></td><td>Use the robot's <strong>heading</strong> to help (you must call <code class="inline">addHeadingData(timestamp, heading)</code> every loop). Advanced; not used in this course's code</td></tr>
+</tbody>
+</table>
+<p>(Tutorials from 2026 and earlier built the estimator with a strategy argument and called a single <code class="inline">update(result)</code>. That form was marked for removal in 2026 and is gone in 2027: you now call the method for the strategy you want. If you see <code class="inline">update(</code> in an old tutorial, this is the reason it does not compile.)</p>
+<p>Each method returns an <code class="inline">Optional&lt;EstimatedRobotPose&gt;</code>. <strong>Empty</strong> is a normal answer, not an error: there were no tags, or too few for a multi-tag method, or the heading data was missing, or a solver failed. The <code class="inline">Optional</code> of Lesson 46.2 again: never call <code class="inline">get()</code> without checking. An <code class="inline">EstimatedRobotPose</code> has four public fields:</p>
+<table>
+<thead><tr><th>Field</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">estimatedPose</code></td><td>the robot's <code class="inline">Pose3d</code> on the field (so, the whole chain of Lesson 60.2 is already done)</td></tr>
+<tr><td><code class="inline">timestampSeconds</code></td><td>when the camera took the picture (see "Timestamps" below)</td></tr>
+<tr><td><code class="inline">targetsUsed</code></td><td>the tags this pose was computed from</td></tr>
+<tr><td><code class="inline">strategy</code></td><td>which strategy actually produced the pose</td></tr>
+</tbody>
+</table>
+<p>PhotonVision's recommended pattern is two steps: <strong>try multi-tag, and if that is empty, fall back to the single-tag method.</strong> One more rule from PhotonLib's own documentation: call <code class="inline">camera.getAllUnreadResults()</code> <strong>exactly once per loop</strong>. It returns every result that arrived since the last call (the camera can deliver more than one frame per 20 ms loop) and <strong>empties</strong> its queue, so a second call in the same loop returns nothing. Handle each result in the list, in order:</p>
+<pre class="code"><code>for (PhotonPipelineResult result : camera.getAllUnreadResults())
+{
+    Optional&lt;EstimatedRobotPose&gt; estimate = estimator.estimateCoprocMultiTagPose(result);
+    if (estimate.isEmpty())
+    {
+        estimate = estimator.estimateLowestAmbiguityPose(result);
+    }
+
+    if (estimate.isPresent())
+    {
+        // ... decide whether to use it, and how much to trust it (below and Lesson 60.4)
+    }
+}</code></pre>
+<p>Where does this loop live? In the course's architecture it belongs in the <strong>PhotonVision implementation of the vision IO layer</strong> (the camera chapter's lesson "The Vision IO Layer and Simulation", and Lesson 43.2's pattern): the code that talks to the camera, and uses PhotonLib, produces <strong>measurements</strong>, and puts them in the inputs record that is logged. (The camera chapter's inputs record carries the raw camera results; the measurements here are <strong>one more array added to that same inputs record</strong>, filled by the PhotonVision implementation after it runs the pose estimator on those results.) The vision subsystem above it never touches PhotonLib. It reads the measurements, applies the rules of this lesson and the next, and sends accepted ones to the drive. A measurement needs the fields those rules use; this lesson assumes a small record like the one AdvantageKit's vision template uses (your IO layer's record may name them differently):</p>
+<pre class="code"><code>public record PoseObservation(
+    double timestampSeconds,      // when the camera took the picture
+    Pose3d pose,                  // the robot's pose on the field
+    double ambiguity,             // of the single tag used; 0 for a multi-tag pose
+    int tagCount,                 // how many tags made this pose
+    double averageTagDistance)    // meters from the robot to those tags
+{}</code></pre>
+<h2>Feeding the Drive's Estimator</h2>
+<p>The drive subsystem of Lesson 58.2 already owns the one estimator. Give it one public method that passes a vision measurement through, and nothing else:</p>
+<pre class="code"><code>public void addVisionMeasurement(Pose2d visionPose, double timestampSeconds, Matrix&lt;N3, N1&gt; stdDevs)
+{
+    poseEstimator.addVisionMeasurement(visionPose, timestampSeconds, stdDevs);
+}</code></pre>
+<p>(<code class="inline">Matrix</code>, <code class="inline">N1</code> and <code class="inline">N3</code> are the classes behind Lesson 58.2's <code class="inline">VecBuilder.fill(x, y, theta)</code>.) The vision subsystem is built with a function that points at this method, such as <code class="inline">drive::addVisionMeasurement</code>, and calls it for each accepted measurement with <code class="inline">observation.pose().toPose2d()</code>, the timestamp and the standard deviations. That keeps Lesson 58.2's rule: <strong>one estimator, owned by the drive subsystem.</strong> The vision code never keeps its own pose and never reads the drive's estimator except through that one hook.</p>
+<h2>Timestamps and Latency</h2>
+<p>A picture is old by the time the code has it: the camera exposed it, the coprocessor found the tags, and the result travelled over the network. During that time the robot kept moving. If the code compared the vision pose with the <strong>current</strong> odometry, it would compare where the robot <strong>was</strong> with where it <strong>is</strong>, and pull the robot back to the past every time it moved (Lesson 58.2's 3.00 to 3.25 example). So each measurement carries a timestamp and the estimator corrects the pose <strong>at that time</strong>, then replays the wheel updates since.</p>
+<p>PhotonLib's <code class="inline">getTimestampSeconds()</code> is the time the frame was <strong>captured</strong>, and PhotonLib's source says it is in the time base of the time sync server, which the robot runs itself, so the offset to the robot's own clock is zero. In practice: the number in <code class="inline">EstimatedRobotPose.timestampSeconds</code> is already on the robot's clock, with the latency taken out. The rules for using it:</p>
+<ul>
+<li><strong>Pass it straight through.</strong> Never replace it with the current time (<code class="inline">Timer.getTimestamp()</code> now): that is "the frame is fresh", which it is not, and the estimator would apply the correction to the wrong moment.</li>
+<li><strong>Keep one clock.</strong> The drive's <code class="inline">update</code> stamps each odometry sample with the robot's clock (Lesson 58.2), and the vision timestamp is on the same clock. If the two disagree, the correction lands on the wrong sample.</li>
+<li><strong>A measurement can be too old.</strong> The estimator keeps a short history of its own poses: <strong>1.5 seconds</strong> (WPILib's <code class="inline">PoseEstimator</code>). A measurement older than that, relative to the newest odometry, is <strong>silently ignored</strong>: <code class="inline">addVisionMeasurement</code> returns without an error. A camera that falls behind, or a loop that stalls, makes vision quietly stop working. Check how often your code calls <code class="inline">getAllUnreadResults()</code> and log the measurement's age (Lesson 60.4).</li>
+<li><strong>Feed every frame, in order.</strong> Handle the whole list of results each loop, oldest first, as above. Using only the newest drops good measurements.</li>
+</ul>
+<h2>How Much to Trust It: Standard Deviations</h2>
+<p>Lesson 58.2 explained the standard deviations (X in meters, Y in meters, heading in radians; smaller means more trust) and gave the rule for one axis and one measurement at the same moment: the estimate moves <strong>σ_state / (σ_state + σ_vision)</strong> of the way to the measurement. Lesson 58.2 left the vision numbers to this chapter. They should depend on how good <strong>this</strong> measurement is, and Lesson 60.1 listed what makes one good:</p>
+<ul>
+<li><strong>Distance:</strong> the farther the tags, the worse the measurement. The error grows faster than the distance, so these numbers scale with the <strong>square</strong> of the distance.</li>
+<li><strong>Tag count:</strong> more tags give a steadier pose, so the numbers shrink as the count goes up.</li>
+</ul>
+<p>A simple form of that rule, the one AdvantageKit's vision template uses, is:</p>
+<pre class="code"><code>factor  = averageTagDistance² / tagCount
+linear  = LINEAR_BASELINE  * factor      (meters, for X and Y)
+angular = ANGULAR_BASELINE * factor      (radians, for heading)</code></pre>
+<p>The two baselines are the standard deviations for <strong>one tag, one meter away</strong>. AdvantageKit's template uses 0.02 m and 0.06 rad as its starting point. PhotonVision's own example uses a different recipe: fixed numbers for single-tag (4, 4, 8) and multi-tag (0.5, 0.5, 1) measurements, scaled by <code class="inline">1 + distance² / 30</code>, and it <strong>throws away</strong> a single-tag measurement farther than 4 m. Both are labeled by their authors as numbers to tune on a real robot; <strong>none of these is a truth about your robot.</strong> Use the shape (grows with the square of the distance, shrinks with the tag count, and heading is trusted less than position) and tune the baselines (Lesson 58.2: tuning, like the gains of Chapter 53).</p>
+<p>Here is the first recipe for a made-up robot whose odometry has a standard deviation of 0.1 m, with Lesson 58.2's gain rule applied to each measurement alone (these numbers run on any Java; the arithmetic is in the Coding exercise):</p>
+<table>
+<thead><tr><th>Average distance</th><th>Tags</th><th>Linear std dev</th><th>Gain (share of the way to the measurement)</th></tr></thead>
+<tbody>
+<tr><td>1 m</td><td>1</td><td>0.020 m</td><td>0.83</td></tr>
+<tr><td>1 m</td><td>2</td><td>0.010 m</td><td>0.91</td></tr>
+<tr><td>2 m</td><td>1</td><td>0.080 m</td><td>0.56</td></tr>
+<tr><td>2 m</td><td>2</td><td>0.040 m</td><td>0.71</td></tr>
+<tr><td>3 m</td><td>1</td><td>0.180 m</td><td>0.36</td></tr>
+<tr><td>3 m</td><td>2</td><td>0.090 m</td><td>0.53</td></tr>
+<tr><td>4 m</td><td>1</td><td>0.320 m</td><td>0.24</td></tr>
+<tr><td>4 m</td><td>2</td><td>0.160 m</td><td>0.38</td></tr>
+</tbody>
+</table>
+<p>Read down the table: the same camera, the same tag, and the estimate moves 83% of the way to a measurement from 1 m but only 24% from 4 m. Two tags at 4 m are worth about as much as one tag at 3 m. (A real estimator has many measurements arriving, and each one nudges the pose; the table says how hard <strong>one</strong> measurement pulls.)</p>
+<p><strong>Heading from vision is the weakest piece.</strong> A camera's idea of where the robot is <em>pointing</em> is much less certain than its idea of where the robot <em>is</em>, and the gyro already knows the heading well. So the angular number is made larger than the linear one (AdvantageKit's template makes it three times larger, per the baselines above), and a team that wants the gyro to own the heading entirely gives vision a huge angular standard deviation. Lesson 58.2's example showed that a very large number (1000) gives a gain of nearly 0, so vision still corrects X and Y but never turns the robot. That also keeps the field-relative driving of Lesson 56.3, which reads its heading from the estimator (Lesson 58.2), from lurching each time a camera frame arrives.</p>
+<p><strong>Per camera.</strong> A camera that is mounted worse, or has a worse view, can be trusted less by multiplying its numbers by a factor, chosen per camera in the constants.</p>
+<h2>Putting It Together</h2>
+<p>This is the policy half, the vision subsystem's measurement handling. It is text only, and it leaves out the rejection step, which is the next lesson:</p>
+<pre class="code"><code>for (PoseObservation observation : inputs.poseObservations)
+{
+    // Lesson 60.4 decides here whether to reject the measurement.
+
+    double factor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
+    double linear = LINEAR_BASELINE * factor * CAMERA_FACTOR;
+    double angular = ANGULAR_BASELINE * factor * CAMERA_FACTOR;
+
+    consumer.accept(
+        observation.pose().toPose2d(),
+        observation.timestampSeconds(),
+        VecBuilder.fill(linear, linear, angular));
+}</code></pre>
+<p><code class="inline">LINEAR_BASELINE</code>, <code class="inline">ANGULAR_BASELINE</code> and <code class="inline">CAMERA_FACTOR</code> live in the vision constants (Lesson 45.3) with a comment saying how they were chosen. <code class="inline">consumer</code> is the drive's <code class="inline">addVisionMeasurement</code>. The whole path per loop is: the IO layer reads the camera and makes measurements, the vision subsystem logs them and decides, the drive's estimator takes the accepted ones, and the drive's refresh job (Lesson 58.2) reads the pose that came out.</p>
+<h2>Try It Yourself</h2>
+<p>The PhotonLib parts of these steps run in simulation or on the practice robot with a mentor; the numbers can be checked on your laptop. They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In a scratch Java file, write a loop over distances 1 to 4 and tag counts 1 and 2 that prints <code class="inline">0.02 * distance * distance / tags</code> and <code class="inline">0.1 / (0.1 + that)</code>, to two decimals. You should get the table of this lesson.</li>
+  <li>Change the state standard deviation from 0.1 to 0.2 and run it again. Every gain should move toward 1. Say in a sentence why (Lesson 58.2: a more doubtful odometry follows the camera more).</li>
+  <li>Open your project's vision code, or the camera chapter's example, and find where the results are read. Check that <code class="inline">getAllUnreadResults()</code> is called once per loop, and that every result in the list is processed.</li>
+  <li>Find where a measurement is handed to the drive. Check that the timestamp passed is the result's, not the current time.</li>
+  <li>Find where the standard deviations are chosen. Write down which of the lesson's rules they follow (distance, tag count, heading trusted less) and which they do not. Do not change them: give the list to a mentor.</li>
+  <li>With a mentor, in simulation or on the practice robot, log the drive's pose and the vision pose side by side (Lesson 60.4) and watch how far one pulls the other when a tag comes into view.</li>
+</ol>
+`,
+    pitfalls: [
+      "**Calling <code class=\"inline\">getAllUnreadResults()</code> twice in a loop.** The second call is empty. Call it once and keep the list.",
+      "<strong>Using only the newest result.</strong> The list can hold several frames. Process them all, oldest first.",
+      "**Calling <code class=\"inline\">get()</code> on an empty estimate.** An empty <code class=\"inline\">Optional</code> is normal (no tags, too few tags). Check it.",
+      "<strong>A timestamp of \"now\".</strong> Use the result's capture time, so the estimator corrects the right moment.",
+      "<strong>Two clocks.</strong> The drive's <code class=\"inline\">update</code> and the vision timestamps must be on the robot's clock.",
+      "<strong>A stalled loop that ages out every measurement.</strong> Measurements more than 1.5 s old are ignored without a message.",
+      "<strong>The same trust for every measurement.</strong> A far single-tag pose is much worse than a close two-tag pose. Scale the numbers with distance and tag count.",
+      "<strong>A big number meaning \"trust me\".</strong> A larger standard deviation means <strong>less</strong> trust (Lesson 58.2).",
+      "<strong>Heading from vision at full trust.</strong> It makes the heading jump. Trust the gyro for heading.",
+      "<strong>A second pose kept in the vision code.</strong> Everything goes through the drive's one estimator.",
+      "<strong>Old tutorial code.</strong> In 2027 there is no <code class=\"inline\">update(result)</code> and no strategy argument: call the <code class=\"inline\">estimate&lt;Strategy&gt;Pose</code> method.",
+      "<strong>Constants that nobody can explain.</strong> Put the baselines in the constants with a note saying how they were chosen."
+    ],
+    takeaways: [
+      "<code class=\"inline\">PhotonPoseEstimator(layout, robotToCamera)</code>: one per camera; its <code class=\"inline\">estimate&lt;Strategy&gt;Pose(result)</code> methods return an <code class=\"inline\">Optional&lt;EstimatedRobotPose&gt;</code>, which is empty when there is nothing usable.",
+      "Try the coprocessor multi-tag method first and fall back to <code class=\"inline\">estimateLowestAmbiguityPose</code>.",
+      "An <code class=\"inline\">EstimatedRobotPose</code> holds <code class=\"inline\">estimatedPose</code> (a <code class=\"inline\">Pose3d</code>), <code class=\"inline\">timestampSeconds</code>, <code class=\"inline\">targetsUsed</code> and <code class=\"inline\">strategy</code>; flatten with <code class=\"inline\">toPose2d()</code> for the drive's estimator.",
+      "Call <code class=\"inline\">getAllUnreadResults()</code> once per loop and handle every result in it, oldest first.",
+      "Hand the measurement to the drive's one estimator through <code class=\"inline\">addVisionMeasurement(pose, timestampSeconds, stdDevs)</code>; the vision code keeps no pose of its own.",
+      "The timestamp is the frame's capture time on the robot's clock; pass it through unchanged, and measurements older than 1.5 s are silently dropped.",
+      "Trust falls with distance (squared) and rises with tag count: <code class=\"inline\">factor = distance² / tagCount</code>, scaled by baselines that you tune; heading from vision is trusted least.",
+      "With a state standard deviation of 0.1 m, one tag at 1 m pulls the estimate 83% of the way to the measurement and one tag at 4 m only 24%."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 43.2 (the IO layer), Lesson 45.3 (constants), Lesson 46.2 (the layout and <code class=\"inline\">Optional</code>), Lesson 47.2 (the refresh job), Lesson 56.3 (heading from the estimator), Lesson 58.2 (the estimator, the gain rule, standard deviations, the one source of pose), Lessons 60.1 and 60.2, and the chapter \"PhotonVision\" by title; PhotonVision's <code class=\"inline\">robot-pose-estimator.md</code> (docs.photonvision.org, <code class=\"inline\">/en/latest/docs/programming/photonlib/robot-pose-estimator.html</code>; page source read in the PhotonVision repository, <code class=\"inline\">main</code>, commit <code class=\"inline\">592690a</code>, 12-04-2026: one estimator per camera, the strategy methods, the multi-tag-then-fallback pattern, <code class=\"inline\">addVisionMeasurement</code>); <code class=\"inline\">PhotonPoseEstimator</code>, <code class=\"inline\">EstimatedRobotPose</code>, <code class=\"inline\">PhotonPipelineResult.getTimestampSeconds</code> and <code class=\"inline\">PhotonCamera.getAllUnreadResults</code> (PhotonVision repository, <code class=\"inline\">main</code>; the tag <code class=\"inline\">v2027.0.0-alpha-2</code> has the same methods but takes WPILib's older <code class=\"inline\">AprilTagFieldLayout</code>, while <code class=\"inline\">main</code> takes <code class=\"inline\">Field</code>, which is why the lesson uses <code class=\"inline\">FieldLayout.LAYOUT</code> of Lesson 46.2); the pre-2027 <code class=\"inline\">update(result)</code> form (marked for removal since 2026 in <code class=\"inline\">v2026.3.4</code>); the photonlib-java-examples <code class=\"inline\">poseest</code> project (<code class=\"inline\">Vision.java</code>, <code class=\"inline\">Constants.java</code>: the (4, 4, 8) and (0.5, 0.5, 1) numbers, the 1 + distance² / 30 scaling and the 4 m single-tag cutoff, all labeled fake values by the example); AdvantageKit's vision template <code class=\"inline\">Vision.java</code>, <code class=\"inline\">VisionConstants.java</code> and <code class=\"inline\">VisionIO.java</code> (read in the AdvantageKit 2027 template sources: <code class=\"inline\">distance² / tagCount</code>, baselines 0.02 and 0.06, <code class=\"inline\">PoseObservation</code> fields); allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> <code class=\"inline\">PoseEstimator</code> source (the 1.5 s history, and that an older measurement is ignored); the table was computed with plain arithmetic and checked in Java; the PhotonLib code was not compiled or run (it needs the library, which was not installed), and every standard deviation, baseline and distance is a made-up example · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/vision-1.js</code>, slides 7 to 9 (\"Why Fuse?\", \"The Fusion API\", \"Trust, Quantified\": the capture time, the standard deviations, scale with distance and tag count); the deck's numbers (0.3, 0.3, 0.9 and 0.05, 0.05, 0.4) are its own examples and are not used here"
+  },
+  "60.4": {
+    title: "Trusting a Measurement",
+    ref: "60.4 — Trusting a Measurement (PhotonVision docs: 3D tracking, MultiTag; AdvantageKit vision template; WPILib 2027 Field, Pose3d; Lessons 46.1, 47.3, 49.4, 58.2, 58.4, 60.1 to 60.3)",
+    body: `
+<p>Lesson 60.3 sent every measurement to the estimator, with a smaller or larger trust number. That is not enough. Some measurements are not just weak, they are <strong>wrong</strong>: a tag misread across the room, a solver that flipped, a picture taken while the robot spun. A measurement that is wrong and gets even a small trust still pulls the pose the wrong way, and a robot that believes it is outside the field walls will do strange things with it. So there is a second job: <strong>reject</strong> the measurements that cannot be right, before they reach the estimator, and <strong>log</strong> what was accepted and rejected so a person can see why. This lesson covers both, and the whole loop, and what vision can never fix.</p>
+<h2>Gates: Reasons to Reject</h2>
+<p>A rejection rule is a <strong>gate</strong>: a yes-or-no test a measurement must pass. Each gate catches one kind of lie. These are the ones the sources agree on, with the example thresholds used in this lesson. <strong>Every threshold is a made-up starting number to tune on your robot</strong>, and each is a constant in the vision constants (Lesson 45.3):</p>
+<table>
+<thead><tr><th>Gate</th><th>Rejects when</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>No tags</td><td>the tag count is 0</td><td>there is nothing to measure</td></tr>
+<tr><td>Ambiguous</td><td><strong>one</strong> tag, and its ambiguity is above 0.2</td><td>the pose may have flipped (Lesson 60.1); PhotonVision's docs suggest 0.2; a multi-tag pose has no single ambiguity to test</td></tr>
+<tr><td>Too far</td><td>the average tag distance is above 4 m</td><td>far tags are weak (Lesson 60.1); PhotonVision's example throws away single-tag poses beyond 4 m</td></tr>
+<tr><td>Off the floor</td><td>the pose's height is more than 0.5 m from the floor</td><td>a robot is on the floor, so a pose that floats or sinks is wrong (a bad transform, Lesson 60.2, or a bad solve)</td></tr>
+<tr><td>Outside the field</td><td>the pose is outside the field's walls</td><td>a robot cannot be there</td></tr>
+<tr><td>Spinning</td><td>the robot turns faster than 2 rad/s</td><td>the picture is blurred and its timestamp matters more, see below</td></tr>
+</tbody>
+</table>
+<p>Some teams add a gate for a robot that is <strong>tilted</strong> (a gyro pitch or roll far from 0: the robot is climbing something, or is lifted, and the camera's idea of the floor is wrong). That needs the gyro's pitch and roll, which not every gyro interface exposes, so it is not in this lesson's code.</p>
+<p>### The Field Gate with a Center Origin</p>
+<p>The "outside the field" gate is where the 2027 frame matters. With Lesson 46.1's <strong>center origin</strong>, the example field (16 m by 8 m) runs from <strong>x = -8 to +8</strong> and <strong>y = -4 to +4</strong>, so the test is:</p>
+<pre class="code"><code>boolean outside = Math.abs(x) &gt; FIELD_LENGTH / 2.0 || Math.abs(y) &gt; FIELD_WIDTH / 2.0;</code></pre>
+<p>A test written for the older corner origin, <code class="inline">x &lt; 0 || x &gt; length || y &lt; 0 || y &gt; width</code>, would <strong>reject every pose on half the field</strong>, because every pose with a negative X or Y is valid in the center-origin frame. AdvantageKit's vision template, as we read its sources, has exactly that corner-origin test, so copying it into a 2027 project is a trap. Take the numbers from the layout (<code class="inline">getFieldLength()</code> and <code class="inline">getFieldWidth()</code>, Lesson 46.2) and write the test for the frame you actually use. This is a mistake the Coding exercise of this lesson is built to catch.</p>
+<p>### Why Not While Spinning</p>
+<p>When the robot turns fast, two things go wrong. The picture is blurrier, so the tag's corners are less exact. And a small error in the <strong>timestamp</strong> becomes a bigger error in the pose: a made-up 20 ms timing error at 3 rad/s is a heading error of 3 × 0.02 = 0.06 rad, which is <strong>3.4 degrees</strong>, and by Lesson 58.4's rule, a heading error of 3.4 degrees at a tag 5 m away is about <strong>0.30 m</strong> to the side (5 × sin 3.4 degrees). Some teams ignore vision while the robot turns faster than a limit, using the gyro's rate. The limit is a judgment: your cameras and timing decide it.</p>
+<p>### One Gate You Should Not Add</p>
+<p>Do <strong>not</strong> reject a measurement just because it <strong>disagrees with the current pose</strong>. That disagreement is exactly what vision is there to fix (Lesson 58.4). A gate like "reject anything more than half a meter from the estimate" looks safe, and it locks the robot into a wrong pose: after a bad start pose or a bump, every good measurement is "too different" and rejected, so the estimate never recovers. Let the standard deviations (Lesson 60.3) decide how far a measurement can pull.</p>
+<h2>The Gates in Code</h2>
+<p>This is a plain function of numbers, which is why it can be written and tested on any Java. The gates are checked in the order of the table, and the first one that fails gives the <strong>reason</strong>, which is what gets logged:</p>
+<pre class="code"><code>static String rejectReason(int tagCount, double ambiguity, double x, double y, double z,
+                           double averageDistance, double turnRate)
+{
+    if (tagCount &lt; 1)
+    {
+        return "no tags";
+    }
+    if (tagCount == 1 &amp;&amp; ambiguity &gt; MAX_AMBIGUITY)
+    {
+        return "ambiguous";
+    }
+    if (averageDistance &gt; MAX_TAG_DISTANCE)
+    {
+        return "too far";
+    }
+    if (Math.abs(z) &gt; MAX_HEIGHT_ERROR)
+    {
+        return "off the floor";
+    }
+    if (Math.abs(x) &gt; FIELD_LENGTH / 2.0 || Math.abs(y) &gt; FIELD_WIDTH / 2.0)
+    {
+        return "outside field";
+    }
+    if (Math.abs(turnRate) &gt; MAX_TURN_RATE)
+    {
+        return "spinning";
+    }
+    return "ok";
+}</code></pre>
+<p>Notice the details. The ambiguity test applies only to a <strong>single</strong> tag. Every comparison is <code class="inline">&gt;</code>, so a value exactly at the limit passes. The height and turn rate use the <strong>absolute value</strong>, since a pose can be too low as well as too high, and the robot can spin either way. A measurement that fails more than one gate reports the first, so the order is part of the design.</p>
+<p>The turn rate comes from the drive subsystem (the gyro's rate, through its IO layer), so the vision subsystem needs a way to ask the drive for it, as it already has a way to hand measurements to it (Lesson 60.3). That is a function passed in, like <code class="inline">drive::getTurnRate</code>, not a reference to the drive's estimator.</p>
+<h2>Logging What Was Accepted and Rejected</h2>
+<p>A gate you cannot see is a gate you cannot tune. Lesson 47.3's <code class="inline">Logger.recordOutput</code> can log a pose, or an array of poses, and AdvantageScope draws it (Lesson 49.4). So for each camera, log <strong>every</strong> measurement, and also split them into the accepted and the rejected:</p>
+<pre class="code"><code>Logger.recordOutput("Vision/Camera0/RobotPoses", allPoses);
+Logger.recordOutput("Vision/Camera0/RobotPosesAccepted", acceptedPoses);
+Logger.recordOutput("Vision/Camera0/RobotPosesRejected", rejectedPoses);
+Logger.recordOutput("Vision/Camera0/RejectedCount", rejectedCount);</code></pre>
+<p>(Each of the three pose lists is an array of <code class="inline">Pose3d</code>; the key names are examples that follow AdvantageKit's vision template. This code is text only.) Also worth logging, as plain numbers: the tag count, the average tag distance, the ambiguity, and the <strong>age</strong> of the newest measurement (the robot's clock now, minus the measurement's timestamp), because Lesson 60.3 warned that an age over 1.5 s silently drops measurements. A mentor who sees "rejected: 40, accepted: 0" has found the problem before opening any code.</p>
+<h2>Seeing It in AdvantageScope</h2>
+<p>AdvantageScope's <strong>2D Field</strong> tab (Lesson 49.4) shows the whole story. The steps below describe what to look for. They use the controls of Lesson 49.4 (drag an entry into <strong>Poses</strong>, then choose its object type with the icon), and were not run when this lesson was written:</p>
+<ul>
+<li>Drag the drive's <code class="inline">Drive/Pose</code> (Lesson 58.3) in as a <strong>Robot</strong>. This is the pose the robot believes.</li>
+<li>Drag <code class="inline">RobotPosesAccepted</code> in as a <strong>Ghost</strong> in one color and <code class="inline">RobotPosesRejected</code> as a <strong>Ghost</strong> in another. An array draws several robots, one per measurement. <strong>Fade When Stale</strong> suits them, because vision only updates now and then.</li>
+<li>Add the tags the camera saw as a <strong>Vision Target</strong> child of the robot, if you log them (Lesson 49.4).</li>
+<li>Drive, or push the robot by hand, and watch. Accepted ghosts should land <strong>on top of</strong> the robot, within the trust you gave them. Rejected ghosts that appear in the middle of the field are a gate working. Rejected ghosts on the correct spot mean the gate is too strict.</li>
+</ul>
+<p>Then use the <strong>Line Graph</strong> tab (Lesson 49.2) for the numbers: tag count, average distance and the rejected count against time.</p>
+<h2>When It Looks Wrong</h2>
+<p>The common symptoms and the first place to look:</p>
+<table>
+<thead><tr><th>What you see</th><th>Likely cause</th></tr></thead>
+<tbody>
+<tr><td>Every vision pose is mirrored or turned 180 degrees from the truth</td><td>a frame mismatch: the layout or viewer uses the old origin, or the alliance was flipped twice (Lessons 46.1, 46.4, 60.1)</td></tr>
+<tr><td>Vision poses are right when parked and wrong as the robot turns</td><td>the camera transform (Lesson 60.2): park and spin</td></tr>
+<tr><td>The pose jumps by a fixed amount when a tag first appears</td><td>a wrong layout entry for that tag, or a wrong start pose that vision is now correcting (Lesson 58.3)</td></tr>
+<tr><td>The pose snaps between two places on a single tag</td><td>pose ambiguity: tighten the gate, or use multi-tag</td></tr>
+<tr><td>The pose is jittery whenever tags are in view</td><td>the vision standard deviations are too small (Lesson 60.3)</td></tr>
+<tr><td>Vision seems to do nothing</td><td>every measurement is rejected (look at the reasons), the numbers are too large, or the timestamps are older than 1.5 s</td></tr>
+<tr><td>Everything is rejected as "outside field"</td><td>a corner-origin test in a center-origin frame</td></tr>
+<tr><td>Field-relative driving lurches when a tag comes into view</td><td>vision heading is trusted too much (Lesson 60.3)</td></tr>
+<tr><td>The pose is fine near tags and drifts when none are in view</td><td>normal: that is odometry's drift (Lesson 58.4), and the reason for the camera</td></tr>
+</tbody>
+</table>
+<h2>The Whole Loop</h2>
+<p>Put the chapter together. Once per 20 ms loop:</p>
+<ol>
+  <li>The drive's refresh job reads the modules and the gyro through their IO and updates the one estimator (Lessons 58.1 and 58.2).</li>
+  <li>The vision IO layer reads each camera's unread results and makes a pose with <code class="inline">PhotonPoseEstimator</code> (Lessons 60.2 and 60.3), logging the raw inputs.</li>
+  <li>The vision subsystem checks each measurement against the gates (this lesson) and logs it accepted or rejected, with the reason.</li>
+  <li>For each accepted measurement it works out the standard deviations from the distance and the tag count (Lesson 60.3).</li>
+  <li>It hands the pose, the <strong>capture</strong> timestamp and the standard deviations to the drive's <code class="inline">addVisionMeasurement</code>.</li>
+  <li>The drive's estimator corrects the pose at that timestamp and replays since (Lesson 58.2).</li>
+  <li>Everything that needs the pose, such as field-relative driving, autonomous and the logs, asks the drive for it.</li>
+</ol>
+<p>One estimator, one place for the pose, and vision only ever <strong>advises</strong>.</p>
+<h2>What Vision Cannot Fix</h2>
+<p>Vision is a second sensor, not a repair. It cannot help when:</p>
+<ul>
+<li><strong>No tag is in view.</strong> Behind a game piece, facing a wall without tags, or too far away: the robot is back on odometry alone, and drifts (Lesson 58.4).</li>
+<li><strong>The layout is wrong,</strong> or a tag has been moved or knocked off. Every pose from it is wrong, and the gates cannot see it.</li>
+<li><strong>The camera transform or calibration is wrong.</strong> Check them (Lesson 60.2; calibration is covered in the camera chapter).</li>
+<li><strong>The lighting or the reflections are bad.</strong> Tags are not found, or are found wrongly, and the picture comes out wrong before your code sees it.</li>
+<li><strong>The timestamps are wrong or late.</strong> The correction lands on the wrong moment.</li>
+<li><strong>The heading is wrong.</strong> Vision leaves the heading to the gyro (Lesson 60.3), so a gyro that counts the wrong way stays wrong however many tags the camera sees.</li>
+<li><strong>Another robot blocks the view</strong> at the moment you need it most, which is why good odometry (Lesson 58.4) still matters.</li>
+</ul>
+<p>So vision makes a good robot better. It does not make up for odometry that is badly set up, and it is <strong>never</strong> a reason to skip the checks of Lessons 58.4 and 60.2.</p>
+<h2>Try It Yourself</h2>
+<p>The numbers can be checked on your laptop, and the viewer steps need a log from simulation or the practice robot with a mentor. They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In a scratch Java file, paste <code class="inline">rejectReason</code> with the constants <code class="inline">MAX_AMBIGUITY = 0.2</code>, <code class="inline">MAX_TAG_DISTANCE = 4.0</code>, <code class="inline">MAX_HEIGHT_ERROR = 0.5</code>, <code class="inline">FIELD_LENGTH = 16.0</code>, <code class="inline">FIELD_WIDTH = 8.0</code> and <code class="inline">MAX_TURN_RATE = 2.0</code>. Print <code class="inline">rejectReason(2, 0.0, 3.0, 1.0, 0.0, 2.5, 0.5)</code>. You should see <code class="inline">ok</code>.</li>
+  <li>Print it for one tag with an ambiguity of 0.35, then for two tags with an ambiguity of 0.35. You should see <code class="inline">ambiguous</code> and then <code class="inline">ok</code>.</li>
+  <li>Print it for a pose at x = -7.9 and y = -3.9. You should see <code class="inline">ok</code>: negative numbers are valid in the center-origin frame. Then change the test to the corner-origin one (<code class="inline">x &lt; 0 || x &gt; FIELD_LENGTH || ...</code>) and run again: the same pose is wrongly rejected.</li>
+  <li>Print it for an average distance of exactly 4.0, then 4.5. You should see <code class="inline">ok</code> and then <code class="inline">too far</code>.</li>
+  <li>Print it for a turn rate of -2.5. You should see <code class="inline">spinning</code>. Then remove the <code class="inline">Math.abs</code> and run again: the left turn passes.</li>
+  <li>With a mentor, in simulation or on the practice robot, log a camera's accepted and rejected poses with the key names of this lesson, open the log in AdvantageScope's <strong>2D Field</strong> tab, and check what you see against the symptom table.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>A corner-origin field test.</strong> <code class=\"inline\">x &lt; 0</code> rejects half the field in the 2027 frame. Test <code class=\"inline\">Math.abs(x) &gt; length / 2</code>.",
+      "<strong>Applying the ambiguity gate to multi-tag poses.</strong> A multi-tag result has no single ambiguity; test it for single-tag only.",
+      "**Using <code class=\"inline\">&gt;=</code> where the limit should pass.** A measurement exactly at the limit is allowed. Decide and test the edge.",
+      "<strong>Forgetting the absolute value</strong> on the height and the turn rate. A pose too far below the floor, or a left turn, then passes.",
+      "<strong>Gating on disagreement with the pose.</strong> It locks in a wrong pose. Let the standard deviations decide.",
+      "<strong>Rejecting without logging a reason.</strong> A quiet gate is impossible to tune. Log the accepted, the rejected and the count.",
+      "<strong>Tuning gates on the bench only.</strong> Check them with the robot driving, on the field's lighting and distances.",
+      "<strong>Starting with every gate tight.</strong> Begin with loose limits and the logs, then tighten with evidence.",
+      "<strong>Expecting vision to fix a broken setup.</strong> Wrong layout, transform or timestamps give wrong poses that pass every gate."
+    ],
+    takeaways: [
+      "A <strong>gate</strong> rejects a measurement that cannot be right: no tags, a single tag with high ambiguity, tags too far away, a pose off the floor, a pose outside the field, or a robot spinning fast.",
+      "The gates are checked in a fixed order and the first failure is the logged reason; the thresholds (0.2 ambiguity, 4 m, 0.5 m, 2 rad/s in the example) are starting numbers to tune.",
+      "With the 2027 center origin, a pose is inside the field when <code class=\"inline\">|x| &lt;= length / 2</code> and <code class=\"inline\">|y| &lt;= width / 2</code>; a corner-origin test is wrong in this frame.",
+      "Do not reject a measurement for disagreeing with the estimate; that is what vision corrects.",
+      "Log every measurement, split into accepted and rejected, with the reason, the tag count, the distance and the measurement's age, and look at them in the field view (accepted and rejected as ghosts, the drive's pose as the robot).",
+      "The whole loop: the drive updates from the wheels and gyro, the camera makes measurements, the vision subsystem gates and weighs them, and the drive's one estimator takes the accepted ones with their capture timestamps.",
+      "Vision cannot fix a missing tag, a wrong layout, transform or calibration, bad lighting or bad timestamps; it improves a robot that is already set up correctly."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 45.3 (constants), Lesson 46.1 (the 2027 field frame), Lesson 46.2 (<code class=\"inline\">getFieldLength</code>, <code class=\"inline\">getFieldWidth</code>), Lesson 47.3 (<code class=\"inline\">Logger.recordOutput</code> of poses), Lesson 49.2 (the Line Graph tab), Lesson 49.4 (the 2D Field tab, <strong>Poses</strong>, <strong>Robot</strong>, <strong>Ghost</strong>, <strong>Fade When Stale</strong>, <strong>Vision Target</strong>), Lesson 58.2 (the one estimator), Lesson 58.3 (the logged <code class=\"inline\">Drive/Pose</code>), Lesson 58.4 (the heading-error rule and why a second sensor), Lessons 60.1 to 60.3 and the chapter \"PhotonVision\" by title; PhotonVision's <code class=\"inline\">3D-tracking.md</code> (docs.photonvision.org, <code class=\"inline\">/en/latest/docs/apriltag-pipelines/3D-tracking.html</code>; page source read in the PhotonVision repository, <code class=\"inline\">main</code>, commit <code class=\"inline\">592690a</code>, 12-04-2026: reject single-tag poses above an ambiguity of 0.2, mount cameras at oblique angles, use MultiTag) and the photonlib-java-examples <code class=\"inline\">poseest</code> <code class=\"inline\">Vision.java</code> (the 4 m single-tag cutoff); AdvantageKit's vision template <code class=\"inline\">Vision.java</code> and <code class=\"inline\">VisionConstants.java</code> (read in the AdvantageKit 2027 template sources: the rejection test, with a corner-origin field bounds check as read, and the accepted, rejected and summary log keys; its ambiguity limit is 0.3 and its height limit 0.75 m, different from this lesson's examples); the heading arithmetic (3 rad/s, 20 ms, 5 m) is plain math checked in Java, and the thresholds, the 20 ms timing error and the gate order are made-up examples; the <code class=\"inline\">rejectReason</code> function was run on the course's code checker, and the logging and AdvantageScope parts were not run · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/vision-1.js</code>, slide 9 (\"Trust, Quantified\": reject poses off the field, high-ambiguity solves, a single distant tag, and frames taken while spinning fast); the deck's gate list is the starting point and every threshold here is the course's own example"
+  }
+};
+
+let currentItem = "60.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>
