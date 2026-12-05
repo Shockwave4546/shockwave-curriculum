@@ -4,6 +4,8 @@ Answers from Joe that lessons and code should follow. Newest first. Version fact
 `wpilib-version-tracking.md`.
 
 ## 12-05-2026
+- **Library (`/library/`, no sign-in):** also publishes a document for each staff-only track, marked **Draft**.
+  Refresh it after lesson changes (academy `scripts/library.py`, then build and deploy).
 - **Published Curriculum Ledger page:** to be updated; blocked until a session is signed into the account that owns it.
 - **Laptops:** each student has their own laptop running full WPILib simulation. This is a requirement. VMs (our own
   or cloud, or another team's) are the fallback. A virtual gamepad or key mapping covers a missing controller.
