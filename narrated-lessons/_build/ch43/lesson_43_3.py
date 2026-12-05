@@ -178,7 +178,7 @@ import org.wpilib.hardware.bus.CANPort;
 
 public class ElevatorIOSparkFlex implements ElevatorIO
 {
-    // Example values for this lesson's elevator, not Shockwave's real ones
+    // Example values for this lesson's elevator, not your team's real ones
     private static final CANPort CAN_PORT = CANPort.CAN_S0;
     private static final int CAN_ID = 10;
     private static final double GEAR_RATIO = 10.0;
@@ -238,11 +238,11 @@ public class ElevatorIOSparkFlex implements ElevatorIO
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">A Known Place for the Work</h2><ul>
       <li><span class="num">1</span><span>Another vendor (CTRE TalonFX, say): a new class that implements ElevatorIO and translates units and signals</span></li>
-      <li><span class="num">2</span><span>A Shockwave GyroIO would work the same way for the Pigeon 2 (Lesson 42.4)</span></li>
+      <li><span class="num">2</span><span>A GyroIO for your robot would work the same way for the Pigeon 2 (Lesson 42.4)</span></li>
       <li><span class="num">3</span><span>Not "no work when hardware changes": a known place for the work, and a compiler that checks it</span></li>
       <li><span class="num">4</span><span>Add a method to the interface and every implementation that forgot it stops compiling</span></li>
     </ul></div>''',
-        "speak": "Other teams that use a different company's motor controllers follow the same recipe: a new class that implements the interface and translates that vendor's units and signal types. A Shockwave gyro I O would work the same way for the pigeon two. What the I O layer gives you is not no work when hardware changes. It gives you a known place for the work, and a compiler that checks it. Add a method to the interface, and every implementation that forgot it stops compiling.",
+        "speak": "Other teams that use a different company's motor controllers follow the same recipe: a new class that implements the interface and translates that vendor's units and signal types. A gyro I O for your robot would work the same way for the pigeon two. What the I O layer gives you is not no work when hardware changes. It gives you a known place for the work, and a compiler that checks it. Add a method to the interface, and every implementation that forgot it stops compiling.",
     },
     {
         "screen": '''<div class="scr-recap"><h2 class="scr-h2">Common Pitfalls</h2><ul>

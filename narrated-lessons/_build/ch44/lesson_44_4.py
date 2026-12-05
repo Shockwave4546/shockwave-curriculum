@@ -33,7 +33,7 @@ public class ElevatorIOWpilibSim implements ElevatorIO
 {
     private static final double LOOP_SECONDS = 0.02;
 
-    // Example values for this chapter's elevator, not Shockwave's real ones.
+    // Example values for this chapter's elevator, not your team's real ones.
     // The gear ratio and drum radius match ElevatorIOSparkMax.
     private final ElevatorSim sim = new ElevatorSim(
         DCMotor.getNEO(1), 10.0, 4.0, 0.02, 0.0, 1.2, true, 0.0);

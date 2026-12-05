@@ -38,7 +38,7 @@ BEATS = [
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">What This Chapter Builds</h2><ul>
       <li><span class="num">1</span><span>An invented elevator: a NEO behind a gearbox turning a drum</span></li>
-      <li><span class="num">2</span><span>Its numbers are made up; Shockwave mechanisms follow the same shape</span></li>
+      <li><span class="num">2</span><span>Its numbers are made up; your mechanisms follow the same shape</span></li>
       <li><span class="num">3</span><span>The real REV implementation is text only: needs native files</span></li>
       <li><span class="num">4</span><span>Simulation, fake IO and subsystem logic run on a laptop</span></li>
       <li><span class="num">5</span><span>AdvantageKit comes in Chapter 47, on top of this shape</span></li>

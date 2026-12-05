@@ -82,12 +82,12 @@ public final class Constants
 {
     public static final CANPort CAN_BUS = CANPort.CAN_S0;
 
-    // Example IDs. Shockwave's real list lives on the wiring sheet.
+    // Example IDs. Your team's real list lives on the wiring sheet.
     public static final int ELEVATOR_LEADER_ID = 10;
     public static final int ELEVATOR_FOLLOWER_ID = 11;
     public static final int PIGEON_ID = 20;
 }</code></pre>''',
-        "speak": "Never type a bare number at a call site. Keep every I D in one place, so the wiring sheet and the code cannot disagree. Here the Constants class holds the can bus, then an elevator leader I D of ten, an elevator follower I D of eleven, and a Pigeon I D of twenty. The comment says these are examples. Shockwave's real list lives on the wiring sheet.",
+        "speak": "Never type a bare number at a call site. Keep every I D in one place, so the wiring sheet and the code cannot disagree. Here the Constants class holds the can bus, then an elevator leader I D of ten, an elevator follower I D of eleven, and a Pigeon I D of twenty. The comment says these are examples. Your team's real list lives on the wiring sheet.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Symptoms of a Bad ID</h2><ul>
@@ -141,9 +141,9 @@ System.out.println("Bus-off count: " + status.busOffCount);</code></pre>''',
       <li><span class="num">1</span><span>CTRE: above about 90 percent, behavior becomes unpredictable</span></li>
       <li><span class="num">2</span><span>Team 6328's deck: start investigating at 80 percent</span></li>
       <li><span class="num">3</span><span>A sensible working rule</span></li>
-      <li><span class="num">4</span><span>Ask your mentor for Shockwave's own limit</span></li>
+      <li><span class="num">4</span><span>Ask your mentor for your team's own limit</span></li>
     </ul></div>''',
-        "speak": "What number is too high? C T R E warns that above about ninety percent the behavior becomes unpredictable. Team sixty three twenty eight's deck treats eighty percent as the point to start investigating, and that is a sensible working rule. Ask your mentor for Shockwave's own limit.",
+        "speak": "What number is too high? C T R E warns that above about ninety percent the behavior becomes unpredictable. Team sixty three twenty eight's deck treats eighty percent as the point to start investigating, and that is a sensible working rule. Ask your mentor for your team's own limit.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Status Frames: Default Periods</h2><ul>

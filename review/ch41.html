@@ -201,7 +201,7 @@ public final class Constants
 {
     public static final CANPort CAN_BUS = CANPort.CAN_S0;
 
-    // Example IDs. Shockwave's real list lives on the wiring sheet.
+    // Example IDs. Your team's real list lives on the wiring sheet.
     public static final int ELEVATOR_LEADER_ID = 10;
     public static final int ELEVATOR_FOLLOWER_ID = 11;
     public static final int PIGEON_ID = 20;
@@ -222,7 +222,7 @@ import org.wpilib.system.RobotController;
 CANStatus status = RobotController.getCANStatus(Constants.CAN_BUS);
 System.out.println("CAN utilization: " + status.percentBusUtilization + " percent");
 System.out.println("Bus-off count: " + status.busOffCount);</code></pre>
-      <p>What number is too high? CTRE warns that above about 90 percent the behavior becomes unpredictable. Team 6328's deck treats 80 percent as the point to start investigating, and that is a sensible working rule. Ask your mentor for Shockwave's own limit.</p>
+      <p>What number is too high? CTRE warns that above about 90 percent the behavior becomes unpredictable. Team 6328's deck treats 80 percent as the point to start investigating, and that is a sensible working rule. Ask your mentor for your team's own limit.</p>
       <h2>Status Frames: Paying for Data You Use</h2>
       <p>The messages a device sends are grouped into <strong>status frames</strong>, each with its own period. REVLib 2027 lets you set the period of each signal in the SPARK's config. These are the defaults from the REVLib source:</p>
       <table>
@@ -348,7 +348,7 @@ config.closedLoop.feedbackSensor(FeedbackSensor.kAbsoluteEncoder);</code></pre>
   <li>If a Through Bore Encoder is on the robot, find its label and write down which version it is. Ask a mentor how the team knows.</li>
   <li>Find the data port on top of a SPARK MAX with an encoder adapter attached. Ask what the adapter is, and whether the robot uses its absolute output or its incremental output.</li>
   <li>In your robot project, create a scratch file, type <code class="inline">AbsoluteEncoderConfig.Presets.</code> and read the suggestions. You should see <code class="inline">REV_ThroughBoreEncoder</code> and <code class="inline">REV_ThroughBoreEncoderV2</code>. Delete the file afterward.</li>
-  <li>For each mechanism on Shockwave's robot, write one line saying whether it needs speed, position-since-boot, or position-at-power-on, and which encoder that points to.</li>
+  <li>For each mechanism on your team's robot, write one line saying whether it needs speed, position-since-boot, or position-at-power-on, and which encoder that points to.</li>
 </ol>
     `,
     pitfalls: [
@@ -482,7 +482,7 @@ config.smartCurrentLimit(40);
 config.secondaryCurrentLimit(60);</code></pre>
       <p><code class="inline">smartCurrentLimit</code> also has a three-argument form, <code class="inline">smartCurrentLimit(stallLimit, freeLimit, limitRpm)</code>, which lets the limit change with motor speed. The limits are in <strong>amps</strong>, and they apply to the current in the <strong>motor</strong>. The current the PDH measures at the channel is the current the <strong>battery</strong> supplies to that SPARK, which is not always the same number.</p>
       <p>REVLib's own presets show the starting points REV suggests: <code class="inline">SparkMaxConfig.Presets.REV_NEO</code> sets a smart limit of 60 A, <code class="inline">REV_NEO_550</code> sets 15 A, and <code class="inline">REV_Vortex</code> sets 80 A. A preset is an upper bound for the motor, not a good value for your mechanism.</p>
-      <p>How low should you go? WPILib's brownout guide notes that many teams gear their drivetrain to slip the wheels at 40 to 50 A per motor, and that four drive motors then use up most of the battery's sustainable current. A roller that only moves a game piece does not need anywhere near that, and a lower limit saves battery for everything else. Choose the limit from the mechanism's job, and ask your mentor for Shockwave's numbers. Whatever the numbers are, set limits <strong>before the first enable</strong>, not after the first burned motor.</p>
+      <p>How low should you go? WPILib's brownout guide notes that many teams gear their drivetrain to slip the wheels at 40 to 50 A per motor, and that four drive motors then use up most of the battery's sustainable current. A roller that only moves a game piece does not need anywhere near that, and a lower limit saves battery for everything else. Choose the limit from the mechanism's job, and ask your mentor for your team's numbers. Whatever the numbers are, set limits <strong>before the first enable</strong>, not after the first burned motor.</p>
       <h2>Brownouts</h2>
       <p>When the battery voltage falls too low, the controller protects itself and the radio by cutting power to the outputs. This is a <strong>brownout</strong>, and the Driver Station shows "Voltage Brownout" when the Systemcore's brownout is triggered.</p>
       <p>WPILib's guide describes the roboRIO's staged scheme, in which outputs are disabled below a threshold and re-enabled only after the voltage recovers to a higher one, and CAN motor controllers are sent an explicit disable command. The Systemcore has its own brownout too, and WPILib 2027 lets you set the two voltages in code:</p>
@@ -521,7 +521,7 @@ double elevatorAmps = pdh.getCurrent(Constants.ELEVATOR_LEADER_PDH_CHANNEL);</co
   <li>For three motors on the robot, find which PDH channel feeds each one and write down the channel number. Compare it with the wiring sheet.</li>
   <li>In your robot project, put <code class="inline">config.smartCurrentLimit(40);</code> on a <code class="inline">SparkMaxConfig</code> in a scratch file, and ask the editor to show the other forms of <code class="inline">smartCurrentLimit</code>. You should see three versions, with one, two and three parameters. Do not commit the file.</li>
   <li>In the robot's constructor, in simulation, add <code class="inline">System.out.println(RobotController.getBatteryVoltage());</code> and run. You should see a number, which in simulation is the simulated battery voltage. Delete the line afterward.</li>
-  <li>Ask a mentor what Shockwave's brownout thresholds are, and where they are set.</li>
+  <li>Ask a mentor what your team's brownout thresholds are, and where they are set.</li>
   <li>After the next practice session, open the Driver Station log (Lesson 31.4) and look at the battery voltage graph. Find its lowest point and note what the robot was doing then.</li>
 </ol>
     `,

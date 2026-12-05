@@ -95,14 +95,14 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>''',
         "speak": "Vendor deps are installed per project: each robot project has its own folder and its own versions. There are three ways. The Dependency Manager, behind the W P I lib logo in the activity bar, shows installed and available vendor deps, with install, to latest and update all. The command palette has manage vendor libraries, online or offline. And the command line runs gradlew vendordep with the vendor's json url.",
     },
     {
-        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Online, Offline, and What Shockwave Does</h2><ul>
+        "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Online, Offline, and What This Course Does</h2><ul>
       <li><span class="num">1</span><span>Online: reconnect and rebuild about every 30 days, or the cache clears</span></li>
       <li><span class="num">2</span><span>Offline: from a vendor installer, which also bundles the vendor tools</span></li>
-      <li><span class="num">3</span><span>Shockwave uses the Dependency Manager: pick REVLib and Phoenix 6 from its list</span></li>
+      <li><span class="num">3</span><span>This course uses the Dependency Manager: pick REVLib and Phoenix 6 from its list</span></li>
       <li><span class="num">4</span><span>The list shows only libraries built for your WPILib version</span></li>
       <li><span class="num">5</span><span>Do not use the 2026 URLs (REVLib-2026.json, Phoenix6-frc2026-latest.json)</span></li>
     </ul></div>''',
-        "speak": "Online installs download over the internet, and W P I lib warns you must reconnect and rebuild about every thirty days, or the cache clears and the library disappears. Offline installs come from a vendor installer, which also bundles the vendor's tools. Shockwave installs with the Dependency Manager, picking rev lib and phoenix six from its list. If the list is empty, ask a mentor before installing anything. And do not use the twenty twenty-six urls on the vendors' pages.",
+        "speak": "Online installs download over the internet, and W P I lib warns you must reconnect and rebuild about every thirty days, or the cache clears and the library disappears. Offline installs come from a vendor installer, which also bundles the vendor's tools. This course installs with the Dependency Manager, picking rev lib and phoenix six from its list. If the list is empty, ask a mentor before installing anything. And do not use the twenty twenty-six urls on the vendors' pages.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Matching Versions</h2><ul>

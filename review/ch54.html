@@ -96,7 +96,7 @@ const DATA = {
     ref: "54.1 — Beyond Raw PID (WPILib 2027 TrapezoidProfile and ElevatorFeedforward source, Ch.43.3, Ch.44.1, deck control-2)",
     body: `
 <p>Lesson 44.1 gave the elevator a feedback controller and a feedforward, and the elevator reached its goal. This lesson asks a question that Chapter 44 skipped: <strong>how</strong> does it get there? Give a plain controller a goal that is far away and it charges at the goal as hard as it can. Mechanisms do not like that. The fix is not a better controller. It is a better <strong>setpoint</strong>: instead of handing the controller the final goal, we hand it a plan, a position that moves smoothly from where the mechanism is to where it should be. That plan is a <strong>motion profile</strong>, and this lesson is about why one is needed and what shape it has. The next lesson writes it in code.</p>
-<p>All numbers in this lesson come from the same made-up elevator as Lesson 44.1 (its simulation, 0.5 V of gravity, a 12 V limit, 1.2 m of travel). They are not Shockwave's real numbers.</p>
+<p>All numbers in this lesson come from the same made-up elevator as Lesson 44.1 (its simulation, 0.5 V of gravity, a 12 V limit, 1.2 m of travel). They are not your team's real numbers.</p>
 <h2>What a Step Setpoint Does</h2>
 <p>Suppose the elevator rests at the bottom and the driver presses a button for 0.5 m. The simplest code sets the goal to 0.5 and lets the controller from Lesson 44.1 run. For the controller, the <strong>setpoint</strong> jumped from 0.0 to 0.5 in a single loop. That is a <strong>step</strong>.</p>
 <p>On the very first loop the error is the whole 0.5 m. With the gain from Lesson 44.1 (<code class="inline">kP</code> = 24 volts per meter) the feedback asks for 24 times 0.5 = 12 volts, and feedforward adds 0.5 V for gravity, so the controller wants 12.5 V. The subsystem's voltage method caps every output at 12 V (Lesson 43.4), so the motor gets <strong>full power for the first loop</strong>, and it keeps getting nearly that much while the error is still large. Then the error shrinks, the voltage shrinks with it, and the last few centimeters are a slow crawl.</p>
@@ -434,7 +434,7 @@ controller.reset(positionMeters, velocityMetersPerSecond); // moving</code></pre
     private static final double TOLERANCE_METERS = 0.02;
     private static final double MAX_VOLTS = 12.0;
 
-    // Example limits and gains for this lesson's elevator, not Shockwave's real ones
+    // Example limits and gains for this lesson's elevator, not your team's real ones
     private static final double MAX_VELOCITY_METERS_PER_SECOND = 0.6;
     private static final double MAX_ACCELERATION_METERS_PER_SECOND_SQUARED = 1.5;
     private static final double KP_VOLTS_PER_METER = 24.0;
@@ -745,7 +745,7 @@ public Command sysIdDynamic(SysIdRoutine.Direction direction)
   <li>With the elevator of Lesson 54.3 in simulation and a project that has AdvantageKit (Chapter 47), add the lines from the "What to Log" section, run the simulation, and open AdvantageScope on it (Lesson 49.1). Put <code class="inline">SetpointMeters</code> and the position on one Line Graph axis. (Without AdvantageKit, use the printed position from Lesson 44.1 instead.)</li>
   <li>Change <code class="inline">KG_VOLTS</code> in the <strong>feedforward</strong> only (not in the simulation's <code class="inline">GRAVITY_VOLTS</code>) to <code class="inline">0.25</code>. Run and watch the elevator stop about 1 cm short of 0.50. Change it to <code class="inline">0.75</code> and watch it stop about 1 cm high. Put <code class="inline">KG_VOLTS</code> back to <code class="inline">0.5</code>.</li>
   <li>Change the limits to <code class="inline">3.0</code> and <code class="inline">20.0</code>. Run again. The position should trail the setpoint, and (if you log the applied volts) the voltage should sit at 12 for several loops. The move should take longer than before. Put the limits back to <code class="inline">0.6</code> and <code class="inline">1.5</code>.</li>
-  <li>With a mentor, find out which Shockwave mechanisms have a feedforward and a profile, and where their numbers came from (a calculation, a SysId run, hand tuning). Ask which of them have <strong>real</strong> numbers and which still have examples.</li>
+  <li>With a mentor, find out which of your team's mechanisms have a feedforward and a profile, and where their numbers came from (a calculation, a SysId run, hand tuning). Ask which of them have <strong>real</strong> numbers and which still have examples.</li>
   <li>With a mentor, read the team's SysId routine if there is one. Which callbacks does it use? Does the drive callback respect the travel stops?</li>
   <li>Watch (do not run) a mentor run the four tests on a mechanism with a hand on the hold-to-run button, then open the log in the SysId tool as described in this lesson. Compare the fit's <code class="inline">kV</code> and <code class="inline">kA</code> with what is in the code.</li>
 </ol>

@@ -130,7 +130,7 @@ boolean browned = RobotController.isBrownedOut();
 
 // 7.0 and 7.75 are example values only
 RobotController.setBrownoutVoltages(7.0, 7.75);</code></pre>''',
-        "speak": "You can read the state in code, using the calls from lesson forty-one point five: get battery voltage and is browned out. Set brownout voltages sets the voltage that starts a brownout and the voltage that ends it. The seven point zero and seven point seven five here are example values only. Be careful with numbers you find elsewhere. WPILib's page on brownouts describes the old controller and gives its trigger voltages. The Systemcore's default values are not in the pages we captured, so do not copy the old numbers. Ask a mentor what Shockwave's settings are.",
+        "speak": "You can read the state in code, using the calls from lesson forty-one point five: get battery voltage and is browned out. Set brownout voltages sets the voltage that starts a brownout and the voltage that ends it. The seven point zero and seven point seven five here are example values only. Be careful with numbers you find elsewhere. WPILib's page on brownouts describes the old controller and gives its trigger voltages. The Systemcore's default values are not in the pages we captured, so do not copy the old numbers. Ask a mentor what your team's settings are.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">What a Brownout Looks Like</h2><ul>

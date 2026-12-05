@@ -376,7 +376,7 @@ double volts = Math.clamp(feedback.calculate(inputs.positionMeters, goalMeters),
 <p>A PID controller does nothing useful until its three numbers are right, and nobody can calculate them from the armchair for a real mechanism. <strong>Tuning</strong> means finding them by testing: change a gain, command a small move, watch the response, and decide what to change next. Done carelessly it also breaks mechanisms and fingers. This lesson gives a safe order of work, shows what each gain does to a response with real numbers, teaches you to read the response in AdvantageScope, and shows how to change gains while the robot runs, using the tunable numbers from Chapters 45 and 47.</p>
 <p>One honest limit comes first. This lesson tunes <strong>feedback alone</strong>, which is the right way to learn what P, I and D do, and the right way to tune a mechanism that needs no constant push, such as a turret or a swerve module's steering. For an elevator, an arm or a flywheel, Lesson 53.4 adds feedforward, which changes the order of work and makes the PID part much easier. A final lesson of the next chapter, <em>Tuning, Gotchas and System Identification</em>, collects the whole procedure.</p>
 <h2>The Practice Turret</h2>
-<p>The numbers in this lesson come from a made-up turret, a mass that spins on a bearing and is driven by a motor, written in plain Java (it is in this lesson's exercise). Its constants are examples, not Shockwave's. Every test below is the same: the turret starts at 0 degrees, the setpoint jumps to <strong>10 degrees</strong>, and the controller runs for 250 loops (5 seconds) with only the gains changing. Two numbers describe each response:</p>
+<p>The numbers in this lesson come from a made-up turret, a mass that spins on a bearing and is driven by a motor, written in plain Java (it is in this lesson's exercise). Its constants are examples, not your team's. Every test below is the same: the turret starts at 0 degrees, the setpoint jumps to <strong>10 degrees</strong>, and the controller runs for 250 loops (5 seconds) with only the gains changing. Two numbers describe each response:</p>
 <ul>
   <li><strong>Overshoot</strong>: how far past the setpoint the turret went at its peak, as a percentage of the 10-degree step.</li>
   <li><strong>Settling time</strong>: the last moment the turret was farther than 2 percent (0.2 degrees) from the setpoint.</li>
@@ -517,7 +517,7 @@ private void applyTunables()
   <li><strong>Measuring all of them</strong> on the real mechanism is what WPILib's <strong>SysId</strong> tool is for. The last lesson of the next chapter, <em>Tuning, Gotchas and System Identification</em>, covers it.</li>
   <li>By hand, WPILib's tuning guide sets <code class="inline">kG</code> as high as it can go without the elevator moving up, then raises <code class="inline">kV</code> until the straight parts of the motion have the right slope.</li>
 </ul>
-<p>The gains in this lesson are made-up examples. Shockwave's real gains are a decision for the team's mechanisms and are never copied from a guide.</p>
+<p>The gains in this lesson are made-up examples. Your team's real gains are a decision for the team's mechanisms and are never copied from a guide.</p>
 <h2>The Three WPILib Classes</h2>
 <p>All three are in <code class="inline">org.wpilib.math.controller</code>, and none of them needs a sensor:</p>
 <pre class="code"><code>import org.wpilib.math.controller.ArmFeedforward;
@@ -673,7 +673,7 @@ controller.setSetpoint(rotations, ControlType.kPosition, ClosedLoopSlot.kSlot0, 
 <tr><td>You use REV's tools to tune and check the SPARK</td><td>You want to be able to swap the motor controller vendor without changing the control code (Lesson 43.3)</td></tr>
 </tbody>
 </table>
-<p>The last row of the right-hand column is the same idea as Chapter 43: control logic in your code, in standard units, is vendor independent, while a loop on the SPARK is tied to REV. Which Shockwave mechanisms use which approach is a team decision, so ask a mentor rather than guessing from this lesson.</p>
+<p>The last row of the right-hand column is the same idea as Chapter 43: control logic in your code, in standard units, is vendor independent, while a loop on the SPARK is tied to REV. Which of your team's mechanisms use which approach is a team decision, so ask a mentor rather than guessing from this lesson.</p>
 <h2>Try It Yourself</h2>
 <p>These steps are for the team's <strong>practice robot</strong>, with a mentor present, the robot on blocks and the mechanism free to move (Lesson 41.6). They need the real REV libraries, so they cannot run in simulation, and they were <strong>not run</strong> when this lesson was written: tell a mentor if a name or a number differs on your version. Do not commit these changes. Ask a mentor which practice mechanism you may use, and which SPARK it has.</p>
 <ol>

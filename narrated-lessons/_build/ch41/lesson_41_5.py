@@ -112,7 +112,7 @@ config.secondaryCurrentLimit(60);</code></pre>''',
       <li><span class="num">1</span><span>Many teams gear the drivetrain to slip wheels at 40 to 50 A per motor</span></li>
       <li><span class="num">2</span><span>Four drive motors then use most of the battery's sustainable current</span></li>
       <li><span class="num">3</span><span>A roller that moves a game piece needs far less</span></li>
-      <li><span class="num">4</span><span>Choose the limit from the mechanism's job; ask your mentor for Shockwave's numbers</span></li>
+      <li><span class="num">4</span><span>Choose the limit from the mechanism's job; ask your mentor for your team's numbers</span></li>
       <li><span class="num">5</span><span>Set limits BEFORE the first enable, not after the first burned motor</span></li>
     </ul></div>''',
         "speak": "How low should you go? W P I lib's brownout guide notes that many teams gear their drivetrain to slip the wheels at forty to fifty amps per motor, and that four drive motors then use up most of the battery's sustainable current.",
@@ -122,10 +122,10 @@ config.secondaryCurrentLimit(60);</code></pre>''',
       <li><span class="num">1</span><span>Many teams gear the drivetrain to slip wheels at 40 to 50 A per motor</span></li>
       <li><span class="num">2</span><span>Four drive motors then use most of the battery's sustainable current</span></li>
       <li><span class="num">3</span><span>A roller that moves a game piece needs far less</span></li>
-      <li><span class="num">4</span><span>Choose the limit from the mechanism's job; ask your mentor for Shockwave's numbers</span></li>
+      <li><span class="num">4</span><span>Choose the limit from the mechanism's job; ask your mentor for your team's numbers</span></li>
       <li><span class="num">5</span><span>Set limits BEFORE the first enable, not after the first burned motor</span></li>
     </ul></div>''',
-        "speak": "A roller that only moves a game piece needs far less, and a lower limit saves battery for everything else. Choose the limit from the mechanism's job, and ask your mentor for Shockwave's numbers. Set limits before the first enable, not after the first burned motor.",
+        "speak": "A roller that only moves a game piece needs far less, and a lower limit saves battery for everything else. Choose the limit from the mechanism's job, and ask your mentor for your team's numbers. Set limits before the first enable, not after the first burned motor.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">What a Brownout Is</h2><ul>
@@ -280,7 +280,7 @@ double elevatorAmps = pdh.getCurrent(Constants.ELEVATOR_LEADER_PDH_CHANNEL);</co
       <li><span class="num">3</span><span>Find which PDH channel feeds three motors; compare to the wiring sheet</span></li>
       <li><span class="num">4</span><span>Scratch file: look at the forms of smartCurrentLimit</span></li>
       <li><span class="num">5</span><span>Simulation: print RobotController.getBatteryVoltage()</span></li>
-      <li><span class="num">6</span><span>Ask for Shockwave's brownout thresholds</span></li>
+      <li><span class="num">6</span><span>Ask for your team's brownout thresholds</span></li>
       <li><span class="num">7</span><span>Open the Driver Station log (Lesson 31.4): find the lowest battery voltage</span></li>
     </ul></div>''',
         "speak": "Your turn. The lesson page has a checklist, to do with a mentor. On the robot, find the P D H and the main breaker, and find which P D H channel feeds three motors. In a scratch file, look at the three forms of smart current limit.",
@@ -292,9 +292,9 @@ double elevatorAmps = pdh.getCurrent(Constants.ELEVATOR_LEADER_PDH_CHANNEL);</co
       <li><span class="num">3</span><span>Find which PDH channel feeds three motors; compare to the wiring sheet</span></li>
       <li><span class="num">4</span><span>Scratch file: look at the forms of smartCurrentLimit</span></li>
       <li><span class="num">5</span><span>Simulation: print RobotController.getBatteryVoltage()</span></li>
-      <li><span class="num">6</span><span>Ask for Shockwave's brownout thresholds</span></li>
+      <li><span class="num">6</span><span>Ask for your team's brownout thresholds</span></li>
       <li><span class="num">7</span><span>Open the Driver Station log (Lesson 31.4): find the lowest battery voltage</span></li>
     </ul></div>''',
-        "speak": "In simulation, print the battery voltage. Ask a mentor what Shockwave's brownout thresholds are. And after the next practice, open the Driver Station log from Lesson 31.4, find the battery's lowest point, and note what the robot was doing then.",
+        "speak": "In simulation, print the battery voltage. Ask a mentor what your team's brownout thresholds are. And after the next practice, open the Driver Station log from Lesson 31.4, find the battery's lowest point, and note what the robot was doing then.",
     },
 ]

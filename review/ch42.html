@@ -166,7 +166,7 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>
   <li><strong>The command line.</strong> In the project folder run <code class="inline">./gradlew vendordep --url=&lt;the vendor JSON URL&gt;</code> (on Windows, <code class="inline">gradlew.bat</code>). The same task takes <code class="inline">FIRSTLOCAL/File.json</code> to fetch a file from the user's <code class="inline">wpilib</code> folder.</li>
 </ul>
       <p><strong>Online</strong> installs download over the internet, and WPILib warns that if you install online you must reconnect the computer to the internet and rebuild about every 30 days, or the cache clears and the library disappears from your machine. <strong>Offline</strong> installs come from a vendor installer, which also bundles the vendor's tools; WPILib says vendors recommend it.</p>
-      <p><strong>Shockwave installs vendor libraries with the Dependency Manager</strong>: pick REVLib and Phoenix 6 from its list. The list only shows libraries built for your WPILib version. Install the 2027 version that the Dependency Manager lists for each library. If a library is not listed, ask a mentor before installing anything. The vendordep URLs in REV's and CTRE's pages are for 2026 (<code class="inline">REVLib-2026.json</code>, <code class="inline">Phoenix6-frc2026-latest.json</code>): <strong>do not use them for this course.</strong></p>
+      <p><strong>This course installs vendor libraries with the Dependency Manager</strong>: pick REVLib and Phoenix 6 from its list. The list only shows libraries built for your WPILib version. Install the 2027 version that the Dependency Manager lists for each library. If a library is not listed, ask a mentor before installing anything. The vendordep URLs in REV's and CTRE's pages are for 2026 (<code class="inline">REVLib-2026.json</code>, <code class="inline">Phoenix6-frc2026-latest.json</code>): <strong>do not use them for this course.</strong></p>
       <h2>Matching Versions</h2>
       <p>Libraries are built against a particular WPILib. This course teaches <strong>REVLib 2027</strong> and <strong>Phoenix 6 for 2027</strong>, the versions the Dependency Manager lists. Four habits keep that manageable:</p>
       <ul>
@@ -181,7 +181,7 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>
       <ol>
   <li>In the project's <code class="inline">vendordeps</code> folder, open <code class="inline">CommandsV3.json</code> (or whichever vendordep files are there). You should see fields like <code class="inline">name</code>, <code class="inline">version</code>, <code class="inline">uuid</code> and <code class="inline">javaDependencies</code>. Write down the version of each file.</li>
   <li>Click the WPILib logo in VS Code's activity bar to open the Dependency Manager. You should see the installed vendordeps at the top and a list of available ones below. Do not click Install or Update.</li>
-  <li>Ask a mentor which vendordeps Shockwave's project has, and whether REVLib and Phoenix 6 are installed in your copy. If not, ask how to add the 2027 versions.</li>
+  <li>Ask a mentor which vendordeps your team's project has, and whether REVLib and Phoenix 6 are installed in your copy. If not, ask how to add the 2027 versions.</li>
   <li>In a scratch Java file, type <code class="inline">import com.revrobotics.spark.SparkMax;</code>. If REVLib is installed, the editor accepts it; if not, it underlines <code class="inline">com.revrobotics</code>, which is the "package does not exist" symptom from the lesson. Delete the line afterward.</li>
   <li>Find when the vendordeps last changed in the project's history with <code class="inline">git log -- vendordeps</code> (Lesson 30.1), and read the commit messages to see who changed a vendordep and why.</li>
 </ol>
@@ -197,7 +197,7 @@ import org.wpilib.hardware.bus.CANPort;</code></pre>
     takeaways: [
       `A vendor library is code from the device's manufacturer, added to a project by a JSON vendordep file in the <code class="inline">vendordeps</code> folder.`,
       `Shockwave uses REVLib (<code class="inline">com.revrobotics</code>) for the SPARK controllers and Phoenix 6 (<code class="inline">com.ctre.phoenix6</code>) for the Pigeon 2; both use WPILib's <code class="inline">org.wpilib</code> classes inside.`,
-      `Shockwave installs vendordeps with the Dependency Manager (the command palette and <code class="inline">./gradlew vendordep --url=...</code> also exist). Vendordeps are per project.`,
+      `This course installs vendordeps with the Dependency Manager (the command palette and <code class="inline">./gradlew vendordep --url=...</code> also exist). Vendordeps are per project.`,
       `This course uses REVLib 2027 and Phoenix 6 for 2027; REV's and CTRE's public pages that name 2026 libraries do not apply.`,
       `Check the <code class="inline">version</code> field in the vendordep, pin versions, match device firmware, and change versions only in a reviewed pull request.`,
       `Libraries change, so when the vendor's example does not compile, trust the library's own Javadoc and the compiler.`
@@ -304,7 +304,7 @@ public class ElevatorMotors
         }
     }
 }</code></pre>
-      <p>The current limits here are examples. Shockwave's real values are the team's decision (Lesson 41.5). To read a setting back from a device, use its <code class="inline">configAccessor</code>, for example <code class="inline">leader.configAccessor.getSmartCurrentLimit()</code>. Those calls wait for the device and REV says to use them <strong>infrequently</strong>, which makes them a bring-up tool and not something for a loop.</p>
+      <p>The current limits here are examples. Your team's real values are the team's decision (Lesson 41.5). To read a setting back from a device, use its <code class="inline">configAccessor</code>, for example <code class="inline">leader.configAccessor.getSmartCurrentLimit()</code>. Those calls wait for the device and REV says to use them <strong>infrequently</strong>, which makes them a bring-up tool and not something for a loop.</p>
       <h2>What Changed in 2027</h2>
       <p>REV's public pages describe REVLib 2026, and many examples online do too. These are the differences that matter to your code, all checked against the REVLib 2027 source:</p>
       <table>
@@ -448,7 +448,7 @@ double target = controller.getSetpoint().get();</code></pre>
   <li>Change the gear ratio to 10.0 and recompute 90 degrees. You should get 2.5. Notice that the same gains would now be wrong.</li>
   <li>Hover over <code class="inline">ControlType</code> and look at the list of constants. Which two use MAXMotion?</li>
   <li>Look up <code class="inline">ClosedLoopSlot</code> and find how many slots there are (four). Write one sentence about when a mechanism might want two sets of gains.</li>
-  <li>Ask a mentor which Shockwave mechanisms use the SPARK's closed-loop controller and which use WPILib controllers on the robot instead.</li>
+  <li>Ask a mentor which of your team's mechanisms use the SPARK's closed-loop controller and which use WPILib controllers on the robot instead.</li>
 </ol>
     `,
     pitfalls: [

@@ -134,9 +134,9 @@ BEATS = [
       <li><span class="num">1</span><span>To replay a match you need the exact code that ran in it</span></li>
       <li><span class="num">2</span><span>Record the Git commit as metadata</span></li>
       <li><span class="num">3</span><span>AdvantageKit does it with a Gradle plugin called gversion, which writes a BuildConstants class on every build</span></li>
-      <li><span class="num">4</span><span>Shockwave's mentors approved gversion (12-01-2026). A mentor adds it to the team project: do not add plugins on your own</span></li>
+      <li><span class="num">4</span><span>Ask whether your team approves gversion. A mentor adds it to the team project: do not add plugins on your own</span></li>
     </ul></div>''',
-        "speak": "To replay a match you need the exact code that ran in it, and a log can tell you which, if you record the Git commit as metadata. Advantage kit's templates do it with a Gradle plugin called G version, which writes a small class named build constants every time it builds. Shockwave's mentors approved G version on twelve, one, twenty twenty-six. It is a third-party Gradle plugin, so a mentor adds it to the team project. Do not add plugins on your own.",
+        "speak": "To replay a match you need the exact code that ran in it, and a log can tell you which, if you record the Git commit as metadata. Advantage kit's templates do it with a Gradle plugin called G version, which writes a small class named build constants every time it builds. Ask whether your team approves G version before using it. It is a third-party Gradle plugin, so a mentor adds it to the team project. Do not add plugins on your own.",
     },
     {
         "screen": '''<div class="scr-h2" style="text-align:center;">The Git Metadata Lines</div>

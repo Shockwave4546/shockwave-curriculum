@@ -171,7 +171,7 @@ public class ElevatorMotors
       <li><span class="num">3</span><span>Example: leader.configAccessor.getSmartCurrentLimit()</span></li>
       <li><span class="num">4</span><span>Those calls wait for the device: use infrequently, as a bring-up tool</span></li>
     </ul></div>''',
-        "speak": "The current limits here are examples. Shockwave's real values are the team's decision. To read a setting back from a device, use its config accessor, for example on the leader, get smart current limit. Those calls wait for the device, and rev says to use them infrequently, which makes them a bring-up tool and not something for a loop.",
+        "speak": "The current limits here are examples. Your team's real values are the team's decision. To read a setting back from a device, use its config accessor, for example on the leader, get smart current limit. Those calls wait for the device, and rev says to use them infrequently, which makes them a bring-up tool and not something for a loop.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">What Changed in 2027</h2><ul>

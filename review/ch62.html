@@ -173,7 +173,7 @@ public class ScoreThenPickupAuto implements OpMode
 <p>The team's way to set the pose is Lesson 58.3's: <strong>once, when the robot code initializes</strong>, then the robot is placed on the known start spot. Nothing resets the pose when autonomous starts:</p>
 <pre class="code"><code>// In the Robot constructor, once (Lesson 58.3)
 drive.resetPose(AllianceFlip.apply(FieldConstants.Blue.Start.MIDDLE));</code></pre>
-<p>(<code class="inline">resetPose</code> here is a method on the team's <code class="inline">Drive</code> that calls the estimator's <code class="inline">resetPose</code>.) The alliance is asked at that moment. If the Driver Station has not said yet, Lesson 46.4's rule assumes Red 1, so check the shown start pose before the match.</p>
+<p>(<code class="inline">resetPose</code> here is a method on the team's <code class="inline">Drive</code> that calls the estimator's <code class="inline">resetPose</code>.) The alliance is asked at that moment. If the Driver Station has not said yet, the code from Lesson 46.4 assumes Red 1, so check the shown start pose before the match.</p>
 <p>What the code <strong>can</strong> do at the start is compare the estimate with the pose this routine expects, and do nothing if they disagree:</p>
 <pre class="code"><code>public static String startProblem(Pose2d pose, Pose2d expected, boolean gyroConnected, boolean flywheelIdle)
 {

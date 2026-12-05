@@ -587,7 +587,7 @@ second.onTrue(Command.noRequirements(coroutine -&gt; Scheduler.getDefault().canc
   },
   "38.5": {
     title: "Op Modes",
-    ref: "38.5 — Op Modes (WPILib 2027 OpMode and OpModeRobot, Commands v3 scopes; team rules)",
+    ref: "38.5 — Op Modes (WPILib 2027 OpMode and OpModeRobot, Commands v3 scopes)",
     body: `
 <p>An <strong>opmode</strong> is one selectable mode of robot behavior: a class marked <code class="inline">@Autonomous</code>, <code class="inline">@Teleop</code> or <code class="inline">@Utility</code> (Lesson 25.7). In older projects, you picked an autonomous routine and teleop was whatever the robot did the rest of the time. With opmodes, every mode has to say <strong>what the robot is set up to do</strong>. This lesson covers how a match runs your opmodes, where each command belongs, and how to make every opmode start and end in a known state.</p>
 <h2>How a Match Runs Your OpModes</h2>
@@ -721,7 +721,7 @@ public class DriverTeleop extends TeleopOpMode
 <p>(<code class="inline">joystickCommand</code> stands for your drivetrain's driver command, such as the one in Lesson 57.4.) With these parents, one press ran its command once after every enable, the default drive command was in place while teleop was enabled, and it was gone after <code class="inline">end()</code>.</p>
 <h2>The Danger in Overriding</h2>
 <p>Overriding <strong>replaces</strong> the parent's method (Lesson 18.1). If a parent's <code class="inline">end()</code> stops motors and a child writes its own <code class="inline">end()</code> without calling <code class="inline">super.end()</code>, the stop is gone. Nothing warns you, and the code compiles. This is why the team's <code class="inline">start()</code> and <code class="inline">end()</code> are <code class="inline">final</code>.</p>
-<p><code class="inline">final</code> protects only what is marked. A child can still do unwise things in its constructor or <code class="inline">periodic()</code>, so mentors check every opmode in code review: the team's checklist is <code class="inline">docs/code-review-checklist.md</code>.</p>
+<p><code class="inline">final</code> protects only what is marked. A child can still do unwise things in its constructor or <code class="inline">periodic()</code>, so mentors check every opmode in code review: ask what your team's review checklist covers.</p>
 <h2>Try It Yourself</h2>
 <p>Use your robot project in desktop simulation (Lesson 31.3). Do not commit these changes. These steps were not run in your project when this lesson was written.</p>
 <ol><li>In a teleop opmode's constructor, bind a button to a command that prints a line.</li><li>Enable teleop and press the button once. Then disable and enable three times, and press it once again. Count the lines.</li><li>Move the binding into a command that <code class="inline">start()</code> schedules and <code class="inline">end()</code> cancels. Repeat step 2.</li><li>Add a field to a mechanism, change it in teleop, then enable autonomous and print it.</li><li>Undo your changes.</li></ol>

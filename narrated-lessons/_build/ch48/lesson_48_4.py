@@ -10,10 +10,10 @@ BEATS = [
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">A Teaching Example</h2><ul>
       <li><span class="num">1</span><span>The numbers come from a plain-Java stand-in for the logger running the Chapter 44 elevator's control math</span></li>
-      <li><span class="num">2</span><span>The match is invented: a teaching example, not a Shockwave match</span></li>
+      <li><span class="num">2</span><span>The match is invented: a teaching example, not a real team match</span></li>
       <li><span class="num">3</span><span>Every value is a labeled example</span></li>
     </ul></div>''',
-        "speak": "A note before we start. The numbers in the case study come from a plain Java stand-in for the logger, running the chapter forty-four elevator's control math on the course's code checker. The match is invented. It is a teaching example, not a Shockwave match, and every value is a labeled example.",
+        "speak": "A note before we start. The numbers in the case study come from a plain Java stand-in for the logger, running the chapter forty-four elevator's control math on the course's code checker. The match is invented. It is a teaching example, not a real team match, and every value is a labeled example.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">The Workflow (1)</h2><ul>

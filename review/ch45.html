@@ -374,7 +374,7 @@ public final class Constants
     public static final boolean TUNING_MODE = false;
 
     // Every CAN ID in one place, matching the wiring sheet (Lesson 41.2).
-    // Example IDs: Shockwave's real list lives on the wiring sheet.
+    // Example IDs: your team's real list lives on the wiring sheet.
     public static final class CanIds
     {
         public static final int ELEVATOR_LEADER = 10;
@@ -522,7 +522,7 @@ double forward = InputUtil.shape(raw, Constants.Driver.DEADBAND, 2.0);</code></p
     }
 }</code></pre>
       <p>This uses the <code class="inline">switch</code> expression you met with enums in Chapter 11. It has a safety feature: a <code class="inline">switch</code> expression over an <code class="inline">enum</code> must cover <strong>every</strong> case. If the team adds <code class="inline">RobotType.PROTOTYPE</code>, this code stops compiling until someone supplies the prototype's offset. Nobody can forget one by accident. The class was compiled and run on the course's code checker, and printed <code class="inline">COMPETITION</code> and <code class="inline">0.213</code>.</p>
-      <p>The weakness is the one line, <code class="inline">ROBOT</code>. If you deploy competition code to the practice robot, the offsets are wrong, and a mechanism may drive toward a "zero" that is somewhere else (Lesson 41.4). Two habits reduce that risk. Print the type once at start-up (<code class="inline">System.out.println("Robot type: " + Constants.ROBOT);</code>) so the Driver Station log shows which one the code thinks it is on. And put "check <code class="inline">ROBOT</code>" on the pre-deploy checklist. Some teams detect the robot automatically instead of editing a line. That needs a way to tell two robots apart, and which way Shockwave uses is a question for a mentor; this lesson does not assume one.</p>
+      <p>The weakness is the one line, <code class="inline">ROBOT</code>. If you deploy competition code to the practice robot, the offsets are wrong, and a mechanism may drive toward a "zero" that is somewhere else (Lesson 41.4). Two habits reduce that risk. Print the type once at start-up (<code class="inline">System.out.println("Robot type: " + Constants.ROBOT);</code>) so the Driver Station log shows which one the code thinks it is on. And put "check <code class="inline">ROBOT</code>" on the pre-deploy checklist. Some teams detect the robot automatically instead of editing a line. That needs a way to tell two robots apart, and which way your team uses is a question for a mentor; this lesson does not assume one.</p>
       <h2>Constants Best Practices</h2>
       <table>
 <thead><tr><th>Habit</th><th>Why</th></tr></thead>

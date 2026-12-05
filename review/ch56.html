@@ -145,7 +145,7 @@ DifferentialDriveWheelVelocities wheels =
 
 System.out.println(wheels.left + " " + wheels.right);</code></pre>
 <pre class="code"><code>1.7 2.3</code></pre>
-<p>The constructor takes the track width in <strong>meters</strong> (0.6 m here is a made-up example, not Shockwave's robot). The method <code class="inline">toWheelVelocities</code> is <strong>inverse kinematics</strong>: from the robot's motion to the wheels. WPILib's source shows it is two lines of arithmetic:</p>
+<p>The constructor takes the track width in <strong>meters</strong> (0.6 m here is a made-up example, not your team's robot). The method <code class="inline">toWheelVelocities</code> is <strong>inverse kinematics</strong>: from the robot's motion to the wheels. WPILib's source shows it is two lines of arithmetic:</p>
 <ul>
   <li><code class="inline">left = vx − (trackWidth / 2) × omega</code></li>
   <li><code class="inline">right = vx + (trackWidth / 2) × omega</code></li>
@@ -263,7 +263,7 @@ SwerveModuleVelocity module = new SwerveModuleVelocity(2.0, Rotation2d.fromDegre
 <tr><td>Back right</td><td>(−0.3, −0.3)</td><td>back, right</td></tr>
 </tbody>
 </table>
-<p>You give the kinematics the locations in a fixed order, and <strong>every array it returns follows that same order</strong>. This chapter uses front left, front right, back left, back right. The order is a decision to make <strong>once</strong> and use in the kinematics, in the code that owns the four modules, and in the logging (Chapter 47), because index 1 means a different corner in a different order and nothing says so. Shockwave's real module sizes, positions and order are facts about the robot, so they are put in the constants (Lesson 45.3), not guessed.</p>
+<p>You give the kinematics the locations in a fixed order, and <strong>every array it returns follows that same order</strong>. This chapter uses front left, front right, back left, back right. The order is a decision to make <strong>once</strong> and use in the kinematics, in the code that owns the four modules, and in the logging (Chapter 47), because index 1 means a different corner in a different order and nothing says so. Your team's real module sizes, positions and order are facts about the robot, so they are put in the constants (Lesson 45.3), not guessed.</p>
 <pre class="code"><code>import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.SwerveDriveKinematics;
 
@@ -439,7 +439,7 @@ boolean red = AllianceFlip.isRed();                 // Lesson 46.4: ask every lo
 double fieldVx = red ? forward : -forward;
 double fieldVy = red ? left : -left;
 ChassisVelocities field = new ChassisVelocities(fieldVx, fieldVy, omega);</code></pre>
-<p><code class="inline">AllianceFlip.isRed()</code> is the one from Lesson 46.4, and it is <strong>text only</strong> here because reading the alliance needs the Driver Station's library. The rule from that lesson applies in full: ask <strong>each loop</strong>, never keep the answer, and fall back to Red 1 when the alliance is unknown. The robot's own spin (<code class="inline">omega</code>) needs no change: left turns are left turns for both drivers.</p>
+<p><code class="inline">AllianceFlip.isRed()</code> is the one from Lesson 46.4, and it is <strong>text only</strong> here because reading the alliance needs the Driver Station's library. What that lesson said applies in full: ask <strong>each loop</strong>, never keep the answer, and fall back to Red 1 when the alliance is unknown. The robot's own spin (<code class="inline">omega</code>) needs no change: left turns are left turns for both drivers.</p>
 <p>This is <strong>not</strong> the alliance flip of Lesson 46.4. That one moves *places* on the field (a scoring target, a starting pose) to the other alliance's side. This one decides which way <strong>the driver's stick</strong> points. Both ask the same question, "are we red?", and neither is stored.</p>
 <h2>Zeroing the Gyro</h2>
 <p>The whole calculation is right only if the gyro's heading matches the robot's real heading on the field. The gyro starts with a heading of 0 at power-up, wherever the robot happens to point, so something has to line the two up. There are two ways, and they work together:</p>

@@ -79,7 +79,7 @@ BEATS = [
       <li><span class="num">2</span><span>A mechanism may drive toward a zero that is somewhere else (Lesson 41.4)</span></li>
       <li><span class="num">3</span><span>Print the type once at start-up so the Driver Station log shows it</span></li>
       <li><span class="num">4</span><span>Put check ROBOT on the pre-deploy checklist</span></li>
-      <li><span class="num">5</span><span>Automatic detection: which way Shockwave uses is a question for a mentor</span></li>
+      <li><span class="num">5</span><span>Automatic detection: which way your team uses is a question for a mentor</span></li>
     </ul></div>''',
         "speak": 'The weakness is that one line. If you deploy competition code to the practice robot, the offsets are wrong, and a mechanism may drive toward a zero that is somewhere else. Two habits reduce that risk. Print the robot type once at start-up, so the Driver Station log shows which one the code thinks it is on. And put check the robot type on the pre-deploy checklist. Automatic detection is a question for a mentor; this lesson does not assume one.',
     },

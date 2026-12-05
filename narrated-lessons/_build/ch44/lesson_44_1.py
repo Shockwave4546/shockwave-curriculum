@@ -75,7 +75,7 @@ double volts = feedforward.calculate(0.0);</code></pre>''',
     private static final double TOLERANCE_METERS = 0.02;
     private static final double MAX_VOLTS = 12.0;
 
-    // Example gains for this lesson's elevator, not Shockwave's real ones
+    // Example gains for this lesson's elevator, not your team's real ones
     private static final double KP_VOLTS_PER_METER = 24.0;
     private static final double KG_VOLTS = 0.5;
     private static final double KV_VOLTS_PER_METER_PER_SECOND = 12.0;

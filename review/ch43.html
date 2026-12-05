@@ -111,7 +111,7 @@ const DATA = {
       <p>The pieces talk only through the interface: the subsystem holds an <code class="inline">ElevatorIO</code> and an <code class="inline">ElevatorInputs</code>, and neither implementation knows the subsystem exists. A quick test of whether you kept the pattern is the <code class="inline">import</code> list: <code class="inline">Elevator.java</code> should contain no import that starts with <code class="inline">com.revrobotics</code>. Only the real implementation does.</p>
       <p>Chapter 20 used the word "subsystem" for this kind of class, and so does this chapter. In Commands v3 (Lesson 25.1) the class is a <code class="inline">Mechanism</code>: the object that commands require. It is the same idea with a different name, so <code class="inline">Elevator</code> will say <code class="inline">implements Mechanism</code>.</p>
       <h2>What This Chapter Builds</h2>
-      <p>All four lessons build one invented mechanism, a simple <strong>elevator</strong>: a NEO motor behind a gearbox, turning a drum that pulls a carriage up and down a rail. Its numbers (gear ratio, drum size, travel) are made up for the lessons. Shockwave's real mechanisms need their own numbers, but they follow the same shape, so what you learn here applies to every one of them.</p>
+      <p>All four lessons build one invented mechanism, a simple <strong>elevator</strong>: a NEO motor behind a gearbox, turning a drum that pulls a carriage up and down a rail. Its numbers (gear ratio, drum size, travel) are made up for the lessons. Your team's real mechanisms need their own numbers, but they follow the same shape, so what you learn here applies to every one of them.</p>
       <table>
 <thead><tr><th>Lesson</th><th>You build</th></tr></thead>
 <tbody>
@@ -261,7 +261,7 @@ import org.wpilib.hardware.bus.CANPort;
 
 public class ElevatorIOSparkMax implements ElevatorIO
 {
-    // Example values for this lesson's elevator, not Shockwave's real ones
+    // Example values for this lesson's elevator, not your team's real ones
     private static final CANPort CAN_PORT = CANPort.CAN_S0;
     private static final int CAN_ID = 10;
     private static final double GEAR_RATIO = 10.0;
@@ -468,7 +468,7 @@ import org.wpilib.hardware.bus.CANPort;
 
 public class ElevatorIOSparkFlex implements ElevatorIO
 {
-    // Example values for this lesson's elevator, not Shockwave's real ones
+    // Example values for this lesson's elevator, not your team's real ones
     private static final CANPort CAN_PORT = CANPort.CAN_S0;
     private static final int CAN_ID = 10;
     private static final double GEAR_RATIO = 10.0;
@@ -512,7 +512,7 @@ public class ElevatorIOSparkFlex implements ElevatorIO
     }
 }</code></pre>
       <p>Compare it with <code class="inline">ElevatorIOSparkMax</code> from Lesson 43.2. The differences are three words (<code class="inline">SparkFlex</code> for <code class="inline">SparkMax</code>, <code class="inline">SparkFlexConfig</code> for <code class="inline">SparkMaxConfig</code>) and the current-limit number, which depends on the motor. The rest is identical because both controllers share REV's <code class="inline">SparkBase</code> class. Now think about what did <strong>not</strong> change: <code class="inline">Elevator.java</code>, <code class="inline">ElevatorIO.java</code>, <code class="inline">ElevatorInputs.java</code>, <code class="inline">ElevatorIOSim.java</code>, every test that uses <code class="inline">FakeElevatorIO</code>, and every command. The only other edit is the one line in <code class="inline">Robot</code> that says which implementation to construct (Lesson 43.4).</p>
-      <p>Other teams that use a different company's motor controllers (CTRE's TalonFX, for instance) follow the same recipe: a new class that implements <code class="inline">ElevatorIO</code> and translates that vendor's units and signal types. A Shockwave <code class="inline">GyroIO</code> would work the same way for the Pigeon 2 (Lesson 42.4): a <code class="inline">GyroIO</code> interface, a real implementation that reads the Pigeon 2, and a simulation that integrates a turn rate.</p>
+      <p>Other teams that use a different company's motor controllers (CTRE's TalonFX, for instance) follow the same recipe: a new class that implements <code class="inline">ElevatorIO</code> and translates that vendor's units and signal types. A <code class="inline">GyroIO</code> for your robot would work the same way for the Pigeon 2 (Lesson 42.4): a <code class="inline">GyroIO</code> interface, a real implementation that reads the Pigeon 2, and a simulation that integrates a turn rate.</p>
       <p>What the IO layer gives you here is not "no work when hardware changes". It gives you <strong>a known place</strong> for the work, and a compiler that checks it: change the interface (add a method), and every implementation that forgot it stops compiling, so none can drift out of step.</p>
       <h2>Try It Yourself</h2>
       <p>Use your project from Lessons 43.1 and 43.2 (do not commit these changes). Add <code class="inline">ElevatorIOSim.java</code> to the project from this lesson, with the same <code class="inline">package</code> line as <code class="inline">Robot.java</code>, and make sure the interface and the inputs class are the full versions from Lesson 43.2. Then, in <code class="inline">Robot.java</code>, replace the line <code class="inline">Elevator elevator = new Elevator(new ElevatorIOStub());</code> with these three lines:</p>

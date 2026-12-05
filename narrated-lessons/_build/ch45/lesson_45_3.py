@@ -39,7 +39,7 @@ public final class Constants
     public static final boolean TUNING_MODE = false;
 
     // Every CAN ID in one place, matching the wiring sheet (Lesson 41.2).
-    // Example IDs: Shockwave's real list lives on the wiring sheet.
+    // Example IDs: your team's real list lives on the wiring sheet.
     public static final class CanIds
     {
         public static final int ELEVATOR_LEADER = 10;

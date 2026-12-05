@@ -179,12 +179,12 @@ public static Pose2d apply(Pose2d blue)
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Two Decisions Inside isRed()</h2><ul>
-      <li><span class="num">1</span><span>What to do when the alliance is unknown: Shockwave's rule is to assume Red 1</span></li>
+      <li><span class="num">1</span><span>What to do when the alliance is unknown: this lesson assumes Red 1; ask your team's standard</span></li>
       <li><span class="num">2</span><span>orElse(Alliance.RED) always gives the code an answer, but it is a guess until the Driver Station reports</span></li>
       <li><span class="num">3</span><span>The answer is not stored anywhere</span></li>
       <li><span class="num">4</span><span>isRed() asks every time, so the real alliance takes over as soon as it is reported</span></li>
     </ul></div>''',
-        "speak": "Two decisions are inside is red. First, what to do when the alliance is unknown. Shockwave's rule is to assume red one, the red alliance and station one: or else red always gives the code an answer. It is a guess, so a blue robot gets red answers until the Driver Station reports. Second, the answer is not stored anywhere. Is red asks every time it is called, so as soon as the Driver Station reports the real alliance, the right answer takes over.",
+        "speak": "Two decisions are inside is red. First, what to do when the alliance is unknown. This lesson assumes red one, the red alliance and station one. Ask what your team's standard is. Or else red always gives the code an answer. It is a guess, so a blue robot gets red answers until the Driver Station reports. Second, the answer is not stored anywhere. Is red asks every time it is called, so as soon as the Driver Station reports the real alliance, the right answer takes over.",
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">When to Flip</h2><ul>
@@ -303,10 +303,10 @@ class AllianceFlipTest
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Key Takeaways, Part 2</h2><ul>
       <li><span class="num">1</span><span>A pure flip with a switch over Symmetry runs and tests anywhere; flipping twice returns the original</span></li>
-      <li><span class="num">2</span><span>MatchState.getAlliance() returns an Optional&lt;Alliance&gt;, empty when the Driver Station has not said; Shockwave falls back to red one and asks every time</span></li>
+      <li><span class="num">2</span><span>MatchState.getAlliance() returns an Optional&lt;Alliance&gt;, empty when the Driver Station has not said; this lesson falls back to red one and asks every time</span></li>
       <li><span class="num">3</span><span>Flip at the moment of use and never store the result; never flip a measured pose or a layout tag</span></li>
     </ul></div>''',
-        "speak": 'A pure flip function with a switch over the symmetry enum can be run and unit tested anywhere, and flipping twice must return the original. Match state get alliance returns an optional, empty when the Driver Station has not said. Shockwave falls back to red one and asks again every time. And flip at the moment of use and never store the result, because the alliance can change after startup. Never flip a measured pose or a tag pose from the layout.',
+        "speak": 'A pure flip function with a switch over the symmetry enum can be run and unit tested anywhere, and flipping twice must return the original. Match state get alliance returns an optional, empty when the Driver Station has not said. This lesson falls back to red one and asks again every time. And flip at the moment of use and never store the result, because the alliance can change after startup. Never flip a measured pose or a tag pose from the layout.',
     },
     {
         "screen": '''<div class="scr-bullets"><h2 class="scr-h2">Try It Yourself</h2><ul>

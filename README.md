@@ -24,10 +24,8 @@ checking, is a separate repo.
 - **`OUTLINE.md`** — the source of truth. A plain-text chapter/item tree of the entire combined
   curriculum, with CSA/ORACLE/WPILIB/T5817 citations on every item, plus the reasoning behind
   every structural decision (why something moved, was dropped, was merged, is still open).
-- **`curriculum-ledger.html`** — a published, formatted view of the same structure (numbers,
-  names, existing/new status, source citations only — no rationale/prose, that all lives in
-  `OUTLINE.md`). Synced from `OUTLINE.md` one-way: edit the outline first, then mirror the
-  change here and republish. See the top of `OUTLINE.md` for the full sync-workflow rule.
+- **`curriculum-ledger.html`** — an old formatted view of the outline. No longer maintained (12-05-2026): the tracks
+  on the learning site show the table of contents.
 - **`docs/exercise-authoring-conventions.md`** — the rules for authoring `examples/` (worked
   examples) and `exercises/` (Multiple Choice, Micro-Parsons and Coding) content: the complexity rubric,
   the Micro-Parsons fragment-count rule, and a record of specific corrections made and why —
@@ -46,8 +44,8 @@ narrated lessons (Kokoro TTS). Exercises are Multiple Choice, Micro-Parsons and,
   staff-only until a mentor has reviewed them.
 - Team decisions: `docs/team-decisions.md`.
 - Mentor and student code review checklist: `docs/code-review-checklist.md`.
-- Team rules (12-05-2026): an unknown alliance is treated as Red 1; every command has a period (Auto, Teleop or
-  Anytime); opmodes start and end through the team parent class (Lesson 38.5).
+- Lessons do not set team standards (12-05-2026): they say "your team's standard" so students ask. Other teams may
+  use the course; each team keeps its standards elsewhere.
 - Version-sensitive facts, unconfirmed items and open questions: `docs/wpilib-version-tracking.md`.
   Per-chapter authoring briefs: `docs/new-chapters/`.
 
