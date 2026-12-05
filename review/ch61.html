@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.61 — Aiming &amp; Drive-to-Pose (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.61 — Aiming &amp; Drive-to-Pose</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps for your own laptop in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "61.1": {
+    title: "Heading Lock",
+    ref: "61.1 — Heading Lock (WPILib 2027 PIDController, MathUtil, ChassisVelocities and Commands v3 source; Lessons 38.2, 53.2, 56.3, 57.4, 58.2)",
+    body: `
+<p>The robot can now say where it is and which way it faces (Chapters 58 and 60). This chapter uses that knowledge to <strong>help the driver</strong>. The first helper is small and very useful: <strong>heading lock</strong>. While a button is held, the driver still moves the robot around with the left stick, and the code does the turning, holding the robot's front at a chosen direction on the field. Later lessons point the robot at a target (Lesson 61.2) and drive it all the way to a spot (Lessons 61.3 and 61.4). This chapter does not cover autonomous routines or path following: those are the chapters "Autonomous I" and "Autonomous II".</p>
+<p>All the gains, limits and speeds in this chapter are made-up example numbers. The field is the made-up example field of Lesson 46.1.</p>
+<h2>What Heading Lock Does</h2>
+<p>A drive command asks for three numbers (Lesson 56.1): forward velocity, sideways velocity and spin. Heading lock keeps the first two coming from the driver and replaces the third:</p>
+<table>
+<thead><tr><th>Part of the motion</th><th>Who decides it</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">vx</code>, <code class="inline">vy</code> (translation)</td><td>the driver's left stick, field-relative (Lesson 56.3)</td></tr>
+<tr><td><code class="inline">omega</code> (spin)</td><td>a controller that compares the robot's heading with a goal heading</td></tr>
+</tbody>
+</table>
+<p>The goal is a <strong>direction on the field</strong>, a <code class="inline">Rotation2d</code> in the 2027 frame (heading 0 faces +X, counter-clockwise positive). The measurement is the heading from the pose estimator, <code class="inline">getPose().getRotation()</code> (Lesson 58.2).</p>
+<h2>A PID Controller on the Heading</h2>
+<p>This is a <code class="inline">PIDController</code> (Lesson 53.2) whose measurement and setpoint are angles in <strong>radians</strong>. Its output is not a voltage this time. It is a <strong>spin rate in radians per second</strong>, because the drive subsystem already knows how to turn a requested spin into module commands (Lesson 57.3). So <code class="inline">kP</code> is "radians per second of spin for each radian of error". There is no feedforward here: when the robot is on target and the goal is still, the right spin is zero.</p>
+<pre class="code"><code>PIDController turn = new PIDController(4.0, 0.0, 0.0);   // example kP
+turn.enableContinuousInput(-Math.PI, Math.PI);
+
+double omega = turn.calculate(headingRadians, goalRadians);   // measurement first
+omega = Math.clamp(omega, -6.0, 6.0);                         // example limit, rad/s</code></pre>
+<p>The two lines that make it a <strong>heading</strong> controller are <code class="inline">enableContinuousInput</code> and the clamp.</p>
+<p><strong>Continuous input.</strong> Headings wrap around: +180 and -180 degrees are the same direction. Suppose the robot faces 170 degrees and the goal is -170. Without continuous input the error is -340 degrees and the robot spins almost all the way round. With it, the error is +20 degrees, the short way (Lesson 53.2). A robot's heading has no hard stop, so this is the right place for it. On the course's code checker with the made-up drivetrain below, the same 170 to -170 move turned the robot 20 degrees and arrived in 24 loops with continuous input, and 340 degrees in 69 loops without it.</p>
+<p><strong>The clamp.</strong> <code class="inline">calculate</code> does not clamp (Lesson 53.2). A 90-degree error with <code class="inline">kP</code> = 4 asks for 6.3 rad/s, and a 180-degree error asks for twice that. The limit keeps the spin at something the drivers are comfortable with. The module speeds are still desaturated inside <code class="inline">runVelocity</code> (Lesson 57.3), but that would slow the <strong>translation</strong> too, so limit the spin yourself.</p>
+<h2>Choosing kP</h2>
+<p>To see how the gain behaves, here is a made-up drivetrain: the spin the robot actually has moves a quarter of the way toward the spin you asked for in every 20 ms loop (a stand-in for the module loops and the robot's weight). The goal is a 90-degree turn from rest, with a 6 rad/s clamp. "Arrived" is the first time the error is under 2 degrees:</p>
+<table>
+<thead><tr><th><code class="inline">kP</code></th><th>Loops to arrive</th><th>Overshoot</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>84 (1.68 s)</td><td>none</td></tr>
+<tr><td>4</td><td>34 (0.68 s)</td><td>none</td></tr>
+<tr><td>8</td><td>19 (0.38 s)</td><td>3.8 degrees</td></tr>
+<tr><td>12</td><td>17 (0.34 s)</td><td>6.3 degrees</td></tr>
+</tbody>
+</table>
+<p>A bigger <code class="inline">kP</code> is faster up to a point, and then the robot swings past the goal. Your robot is not this made-up one, so tune on the real drivetrain the way Lesson 53.3 describes, starting low. If it needs damping, add a small <code class="inline">kD</code>, remembering the D kick of Lesson 53.2. Skip <code class="inline">kI</code>: it is rarely needed here, and it winds up whenever the robot is blocked.</p>
+<h2>The Command</h2>
+<p>Heading lock is a command on the drive subsystem. The translation half is the same code as the driver's command of Lesson 57.4, so move it into a small helper in <code class="inline">Drive</code> and let both commands use it:</p>
+<pre class="code"><code>// The translation half of Lesson 57.4's driveCommand: field-relative velocity from the left stick
+private ChassisVelocities driverTranslation(double forward, double left)
+{
+    double[] translation = Stick.shape(forward, left);
+    double side = AllianceFlip.isRed() ? 1.0 : -1.0;   // Lesson 56.3: blue's sticks point the other way
+    return new ChassisVelocities(
+        side * translation[0] * MAX_SPEED_METERS_PER_SECOND,
+        side * translation[1] * MAX_SPEED_METERS_PER_SECOND,
+        0.0);
+}</code></pre>
+<p>Then the command. The goal comes in as a <code class="inline">Supplier&lt;Rotation2d&gt;</code>, so it is read again <strong>every loop</strong>:</p>
+<pre class="code"><code>public Command headingLockCommand(DoubleSupplier forward, DoubleSupplier left, Supplier&lt;Rotation2d&gt; goalHeading)
+{
+    PIDController turn = new PIDController(HEADING_KP, 0.0, 0.0);
+    turn.enableContinuousInput(-Math.PI, Math.PI);
+
+    return run(coroutine -&gt; {
+        turn.reset();
+        while (true)
+        {
+            Rotation2d heading = getPose().getRotation();
+            Rotation2d goal = goalHeading.get();           // asked every loop
+
+            double omega = Math.clamp(
+                turn.calculate(heading.getRadians(), goal.getRadians()),
+                -MAX_AIM_OMEGA, MAX_AIM_OMEGA);
+
+            ChassisVelocities field = driverTranslation(forward.getAsDouble(), left.getAsDouble());
+            field.omega = omega;
+            runVelocity(field.toRobotRelative(heading));
+
+            Logger.recordOutput("HeadingLock/Goal", goal);
+            coroutine.yield();
+        }
+    })
+    .whenExited(() -&gt; runVelocity(new ChassisVelocities()))
+    .named("Heading Lock");
+}</code></pre>
+<p><code class="inline">HEADING_KP</code> and <code class="inline">MAX_AIM_OMEGA</code> are constants in your drive constants (Lesson 45.3), and <code class="inline">Logger.recordOutput</code> is Lesson 47.3's call. This is <strong>text only</strong>: it needs the drive subsystem and the logging library. Points worth reading slowly:</p>
+<ul>
+  <li><strong>The controller is made once</strong>, outside the body, and <strong>reset at the start</strong> of each run, so nothing from the last press leaks in.</li>
+  <li>The command <strong>never ends by itself</strong>. It runs until something cancels it.</li>
+  <li>The driver's rotation stick is <strong>ignored</strong> while it runs. That is a design choice, and Lesson 61.4 shows how to let a stick push take control back.</li>
+  <li>The translation uses <code class="inline">toRobotRelative(heading)</code>, exactly as in field-relative driving. The spin is not changed by that conversion.</li>
+</ul>
+<h2>Facing a Fixed Direction</h2>
+<p>The simplest goal is a constant direction. A direction written for the blue alliance gets flipped for red with Lesson 46.4's rule, asked each time. For "face away from my driver" (Lesson 56.3), red faces 0 degrees and blue 180:</p>
+<pre class="code"><code>driver.rightBumper().whileTrue(drive.headingLockCommand(
+    () -&gt; -driver.getLeftY(),
+    () -&gt; -driver.getLeftX(),
+    () -&gt; AllianceFlip.isRed() ? Rotation2d.ZERO : Rotation2d.PI));</code></pre>
+<p>The button is a choice that changes with each year's game and drivers (Lesson 57.4): change the name before <code class="inline">whileTrue</code> to move it.</p>
+<h2>The Handoff and the Cancel</h2>
+<p>The driver's command is the drive's <strong>default command</strong> (Lesson 57.4). Heading lock requires the same mechanism and has the same priority, so pressing the button interrupts the default (Lesson 38.2: on a tie the newer command takes over). <code class="inline">whileTrue</code> cancels it when the button is released, <code class="inline">whenExited</code> sends one stop request, and on the next scheduler loop the default command starts again from the top. The driver does nothing special: <strong>release the button and you have normal driving back.</strong></p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>In the constructor of your <code class="inline">Robot</code> class, add the import <code class="inline">org.wpilib.math.controller.PIDController</code> and these lines:<p><code class="inline">PIDController turn = new PIDController(4.0, 0.0, 0.0);</code></p><p><code class="inline">System.out.println(turn.calculate(Math.toRadians(170.0), Math.toRadians(-170.0)));</code></p></li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. You should see about <code class="inline">-23.7</code>: the long way round.</li>
+  <li>Add <code class="inline">turn.enableContinuousInput(-Math.PI, Math.PI);</code> before the print and run again. You should see about <code class="inline">1.40</code>: the short way, positive.</li>
+  <li>If your project has the simulated drive of Lesson 57.4, add <code class="inline">headingLockCommand</code> and <code class="inline">driverTranslation</code> to <code class="inline">Drive</code> and bind it as shown. Click <strong>Teleoperated</strong>, hold the button, push the left stick and watch <code class="inline">Drive/Pose</code> in AdvantageScope (Lesson 49.4): the drawn robot should turn to the goal and keep that heading while it moves.</li>
+  <li>Release the button. The robot should respond to the rotation stick again.</li>
+  <li>Change <code class="inline">HEADING_KP</code> to 12 and repeat. Plot the heading from <code class="inline">Drive/Pose</code> against <code class="inline">HeadingLock/Goal</code> in the Line Graph tab (Lesson 49.2) and see whether it overshoots.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Forgetting continuous input.</strong> The robot takes the long way round whenever the goal is across the +180 / -180 line.",
+      "<strong>Mixing degrees and radians.</strong> The controller was given a range of -pi to pi, so both the measurement and the goal must be in radians. <code class=\"inline\">getRadians()</code> on both.",
+      "<strong>Swapping the arguments of <code class=\"inline\">calculate</code>.</strong> The measurement comes first. Swapped, the error has the wrong sign and the robot spins away from the goal.",
+      "<strong>No clamp.</strong> A large error asks for a very fast spin.",
+      "<strong>Reading the goal once.</strong> A <code class=\"inline\">Rotation2d</code> captured when the command is built never follows the alliance or a moving target. Pass a supplier.",
+      "<strong>Applying the alliance sign flip to <code class=\"inline\">omega</code>.</strong> Only the driver's translation sticks flip. The controller's spin is computed from field headings and needs no change.",
+      "<strong>Using a different heading from the rest of the robot.</strong> Take it from the pose estimator, so a vision correction reaches heading lock too.",
+      "<strong>Not resetting the controller.</strong> Old error from the last press affects the first loops of the next one."
+    ],
+    takeaways: [
+      "Heading lock keeps translation with the driver and gives rotation to a <code class=\"inline\">PIDController</code> on the heading.",
+      "Its measurement and setpoint are field headings in radians, and its output is a spin rate in radians per second.",
+      "<code class=\"inline\">enableContinuousInput(-Math.PI, Math.PI)</code> takes the short way round, and the output must be clamped.",
+      "The goal is a <code class=\"inline\">Supplier&lt;Rotation2d&gt;</code>, read every loop, and flipped for the red alliance at the moment of use.",
+      "Reset the controller when the command starts, and stop the drive in <code class=\"inline\">whenExited</code>.",
+      "Held with <code class=\"inline\">whileTrue</code>, heading lock interrupts the default drive command, and releasing the button hands control back."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 38.2 (interruption and default commands), Lesson 46.4 (asking for the alliance at the moment of use), Lessons 47.3 and 49.2, Lesson 53.2 (<code class=\"inline\">PIDController</code>, continuous input, the clamp), Lesson 53.3 (tuning), Lesson 56.3 (field-relative driving and the alliance), Lesson 57.4 (the driver's command and bindings) and Lesson 58.2 (the pose's heading); <code class=\"inline\">PIDController</code> (<code class=\"inline\">calculate</code>, <code class=\"inline\">enableContinuousInput</code>, <code class=\"inline\">reset</code>), <code class=\"inline\">ChassisVelocities</code> (<code class=\"inline\">vx</code>, <code class=\"inline\">vy</code>, <code class=\"inline\">omega</code>, <code class=\"inline\">toRobotRelative</code>), <code class=\"inline\">CommandXboxController.rightBumper</code> and the Commands v3 builder (<code class=\"inline\">whenExited</code>) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source and class files); the template command <code class=\"inline\">joystickDriveAtAngle</code> in AdvantageKit 2027's Spark swerve template (<code class=\"inline\">v27.0.0-alpha-7</code>, read only; it uses a <code class=\"inline\">ProfiledPIDController</code> and 2026-style names) has the same idea; the wrap-around numbers and the gain table were run on the course's code checker (alpha 8) with a made-up drivetrain model; the command was compiled on the course's code checker against stand-ins for the drive, the logger and the alliance, and was not run; every gain and limit is made up · Deck context: none (this chapter is not from the 6328 decks)"
+  },
+  "61.2": {
+    title: "Aiming at a Target",
+    ref: "61.2 — Aiming at a Target (WPILib 2027 Translation2d, Rotation2d and PoseEstimator source; PhotonLib 2027 PhotonTrackedTarget; Lessons 46.4, 58.2, 59.3)",
+    body: `
+<p>Lesson 61.1's heading lock holds any direction you give it. Aiming is only a question of <strong>which</strong> direction to give it: the one that points the robot's mechanism at a target. There are two ways to find that direction. One uses the robot's <strong>estimated pose</strong> and the target's known place on the field. The other uses the <strong>camera's yaw</strong> to a tag (Lesson 59.3). This lesson builds both, says when each works, and covers the part that is easy to forget: what to do when the information is old or missing.</p>
+<p>The target is the example field's <code class="inline">FieldConstants.Blue.TARGET</code>, at (6.0, 1.0) (Lesson 46.3), flipped for red (Lesson 46.4). All numbers are made-up examples.</p>
+<h2>Which Side of the Robot Faces the Target</h2>
+<p>A robot does not aim with its "heading". It aims with a <strong>mechanism</strong>, and the mechanism may point out of the front, the back or a side. Write that as a constant, the mechanism's direction <strong>in the robot's frame</strong> (Lesson 33.1):</p>
+<table>
+<thead><tr><th>The mechanism points out of the</th><th><code class="inline">mechanismDirection</code></th></tr></thead>
+<tbody>
+<tr><td>front</td><td><code class="inline">Rotation2d.ZERO</code></td></tr>
+<tr><td>back</td><td><code class="inline">Rotation2d.PI</code></td></tr>
+<tr><td>left side</td><td><code class="inline">Rotation2d.CCW_90DEG</code></td></tr>
+</tbody>
+</table>
+<p>Which one is right depends on this year's robot. Put it in the constants (Lesson 45.3), never in the middle of the math.</p>
+<h2>Aiming from the Pose</h2>
+<p>The vector from the robot to the target has a direction on the field, the <strong>bearing</strong>. The robot's heading must be chosen so that <code class="inline">heading + mechanismDirection</code> equals that bearing, so:</p>
+<pre class="code"><code>// The robot heading that points the mechanism at a field point
+public static Rotation2d headingToAim(Translation2d robot, Translation2d target,
+                                      Rotation2d mechanismDirection, Rotation2d ifOnTop)
+{
+    Rotation2d bearing = target.minus(robot).getAngle().orElse(ifOnTop);
+    return bearing.minus(mechanismDirection);
+}</code></pre>
+<p><code class="inline">Translation2d.getAngle()</code> returns an <code class="inline">Optional&lt;Rotation2d&gt;</code> in WPILib 2027, because a zero-length vector has no direction (Lesson 46.3). On the course's code checker, with the robot at (3.0, -1.0) and the target at (6.0, 1.0):</p>
+<table>
+<thead><tr><th><code class="inline">mechanismDirection</code></th><th>Heading to hold</th></tr></thead>
+<tbody>
+<tr><td>front</td><td>33.7 degrees</td></tr>
+<tr><td>back</td><td>-146.3 degrees</td></tr>
+<tr><td>left side</td><td>-56.3 degrees</td></tr>
+</tbody>
+</table>
+<p>This is the <strong>heading to hold</strong>, a field heading. Lesson 46.3's <code class="inline">Targeting.angleToTarget</code> answers a different question, "how far is the target from the robot's front <strong>now</strong>", which is what a turret needs.</p>
+<h2>Plugging It Into Heading Lock</h2>
+<p>Because Lesson 61.1's command takes a <code class="inline">Supplier&lt;Rotation2d&gt;</code>, aiming is only a different supplier. It reads the pose and the alliance every loop, so the goal follows the robot as it drives:</p>
+<pre class="code"><code>driver.rightTrigger().whileTrue(drive.headingLockCommand(
+    () -&gt; -driver.getLeftY(),
+    () -&gt; -driver.getLeftX(),
+    () -&gt; Aiming.headingToAim(
+        drive.getPose().getTranslation(),
+        AllianceFlip.apply(FieldConstants.Blue.TARGET),      // flipped now, never stored
+        SHOOTER_DIRECTION,
+        drive.getPose().getRotation())));</code></pre>
+<p>The last argument is what to answer if the robot is somehow sitting on the target: its own heading, which means "do not turn". The button is again a choice for this year's drivers (Lesson 57.4).</p>
+<p>Pose-based aiming works <strong>anywhere on the field, with or without a tag in view</strong>. Its weakness: it is only as good as the pose. A sideways pose error of 0.2 m at 4 m from the target is an aim error of about 2.9 degrees, and nothing in the aim code can notice it.</p>
+<h2>Aiming from the Camera</h2>
+<p>A camera can measure the angle to a tag directly: <code class="inline">target.getYaw()</code> in degrees, positive to the left (Lesson 59.3; check the sign on your robot, since the PhotonVision documentation pages do not agree). It does not depend on odometry. It does depend on a tag being in view, on that tag marking the thing you want to hit, and on the camera being where you think it is.</p>
+<p>The trap is <strong>age</strong>. The yaw describes the picture, and the picture is tens of milliseconds old (Lesson 59.1). The robot has already turned since then. The fix is to turn the yaw into a <strong>field heading, using the heading the robot had when the picture was taken</strong>:</p>
+<pre class="code"><code>// yawDegrees comes from one picture, headingAtCapture is the robot's heading at that picture's timestamp
+public static Rotation2d headingFromCamera(Rotation2d headingAtCapture, Rotation2d cameraDirection,
+                                           double yawDegrees, Rotation2d mechanismDirection)
+{
+    Rotation2d bearing = headingAtCapture.plus(cameraDirection).plus(Rotation2d.fromDegrees(yawDegrees));
+    return bearing.minus(mechanismDirection);
+}</code></pre>
+<p>The heading at the time of capture comes from the pose estimator's history. <code class="inline">PoseEstimator</code> has <code class="inline">sampleAt(timestampSeconds)</code>, which returns an <code class="inline">Optional&lt;Pose2d&gt;</code> (empty when there is no history for that time), and the drive subsystem can offer it as a one-line method that returns the sampled pose's rotation. The timestamp is the result's own <code class="inline">getTimestampSeconds()</code> (Lesson 59.3). This part is text only:</p>
+<pre class="code"><code>// In Drive
+public Optional&lt;Rotation2d&gt; headingAt(double timestampSeconds)
+{
+    return poseEstimator.sampleAt(timestampSeconds).map(Pose2d::getRotation);
+}</code></pre>
+<p>How much does it matter? In a made-up simulation of a 30 degree turn, with <code class="inline">kP</code> = 4 and a yaw that is 100 ms old:</p>
+<table>
+<thead><tr><th>What the code does</th><th>Overshoot</th><th>Loops until it stays within 2 degrees</th></tr></thead>
+<tbody>
+<tr><td>Uses the old yaw as today's error</td><td>4.6 degrees</td><td>39</td></tr>
+<tr><td>Converts to a field heading with the heading at capture</td><td>none</td><td>27</td></tr>
+</tbody>
+</table>
+<p>With <code class="inline">kP</code> = 8 and a yaw that is 200 ms old, the first version swung 64 degrees past and had not settled after 300 loops, and the second overshot by 1.8 degrees and settled in 13. The first version steers by a view of the past.</p>
+<p>Two simplifications are inside <code class="inline">headingFromCamera</code>: it takes the camera's direction as a flat angle (a tilted camera's yaw is only close to this), and it ignores that the camera is not at the robot's center. Up close, that offset matters.</p>
+<h2>Which One to Use</h2>
+<table>
+<thead><tr><th></th><th>From the pose</th><th>From the camera's yaw</th></tr></thead>
+<tbody>
+<tr><td>Needs a tag in view</td><td>no</td><td>yes (at least recently)</td></tr>
+<tr><td>Depends on the odometry and vision estimate</td><td>fully</td><td>only for the heading history</td></tr>
+<tr><td>Target without a tag</td><td>yes</td><td>no</td></tr>
+<tr><td>Error sources</td><td>pose drift, wrong layout</td><td>camera mounting, latency, wrong tag</td></tr>
+<tr><td>Good choice when</td><td>the target is a place on the field</td><td>a tag is right at the thing you are aiming at and the pose is not trusted</td></tr>
+</tbody>
+</table>
+<h2>No Target and Old Targets</h2>
+<p>An aim command must decide what to do when it has nothing new:</p>
+<ul>
+  <li><strong>Check the ID.</strong> Only the tag you mean to aim at counts. Any other tag is "no target".</li>
+  <li><strong>Check the age.</strong> Compare the robot's clock now with the result's timestamp. In this example, a result older than 0.25 s is too old to start a new aim.</li>
+  <li><strong>With nothing new, keep the last goal</strong>, since it is a field heading and does not go stale while you turn. After a while with no sighting (a few seconds, say), give the driver back the rotation stick instead of holding a guess.</li>
+  <li><strong>Never aim at zero by accident.</strong> A missing value that turns into "heading 0" spins the robot toward the blue wall.</li>
+</ul>
+<p>Pose-based aiming has its own freshness question: is the estimate still good? Lesson 61.4 covers that.</p>
+<h2>Moving While Aiming</h2>
+<p>The driver can keep moving while the aim holds, and the goal heading changes as the robot moves. A controller that only reacts to error <strong>lags behind</strong> a moving goal. In a made-up run, a robot driving sideways at 2 m/s about 4 m from the target stayed about 7 degrees behind with <code class="inline">kP</code> = 4, and about 3.5 degrees behind with <code class="inline">kP</code> = 8. A game piece launched from a moving robot also carries the robot's velocity. Handling both, often called <strong>shooting on the move</strong>, is beyond this chapter. For now: slow down or stop before you shoot, and only report "aimed" when the heading error is small <strong>and</strong> the robot is slow enough.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add an <code class="inline">Aiming.java</code> class with <code class="inline">headingToAim</code> (imports <code class="inline">org.wpilib.math.geometry.Rotation2d</code> and <code class="inline">org.wpilib.math.geometry.Translation2d</code>).</li>
+  <li>In the <code class="inline">Robot</code> constructor print <code class="inline">Aiming.headingToAim(new Translation2d(3.0, -1.0), new Translation2d(6.0, 1.0), Rotation2d.PI, Rotation2d.ZERO)</code>. Run <strong>WPILib: Simulate Robot Code</strong>. You should see a rotation of about <code class="inline">-146.31</code> degrees.</li>
+  <li>Change the direction to <code class="inline">Rotation2d.ZERO</code> and then <code class="inline">Rotation2d.CCW_90DEG</code>. You should see about <code class="inline">33.69</code> and <code class="inline">-56.31</code> degrees.</li>
+  <li>If your simulated drive has heading lock (Lesson 61.1), bind the aim supplier shown in this lesson. Hold the button, drive around, and watch the drawn robot keep one side toward the target point. Add the target to the AdvantageScope 2D Field tab if you log it.</li>
+  <li>Switch the simulated alliance (Lesson 46.4's Try It Yourself) while holding the button. The robot should turn to face the other end.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Ignoring the mechanism direction.</strong> A rear shooter aimed with its front points exactly the wrong way.",
+      "<strong>Subtracting in the wrong order.</strong> <code class=\"inline\">target.minus(robot)</code> points from the robot to the target. The other order points away.",
+      "<strong>Aiming at the blue target as a red robot.</strong> Flip the target at the moment of use (Lesson 46.4). Never store the flipped point.",
+      "<strong>Feeding raw camera yaw to the controller.</strong> An old yaw makes the robot swing past. Convert it with the heading at capture time.",
+      "<strong>Using the heading of now with a yaw from earlier.</strong> That is the same mistake wearing a different hat.",
+      "<strong>Treating \"no target\" as zero.</strong> Keep the last goal, or give control back.",
+      "<strong>Aiming at any tag.</strong> Filter by ID.",
+      "<strong>Expecting the controller to keep up with a fast moving goal.</strong> It lags. Slow down for accuracy."
+    ],
+    takeaways: [
+      "Aiming is heading lock with a computed goal: bearing to the target minus the mechanism's direction on the robot.",
+      "Pose-based aiming works anywhere but is only as good as the pose.",
+      "Camera yaw aiming needs a tag, and must be converted to a field heading with the heading at the picture's timestamp (<code class=\"inline\">sampleAt</code>).",
+      "Check the tag ID and the age, and decide what happens with no target.",
+      "Flip the target for red at the moment of use.",
+      "A moving robot makes the aim lag; shooting on the move is a separate topic."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 33.1 (the robot frame), Lesson 45.3 (constants), Lesson 46.3 (<code class=\"inline\">FieldConstants.Blue.TARGET</code>, <code class=\"inline\">Targeting</code>), Lesson 46.4 (the alliance flip), Lesson 58.2 (the estimator), Lessons 59.1 and 59.3 (latency, yaw, timestamps, ambiguity) and Lesson 61.1; <code class=\"inline\">Translation2d.getAngle</code> (<code class=\"inline\">Optional</code>), <code class=\"inline\">Rotation2d</code> and <code class=\"inline\">PoseEstimator.sampleAt</code> were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files); PhotonLib's <code class=\"inline\">getYaw</code> and <code class=\"inline\">getTimestampSeconds</code> are as in Lesson 59.3 (not run); the table of headings, the 2.9 degree pose-error figure, the camera-latency table and the moving-target lag were run on the course's code checker (alpha 8) with made-up models; <code class=\"inline\">headingToAim</code> and <code class=\"inline\">headingFromCamera</code> were run there, and the drive method with <code class=\"inline\">sampleAt</code> was not run; all numbers are made up · Deck context: none (this chapter is not from the 6328 decks)"
+  },
+  "61.3": {
+    title: "Driving to a Pose",
+    ref: "61.3 — Driving to a Pose (WPILib 2027 PIDController, ProfiledPIDController, TrapezoidProfile and ChassisVelocities source; Lessons 54.1, 54.2, 56.3, 57.3, 58.2, 61.1)",
+    body: `
+<p>Heading lock controls one number, the spin. <strong>Drive-to-pose</strong> controls all three: it moves the robot to a goal <code class="inline">Pose2d</code> (a place <strong>and</strong> a heading), using the estimated pose of Chapter 58 as the measurement. A driver can use it to finish the last meter to a pickup spot exactly. This lesson builds the math. Lesson 61.4 turns it into a command that is safe to put on a button.</p>
+<h2>Three Errors, Three Controllers</h2>
+<p>The goal and the measurement are poses in the <strong>field frame</strong>, so the errors are too:</p>
+<table>
+<thead><tr><th>Error</th><th>From</th><th>Becomes</th></tr></thead>
+<tbody>
+<tr><td>goal X minus robot X</td><td>field X</td><td><code class="inline">vx</code>, field-relative, m/s</td></tr>
+<tr><td>goal Y minus robot Y</td><td>field Y</td><td><code class="inline">vy</code>, field-relative, m/s</td></tr>
+<tr><td>goal heading minus robot heading</td><td>heading, with continuous input</td><td><code class="inline">omega</code>, rad/s</td></tr>
+</tbody>
+</table>
+<p>The shortest version is three P controllers, the third being Lesson 61.1's:</p>
+<pre class="code"><code>double vx = xController.calculate(pose.getX(), goal.getX());
+double vy = yController.calculate(pose.getY(), goal.getY());
+double omega = headingController.calculate(
+    pose.getRotation().getRadians(), goal.getRotation().getRadians());</code></pre>
+<h2>From Field to Robot</h2>
+<p>These velocities are <strong>field-relative</strong>, and <code class="inline">runVelocity</code> takes robot-relative ones (Lesson 57.3). Convert with the robot's heading (Lesson 56.3):</p>
+<pre class="code"><code>ChassisVelocities robotRelative =
+    new ChassisVelocities(vx, vy, omega).toRobotRelative(pose.getRotation());</code></pre>
+<p>There is <strong>no alliance sign flip here</strong>. Lesson 56.3's flip turns a driver's stick into a field direction. These velocities were computed from field positions and are already field directions. The alliance matters only for the <strong>goal</strong>, which is flipped before it gets here.</p>
+<h2>Speed Limits</h2>
+<p>A 3 m error with <code class="inline">kP</code> = 2 asks for 6 m/s, which is not a polite request near people or walls. Clamp it, and clamp the <strong>vector</strong>, not each axis, for the reason Lesson 56.4 gave about sticks:</p>
+<pre class="code"><code>double speed = Math.hypot(vx, vy);
+if (speed &gt; MAX_SPEED)
+{
+    vx *= MAX_SPEED / speed;
+    vy *= MAX_SPEED / speed;
+}</code></pre>
+<p>In a made-up simulation of a move from (0, 0) to (3, 1) with a 2 m/s limit, clamping each axis on its own let the robot reach 2.47 m/s and wander 0.33 m off the straight line. Clamping the vector held 2.00 m/s and stayed on the line.</p>
+<h2>Profiles</h2>
+<p>A P controller starts with its biggest output, a step in speed that the wheels may not follow (Lesson 54.1). A <strong>trapezoid profile</strong> limits acceleration as well. <code class="inline">ProfiledPIDController</code> (Lesson 54.2) has a built-in profile, and its output is only the <strong>correction</strong>: for a velocity command you must add the profile's planned velocity, <code class="inline">getSetpoint().velocity</code>, as a feedforward.</p>
+<p>The tempting design is one profiled controller for X and one for Y. It works, but each profile plans on its own, so the two finish at different times and the path <strong>bends</strong>: on the same move, 0.50 m off the straight line. The cleaner design for a straight move is to profile <strong>the distance to the goal</strong> and point the resulting speed along the line to the goal:</p>
+<table>
+<thead><tr><th>Design (made-up move, (0, 0) to (3, 1))</th><th>Peak speed</th><th>Farthest off the line</th><th>Loops until it holds within 5 cm</th></tr></thead>
+<tbody>
+<tr><td>P on X and Y, each axis clamped</td><td>2.47 m/s</td><td>0.33 m</td><td>126</td></tr>
+<tr><td>P on X and Y, vector clamped</td><td>2.00 m/s</td><td>0.00 m</td><td>130</td></tr>
+<tr><td>A profile on X and one on Y</td><td>2.24 m/s</td><td>0.50 m</td><td>118</td></tr>
+<tr><td>One profile on the distance</td><td>2.10 m/s</td><td>0.00 m</td><td>122</td></tr>
+</tbody>
+</table>
+<p>(The profiled runs include the planned-velocity feedforward, with limits of 2 m/s and 2 m/s². Without the feedforward the distance version took 180 loops, because the correction had to do all the work. The 2.10 m/s peak comes from the correction added on top of the plan, which is why the class below clamps the final speed.)</p>
+<h2>WPILib 2027 Has No Holonomic Drive Controller</h2>
+<p>Older tutorials use <code class="inline">HolonomicDriveController</code>, a class that bundled the X, Y and heading controllers (it existed in 2026). <strong>WPILib 2027 does not have it</strong>, and no replacement class takes its place in the controller package. You build drive-to-pose from the parts you already know, as here. The <code class="inline">HolonomicTrajectory</code> classes in 2027 belong to path following, in "Autonomous II".</p>
+<h2>The DriveToPose Class</h2>
+<p>Here is the whole thing as one plain Java class. It has no hardware in it, so it runs on the course's code checker and in a unit test:</p>
+<pre class="code"><code>import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+
+public class DriveToPose
+{
+    private static final double MAX_SPEED_METERS_PER_SECOND = 2.0;        // example caps, below teleop
+    private static final double MAX_ACCEL_METERS_PER_SECOND_SQUARED = 2.0;
+    private static final double MAX_OMEGA_RADIANS_PER_SECOND = 4.0;
+    private static final double POSITION_TOLERANCE_METERS = 0.05;
+    private static final double HEADING_TOLERANCE_RADIANS = Math.toRadians(2.0);
+
+    private final ProfiledPIDController distance = new ProfiledPIDController(2.0, 0.0, 0.0,
+        new TrapezoidProfile.Constraints(MAX_SPEED_METERS_PER_SECOND, MAX_ACCEL_METERS_PER_SECOND_SQUARED));
+    private final PIDController heading = new PIDController(4.0, 0.0, 0.0);
+
+    public DriveToPose()
+    {
+        heading.enableContinuousInput(-Math.PI, Math.PI);
+    }
+
+    // Once, when the move starts
+    public void reset(Pose2d robot, Pose2d goal, ChassisVelocities fieldVelocity)
+    {
+        Translation2d toGoal = goal.getTranslation().minus(robot.getTranslation());
+        double meters = toGoal.getNorm();
+        double closingSpeed = meters &gt; 1e-6
+            ? (fieldVelocity.vx * toGoal.getX() + fieldVelocity.vy * toGoal.getY()) / meters
+            : 0.0;
+        distance.reset(meters, -closingSpeed);   // the distance shrinks, so its rate is negative
+        heading.reset();
+    }
+
+    // Once per loop: the robot-relative velocities to send to the drive
+    public ChassisVelocities calculate(Pose2d robot, Pose2d goal)
+    {
+        Translation2d toGoal = goal.getTranslation().minus(robot.getTranslation());
+        double meters = toGoal.getNorm();
+
+        double correction = distance.calculate(meters, 0.0);       // we want zero distance left
+        double speed = -(distance.getSetpoint().velocity + correction);
+        speed = Math.clamp(speed, -MAX_SPEED_METERS_PER_SECOND, MAX_SPEED_METERS_PER_SECOND);
+
+        double vx = meters &gt; 1e-6 ? speed * toGoal.getX() / meters : 0.0;
+        double vy = meters &gt; 1e-6 ? speed * toGoal.getY() / meters : 0.0;
+
+        double omega = Math.clamp(
+            heading.calculate(robot.getRotation().getRadians(), goal.getRotation().getRadians()),
+            -MAX_OMEGA_RADIANS_PER_SECOND, MAX_OMEGA_RADIANS_PER_SECOND);
+
+        return new ChassisVelocities(vx, vy, omega).toRobotRelative(robot.getRotation());
+    }
+
+    public boolean atGoal(Pose2d robot, Pose2d goal)
+    {
+        double meters = robot.getTranslation().getDistance(goal.getTranslation());
+        double headingError = robot.getRotation().minus(goal.getRotation()).getRadians();
+        return meters &lt; POSITION_TOLERANCE_METERS &amp;&amp; Math.abs(headingError) &lt; HEADING_TOLERANCE_RADIANS;
+    }
+}</code></pre>
+<p>Reading it:</p>
+<ul>
+  <li><strong><code class="inline">reset</code> sets the profile to the truth</strong> (Lesson 54.2): the distance left now, and how fast that distance is shrinking now (the robot's velocity along the line to the goal, negative because the distance goes down). A robot that starts moving does not get a plan that thinks it is standing still. The velocity passed in must be <strong>field-relative</strong>: <code class="inline">getChassisVelocities().toFieldRelative(heading)</code>.</li>
+  <li><strong>The profile's goal is zero distance.</strong> Its speed is negative while the distance shrinks, hence the minus sign.</li>
+  <li><strong>At the goal</strong>, the distance is tiny and has no direction, so the code sends no translation there.</li>
+  <li><strong><code class="inline">atGoal</code></strong> checks the real pose, not the profile's plan: within 5 cm and 2 degrees. <code class="inline">Rotation2d.minus</code> wraps, so the heading check works across the +180 / -180 line.</li>
+</ul>
+<p>Run on the course's code checker with the made-up drivetrain (each actual velocity moves a quarter of the way to the command per loop), starting at (4.0, -1.0) facing 90 degrees and driving to the example pickup pose (6.5, -3.5) facing 180 degrees: peak speed 2.00 m/s, never off the straight line, and inside the tolerance for 10 loops in a row after 132 loops (2.6 seconds).</p>
+<h2>Tolerances</h2>
+<p>Choose tolerances your robot can really reach. Odometry noise, wheel slip and the vision corrections all move the estimate by centimeters, so a 1 mm tolerance never succeeds. Use the distance as one number (a circle), not X and Y separately (a square that is larger on the diagonal). Require a few loops in a row inside the tolerance before calling it done, so a robot that passes through the goal at speed does not count.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run in a project when this lesson was written (the class itself was run on the course's code checker), so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add <code class="inline">DriveToPose.java</code> to your project, with its imports.</li>
+  <li>In the <code class="inline">Robot</code> constructor, build one, call <code class="inline">reset</code> with <code class="inline">new Pose2d(4.0, -1.0, Rotation2d.fromDegrees(90.0))</code>, the goal <code class="inline">new Pose2d(6.5, -3.5, Rotation2d.fromDegrees(180.0))</code> and <code class="inline">new ChassisVelocities()</code>, then print one <code class="inline">calculate</code> of the same pose and goal.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. The first <code class="inline">omega</code> should be the 4.0 limit, and <code class="inline">vx</code> and <code class="inline">vy</code> should be small, because the profile has only just started speeding up.</li>
+  <li>Change the robot's heading in the call to 0 degrees and compare <code class="inline">vx</code> and <code class="inline">vy</code>: the same field motion has different robot-relative numbers.</li>
+  <li>Print <code class="inline">controller.atGoal(goal, goal)</code>. It should be <code class="inline">true</code>.</li>
+  <li>Delete the added lines when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Forgetting <code class=\"inline\">toRobotRelative</code>.</strong> At heading 0 it looks perfect, and at any other heading the robot drives the wrong way.",
+      "<strong>Flipping the velocities for the alliance.</strong> Only the goal is flipped. These velocities are already field directions.",
+      "<strong>Clamping X and Y separately.</strong> The path bends and the diagonal is faster than the limit.",
+      "<strong>Using <code class=\"inline\">ProfiledPIDController</code>'s output alone as a velocity.</strong> It is only the correction. Add the setpoint's velocity.",
+      "<strong>Not resetting the profile.</strong> It plans from the wrong place and the wrong speed.",
+      "<strong>Passing robot-relative velocity to <code class=\"inline\">reset</code>.</strong> The profile's closing speed comes out wrong whenever the heading is not zero.",
+      "<strong>No continuous input on the heading.</strong> The robot spins the long way.",
+      "<strong>A tolerance too small for the sensors.</strong> The command never finishes."
+    ],
+    takeaways: [
+      "Drive-to-pose uses the estimated pose as the measurement and drives X, Y and heading toward a goal pose.",
+      "Compute field-relative velocities, then <code class=\"inline\">toRobotRelative</code> with the current heading.",
+      "Limit the speed as a vector, and use a profile to limit acceleration.",
+      "A <code class=\"inline\">ProfiledPIDController</code> gives a correction: add the setpoint velocity, and reset it with the current distance and speed.",
+      "Profiling the distance to the goal keeps the path straight.",
+      "WPILib 2027 has no <code class=\"inline\">HolonomicDriveController</code>; assemble the pieces yourself, with realistic tolerances."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 54.1 (why a profile), Lesson 54.2 (<code class=\"inline\">ProfiledPIDController</code>, <code class=\"inline\">reset</code>, goal and setpoint), Lesson 56.3 (field and robot frames), Lesson 56.4 (limit a vector, not axes), Lesson 57.3 (<code class=\"inline\">runVelocity</code>), Lesson 58.2 (the pose) and Lesson 61.1 (heading with continuous input); <code class=\"inline\">PIDController</code>, <code class=\"inline\">ProfiledPIDController</code>, <code class=\"inline\">TrapezoidProfile.Constraints</code>, <code class=\"inline\">ChassisVelocities</code> and <code class=\"inline\">Translation2d</code> were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source and class files); <code class=\"inline\">HolonomicDriveController</code> was confirmed present in the 2026 sources (tag <code class=\"inline\">v2026.1.1</code>) and absent from the 2027 alpha 8 jar and from allwpilib <code class=\"inline\">main</code> (controller directory, checked 12-05-2026); both tables' numbers and the <code class=\"inline\">DriveToPose</code> run were run on the course's code checker (alpha 8) with a made-up drivetrain model; all gains, limits and tolerances are made up · Deck context: none (this chapter is not from the 6328 decks)"
+  },
+  "61.4": {
+    title: "Making It Driver-Safe",
+    ref: "61.4 — Making It Driver-Safe (WPILib 2027 Commands v3 builder, Timer and Pose2d source; Lessons 38.2, 46.4, 47.3, 49, 57.4, 58.4, 60.4, 61.3)",
+    body: `
+<p>Lesson 61.3 wrote the math that drives to a pose. A robot that moves by itself while a person holds a controller needs more than math. This lesson is about the <strong>command around it</strong>: when it may start, how it ends, how the driver takes over, what to log, how to test it, and what it cannot fix. The limits here are made-up examples; your mentors and drivers decide the real ones.</p>
+<h2>Finish or Hold</h2>
+<p>A command that drives to a pose can end two ways, and the choice changes how the driver uses it:</p>
+<table>
+<thead><tr><th>Kind</th><th>It ends when</th><th>Good for</th></tr></thead>
+<tbody>
+<tr><td><strong>Finishes</strong></td><td>the robot has been at the goal for several loops</td><td>a one-time move: "go to the pickup and stop"</td></tr>
+<tr><td><strong>Holds</strong></td><td>only when canceled; keeps correcting</td><td>staying on a spot while a mechanism works or someone bumps you</td></tr>
+</tbody>
+</table>
+<p>Bound with <code class="inline">whileTrue</code>, either one stops when the button is released. A finishing command that can never reach its tolerance only ends when released, so a timeout (Lesson 37.2) is one more safety net. The command below <strong>finishes</strong>. To make it hold, remove the loop's exit test and let <code class="inline">whileTrue</code> do the ending.</p>
+<h2>Don't Start on a Bad Pose</h2>
+<p>Drive-to-pose trusts the pose completely, and the pose estimator does not tell you how good its answer is. Your code has to decide, from things it can know. Three example gates:</p>
+<pre class="code"><code>static String refusal(Pose2d robot, Pose2d goal, double visionAgeSeconds)
+{
+    if (visionAgeSeconds &gt; MAX_VISION_AGE_SECONDS)
+    {
+        return "vision too old";
+    }
+    if (Math.abs(goal.getX()) &gt; FIELD_LENGTH / 2.0 || Math.abs(goal.getY()) &gt; FIELD_WIDTH / 2.0)
+    {
+        return "goal off the field";
+    }
+    if (robot.getTranslation().getDistance(goal.getTranslation()) &gt; MAX_ASSIST_DISTANCE_METERS)
+    {
+        return "too far";
+    }
+    return "ok";
+}</code></pre>
+<ul>
+  <li><strong>Recent vision.</strong> Odometry drifts (Lesson 58.4). If no vision measurement has been <strong>accepted</strong> (Lesson 60.4) lately, the pose could be well off. The drive records the timestamp of the last accepted measurement where it hands measurements to the estimator, and the age is the robot's clock now minus that. Start the record as "never", so a robot that has seen nothing is refused.</li>
+  <li><strong>Goal on the field.</strong> A goal outside the walls is a typo or a double flip. With the center origin, the test uses half the length and width (Lesson 60.4).</li>
+  <li><strong>Close enough.</strong> A long move through a crowded field is not an assist. The assist is for the last stretch.</li>
+</ul>
+<p>The examples use 2.0 s, 3.0 m and the 16 m by 8 m field. A robot with no camera cannot use the first gate, so the team chooses what else to trust. Refusing is quiet for the driver, so <strong>log the reason</strong>, and consider a light or a message.</p>
+<h2>The Command</h2>
+<p>This puts the gates, Lesson 46.4's flip, Lesson 61.3's controller and the stop together. It is <strong>text only</strong>:</p>
+<pre class="code"><code>public Command driveToPoseCommand(Pose2d blueGoal, BooleanSupplier driverOverride)
+{
+    DriveToPose controller = new DriveToPose();
+
+    return run(coroutine -&gt; {
+        Pose2d goal = AllianceFlip.apply(blueGoal);           // the alliance, asked now
+        String reason = refusal(getPose(), goal, Timer.getTimestamp() - lastVisionSeconds);
+        Logger.recordOutput("DriveToPose/Goal", goal);
+        Logger.recordOutput("DriveToPose/Start", reason);
+        if (!reason.equals("ok"))
+        {
+            return;                                           // nothing moves
+        }
+
+        controller.reset(getPose(), goal, getChassisVelocities().toFieldRelative(getPose().getRotation()));
+
+        int loopsAtGoal = 0;
+        while (loopsAtGoal &lt; 10)                              // 0.2 s inside the tolerance
+        {
+            Pose2d pose = getPose();
+            runVelocity(controller.calculate(pose, goal));
+            loopsAtGoal = controller.atGoal(pose, goal) ? loopsAtGoal + 1 : 0;
+            Logger.recordOutput("DriveToPose/DistanceLeft",
+                pose.getTranslation().getDistance(goal.getTranslation()));
+            coroutine.yield();
+        }
+    })
+    .until(driverOverride)
+    .whenExited(() -&gt; runVelocity(new ChassisVelocities()))
+    .named("Drive To Pose");
+}</code></pre>
+<p>(<code class="inline">lastVisionSeconds</code> is a field of <code class="inline">Drive</code>, initialized to <code class="inline">Double.NEGATIVE_INFINITY</code> and set to each accepted measurement's timestamp. <code class="inline">Timer.getTimestamp()</code> is the robot's clock of Lesson 35.2.) Four things to notice:</p>
+<ol>
+  <li><strong>The goal is flipped inside the body</strong>, when the command starts, not when it was built. Build-time flipping freezes whatever the alliance was then (Lesson 46.4).</li>
+  <li><strong>The speed is capped inside <code class="inline">DriveToPose</code></strong>, at 2 m/s in the example, half the teleop top speed of Lesson 57.4. An assist that is faster than the driver expects is not an assist.</li>
+  <li><strong><code class="inline">whenExited</code> stops the drive</strong> however the command ends: arrived, refused, released, or overridden (Lesson 38.2).</li>
+  <li><strong>The drive is required</strong>, so the default command is paused while this runs and comes back after it.</li>
+</ol>
+<h2>Driver Override</h2>
+<p>The driver must always be able to take over, instantly, without thinking about which button. Releasing the held button does that. Add a second way: <strong>moving a stick</strong> ends the command.</p>
+<pre class="code"><code>BooleanSupplier override = () -&gt;
+    Math.hypot(driver.getLeftX(), driver.getLeftY()) &gt; 0.3 || Math.abs(driver.getRightX()) &gt; 0.3;
+
+driver.leftBumper().whileTrue(drive.driveToPoseCommand(FieldConstants.Blue.PICKUP, override));</code></pre>
+<p>The threshold of 0.3 is an example: high enough that a resting or lightly bumped stick does not cancel, low enough that a deliberate push does. Because <code class="inline">whileTrue</code> starts only when the button goes from released to pressed, a command that ended by override does <strong>not</strong> restart while the button is still held. The driver has to let go and press again, which is what you want. The button mapping is a choice that changes with each year's game (Lesson 57.4).</p>
+<h2>Log Goal and Actual</h2>
+<p>When something goes wrong, you want to see where the robot was told to go and where it believed it was. The command logs <code class="inline">DriveToPose/Goal</code>, <code class="inline">DriveToPose/Start</code> and <code class="inline">DriveToPose/DistanceLeft</code> (Lesson 47.3). In AdvantageScope (Chapter 49), drag the goal into the <strong>2D Field</strong> tab as a ghost and the drive's <code class="inline">Drive/Pose</code> as a robot, and plot the distance left in the Line Graph tab. A distance that falls smoothly and settles is healthy. One that wobbles points to gains that are too high, and one that stalls short points to gains too low or a tolerance too tight.</p>
+<h2>Testing It</h2>
+<p>Work up in steps, as in Lesson 57.4:</p>
+<ol>
+  <li><strong>Simulation.</strong> The simulated robot has no slip and no error, so it tests the logic (signs, the frames, the flip, the gates, the override), not the accuracy.</li>
+  <li><strong>On blocks</strong>, wheels off the floor, only to check directions. The wheels turn, so odometry believes the robot moves, but the <strong>gyro does not turn</strong>. The heading therefore never reaches its goal, and the wheels keep spinning to turn. That is expected, and a reason to keep a hand on the button.</li>
+  <li><strong>Open floor</strong>, with a low speed cap, a mentor ready to disable the robot, and nobody near the path.</li>
+  <li>Then raise the speed, and only then use it near field pieces.</li>
+</ol>
+<h2>What It Cannot Fix</h2>
+<p>Drive-to-pose drives the <strong>estimate</strong> to the goal. If the estimate is wrong, the robot goes to the wrong place and the logs say everything is fine: if the estimate is 0.3 m off, the robot stops 0.3 m from the real spot while the distance left reads zero. Better vision, calibration and a correct layout fix that, not gains. It also cannot fix a wrong goal, a wrong start pose or a layout that does not match the field. And it <strong>does not avoid anything</strong>: it heads straight for the goal through walls, robots and game pieces. Planning paths around obstacles belongs to the chapter "Autonomous II".</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add <code class="inline">refusal</code> to a scratch class and print it for four inputs: vision age 0.5 s with a goal 1 m away (<code class="inline">ok</code>), age 5 s (<code class="inline">vision too old</code>), a goal at x = 9 (<code class="inline">goal off the field</code>) and a goal 4 m away (<code class="inline">too far</code>).</li>
+  <li>If your simulated drive has <code class="inline">DriveToPose</code>, add <code class="inline">driveToPoseCommand</code>. In simulation there may be no vision, so set <code class="inline">lastVisionSeconds</code> to the current time in a scratch line, and remove that line afterward.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>, click <strong>Teleoperated</strong>, hold the button, and watch the robot in the 2D Field tab.</li>
+  <li>Press and hold again, then push the left stick. The command should stop and your stick should drive.</li>
+  <li>Release the button and push the stick: normal driving.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>No check before starting.</strong> Starting with a stale pose sends the robot somewhere you did not mean.",
+      "<strong>Flipping when the command is built.</strong> The alliance may change afterward. Flip inside the body.",
+      "<strong>No stop at the end.</strong> Without <code class=\"inline\">whenExited</code>, a command that ends can leave the last velocity running.",
+      "<strong>No override.</strong> A driver who cannot take over will disable the robot, or hit something.",
+      "<strong>Teleop speed in an assist.</strong> Use a lower cap.",
+      "<strong>Testing only in simulation.</strong> It cannot show slip, drift or a bad camera.",
+      "<strong>Expecting the heading to arrive on blocks.</strong> The gyro does not turn there.",
+      "<strong>Trusting \"distance left: 0\".</strong> It is the distance in the estimate, not on the carpet. Check the real spot with a tape measure."
+    ],
+    takeaways: [
+      "Decide whether the command finishes at the goal or holds it, and bind it with <code class=\"inline\">whileTrue</code> so release cancels it.",
+      "Refuse to start with an old vision measurement, a goal off the field or a goal too far away, and log the reason.",
+      "Flip the goal for the alliance when the command starts, cap its speed and always stop in <code class=\"inline\">whenExited</code>.",
+      "Let a stick push override it, and keep the button mapping easy to change.",
+      "Log the goal and the actual pose, and test in simulation, then on blocks, then on open floor at low speed.",
+      "It cannot fix a wrong pose or avoid obstacles."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 35.2 (<code class=\"inline\">Timer</code>), Lesson 38.2 (interruption, cleanup), Lesson 46.4 (flip at the moment of use), Lesson 47.3 and Chapter 49 (logging and AdvantageScope), Lesson 57.4 (the first-drive checklist and bindings), Lesson 58.4 (drift), Lesson 60.4 (accepting a measurement, the center-origin field test) and Lessons 61.1 and 61.3; the Commands v3 builder (<code class=\"inline\">run</code>, <code class=\"inline\">until</code>, <code class=\"inline\">whenExited</code>, <code class=\"inline\">named</code>), <code class=\"inline\">CommandXboxController.leftBumper</code>, <code class=\"inline\">Timer.getTimestamp</code> and <code class=\"inline\">Pose2d.getTranslation</code> were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (class files); the command and <code class=\"inline\">refusal</code> were compiled on the course's code checker against stand-ins for the drive, the logger, the alliance and the field, and the command was not run; the behavior on blocks follows from how odometry and the gyro work (Lesson 58.1) and was not tested on hardware; all limits are made up · Deck context: none (this chapter is not from the 6328 decks)"
+  }
+};
+
+let currentItem = "61.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

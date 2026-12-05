@@ -199,3 +199,15 @@ Sources: PhotonVision repo `main` (commit 592690a, 12-02-2026; docs read as page
 **Unconfirmed**: UI labels (docs pages only, Try It steps not run); AdvantageKit logging of `Transform3d` (stored as `Pose3d`); `Alert` 3-argument constructor from Lesson 51.3.
 
 **Open for Joe**: camera model/coprocessor/mounts/resolution/names; robot origin for `robotToCamera` (floor under the drivetrain center used; PhotonVision says robot center); which field layout events use and whether the coprocessor uses center origin and the same file as robot code; gate thresholds (ambiguity 0.2, 4 m, 0.5 m height, 2 rad/s, std dev baselines 0.02 m / 0.06 rad from AdvantageKit's template) are labeled examples; PhotonLib already in the practice robot project?; top speed for latency examples; `Scheduler.addPeriodic` with a plain `Vision` class instead of a `Mechanism`.
+
+## Ch.61 (Aiming & Drive-to-Pose) — 12-05-2026
+- `HolonomicDriveController` exists in 2026 (`v2026.1.1`) but not in the alpha-8 jar or allwpilib `main` (head 55cd855); no replacement class found.
+- `PIDController` and `ProfiledPIDController` (`reset(position, velocity)`, `enableContinuousInput`, `getSetpoint().velocity`) run on Piston; with continuous input, `ProfiledPIDController.calculate` changes the goal state object it holds.
+- Used: `PoseEstimator.sampleAt(double)` -> `Optional<Pose2d>`; `Translation2d.getAngle()` -> `Optional`; `ChassisVelocities.toRobotRelative`/`toFieldRelative` (public `vx`,`vy`,`omega`); Commands v3 builder `until`, `whenExited`, `named`; `CommandXboxController.leftBumper/rightBumper/rightTrigger`.
+- Unconfirmed: PhotonLib yaw sign/timestamps; behavior on blocks is reasoned, not observed; `whenExited` on `until` end read from source, not run; v3 methods compiled against stand-ins, not run; simulation tables use a made-up drivetrain model.
+- AdvantageKit `joystickDriveAtAngle` template still uses 2026 names (provenance only).
+- Open for Joe: mechanism facing side; example gains/limits (heading kP 4, drive-to-pose kP 2, 2.0 m/s, 5 cm / 2 deg for 10 loops); vision freshness gate 2.0 s and 3.0 m max; override threshold 0.3; example buttons (right bumper heading lock, right trigger aim, left bumper drive to pose); 0.25 s stale camera aim.
+
+## Autonomous readiness check — 12-05-2026
+- PathPlanner (mjansen4857/pathplanner): latest release v2026.1.2; no 2027 release. Branch `2027` (last commit 10-04-2026) builds against WPILib 2027.0.0-alpha-7 and `AutoBuilder.java` imports Commands **v2** (`org.wpilib.command2`); the course teaches Commands v3. Blocker/decision for Ch.63.
+- Choreo: pre-release v2027.0.0-alpha-3 (09-13-2026); its Commands v3 / WPILib alpha-8 support not checked.

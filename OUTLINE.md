@@ -182,7 +182,7 @@ OPTIONAL / ADVANCED TOPICS
     28.4 Recursive Searching and Sorting                CSA 4.17    [new]
 ```
 
-## Ch.29-62: FRC robot-programming topics (from Team 6328's full deck)
+## Ch.29-63: FRC robot-programming topics (from Team 6328's full deck)
 
 Pulled in 2026-09-22 from `mechacoder-full-deck.html` (one chapter per 6328 lesson); **reordered and
 renumbered 11-30-2026 per Joe** into 10 sections in teaching order. All were still placeholders at the
@@ -236,8 +236,9 @@ VISION
 59  PhotonVision                            (new; 6328's vision lesson is Limelight)  [written 12-04-2026, voice Echo]
 60  AprilTags & Pose                        (6328 vision-1; vision as a second sensor into the pose estimator)  [written 12-04-2026, voice Heart]
 AUTONOMOUS & PATHS
-61  Autonomous I                            (6328 auto-1)
-62  Autonomous II: PathPlanner & Trajectories (6328 auto-2)
+61  Aiming & Drive-to-Pose                  (new, Joe 12-05-2026; heading lock, aiming, drive to a pose; leads into auto)
+62  Autonomous I                            (6328 auto-1)
+63  Autonomous II: PathPlanner & Trajectories (6328 auto-2)
 ```
 
 ## Dropped from the deck, absorbed elsewhere
