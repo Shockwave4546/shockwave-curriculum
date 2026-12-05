@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.62 — Autonomous I (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.62 — Autonomous I</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps for your own laptop in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "62.1": {
+    title: "How Autonomous Runs",
+    ref: "62.1 — How Autonomous Runs (WPILib 2027 OpMode, Autonomous, OpModeRobot, Commands v3 Scheduler and BindingScope source; Lessons 25.7, 38.3, 46.4, 55.3, 57.4, 58.3)",
+    body: `
+<p>In autonomous nobody holds a controller. Your code starts by itself, drives the robot and its mechanisms, and has to stop at the right time. Everything the earlier chapters built (commands, mechanisms, the pose estimator, drive-to-pose) now has to run with no person to catch a mistake. This chapter, "Autonomous I", builds routines from those parts. This first lesson is about the frame around a routine: what starts it, what ends it, and what has to be true before the robot moves.</p>
+<p>The field is the made-up example field of Lesson 46.1, and every time, speed and tolerance in this chapter is a made-up example number. How long the autonomous period lasts is set by each season's game manual, so this chapter does not state it. Following curved paths is a different technique and belongs to the chapter "Autonomous II".</p>
+<h2>The Autonomous OpMode</h2>
+<p>In WPILib 2027, autonomous code lives in an <strong>opmode</strong> (Lesson 25.7): a class that implements <code class="inline">OpMode</code> and carries the <code class="inline">@Autonomous</code> annotation. <code class="inline">OpModeRobot</code> finds annotated classes in your robot's package and its subpackages, and the Driver Station lists them by name. The class must be public, with a public constructor that takes your <code class="inline">Robot</code> (or takes nothing).</p>
+<p>The framework calls these methods. All of them have empty default versions, so you write only the ones you need:</p>
+<table>
+<thead><tr><th>Method</th><th>When the framework calls it</th></tr></thead>
+<tbody>
+<tr><td>the constructor</td><td>when the opmode is <strong>selected</strong> on the Driver Station, while the robot is disabled</td></tr>
+<tr><td><code class="inline">disabledPeriodic()</code></td><td>over and over while it is selected and the robot is disabled</td></tr>
+<tr><td><code class="inline">start()</code></td><td><strong>once</strong>, when the robot becomes enabled</td></tr>
+<tr><td><code class="inline">periodic()</code></td><td>every loop while enabled</td></tr>
+<tr><td><code class="inline">end()</code></td><td>when the robot disables, or another opmode is selected while enabled</td></tr>
+<tr><td><code class="inline">close()</code></td><td>after that. The object is thrown away and never used again</td></tr>
+</tbody>
+</table>
+<p>There is no separate "autonomous hook" on the <code class="inline">Robot</code> class. Older code has <code class="inline">autonomousInit()</code> and a <code class="inline">getAutonomousCommand()</code> method. In an opmode project, <code class="inline">start()</code> does that job.</p>
+<p>Here is a complete autonomous opmode. It is <strong>text only</strong>, because it uses the team's robot classes:</p>
+<pre class="code"><code>@Autonomous(name = "Score Then Pickup")
+public class ScoreThenPickupAuto implements OpMode
+{
+    private final Robot robot;
+    private Command routine;
+
+    public ScoreThenPickupAuto(Robot robot)
+    {
+        this.robot = robot;
+    }
+
+    @Override
+    public void start()
+    {
+        routine = Autos.scoreThenPickup(robot.drive, robot.flywheel);   // Lesson 62.2
+        Scheduler.getDefault().schedule(routine);
+    }
+
+    @Override
+    public void end()
+    {
+        Scheduler.getDefault().cancel(routine);
+    }
+}</code></pre>
+<p>Two things differ from the opmode in Lesson 25.7. The routine is <strong>built in <code class="inline">start()</code></strong>, not in the constructor, so anything it reads is read when the robot is about to move. And there is an <strong><code class="inline">end()</code> method that cancels the routine</strong>. The next two sections explain why.</p>
+<h2>What the Scheduler Does at the Start</h2>
+<p><code class="inline">Robot.robotPeriodic()</code> runs <code class="inline">Scheduler.getDefault().run()</code> (Lesson 25.7). When the robot enables, the framework calls <code class="inline">start()</code> and then, in the same loop, <code class="inline">robotPeriodic()</code>. So the routine you schedule in <code class="inline">start()</code> is queued and takes its first turn in that same loop.</p>
+<p>Because <code class="inline">start()</code> is code in an opmode and not inside a command, the routine gets the <strong>opmode scope</strong> (Lesson 38.3): it belongs to the selected opmode.</p>
+<p>The constructor is the wrong place to schedule. It runs while the robot is disabled, and the scheduler refuses a command that needs a mechanism then: scheduling it gives back a failure result, and nothing runs. A routine with no requirements of its own is accepted, and then cancels itself at the first step that needs a mechanism.</p>
+<h2>What Happens at the End, and at Teleop</h2>
+<p>When the Driver Station moves on to your teleop opmode, the framework calls <code class="inline">end()</code> and <code class="inline">close()</code> on the autonomous one. On its next <code class="inline">run()</code>, the scheduler sees that the autonomous opmode is no longer the selected one and cancels everything scoped to it. The routine, its children and their cleanups (<code class="inline">whenExited</code>) are all handled with no code from you.</p>
+<p><strong>Disabling is different.</strong> If the robot is disabled while the same opmode stays selected, the opmode's scope is still active. The scheduler cancels a running command that needs a mechanism, together with the whole routine above it. But a routine that happens to be <strong>between steps</strong>, only waiting, needs no mechanism at that moment, so it is not canceled.</p>
+<p>These results come from running the real Commands v3 scheduler on a laptop with a stand-in for the opmode number and the enabled flag. The routine drives, waits, then drives again:</p>
+<table>
+<thead><tr><th>What happened during the routine</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>another opmode was selected during a drive step</td><td>the routine and the drive command were canceled on the next <code class="inline">run()</code></td></tr>
+<tr><td>disabled, same opmode, during a drive step</td><td>the same: both canceled</td></tr>
+<tr><td>disabled during the wait, then enabled again</td><td>the routine <strong>kept running</strong> and went on to the second drive</td></tr>
+<tr><td>disabled during the wait, and still disabled when it ended</td><td>the routine canceled itself when it tried to start the drive</td></tr>
+<tr><td><code class="inline">cancel(routine)</code> called from outside</td><td>everything canceled and the cleanups ran</td></tr>
+</tbody>
+</table>
+<p>The third row is the one that surprises people: a routine that carries on from the middle when the robot is enabled again. The one-line <code class="inline">end()</code> method above removes the case, because the framework calls <code class="inline">end()</code> when the robot disables. Lesson 25.7 said no separate cancel step is needed when autonomous ends. That holds when the Driver Station switches opmodes. Cancel in <code class="inline">end()</code> as well, and it holds either way.</p>
+<p>Enabling the same autonomous opmode again makes a <strong>new</strong> opmode object and calls its <code class="inline">start()</code>, so the routine begins again from step one, wherever the robot now is. The next section guards against that.</p>
+<h2>What Must Be True Before It Starts</h2>
+<p>A routine trusts the robot completely. Check what it trusts:</p>
+<table>
+<thead><tr><th>Must be true</th><th>Why</th><th>Where it comes from</th></tr></thead>
+<tbody>
+<tr><td>the pose was set to the start pose</td><td>every drive step measures from the estimate</td><td>Lesson 58.3</td></tr>
+<tr><td>the robot is physically on that spot, facing the right way</td><td>the estimate cannot see where the robot was put</td><td>you, and a tape mark</td></tr>
+<tr><td>the gyro is connected</td><td>without it the heading is wrong</td><td>Lesson 57.3</td></tr>
+<tr><td>mechanisms are idle and where the code thinks they are</td><td>a flywheel already spinning or a mechanism not zeroed breaks a step</td><td>Lessons 41.4, 55.3</td></tr>
+<tr><td>the right opmode is selected</td><td>otherwise the wrong routine runs</td><td>Lesson 62.3</td></tr>
+</tbody>
+</table>
+<p>The team's way to set the pose is Lesson 58.3's: <strong>once, when the robot code initializes</strong>, then the robot is placed on the known start spot. Nothing resets the pose when autonomous starts:</p>
+<pre class="code"><code>// In the Robot constructor, once (Lesson 58.3)
+drive.resetPose(AllianceFlip.apply(FieldConstants.Blue.Start.MIDDLE));</code></pre>
+<p>(<code class="inline">resetPose</code> here is a method on the team's <code class="inline">Drive</code> that calls the estimator's <code class="inline">resetPose</code>.) The alliance is asked at that moment. If the Driver Station has not said yet, Lesson 46.4's rule assumes blue.</p>
+<p>What the code <strong>can</strong> do at the start is compare the estimate with the pose this routine expects, and do nothing if they disagree:</p>
+<pre class="code"><code>public static String startProblem(Pose2d pose, Pose2d expected, boolean gyroConnected, boolean flywheelIdle)
+{
+    if (!gyroConnected)
+    {
+        return "gyro not connected";
+    }
+    if (!flywheelIdle)
+    {
+        return "flywheel not idle";
+    }
+    if (pose.getTranslation().getDistance(expected.getTranslation()) &gt; 0.3)
+    {
+        return "pose not at start";
+    }
+    if (Math.abs(pose.getRotation().minus(expected.getRotation()).getDegrees()) &gt; 10.0)
+    {
+        return "heading wrong";
+    }
+    return "ok";
+}</code></pre>
+<p>Keep it with the routines in <code class="inline">Autos</code>. The 0.3 m and 10 degrees are examples. <code class="inline">Rotation2d.minus</code> wraps, so 175 and -175 degrees are only 10 apart. In <code class="inline">start()</code>, schedule the routine only when the answer is <code class="inline">"ok"</code>, and log the answer either way.</p>
+<p>Be clear about what this catches: a pose set for the wrong alliance, a routine that expects a different start, and a second run after the robot has already driven away. It <strong>cannot</strong> catch a robot placed on the wrong spot, because the estimate still holds the start pose. Only a vision measurement accepted before the start (Chapter 60) could move the estimate toward the truth.</p>
+<h2>What Runs Between Steps</h2>
+<p>While a routine waits with no command holding the drive, the drive's <strong>default command</strong> runs. If that default is the joystick command that Lesson 57.4 set in the <code class="inline">Robot</code> constructor, it is global, and a leaning stick can move the robot in autonomous. Prefer to set the driver's default command in the <strong>teleop opmode's</strong> constructor, where it applies only to that opmode (Lesson 38.3). Autonomous then keeps the <code class="inline">Drive</code>'s own stop command. Agree this with a mentor before changing the robot project.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop, in your robot project, in simulation (Lesson 31.3). They were not run in a project when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Make a class <code class="inline">PracticeAuto</code> marked <code class="inline">@Autonomous(name = "Practice")</code> that implements <code class="inline">OpMode</code>. In its constructor print <code class="inline">"constructed"</code>, in <code class="inline">start()</code> print <code class="inline">"start"</code>, in <code class="inline">end()</code> print <code class="inline">"end"</code> and in <code class="inline">close()</code> print <code class="inline">"close"</code>. Add the imports VS Code offers.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong> and choose <strong>Practice</strong> as the autonomous opmode in the simulation's Driver Station controls. Note when <code class="inline">constructed</code> appears.</li>
+  <li>Enable, then disable. Compare the order of the printed lines with the table in this lesson, including whether <code class="inline">constructed</code> appears again after <code class="inline">close</code>.</li>
+  <li>In <code class="inline">start()</code>, schedule <code class="inline">Command.noRequirements(coroutine -&gt; { coroutine.wait(Seconds.of(5)); System.out.println("done waiting"); }).named("Wait")</code>. Disable after two seconds and enable again at once. Watch what prints.</li>
+  <li>Keep the command in a field, add <code class="inline">Scheduler.getDefault().cancel(...)</code> to <code class="inline">end()</code> and repeat step 4.</li>
+  <li>Delete the practice class when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Scheduling in the constructor.</strong> It runs while the robot is disabled, so a command that needs a mechanism is refused.",
+      "<strong>Building the routine in the constructor.</strong> Values it reads then, such as a choice or a flipped pose, may be stale at the start.",
+      "<strong>No cancel in <code class=\"inline\">end()</code>.</strong> A routine that was only waiting when the robot disabled can carry on when it is enabled again.",
+      "<strong>Resetting the pose when autonomous starts.</strong> The team sets it once at initialization and places the robot.",
+      "<strong>Believing the start check proves the robot is in the right place.</strong> It checks the estimate, not the carpet.",
+      "<strong>Running the routine a second time without restarting.</strong> The estimate says the robot is somewhere else, and the robot probably is.",
+      "<strong>A joystick default command left active in autonomous.</strong> It runs whenever nothing else holds the drive."
+    ],
+    takeaways: [
+      "Autonomous code is an <code class=\"inline\">@Autonomous</code> opmode: the constructor runs at selection, <code class=\"inline\">start()</code> once at enable, then <code class=\"inline\">periodic()</code>, <code class=\"inline\">end()</code> and <code class=\"inline\">close()</code>.",
+      "Build and schedule the routine in <code class=\"inline\">start()</code>, and cancel it in <code class=\"inline\">end()</code>.",
+      "A routine scheduled in an opmode is canceled when another opmode is selected, but disabling alone does not cancel a routine that is only waiting.",
+      "Set the pose once at initialization, place the robot, and compare the estimate with the expected start before moving.",
+      "The start check cannot see a robot that was put on the wrong spot.",
+      "The drive's default command runs between steps, so keep the joystick default in teleop."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 25.7 (opmodes), Lesson 38.3 (scopes), Lesson 46.4 (the flip, and blue when unknown), Lessons 55.3, 57.3, 57.4 and 58.3; <code class=\"inline\">OpMode</code>, <code class=\"inline\">Autonomous</code>, <code class=\"inline\">OpModeRobot</code> (the lifecycle order), <code class=\"inline\">Scheduler.schedule</code>, <code class=\"inline\">cancel</code> and <code class=\"inline\">run</code>, <code class=\"inline\">BindingScope</code> and <code class=\"inline\">Mechanism.controllableDuringDisabled</code> were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source jars); the scheduler table was run on a laptop-side Java with the alpha 8 jars and a stand-in for the opmode number, the enabled flag and the clock; the opmode class and <code class=\"inline\">startProblem</code> were compiled on the course's code checker against stand-ins for the team's classes and the opmode was not run (it needs a robot or simulation); what the field's control system does between autonomous and teleop was not checked; all tolerances are made up · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/auto-1.js</code> (topics only; its <code class=\"inline\">autonomousInit</code> and <code class=\"inline\">getAutonomousCommand</code> hook is not how a WPILib 2027 opmode project starts autonomous, and its period length was not verified for 2027)"
+  },
+  "62.2": {
+    title: "Building Routines",
+    ref: "62.2 — Building Routines (WPILib 2027 Commands v3 Command, ParallelGroup, SequentialGroup and Coroutine source; Lessons 37.2, 37.3, 46.4, 55.3, 61.3, 61.4)",
+    body: `
+<p>Lesson 37.3 showed the method: write the routine as sentences, turn each sentence into a small command that ends on a sensor or a time, and join them. This lesson does it with the commands of the last chapters: drive-to-pose (Lesson 61.3) and the flywheel (Lesson 55.3). The routine, in sentences:</p>
+<ol>
+  <li>Drive from the middle start to the scoring spot.</li>
+  <li>Shoot.</li>
+  <li>Drive to the pickup spot.</li>
+</ol>
+<h2>The Spots</h2>
+<p>The field of Lesson 46.1 has no scoring spot for the robot to stand on, so this chapter adds two, made up like the rest. They go in <code class="inline">FieldConstants</code>, written for blue (Lesson 46.3):</p>
+<pre class="code"><code>// Inside FieldConstants.Blue: made-up spots for this chapter
+public static final class Auto
+{
+    public static final Pose2d SCORE = new Pose2d(4.5, 1.0, Rotation2d.ZERO);
+    public static final Pose2d LEAVE = new Pose2d(4.0, 0.0, Rotation2d.fromDegrees(180.0));
+}</code></pre>
+<p><code class="inline">SCORE</code> faces the target at (6.0, 1.0), which is straight ahead of it. <code class="inline">LEAVE</code> is 3 m straight out from the middle start.</p>
+<h2>A Drive Step for Autonomous</h2>
+<p>Lesson 61.4's <code class="inline">driveToPoseCommand</code> is a <strong>driver assist</strong>. Its gates refuse a goal more than 3 m away and a pose with no recent vision, and it listens to the driver's sticks. In autonomous those rules get in the way: from the middle start to the pickup is 3.54 m, so the assist would refuse. Autonomous gets its own command around the same <code class="inline">DriveToPose</code> math. It is <strong>text only</strong>:</p>
+<pre class="code"><code>public Command autoDriveCommand(Pose2d blueGoal)
+{
+    DriveToPose controller = new DriveToPose();
+
+    return run(coroutine -&gt; {
+        Pose2d goal = AllianceFlip.apply(blueGoal);           // the alliance, asked now
+        Logger.recordOutput("Auto/Goal", goal);
+        controller.reset(getPose(), goal, getChassisVelocities().toFieldRelative(getPose().getRotation()));
+
+        int loopsAtGoal = 0;
+        while (loopsAtGoal &lt; 10)
+        {
+            Pose2d pose = getPose();
+            runVelocity(controller.calculate(pose, goal));
+            loopsAtGoal = controller.atGoal(pose, goal) ? loopsAtGoal + 1 : 0;
+            coroutine.yield();
+        }
+    })
+    .whenExited(() -&gt; runVelocity(new ChassisVelocities()))
+    .named("Auto Drive");
+}
+
+public boolean isAt(Pose2d blueGoal)
+{
+    return arrival.atGoal(getPose(), AllianceFlip.apply(blueGoal));   // arrival is a DriveToPose field
+}</code></pre>
+<p>It keeps the habits that matter: flip when the command starts, and stop in <code class="inline">whenExited</code> however it ends. Remember Lesson 61.4's limit: it drives in a <strong>straight line</strong> and avoids nothing. Choose spots so each line is clear.</p>
+<h2>A Scoring Step</h2>
+<p><code class="inline">shootCommand</code> (Lesson 55.3) runs until something ends it. A step needs an end. This one runs the shot next to a small "feed window" that ends half a second after the flywheel first reports <code class="inline">FEEDING</code>:</p>
+<pre class="code"><code>public static Command score(Flywheel flywheel)
+{
+    Command feedWindow = Command.noRequirements(coroutine -&gt; {
+        coroutine.waitUntil(() -&gt; flywheel.getState() == Flywheel.State.FEEDING);
+        coroutine.wait(Seconds.of(0.5));
+    }).named("Feed Window");
+
+    return Command.race(flywheel.shootCommand(3000.0), feedWindow).named("Score");
+}</code></pre>
+<p>The feeder itself is moved by the trigger of Lesson 55.3, <code class="inline">flywheel.feedAllowed.whileTrue(feeder.feedCommand())</code>, which was bound for the whole robot and so works in autonomous too. The code cannot tell whether a game piece really left. It only knows the flywheel was ready for half a second.</p>
+<h2>The Four Ways to Join Commands</h2>
+<p>Lesson 37.2 covered compositions. In v3 form:</p>
+<table>
+<thead><tr><th>You want</th><th>Write</th><th>It ends when</th></tr></thead>
+<tbody>
+<tr><td>one after another</td><td><code class="inline">Command.sequence(a, b).named("...")</code></td><td>the last one ends</td></tr>
+<tr><td>together, wait for all</td><td><code class="inline">Command.parallel(a, b).named("...")</code></td><td><strong>all</strong> have ended</td></tr>
+<tr><td>together, first wins</td><td><code class="inline">Command.race(a, b).named("...")</code></td><td><strong>any</strong> one ends, and the rest are canceled</td></tr>
+<tr><td>deadline</td><td><code class="inline">Command.parallel(a).optional(b).named("...")</code></td><td><code class="inline">a</code> ends, and <code class="inline">b</code> is canceled</td></tr>
+<tr><td>a time limit</td><td><code class="inline">a.withTimeout(Seconds.of(2.0))</code></td><td><code class="inline">a</code> ends or the time passes</td></tr>
+</tbody>
+</table>
+<p>Commands that run together must not need the same mechanism: building such a group throws an <code class="inline">IllegalArgumentException</code>. A <code class="inline">sequence</code> or <code class="inline">parallel</code> group claims <strong>every</strong> mechanism of its members for its whole length, so their default commands wait. A deadline is how you do two things at once, such as spinning the flywheel up on the way:</p>
+<pre class="code"><code>Command driveAndSpinUp = Command.parallel(drive.autoDriveCommand(FieldConstants.Blue.Auto.SCORE))
+    .optional(flywheel.spinUpCommand(3000.0))
+    .named("Drive And Spin Up");</code></pre>
+<p>The drive decides when the step ends. The wheel is already turning when the shot starts, so it should be ready sooner. How much sooner depends on your flywheel and was not measured here.</p>
+<h2>The Routine</h2>
+<p>The body awaits each step, as in Lesson 37.3, so each mechanism is claimed only while its step runs:</p>
+<pre class="code"><code>public static Command scoreThenPickup(Drive drive, Flywheel flywheel)
+{
+    return Command.noRequirements(coroutine -&gt; {
+        // 1. Drive to the scoring spot
+        coroutine.await(drive.autoDriveCommand(FieldConstants.Blue.Auto.SCORE).withTimeout(Seconds.of(3.0)));
+        if (!drive.isAt(FieldConstants.Blue.Auto.SCORE))
+        {
+            Logger.recordOutput("Auto/Result", "never reached the scoring spot");
+            return;                                          // do not shoot from the wrong place
+        }
+
+        // 2. Score. If the shot never gets ready, give up on it and go on
+        coroutine.await(score(flywheel).withTimeout(Seconds.of(4.0)));
+
+        // 3. Drive to the pickup
+        coroutine.await(drive.autoDriveCommand(FieldConstants.Blue.PICKUP).withTimeout(Seconds.of(4.5)));
+    }).named("Score Then Pickup");
+}</code></pre>
+<h2>What to Do When a Step Fails</h2>
+<p><code class="inline">await</code> does not tell you how a step ended. A command with <code class="inline">withTimeout</code> returns normally whether it arrived or ran out of time: in a test on the real scheduler, <code class="inline">await</code> reported success after a timeout. So <strong>look at the world</strong> after each step that matters (<code class="inline">isAt</code>, a sensor, a state), and decide on purpose (Lesson 37.3):</p>
+<table>
+<thead><tr><th>Step that failed</th><th>Decision here</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>drive to the scoring spot</td><td>stop the routine</td><td>a shot from the wrong place misses, and the next line is unplanned</td></tr>
+<tr><td>score</td><td>carry on</td><td>driving to the pickup is harmless without the shot</td></tr>
+<tr><td>drive to the pickup</td><td>nothing more to do</td><td>the routine ends and the drive stops</td></tr>
+</tbody>
+</table>
+<p>This routine was run on the real scheduler with a fake clock, a made-up drivetrain, a stand-in flywheel that becomes ready 2.1 seconds after it starts, and a blue alliance:</p>
+<table>
+<thead><tr><th>Case</th><th>Scoring spot</th><th>Shot ends</th><th>Routine ends</th></tr></thead>
+<tbody>
+<tr><td>everything works</td><td>2.22 s</td><td>4.82 s</td><td>8.16 s, at the pickup</td></tr>
+<tr><td>the flywheel never gets ready</td><td>2.22 s</td><td>6.22 s (timeout)</td><td>9.56 s, at the pickup</td></tr>
+<tr><td>the drive is stuck</td><td>never</td><td>none</td><td>3.00 s, stopped</td></tr>
+</tbody>
+</table>
+<h2>Reuse</h2>
+<p>Each step is a method, so another routine is a short one. Keep routines as static methods in <code class="inline">Autos</code> (Lesson 25.7), and let them share the steps:</p>
+<pre class="code"><code>public static Command leave(Drive drive)
+{
+    return drive.autoDriveCommand(FieldConstants.Blue.Auto.LEAVE).withTimeout(Seconds.of(3.5));
+}
+
+public static Command doNothing()
+{
+    return Command.noRequirements(coroutine -&gt; {}).named("Do Nothing");
+}</code></pre>
+<p>A fix to <code class="inline">score</code> or <code class="inline">autoDriveCommand</code> reaches every routine at once. A routine can also await another routine. It cannot learn whether that one gave up, so check the same facts again afterward.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop in simulation (Lesson 31.3). They were not run in a project when this lesson was written (the routine's logic was run on the real scheduler with stand-ins), so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add the two spots to your <code class="inline">FieldConstants</code>, and <code class="inline">autoDriveCommand</code> and <code class="inline">isAt</code> to your simulated <code class="inline">Drive</code> (it needs <code class="inline">DriveToPose</code> from Lesson 61.3).</li>
+  <li>Add <code class="inline">leave</code> and <code class="inline">doNothing</code> to an <code class="inline">Autos</code> class, and schedule <code class="inline">leave</code> from the practice opmode of Lesson 62.1.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>, enable autonomous and watch the 2D Field tab. The robot should drive 3 m from the middle start and stop.</li>
+  <li>Change the timeout in <code class="inline">leave</code> to 1.0 second and run again (restart the simulation first). The robot should stop part way.</li>
+  <li>Write a routine that drives to <code class="inline">SCORE</code>, checks <code class="inline">isAt</code>, and prints which way the check went. Run it with the 3.0 second timeout and then with a 0.5 second timeout.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Using the driver assist in autonomous.</strong> Its distance and vision gates can refuse a step, and it returns quietly.",
+      "<strong>No timeout on a step.</strong> A stuck wheel or a jammed wrist holds the routine for the rest of the period.",
+      "<strong>Assuming a timed-out step succeeded.</strong> <code class=\"inline\">await</code> returns either way. Check the pose or the state.",
+      "<strong>Awaiting <code class=\"inline\">shootCommand</code> on its own.</strong> It never ends. Give it a feed window or a timeout.",
+      "<strong>Two commands for one mechanism in a group.</strong> Building the group throws.",
+      "<strong>A <code class=\"inline\">sequence</code> that holds every mechanism for the whole routine.</strong> Await the steps if the others should keep their default commands.",
+      "<strong>Writing spots for red.</strong> Write them for blue and flip inside the command."
+    ],
+    takeaways: [
+      "A routine is small commands joined together: autonomous drive steps, a scoring step and decisions between them.",
+      "Give autonomous its own drive command, without the driver assist's gates, flipping inside the body and stopping in <code class=\"inline\">whenExited</code>.",
+      "<code class=\"inline\">sequence</code>, <code class=\"inline\">parallel</code>, <code class=\"inline\">race</code> and <code class=\"inline\">parallel(...).optional(...)</code> join commands, and <code class=\"inline\">withTimeout</code> limits one.",
+      "<code class=\"inline\">await</code> does not say whether a step timed out, so check the robot and decide: stop, skip or carry on.",
+      "Keep steps and routines as static methods so several autos share them."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 37.2 (compositions), Lesson 37.3 (routines from small commands, timeouts and decisions), Lesson 46.3 (<code class=\"inline\">FieldConstants</code>), Lesson 46.4 (flip at the moment of use), Lessons 55.3, 61.3 and 61.4; <code class=\"inline\">Command.sequence</code>, <code class=\"inline\">parallel</code>, <code class=\"inline\">race</code>, <code class=\"inline\">withTimeout</code>, <code class=\"inline\">ParallelGroupBuilder.optional</code>, the group classes and <code class=\"inline\">Coroutine.await</code> were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source jars); the routine table was run on the course's code checker (alpha 8) on the real Commands v3 scheduler with a fake clock and stand-ins for the drive, the flywheel and the alliance; the <code class=\"inline\">await</code> after a timeout result came from the same scheduler on a laptop-side Java; the team classes are text only and were compiled on the course's code checker against stand-ins; all spots, times and speeds are made up · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/auto-1.js</code>, \"Composing Routines\" (topics only; it uses Commands v2 <code class=\"inline\">Commands.sequence</code> without names and a feed step timed on hope)"
+  },
+  "62.3": {
+    title: "Choosing a Routine",
+    ref: "62.3 — Choosing a Routine (WPILib 2027 Selectable, Tunables, OpModeRobot and Pose2d source; Lessons 25.7, 36.3, 46.4, 47.4, 58.3, 62.1, 62.2)",
+    body: `
+<p>A team rarely has one autonomous routine. A partner robot wants the space you meant to drive through, a mechanism breaks before a match, or the drive team wants something simple and sure. Someone has to choose, before the match, and the robot has to do exactly what they chose. This lesson covers how the choice is made, what happens when nobody makes one, and how the drive team can see what the robot is about to do.</p>
+<h2>The OpMode List Is the Chooser</h2>
+<p>In WPILib 2027 the drive team picks the autonomous routine from the Driver Station's list of opmodes (Lessons 25.7 and 36.3). Each routine you want on the list is one small class:</p>
+<pre class="code"><code>@Autonomous(name = "Do Nothing")
+public class DoNothingAuto implements OpMode
+{
+}</code></pre>
+<p>The whole class is empty. It schedules nothing, and every method it needs is already a default. Give each opmode a name that says what the robot will do, such as "Leave From Middle", because the name is all the drive team sees. Names must be different from each other, and <code class="inline">@Autonomous(group = "...")</code> groups related ones in the list.</p>
+<h2>A Safe Default</h2>
+<p>Ask what the robot does when somebody forgets to choose, or chooses wrong:</p>
+<ul>
+  <li>If <strong>no</strong> opmode is selected, the framework creates none, so no routine of yours runs.</li>
+  <li>A <strong>Do Nothing</strong> opmode makes "stay still" a choice the drive team can see and select on purpose.</li>
+  <li>A <strong>Leave</strong> routine drives out of the way. It is only safe if the straight line it drives is clear, which depends on your field, your start spot and your alliance partners.</li>
+</ul>
+<p>Which one the team treats as its safe fallback is a decision for the drive team and mentors, not for the code. Whatever it is, test it as carefully as the exciting routines. The simplest routine is the one that gets picked when something is already wrong.</p>
+<h2>A Chooser for Variations</h2>
+<p>One opmode per combination gets long quickly. For a variation <strong>inside</strong> a routine, such as what to do after the shot, use a <code class="inline">Selectable</code> (Lesson 36.3). Create it once, in <code class="inline">Robot</code>, because an opmode object is thrown away and made again (Lesson 62.1):</p>
+<pre class="code"><code>public enum AfterScore { STAY, LEAVE, PICKUP }
+
+// A field of Robot
+final Selectable&lt;AfterScore&gt; afterScore = new Selectable&lt;&gt;();
+
+// In the Robot constructor
+afterScore.addDefault("Stay", AfterScore.STAY);
+afterScore.add("Leave", AfterScore.LEAVE);
+afterScore.add("Pickup", AfterScore.PICKUP);
+Tunables.publish("Auto/AfterScore", afterScore);</code></pre>
+<p>It appears under <code class="inline">/Tunables/Auto/AfterScore</code>. <code class="inline">getSelected()</code> returns the chosen value, and returns the <strong>default</strong> when nothing was chosen or when the stored name no longer matches an option. So make the default the cautious one: here, stay.</p>
+<p>The routine takes the choice as a parameter, so it can be tested without a dashboard:</p>
+<pre class="code"><code>public static Command scoreThen(Drive drive, Flywheel flywheel, AfterScore after)
+{
+    return Command.noRequirements(coroutine -&gt; {
+        coroutine.await(drive.autoDriveCommand(FieldConstants.Blue.Auto.SCORE).withTimeout(Seconds.of(3.0)));
+        if (!drive.isAt(FieldConstants.Blue.Auto.SCORE))
+        {
+            return;
+        }
+        coroutine.await(score(flywheel).withTimeout(Seconds.of(4.0)));
+
+        switch (after)
+        {
+            case STAY -&gt; {}
+            case LEAVE -&gt; coroutine.await(leave(drive));
+            case PICKUP -&gt; coroutine.await(
+                drive.autoDriveCommand(FieldConstants.Blue.PICKUP).withTimeout(Seconds.of(4.5)));
+        }
+    }).named("Score Then " + after);
+}</code></pre>
+<p><code class="inline">Selectable</code> and <code class="inline">Tunables</code> need WPILib's native libraries, so these blocks are text only.</p>
+<h2>When the Choice Is Read</h2>
+<p>Read the choice <strong>in <code class="inline">start()</code></strong>:</p>
+<pre class="code"><code>@Override
+public void start()
+{
+    AfterScore after = robot.afterScore.getSelected();       // read now, not at selection
+    routine = Autos.scoreThen(robot.drive, robot.flywheel, after);
+    Logger.recordOutput("Auto/Routine", routine.name());
+    Scheduler.getDefault().schedule(routine);
+}</code></pre>
+<p>The constructor runs when the opmode is selected, which may be long before the match, and the drive team can change the chooser afterward. A value copied in the constructor, or in the <code class="inline">Robot</code> constructor, is the value from <strong>then</strong>. Reading in <code class="inline">start()</code> takes the value that is there when the robot is enabled.</p>
+<h2>Start Positions</h2>
+<p>The three start spots of the example field are <code class="inline">TOP</code>, <code class="inline">MIDDLE</code> and <code class="inline">BOTTOM</code> (Lesson 46.3). The pose is set <strong>once, when the robot code initializes</strong> (Lesson 58.3), and the robot is placed on that spot. Choosing a routine does not move the pose, and autonomous does not reset it.</p>
+<p>So each routine states the start it was written for, and <code class="inline">start()</code> compares it with the estimate using Lesson 62.1's <code class="inline">startProblem</code>:</p>
+<pre class="code"><code>Pose2d expected = AllianceFlip.apply(FieldConstants.Blue.Start.MIDDLE);
+String problem = Autos.startProblem(robot.drive.getPose(), expected,
+    robot.drive.isGyroConnected(), robot.flywheel.getState() == Flywheel.State.IDLE);</code></pre>
+<p>In <code class="inline">start()</code>, run the routine only when the answer is <code class="inline">"ok"</code>, for example <code class="inline">routine = problem.equals("ok") ? Autos.scoreThen(robot.drive, robot.flywheel, after) : Autos.doNothing();</code>. A routine written for the top spot, chosen while the pose was set for the middle spot, answers <code class="inline">pose not at start</code> and should not move. (<code class="inline">isGyroConnected</code> is a method on the team's <code class="inline">Drive</code> that returns the gyro's <code class="inline">connected</code> input.) How a team that uses more than one start spot tells the code which one to set at initialization is a procedure to agree with your mentors; this course does not choose it for you.</p>
+<h2>The Alliance Flip</h2>
+<p>Spots are written for blue and flipped <strong>when used</strong> (Lesson 46.4). In this chapter that happens inside <code class="inline">autoDriveCommand</code>, inside <code class="inline">isAt</code>, and where <code class="inline">expected</code> is made in <code class="inline">start()</code>. Nothing chosen on a dashboard needs a "red version": the same choice works for both alliances. Do not flip a pose and keep it in a field, and do not flip it again after a command already did.</p>
+<h2>Showing the Choice to the Drive Team</h2>
+<p>The last chance to catch a wrong choice is before the match, while the robot is disabled. <code class="inline">disabledPeriodic()</code> runs then, so log what <strong>would</strong> happen:</p>
+<pre class="code"><code>@Override
+public void disabledPeriodic()
+{
+    Pose2d expected = AllianceFlip.apply(FieldConstants.Blue.Start.MIDDLE);
+    Logger.recordOutput("Auto/Ready/AfterScore", robot.afterScore.getSelected().toString());
+    Logger.recordOutput("Auto/Ready/ExpectedStart", expected);
+    Logger.recordOutput("Auto/Ready/Problem", Autos.startProblem(robot.drive.getPose(), expected,
+        robot.drive.isGyroConnected(), robot.flywheel.getState() == Flywheel.State.IDLE));
+}</code></pre>
+<p>With the NetworkTables receiver of Lesson 47.4, these values are visible live, under <code class="inline">/AdvantageKit</code>. A good pre-match check reads three things out loud: the opmode name on the Driver Station, the chooser's value, and the start problem, which should say <code class="inline">ok</code>. Draw <code class="inline">ExpectedStart</code> on the 2D Field tab next to the robot's pose (Lesson 49.4), and a wrong alliance or spot is obvious.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add the <code class="inline">DoNothingAuto</code> class and your practice opmode from Lesson 62.1. Run <strong>WPILib: Simulate Robot Code</strong> and find both names in the autonomous list.</li>
+  <li>Add the <code class="inline">AfterScore</code> enum and the <code class="inline">Selectable</code> to <code class="inline">Robot</code>. In the NetworkTables window, find <code class="inline">Tunables</code>, then <code class="inline">Auto</code>, then <code class="inline">AfterScore</code>.</li>
+  <li>In the practice opmode's <code class="inline">start()</code>, print <code class="inline">robot.afterScore.getSelected()</code>. Enable without touching the chooser: it should print the default.</li>
+  <li>Disable, change the selection to <code class="inline">Pickup</code>, and enable again. It should print <code class="inline">PICKUP</code>.</li>
+  <li>Move the print into the constructor, select the opmode, <strong>then</strong> change the chooser and enable. Compare what it prints.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Reading the chooser in a constructor.</strong> The drive team can change it afterward. Read it in <code class=\"inline\">start()</code>.",
+      "<strong>Creating the <code class=\"inline\">Selectable</code> in an opmode.</strong> Opmode objects come and go. Create and publish it once in <code class=\"inline\">Robot</code>.",
+      "<strong>A default that moves.</strong> <code class=\"inline\">getSelected()</code> falls back to it when nothing is chosen, so make it the cautious option.",
+      "<strong>A chooser with no default.</strong> <code class=\"inline\">getSelected()</code> returns <code class=\"inline\">null</code>.",
+      "<strong>Opmode names that do not say what happens.</strong> \"Auto 2\" tells the drive team nothing.",
+      "<strong>Choosing a routine for one start spot with the pose set for another.</strong> Check the expected start before moving.",
+      "<strong>Flipping at startup.</strong> The alliance may not be known yet. Flip when used.",
+      "<strong>Never showing the choice.</strong> A wrong choice is found only when the robot drives."
+    ],
+    takeaways: [
+      "The Driver Station's opmode list chooses the routine: one <code class=\"inline\">@Autonomous</code> class per routine, with a clear name.",
+      "Have a routine that stays still, and decide as a team what the safe fallback is.",
+      "Use a <code class=\"inline\">Selectable</code> created once in <code class=\"inline\">Robot</code> for variations, with a cautious default, and read it in <code class=\"inline\">start()</code>.",
+      "Each routine states its expected start pose and checks the estimate against it; the pose is not reset in autonomous.",
+      "Flip at the moment of use, and show the choice, the expected start and any problem while disabled."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 25.7 and Lesson 36.3 (opmodes choose autonomous; <code class=\"inline\">Selectable</code>), Lesson 46.3 (<code class=\"inline\">FieldConstants.Blue.Start</code>), Lesson 46.4 (the flip), Lesson 47.4 (<code class=\"inline\">NT4Publisher</code>), Lesson 49.4 (the 2D Field tab), Lesson 58.3 (the start pose) and Lessons 62.1 and 62.2; <code class=\"inline\">Selectable</code> (<code class=\"inline\">add</code>, <code class=\"inline\">addDefault</code>, <code class=\"inline\">getSelected</code> and its fallback), <code class=\"inline\">Tunables.publish</code>, <code class=\"inline\">Autonomous</code> (<code class=\"inline\">name</code>, <code class=\"inline\">group</code>) and <code class=\"inline\">OpModeRobot</code> (no opmode is created when none is selected) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source jars); the team code was compiled on the course's code checker against stand-ins and was not run; what the Driver Station selects by default was not checked · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/auto-1.js</code>, \"Picking a Routine\" (topics only; it uses <code class=\"inline\">SendableChooser</code> and <code class=\"inline\">SmartDashboard</code>, which WPILib 2027 does not have)"
+  },
+  "62.4": {
+    title: "Making It Reliable",
+    ref: "62.4 — Making It Reliable (WPILib 2027 Commands v3 and AdvantageKit logging; Lessons 31.3, 47.3, 48.4, 49.4, 49.5, 58.4, 61.4, 62.1-62.3)",
+    body: `
+<p>A routine that worked once has been shown to be possible. A routine you can count on works the tenth time, on a tired battery, with the robot placed a little carelessly by someone in a hurry. This lesson is about getting from one to the other: simulate it, log it, budget its time, know what changes from run to run, test it in steps, and read the log when it fails.</p>
+<h2>Simulate First</h2>
+<p>Run every routine in simulation (Lesson 31.3) before it touches the robot. Simulation finds wrong spots, a wrong flip, steps in the wrong order, a missing timeout and an <code class="inline">end()</code> that does not stop things. Run it once as blue and once as red.</p>
+<p>The pose is set once at initialization, so after a run the simulated robot is somewhere else. <strong>Restart the simulation</strong> before the next run, or the start check of Lesson 62.1 will rightly refuse.</p>
+<p>Simulate the failures too. Make the simulated flywheel never get ready, or the simulated drive stand still, and watch the routine take the branch you meant it to take. A branch that never ran has not been tested.</p>
+<h2>Log Every Step</h2>
+<p>When a routine misbehaves on the field, nobody was watching the code. Record which routine ran, which step it was on and how it ended (Lesson 47.3):</p>
+<pre class="code"><code>private static void step(String name)
+{
+    Logger.recordOutput("Auto/Step", name);
+}</code></pre>
+<p>Call it before each step, and again with the reason when a step fails:</p>
+<pre class="code"><code>step("drive to score");
+coroutine.await(drive.autoDriveCommand(FieldConstants.Blue.Auto.SCORE).withTimeout(Seconds.of(3.0)));
+if (!drive.isAt(FieldConstants.Blue.Auto.SCORE))
+{
+    step("stopped: never reached the scoring spot");
+    return;
+}
+step("score");
+coroutine.await(score(flywheel).withTimeout(Seconds.of(4.0)));</code></pre>
+<p>Together with <code class="inline">Auto/Routine</code> and <code class="inline">Auto/Ready/Problem</code> (Lesson 62.3), <code class="inline">Auto/Goal</code> (Lesson 62.2), the drive's pose and the flywheel's state, the log answers "what was it trying to do, and what happened?". End the routine with a last <code class="inline">step("finished")</code>, so a routine that was cut off is easy to tell from one that ran to the end.</p>
+<h2>Budget the Time</h2>
+<p>Add up two numbers: how long the routine <strong>takes</strong> when it works, and how long it <strong>can</strong> take if every timeout is used (Lesson 37.3). For the routine of Lesson 62.2, with the measured times from its test run:</p>
+<table>
+<thead><tr><th>Step</th><th>Normal time</th><th>Timeout</th></tr></thead>
+<tbody>
+<tr><td>drive to the scoring spot</td><td>2.22 s</td><td>3.0 s</td></tr>
+<tr><td>score</td><td>2.60 s</td><td>4.0 s</td></tr>
+<tr><td>drive to the pickup</td><td>3.34 s</td><td>4.5 s</td></tr>
+<tr><td><strong>total</strong></td><td><strong>8.16 s</strong></td><td><strong>11.5 s</strong></td></tr>
+</tbody>
+</table>
+<p>Compare the totals with the autonomous period in this season's game manual. If, say, a made-up period were 10 seconds, this routine would fit when all goes well and be cut off in the worst case. A cut-off routine is canceled where it stands, so decide which step you can live without, and put it last. Then shorten timeouts or drop a step.</p>
+<p>Leave room in each timeout. A timeout only a hair above the normal time fires on a slow day and turns a good run into a failed one. Measure the normal time on the real robot before setting it: the simulated times above come from a made-up model.</p>
+<h2>Why Two Runs Differ</h2>
+<p>The code does the same thing every time. The robot and the field do not:</p>
+<table>
+<thead><tr><th>What changes</th><th>Effect</th><th>What helps</th></tr></thead>
+<tbody>
+<tr><td><strong>Battery</strong></td><td>lower voltage can mean less top speed and acceleration, and a slower spin-up</td><td>a charged battery, closed-loop control, timeouts with room</td></tr>
+<tr><td><strong>Start placement</strong></td><td>the estimate starts out wrong by however far off the robot is</td><td>tape marks, one person who places it, a repeatable way to square it</td></tr>
+<tr><td><strong>Start heading</strong></td><td>the error grows with distance</td><td>square the robot against a known edge</td></tr>
+<tr><td><strong>Odometry drift</strong></td><td>slip and bumps add error that is never removed (Lesson 58.4)</td><td>vision (Chapter 60), gentle acceleration, short routines</td></tr>
+<tr><td><strong>The other robots and game pieces</strong></td><td>something is in the way</td><td>a clear line, a plan with partners</td></tr>
+</tbody>
+</table>
+<p>Placement deserves a number. If the robot is placed 3 degrees off and the estimate does not know, then after 5 m it has missed to the side by about 5 × sin(3°) = <strong>0.26 m</strong>, with every step reporting success. A robot placed 10 cm to one side stays about 10 cm to that side.</p>
+<p>This is also why the course drives to <strong>poses</strong> instead of for a <strong>time</strong>. A made-up time-based drive at 2 m/s for 1.5 s should cover 3.0 m. If a tired battery makes the real speed 10% lower, it covers 2.7 m and has no way to know. A drive to a pose keeps going until the estimate arrives.</p>
+<h2>A Test Plan</h2>
+<p>Work up in steps, and move on only when the step before is boring:</p>
+<ol>
+  <li><strong>Simulation</strong>: every routine, both alliances, every failure branch.</li>
+  <li><strong>On blocks</strong>, wheels off the floor: check that the opmode starts, steps advance, the mechanisms move the right way and disabling stops everything. The gyro does not turn on blocks (Lesson 61.4), so a drive step with a heading change will time out and a routine that checks <code class="inline">isAt</code> will stop. Expect that.</li>
+  <li><strong>Carpet, slowly</strong>: lower speed caps, a clear area, a mentor ready to disable.</li>
+  <li><strong>Carpet, full speed</strong>: from a taped start spot, <strong>several times in a row</strong>. Measure with a tape where the robot ends each time and write it down.</li>
+  <li><strong>Rehearse the procedure</strong>: place, select, check the readout, enable. Include a deliberate mistake, such as the wrong routine, to see that someone notices.</li>
+</ol>
+<p>Decide before testing what counts as success, for example "ends within 20 cm of the spot in 9 of 10 runs" (a made-up bar). One good run says little.</p>
+<h2>When It Fails: Read the Log</h2>
+<p>Open the log in AdvantageScope and work through it in order (Lesson 49.5):</p>
+<ol>
+  <li>Find autonomous on the timeline (it is drawn in yellow).</li>
+  <li>Read <code class="inline">Auto/Routine</code> and <code class="inline">Auto/Ready/Problem</code>. Was it the routine you meant, from the start you meant?</li>
+  <li>Put <code class="inline">Auto/Step</code> on a Line Graph as a discrete field, or in a Table. Which step was last, and how long did each take?</li>
+  <li>On the 2D Field tab, show the drive's pose and <code class="inline">Auto/Goal</code> as a ghost (Lesson 49.4). Did the estimate reach the goal?</li>
+  <li>If the estimate reached the goal and the robot did not, the pose was wrong: placement, drift or vision (Lesson 61.4).</li>
+  <li>If the estimate did not reach the goal, look at why: the battery voltage, the current, the setpoints against the measured speeds, the Console.</li>
+</ol>
+<p>Write down the cause and the change, make <strong>one</strong> change, and run the test plan from the step that could catch it. With AdvantageKit's replay (Lesson 48.4) you can rerun the logged inputs through changed code, but replay cannot show how the robot would have moved differently.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop in simulation (Lesson 31.3). They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add <code class="inline">step</code> to your practice routine of Lesson 62.2 and call it before each step and once at the end.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>, run autonomous, and open the simulation in AdvantageScope. Put <code class="inline">Auto/Step</code> on a Line Graph.</li>
+  <li>Restart, shorten one timeout so that step fails, and run again. Find where the log shows it.</li>
+  <li>Write down the normal time of each step from the timeline, and add up the timeouts. Compare both with this season's autonomous period from the game manual.</li>
+  <li>Work out the sideways miss for a 3 degree placement error over your longest drive step, using the same sine rule as in this lesson.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Testing only the successful path.</strong> The failure branches are the ones that matter in a match.",
+      "<strong>Not logging the step.</strong> \"It stopped in the middle\" is all anyone can say.",
+      "<strong>Running again without restarting the simulation.</strong> The pose is no longer at the start.",
+      "<strong>Timeouts set to the normal time.</strong> A slightly slow run fails.",
+      "<strong>Looking only at the total time when it works.</strong> The worst case decides whether the last step happens.",
+      "<strong>Calling one good run reliable.</strong> Run it several times and measure.",
+      "<strong>Blaming gains for a placement error.</strong> The log shows the estimate on the goal. Check where the robot really was.",
+      "<strong>Changing three things after one failure.</strong> You will not know which one mattered."
+    ],
+    takeaways: [
+      "Simulate every routine, both alliances and every failure branch, restarting between runs.",
+      "Log the routine, each step and why a step failed.",
+      "Budget both the normal time and the worst case against the game manual's autonomous period.",
+      "Runs differ because of the battery, placement, drift and the field, and odometry cannot see a placement error.",
+      "Test in steps, from simulation to blocks to slow to full speed, several runs each, with a success bar chosen first.",
+      "Debug from the log: routine, step, goal against pose, then one change at a time."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 31.3 (simulation), Lesson 37.3 (budgeting time), Lesson 47.3 (<code class=\"inline\">Logger.recordOutput</code>), Lesson 48.4 (what replay can and cannot show), Lessons 49.4 and 49.5 (the field tab and reading a match), Lesson 54.1 (limits), Lesson 58.4 (drift), Lesson 61.4 (blocks, and what a drive to a pose cannot fix) and Lessons 62.1 to 62.3; the step times are from Lesson 62.2's run on the course's code checker with stand-ins; the placement and time-based figures are arithmetic on made-up numbers; nothing here was tested on a robot · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/auto-1.js</code>, \"Simple Time-Based Move\" and \"Auto Best Practices\" (topics only; time-based driving appears here as a contrast, and its advice to reset odometry when autonomous starts is not the team's way)"
+  }
+};
+
+let currentItem = "62.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

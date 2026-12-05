@@ -237,8 +237,8 @@ VISION
 60  AprilTags & Pose                        (6328 vision-1; vision as a second sensor into the pose estimator)  [written 12-04-2026, voice Heart]
 AUTONOMOUS & PATHS
 61  Aiming & Drive-to-Pose                  (new, Joe 12-05-2026; heading lock, aiming, drive to a pose; leads into auto)
-62  Autonomous I                            (6328 auto-1)
-63  Autonomous II: PathPlanner & Trajectories (6328 auto-2)
+62  Autonomous I                            (6328 auto-1)  [written 12-05-2026, voice Jessica]
+63  Autonomous II: PathPlanner & Trajectories (6328 auto-2)  [ON HOLD (Joe, 12-05-2026): waiting for PathPlanner to support Commands v3]
 ```
 
 ## Dropped from the deck, absorbed elsewhere
