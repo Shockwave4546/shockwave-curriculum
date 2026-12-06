@@ -175,50 +175,49 @@ OPTIONAL / ADVANCED TOPICS
     28.4 Recursive Searching and Sorting                CSA 4.17    [new]
 ```
 
-## Ch.29-63: FRC robot-programming topics (from Team 6328's full deck)
+## Ch.29-63: FRC robot-programming topics
 
-Pulled in 2026-09-22 from `mechacoder-full-deck.html` (one chapter per 6328 lesson); **reordered and
-renumbered 11-30-2026 per Joe** into 10 sections in teaching order. All were still placeholders at the
-time. Targets: **WPILib 2027 alpha-8** (Commands v3), **PhotonVision** for vision (Limelight on SystemCore
+These topics started (2026-09-22) from Team 6328's lesson deck (`mechacoder-full-deck.html`, the inspiration for this
+curriculum); the list has since been **reordered and renumbered (11-30-2026, Joe)** into 10 sections in teaching order, with
+chapters added and topics dropped, so it no longer follows their deck. Targets: **WPILib 2027 alpha-8** (Commands v3), **PhotonVision** for vision (Limelight on SystemCore
 maybe later, as a separate topic). Chapters with no runnable code use multiple-choice exercises (plus
-order-the-steps puzzles where there's a real sequence). 6328's "Working with Claude & LLMs" lesson is left
-out for now. Items (N.1, N.2, ...) are defined per chapter when it's authored. Authoring order: Ch.29-31 first.
+order-the-steps puzzles where there's a real sequence). Items (N.1, N.2, ...) are defined per chapter when it's authored. Authoring order: Ch.29-31 first.
 
 ```
 VERSION CONTROL
-29  Git & GitHub Basics                     (6328 repo-1)
-30  Git: History & Merging                  (6328 repo-2)
+29  Git & GitHub Basics
+30  Git: History & Merging
 DEV TOOLING & TESTING
-31  Dev Environment & Tooling               (6328 general-1)
-32  Unit Testing                            (6328 general-2)
+31  Dev Environment & Tooling
+32  Unit Testing
 WPILIB ESSENTIALS  (renamed from "WPILib Deep Dive", Joe 11-30-2026)
-33  WPILib Geometry                         (6328 wpilib-geo)
-34  Vendor Units & Conversions              (6328 wpilib-vendor)
-35  WPILib Timers                           (6328 wpilib-timer)
-36  NetworkTables                           (6328 wpilib-nt)
-37  WPILib Commands                         (6328 wpilib-cmd)    builds on Ch.25, doesn't repeat it
-38  Command Scheduler                       (6328 wpilib-sched)  builds on Ch.25; 38.5 Op Modes added 12-05-2026
-39  WPILib Triggers                         (6328 wpilib-trig)   builds on Ch.25
-40  Robot Alerts                            (6328 wpilib-alert)
+33  WPILib Geometry
+34  Vendor Units & Conversions
+35  WPILib Timers
+36  NetworkTables
+37  WPILib Commands    builds on Ch.25, doesn't repeat it
+38  Command Scheduler  builds on Ch.25; 38.5 Op Modes added 12-05-2026
+39  WPILib Triggers   builds on Ch.25
+40  Robot Alerts
 HARDWARE
-41  Hardware Fundamentals                   (6328 hardware-1)
-42  Vendor Libraries: REV SPARK             (6328 vendorlibs-1; REV instead of TalonFX, Joe 12-01-2026)
+41  Hardware Fundamentals
+42  Vendor Libraries: REV SPARK             (REV instead of TalonFX, Joe 12-01-2026)
 ROBOT ARCHITECTURE
-43  Subsystems I                            (6328 subsystems-1)
-44  Subsystems II: Advanced                 (6328 subsystems-2)
-45  Team Utilities I                        (6328 teamutils-1)
-46  Field Constants                         (6328 teamutils-2)
+43  Subsystems I
+44  Subsystems II: Advanced
+45  Team Utilities I
+46  Field Constants
 DEBUGGING & VISUALIZATION
-47  AdvantageKit: AutoLogging               (6328 advkit-1)
-48  Log Replay                              (6328 advkit-2)
-49  AdvantageScope I: Visualization         (6328 advscope-1)
-50  AdvantageScope II: Custom 3D Assets     (6328 advscope-2)
+47  AdvantageKit: AutoLogging
+48  Log Replay
+49  AdvantageScope I: Visualization
+50  AdvantageScope II: Custom 3D Assets
 TROUBLESHOOTING
-51  Troubleshooting I: Runtime Debug        (6328 troubleshooting-1)
-52  Troubleshooting II: CAN & Sim           (6328 troubleshooting-2)
+51  Troubleshooting I: Runtime Debug
+52  Troubleshooting II: CAN & Sim
 CONTROL THEORY
-53  Control Fundamentals                    (6328 control-1)
-54  Motion Profiles                         (6328 control-2)
+53  Control Fundamentals
+54  Motion Profiles
 MECHANISMS
 55  Flywheel & Simple State Coordination   (new, Joe 12-04-2026; builds on Ch.53; intake/arm recipes later)
 DRIVETRAIN & POSE  (new section, Joe 12-04-2026: swerve main path + short differential intro; leads into vision)
@@ -226,12 +225,12 @@ DRIVETRAIN & POSE  (new section, Joe 12-04-2026: swerve main path + short differ
 57  Drivetrain II: The Swerve Subsystem   (new; written 12-04-2026, voice Puck)
 58  Odometry & Pose Estimation   (new; written 12-04-2026, voice Fable; vision measurements join in Ch.60)
 VISION
-59  PhotonVision                            (new; 6328's vision lesson is Limelight)  [written 12-04-2026, voice Echo]
-60  AprilTags & Pose                        (6328 vision-1; vision as a second sensor into the pose estimator)  [written 12-04-2026, voice Heart]
+59  PhotonVision                            (new)  [written 12-04-2026, voice Echo]
+60  AprilTags & Pose                        (vision as a second sensor into the pose estimator)  [written 12-04-2026, voice Heart]
 AUTONOMOUS & PATHS
 61  Aiming & Drive-to-Pose                  (new, Joe 12-05-2026; heading lock, aiming, drive to a pose; leads into auto)
-62  Autonomous I                            (6328 auto-1)  [written 12-05-2026, voice Jessica]
-63  Autonomous II: Path Planning with Choreo (6328 auto-2 topic; tool is Choreo, Joe 12-06-2026)  [planned, brief in docs/new-chapters/ch63-brief.md; 7 lessons incl. an in-depth Elastic lesson; build on today's alpha-8 ChoreoLib and update if the API changes]
+62  Autonomous I  [written 12-05-2026, voice Jessica]
+63  Autonomous II: Path Planning with Choreo (tool is Choreo, Joe 12-06-2026)  [planned, brief in docs/new-chapters/ch63-brief.md; 7 lessons incl. an in-depth Elastic lesson; build on today's alpha-8 ChoreoLib and update if the API changes]
 ```
 
 ## Dropped from the deck, absorbed elsewhere
