@@ -209,7 +209,7 @@ Sources: PhotonVision repo `main` (commit 592690a, 12-02-2026; docs read as page
 - Open for Joe: mechanism facing side; example gains/limits (heading kP 4, drive-to-pose kP 2, 2.0 m/s, 5 cm / 2 deg for 10 loops); vision freshness gate 2.0 s and 3.0 m max; override threshold 0.3; example buttons (right bumper heading lock, right trigger aim, left bumper drive to pose); 0.25 s stale camera aim.
 
 ## Autonomous readiness check — 12-05-2026
-- PathPlanner (mjansen4857/pathplanner): latest release v2026.1.2; no 2027 release. Branch `2027` (last commit 10-04-2026) builds against WPILib 2027.0.0-alpha-7 and `AutoBuilder.java` imports Commands **v2** (`org.wpilib.command2`); the course teaches Commands v3. Blocker/decision for Ch.63.
+- PathPlanner (mjansen4857/pathplanner): latest release v2026.1.2; no 2027 release. Branch `2027` (last commit 10-04-2026) builds against WPILib 2027.0.0-alpha-7 and `AutoBuilder.java` imports Commands **v2** (`org.wpilib.command2`); the course teaches Commands v3. Blocker/decision for Ch.63 (superseded 12-06-2026: Ch.63 teaches Choreo, see the section at the end of this file).
 - Choreo: pre-release v2027.0.0-alpha-3 (09-13-2026); its Commands v3 / WPILib alpha-8 support not checked.
 
 ## Ch.62 (Autonomous I) — 12-05-2026 (read in alpha-8 source)
