@@ -34,4 +34,4 @@ Answers from Joe that lessons and code should follow. Newest first. Version fact
 - **PhotonLib:** the development build is acceptable for now (not yet installed or run).
 - **Logs:** stored onboard (USB flash drive, microSD or SSD).
 - **Example gains, tolerances, limits and button layouts:** keep as labeled examples until there is a robot.
-- **Review of Ch.29-62 and opening tracks to students:** on hold.
+- **Review of Ch.29-63 and opening tracks to students:** on hold.

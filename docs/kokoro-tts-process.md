@@ -8,7 +8,7 @@ since it's already built. **Ch.25 update (2026-09-25):** Ch.25 was rewritten for
 v3 as part of the content audit, and its narration was re-scripted and re-voiced with
 Kokoro (`am_echo`) as part of that rewrite — it's no longer an Azure exception.
 
-**Status (12-05-2026): narrated lessons exist for Ch.1-62** (Ch.63, Path Planning with Choreo, is planned but not written). Per-chapter voices from Ch.29 on are in
+**Status (12-06-2026): narrated lessons exist for Ch.1-63** (Ch.63, Path Planning with Choreo, voice `am_puck`, built 12-06-2026; its pronunciation of "Choreo"/"ChoreoLib" has not been listened to). Per-chapter voices from Ch.29 on are in
 `build_kokoro_batch.py`. The 09-27-2026 note below covers Ch.1-28.
 
 **Status (2026-09-27): all 80 narrated lessons (Ch.1-28) are Kokoro-built** at `SPEED = 0.88`, via `build_kokoro_batch.py` (Ch.1 re-voiced `af_heart` and Ch.25 `am_echo`, replacing the old Azure builds). After the Sept 2026 content audit every changed lesson was re-synthesized. The builder reuses any existing `beat-NN.mp3`, so **delete a lesson's audio folder (`chNN-audio/<item>/`) before rebuilding it after its speak text changes**.

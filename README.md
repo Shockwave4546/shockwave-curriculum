@@ -31,13 +31,13 @@ checking, is a separate repo.
   the Micro-Parsons fragment-count rule, and a record of specific corrections made and why —
   read this before authoring new chapters' worked examples or exercises.
 
-## Current stage (as of 12-05-2026)
+## Current stage (as of 12-06-2026)
 
-**Content is written for Ch.1-62 of 63.** Each chapter has lessons, worked examples, exercises, a review page and
+**Content is written for all 63 chapters.** Each chapter has lessons, worked examples, exercises, a review page and
 narrated lessons (Kokoro TTS). Exercises are Multiple Choice, Micro-Parsons and, where plain Java can run, Coding.
 
-- Ch.1-28: Java and design topics. Ch.29-62: FRC robot programming for WPILib 2027.
-- **Ch.63 (Autonomous II: Path Planning with Choreo)** is planned (brief: `docs/new-chapters/ch63-brief.md`), not yet written. Choreo is the current path tool (taught in its own corner-origin frame); the course will add or rewrite chapters if that changes.
+- Ch.1-28: Java and design topics. Ch.29-63: FRC robot programming for WPILib 2027.
+- **Ch.63 (Autonomous II: Path Planning with Choreo)** is written (brief: `docs/new-chapters/ch63-brief.md`; 7 lessons, nothing compiled or run: see each lesson's provenance line). Choreo is the current path tool (taught in its own corner-origin frame); the course will add or rewrite chapters if that changes.
 - Back burner: more mechanism recipes (intake, arm).
 - The learning site (lessons, in-browser code checking, accounts) lives in
   [`shockwave-programming-academy`](../shockwave-programming-academy) and is deployed. Sections from Ch.29 on are

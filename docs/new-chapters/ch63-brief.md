@@ -1,6 +1,6 @@
 # Ch.63 authoring brief (Autonomous II: Path Planning with Choreo)
 
-Written 12-06-2026. **Read first:** `docs/new-chapters/ch61-brief.md`, `ch62-brief.md` and the briefs they list (version-neutral rule: students
+Written 12-06-2026; Ch.63 itself (lessons, examples, exercises, review, narration) authored the same day. **Read first:** `docs/new-chapters/ch61-brief.md`, `ch62-brief.md` and the briefs they list (version-neutral rule: students
 read "WPILib 2027"; exact versions only in provenance lines). Everything there applies unless this file says otherwise.
 **Read first as content (build on these, don't repeat):** 57.3 (`Drive.runVelocity`), 58.1-58.3 (pose estimator, start pose), 46 (field,
 alliance flip), 47-50 (AdvantageKit, AdvantageScope), 62.1-62.2 (autonomous opmodes and routines), 36.3 (choosers), 31.3/31.4 (simulation,

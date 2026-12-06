@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ch.63 — Autonomous II (Under Review)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f5f8; --ink:#1b1f2a; --ink-soft:#565f72; --line:rgba(37,53,89,0.14);
+  --accent:#2f6feb; --accent-soft:rgba(47,111,235,0.08); --accent-line:rgba(47,111,235,0.28);
+  --gold:#a8690f; --gold-soft:rgba(168,105,15,0.09); --gold-line:rgba(168,105,15,0.30);
+  --card:#ffffff; --card-line:rgba(37,53,89,0.10); --shadow:0 1px 2px rgba(20,30,60,0.04),0 8px 24px rgba(20,30,60,0.05);
+  --code-bg:#11141c; --code-text:#c8d3e8; --code-line:rgba(120,150,255,0.14);
+  --vsc-kw:#569cd6; --vsc-ty:#4ec9b0; --vsc-st:#ce9178; --vsc-nu:#b5cea8; --vsc-cm:#6a9955; --vsc-me:#dcdcaa;
+  --banner-bg:rgba(168,105,15,0.10); --banner-line:rgba(168,105,15,0.30);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+    --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+    --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+    --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+    --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#14161c; --ink:#e7e9f0; --ink-soft:#9aa3b8; --line:rgba(255,255,255,0.12);
+  --accent:#7aa8ff; --accent-soft:rgba(122,168,255,0.10); --accent-line:rgba(122,168,255,0.30);
+  --gold:#e0a34a; --gold-soft:rgba(224,163,74,0.10); --gold-line:rgba(224,163,74,0.32);
+  --card:#1b1e26; --card-line:rgba(255,255,255,0.08); --shadow:0 1px 2px rgba(0,0,0,0.3),0 8px 24px rgba(0,0,0,0.35);
+  --banner-bg:rgba(224,163,74,0.10); --banner-line:rgba(224,163,74,0.32);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;display:flex;height:100vh;overflow:hidden;}
+#sidebar{width:260px;flex-shrink:0;height:100%;overflow-y:auto;border-right:1px solid var(--line);padding:22px 12px;}
+#sidebar h1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink);margin:0 10px 3px;}
+#sidebar .sub{font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--ink-soft);margin:0 10px 18px;line-height:1.5;}
+#sidebar .back{display:block;font-family:'Space Grotesk',sans-serif;font-size:11px;color:var(--accent);margin:0 10px 16px;text-decoration:none;}
+#sidebar .back:hover{text-decoration:underline;}
+.item{padding:9px 10px;border-radius:7px;cursor:pointer;border-left:2px solid transparent;margin-bottom:2px;}
+.item:hover{background:var(--accent-soft);}
+.item.on{background:var(--accent-soft);border-left-color:var(--accent);}
+.item .iref{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--accent);display:block;}
+.item .ititle{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ink);line-height:1.3;}
+#main{flex:1;height:100%;overflow-y:auto;}
+#maininner{max-width:700px;margin:0 auto;padding:40px 32px 100px;}
+#banner{background:var(--banner-bg);border-bottom:1px solid var(--banner-line);padding:10px 32px;font-family:'Space Grotesk',sans-serif;font-size:12.5px;color:var(--gold);}
+#banner strong{font-weight:700;}
+.doc h1.doctitle{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ink);margin:24px 0 6px;text-wrap:balance;}
+.doc h2{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--ink);margin:32px 0 12px;text-wrap:balance;}
+.doc h2:first-of-type{margin-top:8px;}
+.doc p{font-size:16px;line-height:1.7;margin:0 0 16px;max-width:64ch;}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:22px;}
+.doc li{font-size:15px;line-height:1.65;margin-bottom:8px;max-width:62ch;}
+.doc strong{font-weight:600;color:var(--ink);}
+.doc em{font-style:italic;}
+.doc code.inline{font-family:'JetBrains Mono',monospace;font-size:0.86em;background:var(--accent-soft);color:var(--ink);padding:1px 5px;border-radius:4px;}
+.pitfalls{background:var(--card);border:1px solid var(--card-line);border-left:3px solid var(--gold);border-radius:8px;padding:16px 20px;margin:0 0 20px;box-shadow:var(--shadow);}
+.pitfalls .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.pitfalls ul{margin:0;padding-left:20px;}
+.pitfalls li{font-size:14px;line-height:1.6;margin-bottom:8px;}
+.takeaways{background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:8px;padding:16px 20px;margin:0 0 8px;}
+.takeaways .lbl{font-family:'Space Grotesk',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.takeaways ul{margin:0;padding-left:20px;}
+.takeaways li{font-size:14px;line-height:1.6;margin-bottom:7px;}
+pre.code{background:var(--code-bg);color:var(--code-text);border:1px solid var(--code-line);border-radius:8px;padding:16px 18px;margin:0 0 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;}
+pre.code code{display:block;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+.k{color:var(--vsc-kw);} .t{color:var(--vsc-ty);} .s{color:var(--vsc-st);} .n{color:var(--vsc-nu);} .c{color:var(--vsc-cm);} .me{color:var(--vsc-me);}
+.prov{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--line);padding-top:16px;margin-top:8px;}
+.prov strong{color:var(--accent);font-weight:500;}
+.optbadge{display:inline-block;font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-line);background:var(--gold-soft);border-radius:5px;padding:2px 7px;margin-bottom:14px;}
+::-webkit-scrollbar{width:10px;} ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;} ::-webkit-scrollbar-track{background:transparent;}
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+  <a class="back" href="../curriculum-ledger.html">← Table of Contents</a>
+  <h1>Ch.63 — Autonomous II</h1>
+  <p class="sub">shockwave-curriculum · draft lessons, under review. Each lesson ends with a Try It Yourself checklist (ungraded, real steps for your own laptop in simulation).</p>
+  <div id="itemlist"></div>
+</div>
+<div id="main">
+  <div id="banner">🚧 <strong>Draft — under review.</strong> Lessons only for now.</div>
+  <div id="maininner"></div>
+</div>
+
+<script>
+const DATA = {
+  "63.1": {
+    title: "What a Path Is",
+    ref: "63.1 — What a Path Is (Choreo trajectory file and ChoreoLib source; Choreo's corner-origin frame; Lessons 46.1, 46.4, 58.1, 58.3, 62.1)",
+    body: `
+<p>Chapter 62 built autonomous routines out of straight, simple moves: drive to a pose, run a mechanism, repeat. This chapter, "Autonomous II", moves the robot along a <strong>planned path</strong>: a curved route through several spots, with the robot's heading and speed planned along the way. A path is made in a separate program on a laptop, saved as a file, and followed by your robot's code.</p>
+<p><strong>Choreo is the team's path tool right now.</strong> It is not a permanent choice. If the team adds another tool, this course will gain chapters or sections for it. If the team switches completely, these chapters will be rewritten. The ideas in this lesson (waypoints, a timed trajectory, constraints, a field frame) are the same in any path tool.</p>
+<p>Every position, speed and time in this chapter is a made-up example number, on the made-up example field of Lesson 46.1.</p>
+<h2>Waypoints Are Not the Path</h2>
+<p>You give the planner a few <strong>waypoints</strong>: spots the robot should pass, each with an optional heading. Our example has four. The planner then works out the whole motion between them.</p>
+<table>
+<thead><tr><th>What you draw</th><th>What the planner makes</th></tr></thead>
+<tbody>
+<tr><td>A few waypoints: where (x, y), and sometimes which way the robot faces</td><td>A <strong>trajectory</strong>: dozens of <strong>samples</strong>, one every fraction of a second</td></tr>
+<tr><td>Limits you set: a top speed, "stop here", "stay inside this box"</td><td>The robot's position, heading, speed and turning rate at each sample, with a time on every one</td></tr>
+</tbody>
+</table>
+<p>A sample says: at time <code class="inline">t</code> after the path starts, the robot should be at <code class="inline">(x, y)</code> facing <code class="inline">heading</code>, moving at <code class="inline">vx</code>, <code class="inline">vy</code> (field-relative, meters per second) and turning at <code class="inline">omega</code>. Following a path means reading the sample for the current time, every loop, and driving toward it.</p>
+<p>This is what makes a path different from the drive-to-pose of Lesson 61.3. Drive-to-pose says only where to <strong>end</strong>. A trajectory says where to be <strong>at each moment</strong>. The path in our example is one smooth motion through all four waypoints, not four stop-and-go legs. The robot only stops where you add a stop on purpose.</p>
+<p>In the test project behind this chapter, a four-waypoint path became a trajectory of 77 samples lasting about 2.1 seconds. Those are example results from one path, not a rule.</p>
+<h2>Constraints</h2>
+<p>A <strong>constraint</strong> is a limit the planner must respect while it makes the trajectory. Without limits the planner could ask for a speed the wheels cannot reach. Three kinds appear in the example path:</p>
+<table>
+<thead><tr><th>Constraint</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Stop point</td><td>The robot must be at rest at this waypoint. The example path has one on its first and last waypoints.</td></tr>
+<tr><td>Max velocity</td><td>The speed never goes above this. The example uses 2.5 m/s.</td></tr>
+<tr><td>Keep in rectangle</td><td>The path never leaves a box, such as the field.</td></tr>
+</tbody>
+</table>
+<p>The planner also knows your <strong>robot</strong>: its mass, wheel size, motor limits and module positions (Lesson 63.2). It plans motion the real robot can almost do. That is why the planned speeds and accelerations are realistic and not just a line drawn on a map.</p>
+<p>A smaller limit makes a slower, safer trajectory. A larger one is faster and leaves less room for error. Lesson 63.6 uses this.</p>
+<h2>Choreo's Field Frame</h2>
+<p>Every number in a trajectory is a field position, so the same question as Lesson 46.1 comes first: where is the origin, and which way is +X? Choreo uses its own frame, and this chapter teaches it:</p>
+<ul>
+  <li>the origin is the <strong>corner of the field at the blue alliance wall</strong>;</li>
+  <li>+X points along the field, <strong>toward the red alliance wall</strong>;</li>
+  <li>+Y points left when facing +X;</li>
+  <li>counter-clockwise is positive, and a heading of 0 faces +X.</li>
+</ul>
+<p>The test project's example path starts at <code class="inline">(1.5, 1.5)</code> with heading 0: 1.5 meters out from the blue wall, 1.5 meters up from the corner, facing the red wall. Its last waypoint is <code class="inline">(6.0, 3.5)</code> facing back toward the blue wall (heading pi). Its keep-in rectangle runs from <code class="inline">(0, 0)</code> to about <code class="inline">(16.54, 8.07)</code>, the whole field, so both ends of the field are visible in the numbers. The robot's start pose in code, <code class="inline">Constants.Field.DEFAULT_START</code>, is written in the same frame.</p>
+<p>A path only works if the planner and the robot use the <strong>same</strong> frame. If they differ, the robot starts the path from a spot the estimate does not agree with, and every correction pushes it the wrong way. For autonomous, run your estimator's pose in Choreo's frame (Lesson 63.3 sets it from the path's first pose).</p>
+<p>The red alliance is handled by the library. Choreo draws every path for the <strong>blue</strong> side, and when the robot is red the library mirrors the path for you (Lesson 63.3): <code class="inline">x</code> becomes <code class="inline">fieldLength - x</code>, <code class="inline">y</code> stays, and the heading becomes <code class="inline">pi - heading</code>. That is Lesson 46.4's alliance flip, done by the library instead of by your <code class="inline">AllianceFlip</code> class.</p>
+<blockquote><p><strong>Note: frame differences.</strong> Choreo's frame is <strong>not</strong> the 2027 center-origin frame of Chapter 46. The origin is a field corner and not the center, and +X points toward the red wall, where the 2027 frame has +X toward the blue wall. As a reference, Lesson 46.1's conversion for an example field of length <code class="inline">L</code> and width <code class="inline">W</code> is <code class="inline">(L / 2 - x, W / 2 - y, heading + 180 degrees)</code>. Some flip or mirror step will almost always be needed between code in one frame and code in the other. Also keep the two kinds of flip apart: Choreo's red flip is a <strong>mirror</strong>, while Chapter 46's example field is <strong>rotated</strong> (Lesson 46.4), so the same flip is not right for both. Choreo is expected to change when its updated code is released. Check your team's standard before relying on this note.</p></blockquote>
+<h2>Why Compare the Plan with What Happened</h2>
+<p>The trajectory is a <strong>plan</strong>. The robot never follows it exactly: wheels slip, the battery sags, the start spot is off by a centimeter. Lesson 63.3 closes the loop with a small controller that corrects the difference, but there will always be some. How big is the difference, and is it getting bigger?</p>
+<p>That question is why this chapter keeps two things on the screen together: the planned pose from the trajectory and the pose the robot <strong>estimates</strong>. In simulation you can add the robot's real simulated position too. Lesson 63.5 plots them in AdvantageScope. A path that looks perfect in the planner and drifts in the test is telling you something specific, and the plot shows where. Without the plot you are left with "it missed".</p>
+<h2>Try It Yourself</h2>
+<p>These steps need no robot code. They were not run while this lesson was written, so tell a mentor if anything differs on your version.</p>
+<ol>
+  <li>Draw a field rectangle and mark Choreo's origin (the blue-wall corner) and the +X direction.</li>
+  <li>Pick four waypoints on the drawing, with a start near the blue wall, and write their coordinates in Choreo's frame.</li>
+  <li>For each waypoint, write what the red alliance's mirrored version would be: <code class="inline">fieldLength - x</code>, the same <code class="inline">y</code>, heading <code class="inline">pi - heading</code>.</li>
+  <li>Pick two limits (a top speed and a stop point) and say in one sentence what each would change about the robot's motion.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Treating the waypoints as the path.</strong> The robot follows the timed trajectory between them, not straight lines.",
+      "<strong>Assuming the planner uses the same origin as your code.</strong> Choreo's origin is a field corner. Check with a waypoint at a known spot.",
+      "<strong>Setting a limit the real robot cannot meet.</strong> The robot will fall behind the plan. Use a smaller limit.",
+      "<strong>Drawing a red path.</strong> Draw once, for blue. The library mirrors it for red.",
+      "<strong>Judging a path only by how it looks in the planner.</strong> Compare the plan with what the robot did."
+    ],
+    takeaways: [
+      "A path is waypoints that the planner turns into a <strong>trajectory</strong>: timed samples of position, heading and velocity.",
+      "A trajectory says where the robot should be at each moment, not only where it ends.",
+      "Constraints (stop points, a top speed, a keep-in box) and the robot's own measurements shape what the planner makes.",
+      "Choreo's frame has its origin at the blue-alliance wall corner, +X toward red, +Y left. The planner and the estimator must agree on a frame (see the note on frame differences).",
+      "Paths are drawn for the blue alliance and mirrored by the library for red.",
+      "Choreo is the team's current tool and may change.",
+      "Compare the plan with what the robot did: the difference is the information you tune from."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 46.1 (the 2027 frame and the conversion, for the note on frame differences), Lesson 46.4 (mirrored and rotated flips), Lesson 58.3 (the start pose) and Lesson 61.3 (drive-to-pose); the trajectory file of the test project (waypoints, constraint types, 77 samples over about 2.1 s) and the <code class=\"inline\">ChoreoAllianceFlipUtil</code> and <code class=\"inline\">FieldDimensions</code> sources (the mirroring <code class=\"inline\">fieldLength - x</code>, and a corner origin) were read in Choreo <code class=\"inline\">main</code> at commit <code class=\"inline\">dd6f256</code> (the Choreo Commands v3 build) and the test project's <code class=\"inline\">TestPath.traj</code>; nothing was run; that Choreo's origin is a corner is read from that source, its trajectory file and the test project's <code class=\"inline\">Constants.Field</code> and README, and was not confirmed in Choreo's documentation, whose pages say nothing about the origin; the frame is Joe's decision of 12-06-2026 and Choreo is expected to change; all numbers are made up · Deck context: none (this chapter is not from the 6328 decks)"
+  },
+  "63.2": {
+    title: "The Choreo App",
+    ref: "63.2 — The Choreo App (Choreo documentation, the Choreo trajectory and project files; Lessons 46.1, 63.1)",
+    body: `
+<p><strong>Choreo</strong> is the program, on a laptop, where you draw a path and have it turned into a trajectory (Lesson 63.1). It is the team's path tool now, and it may change (Lesson 63.1).</p>
+<p>This lesson does not teach every button. Choreo has its own documentation, and the program changes faster than a course. Use the documentation for how to use the program, and use this lesson for <strong>what you need to know to make a path your robot can follow</strong>.</p>
+<ul>
+  <li>Installing: &lt;https://choreo.autos/installation/&gt;</li>
+  <li>Drawing and editing paths: &lt;https://choreo.autos/usage/editing-paths/&gt;</li>
+  <li>The robot settings: &lt;https://choreo.autos/document-settings/robot-configuration/&gt;</li>
+  <li>The robot-code library (used in Lesson 63.3): &lt;https://choreo.autos/choreolib/getting-started/&gt;</li>
+</ul>
+<p>This lesson was written without running the program, so it uses the names in the files Choreo saves, and not the names of buttons. A mentor can show you where each one is.</p>
+<h2>What Choreo Saves</h2>
+<p>A Choreo project is a folder inside your robot project, in <code class="inline">src/main/deploy/choreo/</code>. Because it is in <code class="inline">deploy</code>, it is copied to the robot with your code (and read from the same place in simulation). It holds two kinds of file:</p>
+<table>
+<thead><tr><th>File</th><th>What it holds</th><th>When it changes</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">&lt;name&gt;.chor</code></td><td>The <strong>robot</strong>: module positions, mass, inertia, wheel radius, motor limits, grip, bumper size</td><td>Once, then when the robot changes</td></tr>
+<tr><td><code class="inline">&lt;PathName&gt;.traj</code></td><td>One <strong>path</strong>: its waypoints, constraints, event markers and the generated trajectory</td><td>Every time you edit that path</td></tr>
+</tbody>
+</table>
+<p>Commit both to git (Lesson 30.4) with the code, because the robot's code reads them. The name of a path is the file name without <code class="inline">.traj</code>. The routine in Lesson 63.3 asks for a path by that exact name.</p>
+<h2>The Robot Settings Come First</h2>
+<p>The planner only makes motion your robot can do if it knows your robot. Enter these once, from your real robot (Lesson 57.1 and the robot's CAD or the mechanics team):</p>
+<ul>
+  <li>the module positions, from the center of the robot (the same numbers as your <code class="inline">Drive</code> class, Lesson 57.3);</li>
+  <li>the mass and the moment of inertia (how hard it is to spin);</li>
+  <li>the wheel radius and the gear ratio;</li>
+  <li>the motor's top speed and torque;</li>
+  <li>the coefficient of friction of the wheels on carpet;</li>
+  <li>the bumper size.</li>
+</ul>
+<p>Wrong settings make wrong trajectories. A robot configured as much stronger than it is will be planned to accelerate faster than it can, and it will fall behind the plan on every run. The example numbers in the test project are stand-ins and not measured, so do not copy them for a real robot.</p>
+<h2>Waypoints</h2>
+<p>A waypoint is a spot on the field. In the saved file each has an x, a y and a heading, plus two switches that matter:</p>
+<table>
+<thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Fix translation</td><td>The robot must pass <strong>exactly</strong> this (x, y)</td></tr>
+<tr><td>Fix heading</td><td>The robot must face <strong>exactly</strong> this heading there</td></tr>
+</tbody>
+</table>
+<p>A waypoint with neither is a <strong>guide</strong>: the planner may move it a little to make a faster path. The first and last waypoints are usually fully fixed (you want the exact start and finish). A middle waypoint is fixed when the robot has to be at a real place, such as a pickup. A waypoint is also where the number of <strong>intervals</strong> (how finely the planner divides that part) is set. Leave it alone until the docs tell you why you would change it.</p>
+<p>Headings use the course's rules (Lesson 33.1): counter-clockwise positive, and in radians in the file. <code class="inline">1.5708</code> is 90 degrees. The heading is the way the robot <strong>faces</strong>, which a swerve robot can change while it drives sideways. It does not have to match the direction of travel.</p>
+<p>Before placing waypoints, remember the frame from Lesson 63.1: Choreo's origin is the blue-wall corner, so a start about 1.5 meters from the wall and the side reads about <code class="inline">(1.5, 1.5)</code>.</p>
+<h2>Constraints</h2>
+<p>Add limits to the whole path or to a stretch of it (from one waypoint to another). Three are used in the example path: a stop point, a max velocity and a keep-in rectangle (Lesson 63.1). Choreo has others; its docs list them. Start with few. Each limit makes the trajectory slower or tighter, and a path with many limits can become impossible. When the planner cannot find a path, it tells you, and the usual cure is to relax one limit.</p>
+<h2>Event Markers</h2>
+<p>An <strong>event marker</strong> is a name placed at a point on the path, such as <code class="inline">intake</code> or <code class="inline">shoot</code>. It does <strong>not</strong> change the motion. It is a note that says: when the robot reaches this point, something else should start. The robot's code binds a command to the name (Lesson 63.3), so a mechanism can start <strong>while</strong> the robot is still driving. Choose names a teammate can read, and spell them exactly. A name that the code does not match does nothing.</p>
+<h2>Generate, Check and Save</h2>
+<p>After editing, Choreo <strong>generates</strong> the trajectory: an optimizer works out the samples. Check the result in the app before you use it:</p>
+<ol>
+  <li>The path ends at the waypoint you intended, with the heading you intended.</li>
+  <li>The total time is reasonable. This is the number that has to fit your autonomous period (Lesson 62.4).</li>
+  <li>The speed never goes above what you set.</li>
+</ol>
+<p>Then save. The <code class="inline">.traj</code> file is overwritten, and in simulation, selecting the opmode again reloads it without restarting the program (Lesson 63.3). On a real robot, deploy again.</p>
+<p>A path with no generated trajectory has no samples, and the robot will not move. If a robot sits still at the start of a path, check that you generated it.</p>
+<h2>Where Choreo's Documentation Takes Over</h2>
+<p>These are all in Choreo's docs and not here: installing the program, every constraint type, obstacles, split paths (one file cut into pieces), exporting, and anything about the layout of the screen. Read the page, try it on a practice path, and ask a mentor when it does not match what you see. If the documentation and this lesson disagree, the documentation is newer.</p>
+<h2>Try It Yourself</h2>
+<p>These steps use the Choreo program on your laptop. They were not run while this lesson was written, and the program was not run either, so follow Choreo's documentation where a name differs and tell a mentor.</p>
+<ol>
+  <li>Install Choreo from the installation page above, with a mentor.</li>
+  <li>Open your robot project's <code class="inline">src/main/deploy/choreo</code> folder as the Choreo project. Check the robot settings against your real robot.</li>
+  <li>Make a path named <code class="inline">Practice</code> with three waypoints: a fixed start, one guide, and a fixed end 2 meters away.</li>
+  <li>Add a max velocity limit of 2 m/s and generate. Write down the total time.</li>
+  <li>Change the limit to 1 m/s, generate again, and compare the times. Decide which you would use and why.</li>
+  <li>Add an event marker named <code class="inline">intake</code> near the middle.</li>
+  <li>Save, then look at the <code class="inline">Practice.traj</code> file in VS Code. Find the waypoints, the constraint and the event in it.</li>
+  <li>Delete the practice path when you are done, or do not commit it.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Typing the robot settings from memory.</strong> Measure or ask. Wrong settings make every path wrong.",
+      "<strong>Fixing every waypoint.</strong> The planner can then do little, and the path gets slow or impossible.",
+      "<strong>Forgetting to generate after an edit.</strong> The old trajectory stays in the file.",
+      "<strong>Misspelling a path or event name.</strong> The code asks by exact name, and a missing one does nothing useful.",
+      "<strong>Editing in one place and not committing.</strong> The robot's copy of the <code class=\"inline\">.traj</code> file is the one that runs.",
+      "<strong>Mixing up the field frame.</strong> Choreo's origin is a corner (Lesson 63.1)."
+    ],
+    takeaways: [
+      "Choreo is a laptop program; its own documentation teaches the program, and this chapter teaches what the robot needs.",
+      "A project folder in <code class=\"inline\">deploy/choreo</code> holds one robot file and one file per path, and both go in git.",
+      "The robot settings come first, and they must be true.",
+      "Fixed waypoints are places the robot must be; guide waypoints let the planner optimize.",
+      "Event markers are names that the code can react to; they do not move the robot.",
+      "Generate, check the end, the time and the speed, then save."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 33.1 (heading), 46.1 (the field frame), 57.3 (module locations) and 63.1; the project file (<code class=\"inline\">.chor</code>: module positions, mass, inertia, gearing, wheel radius, motor limits, friction, bumpers) and a path file (<code class=\"inline\">.traj</code>: waypoints with fix-translation and fix-heading, intervals, the three constraint types, events, samples) of the test project were read, along with the event-marker link in the <code class=\"inline\">AutoTrajectory</code> source of Choreo <code class=\"inline\">main</code> at commit <code class=\"inline\">dd6f256</code>; Choreo's documentation was fetched only for its page list (installation, editing paths, ChoreoLib getting-started, document settings and robot configuration), not read page by page; the program was not run, so no button, menu or screen name is given; the <code class=\"inline\">Practice</code> steps were not run; all numbers are made up · Deck context: none (this chapter is not from the 6328 decks)"
+  },
+  "63.3": {
+    title: "From Path to Opmode",
+    ref: "63.3 — From Path to Opmode (ChoreoLib Commands v3 AutoFactory, AutoRoutine, AutoTrajectory and alliance-flip source; WPILib 2027 Commands v3 Command, Trigger and OpModeRobot; Lessons 57.3, 58.1, 58.3, 61.3, 62.1, 62.2)",
+    body: `
+<p>A <code class="inline">.traj</code> file does nothing by itself. It is data. For the robot to follow it, code has to read it, ask for the right sample every loop, and turn that sample into wheel commands. This lesson connects Choreo's library, <strong>ChoreoLib</strong>, to the <code class="inline">Drive</code> of Lesson 57.3 and the pose estimator of Chapter 58, and puts the whole thing in an autonomous opmode (Lesson 62.1).</p>
+<p>Choreo is the team's current path tool and may change (Lesson 63.1). Everything here is written against ChoreoLib's Commands v3 build. Until it is published, a mentor adds it to your project by compiling Choreo's source into it, and the exact names are checked again when it is published.</p>
+<p>Every number and name is an example. The code in this lesson is <strong>text only</strong>: it uses your own robot classes and a library that is not on the course's code checker.</p>
+<h2>A Path Is Not an Auto</h2>
+<p>A path is a motion. An <strong>autonomous routine</strong> is what the robot does: set its pose, follow the path, run a mechanism on the way, stop. So ChoreoLib has three pieces:</p>
+<table>
+<thead><tr><th>Class</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">AutoFactory</code></td><td>Made <strong>once</strong>, in <code class="inline">Robot</code>. It knows how to read the pose, set the pose, and drive one sample. It also makes routines.</td></tr>
+<tr><td><code class="inline">AutoRoutine</code></td><td>One autonomous routine. It exists only while its opmode is selected.</td></tr>
+<tr><td><code class="inline">AutoTrajectory</code></td><td>One path inside a routine. It makes the commands that follow the path.</td></tr>
+</tbody>
+</table>
+<p>Only a path that a routine has asked for appears in the Driver Station. A new <code class="inline">.traj</code> file with no routine behind it is just a file.</p>
+<h2>The Three Things the Factory Needs</h2>
+<pre class="code"><code>autoFactory = new AutoFactory(drive::getPose, drive::resetPose, drive::followTrajectory, true, drive);</code></pre>
+<table>
+<thead><tr><th>Argument</th><th>Job</th><th>Where it comes from</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">drive::getPose</code></td><td>Where is the robot now?</td><td>Your estimator (Lesson 58.1)</td></tr>
+<tr><td><code class="inline">drive::resetPose</code></td><td>Move the pose estimate to a given pose</td><td>Your estimator (Lesson 58.3)</td></tr>
+<tr><td><code class="inline">drive::followTrajectory</code></td><td>Drive toward one sample</td><td>The method below</td></tr>
+<tr><td><code class="inline">true</code></td><td>Mirror paths when the robot is red</td><td>ChoreoLib</td></tr>
+<tr><td><code class="inline">drive</code></td><td>The mechanism the path commands need</td><td>Your <code class="inline">Drive</code></td></tr>
+</tbody>
+</table>
+<p><code class="inline">resetPose</code> must <strong>not</strong> zero the gyro. Give the estimator the gyro's current reading and the new pose, as Lesson 58.3 taught (<code class="inline">resetPosition(gyroNow, positions, pose)</code>). In the test project, a version of <code class="inline">resetPose</code> that also forced the simulated gyro made every second run start with the wrong heading. Reset the pose, never the gyro.</p>
+<h2>Following One Sample</h2>
+<p>ChoreoLib hands your code one <code class="inline">SwerveSample</code> per loop. It holds the planned <code class="inline">x</code>, <code class="inline">y</code>, <code class="inline">heading</code>, and the planned velocities <code class="inline">vx</code>, <code class="inline">vy</code> and <code class="inline">omega</code> (field-relative). Your method turns it into a command for <code class="inline">runVelocity</code> (Lesson 57.3):</p>
+<pre class="code"><code>private final PIDController xController = new PIDController(5.0, 0.0, 0.0);
+private final PIDController yController = new PIDController(5.0, 0.0, 0.0);
+private final PIDController headingController = new PIDController(5.0, 0.0, 0.0);
+// once, in the constructor: headingController.enableContinuousInput(-Math.PI, Math.PI);
+
+public void followTrajectory(SwerveSample sample)
+{
+    Pose2d pose = getPose();
+    ChassisVelocities fieldRelative = new ChassisVelocities(
+        sample.vx + xController.calculate(pose.getX(), sample.x),
+        sample.vy + yController.calculate(pose.getY(), sample.y),
+        sample.omega + headingController.calculate(pose.getRotation().getRadians(), sample.heading));
+    runVelocity(fieldRelative.toRobotRelative(pose.getRotation()));
+}</code></pre>
+<p>Two parts add together, as in Lesson 61.3. The sample's own velocity is the <strong>feedforward</strong>: it is the speed the plan needs, and it does most of the work. The three PID controllers add a <strong>correction</strong> from the difference between where the robot should be and where it is, so small errors do not grow. The gains <code class="inline">5.0</code> are made-up starting points that Lesson 63.6 tunes.</p>
+<p><code class="inline">runVelocity</code> wants robot-relative velocities, and the sample is field-relative, so the last line rotates it by the robot's heading (Lesson 56.3, <code class="inline">toRobotRelative</code>). The heading controller wraps at half a turn, so 179 and -179 degrees are two apart, not 358.</p>
+<h2>The Routine in an Opmode</h2>
+<pre class="code"><code>// In the Robot constructor, after the factory exists
+autoFactory.addRoutine(this, "Test Path", routine -&gt;
+{
+    var testPath = routine.trajectory("TestPath");
+
+    routine.active().onTrue(
+        Command.noRequirements(co -&gt;
+        {
+            co.await(testPath.cmd());
+            drive.stop();
+        }).named("Test Path"));
+});
+
+// at the end of the constructor, so the opmode shows up on the Driver Station
+publishOpModes();</code></pre>
+<p>Read it from the outside in:</p>
+<ul>
+  <li><code class="inline">addRoutine(this, "Test Path", ...)</code> registers an <strong>autonomous opmode</strong> named <code class="inline">Test Path</code>. The name must be unique among autonomous opmodes. Its body does <strong>not</strong> run now. It runs each time the opmode is <strong>selected</strong>, on a fresh <code class="inline">AutoRoutine</code>, which ties everything created inside to that opmode (Lesson 38.3). That is why the routine is never stored in a field or made ahead of time.</li>
+  <li><code class="inline">routine.trajectory("TestPath")</code> loads <code class="inline">TestPath.traj</code>. In simulation the loaded paths are cleared at selection, so after editing and saving in Choreo you pick the opmode again and the new path is read, without restarting the simulation. On a real robot, deploy again.</li>
+  <li><code class="inline">routine.active()</code> is a trigger that is true while the routine is running: from when the opmode starts until it ends or the robot disables. <code class="inline">onTrue(...)</code> starts the first command.</li>
+  <li><code class="inline">testPath.cmd()</code> is the command that follows the path. It needs your <code class="inline">Drive</code>, so nothing else drives the robot meanwhile. It ends by itself when the path's time is up, and then feeds the final sample once more.</li>
+  <li><code class="inline">publishOpModes()</code> makes the registered opmodes appear in the Driver Station list. Without it, nothing shows.</li>
+</ul>
+<p>For a path with a mechanism, give a <strong>name</strong> to an event marker in Choreo (Lesson 63.2) and bind a command to it: <code class="inline">testPath.atTime("intake").onTrue(intakeCommand)</code>. The command starts when the robot reaches that moment on the path, while the drive carries on. <code class="inline">atTime</code> with a name that is not in the file does nothing useful, and Choreo reports the missing name.</p>
+<p>More than one path in one routine is Lesson 63.7.</p>
+<h2>Setting the Start Pose on Selection</h2>
+<p>The robot must start the path where the path starts. As in Lesson 62.1, the team <strong>sets</strong> the pose when the routine is selected, before the first enable, and the drive team places the robot on the marked spot. Nothing resets the pose when autonomous starts.</p>
+<p>The routine body runs on selection, so the start pose can be set there. The trajectory knows its own first pose, already mirrored for red:</p>
+<pre class="code"><code>autoFactory.addRoutine(this, "Test Path", routine -&gt;
+{
+    var testPath = routine.trajectory("TestPath");
+
+    // Runs at selection, with the robot disabled. Not before the first enable of the match.
+    testPath.getInitialPose().ifPresent(this::startAt);
+
+    routine.active().onTrue(testPath.cmd().withAutomaticName());
+});</code></pre>
+<pre class="code"><code>// In Robot (Lesson 62.1): set only if the robot has never been enabled yet
+private boolean enabledOnce = false;
+
+private void startAt(Pose2d start)
+{
+    if (!enabledOnce)
+    {
+        drive.resetPose(start);
+    }
+}
+
+// Add this line inside robotPeriodic()
+enabledOnce = enabledOnce || RobotState.isEnabled();</code></pre>
+<p>Here, <code class="inline">startAt</code> does <strong>not</strong> call your <code class="inline">AllianceFlip</code> (Lesson 46.4), because ChoreoLib has already done the flip. Flipping twice would put the robot back on the blue side. This is the one place the library's flip replaces yours. If the alliance is unknown at selection, <code class="inline">getInitialPose()</code> returns an empty <code class="inline">Optional</code>, so nothing is set. Select the opmode again once the alliance is known.</p>
+<p><code class="inline">enabledOnce</code> is there for the reason it was in Lesson 62.1: the framework makes a new opmode object after a disable, and setting the pose again in the middle of a match would throw away what the robot knows.</p>
+<h2>The Alliance Must Be Known</h2>
+<p>Because the library mirrors paths for red, it has to know which alliance you are on:</p>
+<ul>
+  <li>If the alliance is not known when the routine starts, <strong>the routine does not start</strong>, and ChoreoLib raises an alert saying so.</li>
+  <li>If it becomes unknown while a path is running, the path command ends.</li>
+</ul>
+<p>In a match the Driver Station knows the alliance. In <strong>simulation</strong> you must set it yourself: in the simulation's Driver Station window, or a dashboard control your project provides. If a routine does nothing in the simulation, check the alliance first. This is a different rule from Lesson 46.4's "assume Red 1 when unknown": a path library must not guess, because a wrong guess drives the robot toward the wrong wall.</p>
+<p>ChoreoLib's mirroring is the <strong>mirrored</strong> kind: <code class="inline">x</code> becomes <code class="inline">fieldLength - x</code>, <code class="inline">y</code> stays, and the heading becomes <code class="inline">pi - heading</code>. In the test project the blue start <code class="inline">(1.5, 1.5)</code> facing 0 becomes, for red, a start on the far side of the field facing the blue wall. Check one red path against the field drawing.</p>
+<h2>The Frame Again</h2>
+<p><code class="inline">followTrajectory</code> compares the pose estimate with the sample, so both must be in the same frame (Lesson 63.1): Choreo's corner-origin frame. Setting the pose from <code class="inline">getInitialPose()</code> on selection puts the estimator in that frame for autonomous. If something else sets the pose in another frame, the controllers see a gap of several meters on the first loop and drive hard to close it. This is the first thing to check when a path "goes somewhere else": log the first sample next to the estimated pose (Lesson 63.5 shows how), and if the numbers are meters apart before the robot has moved, it is a frame problem and not a gains problem.</p>
+<blockquote><p><strong>Note: frame differences.</strong> Choreo's frame is <strong>not</strong> the 2027 center-origin frame of Chapter 46: its origin is a field corner, and +X points toward the red wall (the 2027 frame has +X toward the blue wall). As a reference, Lesson 46.1's conversion for a field of length <code class="inline">L</code> and width <code class="inline">W</code> is <code class="inline">(L / 2 - x, W / 2 - y, heading + 180 degrees)</code>. Some flip or mirror step will almost always be needed between code written for one frame and code written for the other (for example a pose from your <code class="inline">FieldConstants</code> used in an autonomous). Choreo's red flip is a <strong>mirror</strong> (<code class="inline">fieldLength - x</code>, heading <code class="inline">pi - heading</code>), while Chapter 46's example field is <strong>rotated</strong>, so your <code class="inline">AllianceFlip</code> and ChoreoLib's flip are not interchangeable. Choreo is expected to change when its updated code is released. Check your team's standard.</p></blockquote>
+<h2>Try It Yourself</h2>
+<p>These steps run on your laptop, in your robot project, in simulation (Lesson 31.3), with a mentor who has added ChoreoLib to the project. They were not run in your project when this lesson was written, so tell a mentor if a name differs. Do not commit these changes.</p>
+<ol>
+  <li>With a mentor, make the simple path <code class="inline">Practice</code> from Lesson 63.2 (a fixed start, a fixed end 2 meters away) and save it in your project's <code class="inline">deploy/choreo</code> folder.</li>
+  <li>In <code class="inline">Robot</code>, create the <code class="inline">AutoFactory</code> with your own <code class="inline">Drive</code>'s methods, add <code class="inline">followTrajectory</code> to <code class="inline">Drive</code>, and register one routine named <code class="inline">Practice</code> as shown above, ending with <code class="inline">publishOpModes()</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. Before selecting anything, set the alliance in the simulation's Driver Station window. Select <code class="inline">Practice</code>. Write down your estimated pose.</li>
+  <li>Compare that pose with the first waypoint in Choreo. Are they the same numbers? If not, stop and ask a mentor (Lesson 63.1 describes Choreo's frame).</li>
+  <li>Enable. The robot should drive the path and stop. Note where it ended.</li>
+  <li>Disable, select the opmode again, and enable. Does it start from the same place?</li>
+  <li>Change the alliance to the other color, select the opmode again, and look at the start pose. It should be the mirrored version of the first.</li>
+  <li>Edit the path in Choreo, generate, save, select the opmode again, and run. You should not need to restart the simulation.</li>
+  <li>Delete your practice routine and path when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "**A <code class=\"inline\">.traj</code> with no routine.** Nothing registers it, so it does not appear as an opmode.",
+      "**Forgetting <code class=\"inline\">publishOpModes()</code>.** The opmodes are registered but not shown.",
+      "<strong>Resetting the gyro to start the path.</strong> Reset the <strong>pose</strong>; the gyro keeps counting.",
+      "<strong>Flipping twice.</strong> ChoreoLib flips for red. Do not run the path's pose through <code class=\"inline\">AllianceFlip</code> as well.",
+      "<strong>Selecting the opmode before the alliance is known.</strong> No start pose is set, and the routine will not start.",
+      "<strong>Setting the pose at the start of autonomous, or after the first enable.</strong> Set it on selection, before the first enable.",
+      "<strong>Forgetting that a name must match.</strong> The path name and the event names are exact.",
+      "<strong>Putting no stop at the end.</strong> Stop the drive when the path ends (<code class=\"inline\">drive.stop()</code> in the example, or your <code class=\"inline\">stopCommand()</code> from Lesson 57.3).",
+      "<strong>Expecting the simulation to be a different program.</strong> The sim and the robot differ by one switch: which IO layer is picked (Lesson 57.1). The routine is the same code."
+    ],
+    takeaways: [
+      "A path is data. An autonomous routine wraps it: an <code class=\"inline\">AutoFactory</code> made once in <code class=\"inline\">Robot</code>, and a routine registered with <code class=\"inline\">addRoutine</code>.",
+      "The factory needs three things from your drivetrain: the pose, a pose reset, and a method that drives one sample.",
+      "<code class=\"inline\">followTrajectory</code> adds the sample's velocity (feedforward) to three PID corrections, and passes the result to <code class=\"inline\">runVelocity</code> as robot-relative velocities.",
+      "The routine body runs at selection, so set the start pose there, before the first enable, from <code class=\"inline\">getInitialPose()</code>. ChoreoLib has already mirrored it for red.",
+      "ChoreoLib will not start a routine when the alliance is unknown. In simulation, set the alliance.",
+      "Reset the pose, not the gyro, and keep the planner and the estimator in the same frame.",
+      "Choreo is the current tool. If the team changes tools, this chapter will change with it."
+    ],
+    prov: "<code class=\"inline\">other-reference-repo</code>: Lessons 38.3 (scopes), 46.4 (the flip and the kinds of field), 56.3 (<code class=\"inline\">toRobotRelative</code>), 57.1 (the IO layer), 57.3 (<code class=\"inline\">runVelocity</code>), 58.1 and 58.3 (the estimator and the pose reset), 61.3 (feedforward plus a correction) and 62.1 and 62.2 (opmodes and routines); <code class=\"inline\">AutoFactory</code> (its constructor arguments, <code class=\"inline\">addRoutine</code>, the build at selection, the simulation reload of paths), <code class=\"inline\">AutoRoutine</code> (<code class=\"inline\">active</code>, and <code class=\"inline\">start</code> refusing to run while the alliance is unknown), <code class=\"inline\">AutoTrajectory</code> (<code class=\"inline\">cmd</code>, <code class=\"inline\">resetOdometry</code>, <code class=\"inline\">getInitialPose</code> and its alliance behavior, <code class=\"inline\">atTime(String)</code>, the command ending when the alliance becomes unknown) and <code class=\"inline\">ChoreoAllianceFlipUtil</code> (the mirrored flip as <code class=\"inline\">fieldLength - x</code>) were read in Choreo <code class=\"inline\">main</code> at commit <code class=\"inline\">dd6f256</code>, along with the Commands v3 <code class=\"inline\">Robot.java</code> and <code class=\"inline\">Drive.java</code> (<code class=\"inline\">followTrajectory</code>, <code class=\"inline\">resetPose</code> without a gyro reset) of the test project; nothing was run in this lesson's writing, and none of the code blocks was compiled, because ChoreoLib is not on the course's code checker; that the test project sets the pose in a command at start, where this lesson sets it on selection from <code class=\"inline\">getInitialPose()</code>, was not run; the PID gains and every number are made up · Deck context: none (this chapter is not from the 6328 decks)"
+  },
+  "63.4": {
+    title: "Elastic in Depth",
+    ref: "63.4 — Elastic in Depth (Elastic's documentation, WPILib 2027 NetworkTables and Tunables, a working simulation dashboard layout; Lessons 31.4, 36.1, 36.3, 49.4, 62.3, 63.3)",
+    body: `
+<p>Lesson 31.4 introduced <strong>Elastic</strong> as a dashboard made for competition use, and Lesson 62.3 showed the drive team a chosen routine. This lesson makes Elastic usable: how its screen is organized, how to put a field view on it, how choosers work, how to keep a layout, and how to turn a debugging screen into one a driver can trust. The team uses Choreo for paths now (Lesson 63.1), and the tools around it may change. Elastic is one of those tools: the ideas here (a field view, a few clear indicators, a saved layout) carry over to any dashboard.</p>
+<h2>Elastic Reads NetworkTables</h2>
+<p>Elastic does not know your robot. It connects to NetworkTables (Lesson 36.1), lists the topics it finds, and draws a <strong>widget</strong> for a topic it knows how to show. A widget is only a window onto a topic. If the robot does not publish it, Elastic has nothing to draw. That makes the rule for everything below simple: <strong>a dashboard problem is usually a topic problem.</strong></p>
+<p>Connecting is a setting. Click the gear at the top and choose the address source. In simulation (Lesson 31.3) choose <strong>localhost</strong>; the team-number and roboRIO options do not work with a simulated robot. The bar at the bottom says <strong>Network Tables: Disconnected</strong> in red until the connection works, and every widget is disabled until then.</p>
+<h2>Tabs, Widgets and Layouts</h2>
+<table>
+<thead><tr><th>Piece</th><th>What it is</th><th>How you use it</th></tr></thead>
+<tbody>
+<tr><td><strong>Tab</strong></td><td>One screen of widgets</td><td><strong>+</strong> adds one, right-click a tab and choose rename, <strong>x</strong> closes it, <code class="inline">Ctrl + &lt;number&gt;</code> switches</td></tr>
+<tr><td><strong>Widget</strong></td><td>One topic (or a few related ones) drawn as a gauge, text, switch, field and so on</td><td><strong>+ Add Widget</strong>, then drag a topic from the list onto the grid</td></tr>
+<tr><td><strong>Layout</strong></td><td>A card that holds several widgets together</td><td>In <strong>Add Widget</strong>, open the <strong>Layouts</strong> tab and drag the list layout onto the grid, then drag widgets into it</td></tr>
+</tbody>
+</table>
+<p>Widgets sit on a grid. After you drop one, drag its edges to resize it. Right-click its card for <strong>Edit Properties</strong> and <strong>Remove</strong>. In <strong>Edit Properties</strong> you set the title, and the <strong>widget type</strong> when the data supports more than one. You can also copy a widget and paste it into another tab.</p>
+<p>Two details save time. The <strong>Add Widget</strong> list only shows topics while you are connected, and a table with no data type of its own cannot be dropped. Elastic also decodes struct topics (Lesson 47.3) so you can show one field of them, such as a speed. What it does not do is the next section.</p>
+<h2>The Field Widget and the Plain Array</h2>
+<p>The <strong>Field</strong> widget draws the robot on a picture of the field, and is the one a drive team looks at most. It draws what a WPILib <code class="inline">Field2d</code> publishes, plus other objects on the field, and a field object with more than eight elements is drawn as a path.</p>
+<p>Here is the catch that Lesson 49.4 does not have. AdvantageScope reads a <code class="inline">Pose2d</code> logged as a struct. **Elastic cannot draw a <code class="inline">Pose2d</code> logged as a struct.** Its Field widget wants the older shape: a topic table whose <code class="inline">.type</code> is <code class="inline">Field2d</code>, with a plain array of three numbers, <code class="inline">{x, y, degrees}</code>, in a topic named <code class="inline">Robot</code>. A team that logs with AdvantageKit (Chapter 47) therefore publishes <strong>one extra topic</strong> for Elastic, next to the struct it already logs:</p>
+<pre class="code"><code>// Fields of Drive (text only: NetworkTables needs WPILib's native libraries)
+private final DoubleArrayPublisher fieldRobot =
+    NetworkTableInstance.getDefault().getDoubleArrayTopic("/FieldView/Robot").publish();
+
+// Once, in the constructor
+NetworkTableInstance.getDefault().getStringTopic("/FieldView/.type").publish().set("Field2d");
+
+// Every loop, with the estimated pose
+Pose2d pose = getPose();
+fieldRobot.set(new double[] {pose.getX(), pose.getY(), pose.getRotation().getDegrees()});</code></pre>
+<p>Notice the three numbers: meters, meters, <strong>degrees</strong> (not radians). The Field widget's topic is <code class="inline">/FieldView</code>, the table that holds <code class="inline">.type</code> and <code class="inline">Robot</code>. Any other array you publish in that table, such as <code class="inline">/FieldView/Target</code>, shows up as another object on the field when <strong>show_other_objects</strong> is on.</p>
+<p>The widget has properties you will touch:</p>
+<table>
+<thead><tr><th>Property</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">field_game</code></td><td>Which field picture to use. It has a default, and the name must match one of the choices exactly, so pick it from the list rather than typing it</td></tr>
+<tr><td><code class="inline">robot_width</code>, <code class="inline">robot_length</code></td><td>The robot's size in meters, so the drawing is the right size</td></tr>
+<tr><td><code class="inline">field_rotation</code></td><td>Turns the picture, clockwise positive, so the field matches how your driver stands</td></tr>
+<tr><td><code class="inline">show_other_objects</code>, <code class="inline">show_trajectories</code></td><td>Whether extra objects and paths are drawn</td></tr>
+<tr><td><code class="inline">robot_color</code>, <code class="inline">trajectory_color</code></td><td>Colors</td></tr>
+</tbody>
+</table>
+<p>Which way is zero? The numbers you publish are drawn on the field picture as they are, so they must be in the same frame as the picture (Lesson 49.4's rules about frames and alliances apply). If the robot appears mirrored or in the wrong corner, suspect the frame first, before the code that computes the pose.</p>
+<blockquote><p><strong>Note: frame differences.</strong> The Field widget draws numbers in the frame of its field picture, and the test project's autonomous poses are in Choreo's corner-origin frame (origin at the blue-wall corner, +X toward red), which is <strong>not</strong> the 2027 center-origin frame of Chapter 46 (Lesson 46.1's conversion for a field of length <code class="inline">L</code> and width <code class="inline">W</code> is <code class="inline">(L / 2 - x, W / 2 - y, heading + 180 degrees)</code>). Some flip or mirror step will almost always be needed between the two, and Choreo's red flip is a <strong>mirror</strong> while Chapter 46's example field is <strong>rotated</strong>. Choreo is expected to change when its updated code is released. Check your team's standard, and check the robot's drawn position against a known spot.</p></blockquote>
+<h2>Choosers</h2>
+<p>A <strong>chooser</strong> lets a person pick one value from a list. Elastic has two widgets for the WPILib chooser: <strong>ComboBox Chooser</strong>, a dropdown with search, and <strong>Split Button Chooser</strong>, a row of buttons. Both are made from WPILib's chooser layout of topics: a <code class="inline">.type</code>, the list of <code class="inline">options</code>, a <code class="inline">default</code>, the <code class="inline">active</code> choice, and the <code class="inline">selected</code> one.</p>
+<p>The part that surprised the team, and that belongs in your notes, is <strong>where Elastic writes a pick</strong>. In the 2027 test dashboard, choosing a value did not write <code class="inline">&lt;topic&gt;/selected</code>. It wrote **<code class="inline">&lt;topic&gt;/selected/tune</code>**. WPILib 2027's tunable values work the same way: the robot publishes the current value, and a dashboard asks for a change by writing to a topic whose name ends in <code class="inline">tune</code>. The <code class="inline">Tunables</code> API (Lesson 62.3) listens in that style for you. A chooser you built by hand, listening only on <code class="inline">selected</code>, never hears Elastic.</p>
+<table>
+<thead><tr><th>You publish the chooser with</th><th>Elastic's pick reaches the robot?</th></tr></thead>
+<tbody>
+<tr><td>The <code class="inline">Tunables</code> API</td><td>Yes: it already listens for <code class="inline">tune</code></td></tr>
+<tr><td>Topics you wrote by hand, listening on <code class="inline">&lt;topic&gt;/selected</code></td><td><strong>No.</strong> Also listen on <code class="inline">&lt;topic&gt;/selected/tune</code></td></tr>
+</tbody>
+</table>
+<p>Elastic's documentation describes the chooser widgets but not their topics, so this rule comes from watching what arrived, not from a manual. The test showed one more difference: the <strong>Toggle Switch</strong> for a boolean wrote the plain topic, not <code class="inline">tune</code>. Nobody has confirmed the rule Elastic uses to choose, so do not rely on it. <strong>Find out what arrives.</strong></p>
+<p>When a control "does nothing", do not change the code yet. Print what the robot receives:</p>
+<pre class="code"><code>// Text only. Prints every value a dashboard writes under /Dash
+NetworkTableInstance.getDefault().addListener(
+    new String[] {"/Dash"},
+    EnumSet.of(NetworkTableEvent.Kind.VALUE_REMOTE),
+    event -&gt; System.out.println("dashboard wrote "
+        + event.valueData.getTopic().getName() + " = " + event.valueData.value.getValue()));</code></pre>
+<p>Pick a value in Elastic and read the console. In the test, picking "Test Path" printed a topic name ending in <code class="inline">selected/tune</code>, which showed the problem in one minute. Remove the listener, or leave it quiet, when you are done.</p>
+<h2>Elastic Is Not the Driver Station</h2>
+<p>Elastic 2027 has <strong>no Driver Station controls</strong>. It cannot enable the robot, and it cannot choose an opmode for you. On a real robot the Driver Station does both. In simulation, the simulated Driver Station window does both (Lesson 63.5). Elastic's job is to <strong>show</strong> the state: the opmode, the alliance, the pose, the path. The test project once added chooser and enable widgets of its own for simulation only, and they were extra code that does not exist on a real robot. You do not need that.</p>
+<h2>Saving and Loading a Layout</h2>
+<table>
+<thead><tr><th>Command</th><th>Menu</th><th>Keys</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td>Save</td><td><strong>File</strong> &gt; <strong>Save</strong></td><td><code class="inline">Ctrl + S</code></td><td>Keeps the layout inside the app on this computer</td></tr>
+<tr><td>Export</td><td><strong>File</strong> &gt; <strong>Export Layout</strong></td><td><code class="inline">Ctrl + Shift + S</code></td><td>Writes a JSON file where you choose</td></tr>
+<tr><td>Open</td><td><strong>File</strong> &gt; <strong>Open Layout</strong></td><td><code class="inline">Ctrl + O</code></td><td>Loads a JSON file</td></tr>
+</tbody>
+</table>
+<p>A saved layout is the app's own copy. An exported file is <strong>yours</strong>: it can go in the project's repository (Lesson 30.4), be opened on another laptop, and be restored when someone clears the app's data. The file records, for each widget, a title, where it sits on the grid, its type, and its topic. Elastic's documentation advises against editing it by hand: a mistake can stop it loading. Change the layout in the app and export again.</p>
+<p>One consequence: a layout file stores <strong>topic names</strong>. If a robot renames a topic, the widget stays but its card goes blank. When a card is empty, compare its topic to what is actually published (Lesson 36.1).</p>
+<h2>Elastic as the Driver Dashboard</h2>
+<p>Programmers want everything on screen. A driver needs very little, and every extra card is something to misread in a match. Keep <strong>two kinds of tab</strong>:</p>
+<ul>
+  <li><strong>A driver tab</strong> with only what changes a decision: the field view, the autonomous routine's name and the alliance, the match time, a warning or two (Elastic has an <strong>Alerts</strong> widget and a <strong>Match Time</strong> widget), and a camera if the team uses one. Use few, large widgets.</li>
+  <li><strong>A programming tab</strong> with the numbers you use to debug: wheel speeds, path progress, error values. Drivers never need to look at it.</li>
+</ul>
+<p>When the layout is final, use <strong>Edit</strong> &gt; <strong>Lock Layout</strong>. A locked layout cannot be moved or changed by accident, such as dragging a slider while driving. Click the lock icon to unlock.</p>
+<p>The drive team's view of a routine (Lesson 62.3) is the same idea: before the match, read the opmode name, the alliance, and the robot's drawn pose against the start spot. A dashboard is a way to look; it is not a way to trust. The Driver Station's own status and the field are what count.</p>
+<h2>Try It Yourself</h2>
+<p>These steps use your own robot's simulation and the Elastic app. They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit code changes you make for practice.</p>
+<ol>
+  <li>Start the simulation (Lesson 31.3). Open Elastic, click the gear, choose <strong>localhost</strong>, and confirm the bar at the bottom turns green.</li>
+  <li>In <strong>+ Add Widget</strong>, find a topic your robot already publishes as a number or a boolean. Drag it to the grid, resize it, and change its title in <strong>Edit Properties</strong>.</li>
+  <li>Find your logged pose in the list. Note whether it can be dragged onto the grid as a Field. If it is a struct, it cannot.</li>
+  <li>Add the <code class="inline">{x, y, degrees}</code> array and the <code class="inline">.type</code> topic to your <code class="inline">Drive</code>, as in this lesson. Restart the simulation, drag the table onto the grid, and set the widget type to <strong>Field</strong>. Set <code class="inline">field_game</code>, <code class="inline">robot_width</code> and <code class="inline">robot_length</code>.</li>
+  <li>Drive the robot in simulation and watch it move on the Field widget. Swap the array's degrees for radians once and see what happens to the heading, then fix it.</li>
+  <li>Make a second tab named <strong>Driver</strong> with the field and two other widgets, and keep a <strong>Debug</strong> tab with the rest. Use <strong>Edit</strong> &gt; <strong>Lock Layout</strong>, and try to move a widget.</li>
+  <li>Unlock, then <strong>File</strong> &gt; <strong>Export Layout</strong> into your project's folder, close Elastic, and reopen it with <strong>File</strong> &gt; <strong>Open Layout</strong>.</li>
+  <li>Add the print listener above for one chooser or control of your own and read what it prints.</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Logging only a struct pose.</strong> AdvantageScope draws it, Elastic does not. Publish the plain <code class=\"inline\">{x, y, degrees}</code> array and set <code class=\"inline\">.type</code> to <code class=\"inline\">Field2d</code>.",
+      "<strong>Radians in the array.</strong> The third number is degrees.",
+      "**Listening on <code class=\"inline\">selected</code> only.** Elastic writes <code class=\"inline\">selected/tune</code> for the chooser in the test. Use the <code class=\"inline\">Tunables</code> API, or listen to both.",
+      "<strong>Expecting Elastic to enable the robot.</strong> It has no Driver Station controls.",
+      "<strong>Guessing when a control does nothing.</strong> Print what the robot receives first.",
+      "<strong>Typing a field name.</strong> <code class=\"inline\">field_game</code> must match a listed game exactly.",
+      "<strong>A crowded driver tab.</strong> Put debugging cards on a separate tab.",
+      "<strong>Forgetting to export.</strong> A layout kept only in the app is lost with the app's data. Export it and keep the file.",
+      "<strong>Leaving the layout unlocked in a match.</strong> One stray drag moves a widget."
+    ],
+    takeaways: [
+      "Elastic is a window onto NetworkTables topics. If a topic is missing or named differently, the widget is empty.",
+      "Elastic draws a field pose from a plain <code class=\"inline\">{x, y, degrees}</code> array with <code class=\"inline\">.type</code> set to <code class=\"inline\">Field2d</code>, not from a struct. AdvantageScope reads the struct.",
+      "A chooser pick may arrive at <code class=\"inline\">&lt;topic&gt;/selected/tune</code>. The <code class=\"inline\">Tunables</code> API accepts that; hand-written listeners must too.",
+      "Elastic shows state; the Driver Station (or the simulated one) enables and selects.",
+      "Export the layout and keep the file. Keep a small driver tab, a separate programming tab, and lock the layout.",
+      "When a control does nothing, log what actually arrives before changing code."
+    ],
+    prov: "Elastic's own documentation (app navigation, connecting to your robot, adding and customizing widgets and layouts, and the widgets list and properties reference, read 12-06-2026) and from a working simulation test robot for the team's drivetrain: its README (the finding that Elastic cannot draw a struct pose, that a chooser pick arrives at <code class=\"inline\">&lt;topic&gt;/selected/tune</code>, and that the Toggle Switch wrote the plain topic), its <code class=\"inline\">SimDashControls.java</code>, <code class=\"inline\">Robot.java</code> and <code class=\"inline\">Drive.java</code> (the <code class=\"inline\">/FieldView</code> array and <code class=\"inline\">.type</code> topic), and its exported <code class=\"inline\">elastic-layout.json</code> (widget types and properties as saved); Lessons 31.3, 31.4, 36.1, 47.3, 49.4 and 62.3; the test project targets WPILib 2027 alpha-8 and Elastic's bundled 2027 build; Elastic's documentation does not list the Field or chooser topic structure, and the chooser behavior comes from the test project's logs; the Tunables-published chooser showing up as a chooser widget, the Field widget with a corner-origin frame, and the rule for which writes use <code class=\"inline\">tune</code> were not checked; nothing was run while writing this lesson · Deck context: none"
+  },
+  "63.5": {
+    title: "Testing in Simulation",
+    ref: "63.5 — Testing in Simulation (ChoreoLib AutoFactory and AutoTrajectory source, a working simulation test robot, WPILib 2027 simulation; Lessons 31.3, 49.4, 49.5, 58.3, 62.4, 63.3, 63.4)",
+    body: `
+<p>A path that has never moved a robot is a guess. The opmode from Lesson 63.3 can run on your laptop with no robot at all, and the simulation will follow the path and show you where the robot goes. This lesson runs it, sets what the simulated Driver Station needs, and uses AdvantageScope to put the <strong>plan</strong> (what Choreo drew) next to the <strong>actual</strong> (what the robot did). The team uses Choreo for paths now, and the tools may change; the habit of comparing a plan to what happened does not.</p>
+<h2>One Switch Between Simulation and the Robot</h2>
+<p>Your code picks simulated or real hardware in one place: the IO layer (Lessons 57.1 and 47.2). Everything above it is identical, including the <code class="inline">Drive</code> subsystem, the pose estimator, the <code class="inline">AutoFactory</code> and the routine. That is why a path that works in simulation is a good sign for the robot, though not proof (see the end of this lesson).</p>
+<h2>Running It</h2>
+<ol>
+  <li>Start the simulation as in Lesson 31.3 (<strong>WPILib: Simulate Robot Code</strong>). The simulation window opens, with its own <strong>Driver Station</strong> window.</li>
+  <li><strong>Set the alliance.</strong> ChoreoLib will not start a routine while the alliance is unknown, because it mirrors the path for red and does not know which way to go. The simulated Driver Station starts with no alliance, so choose one of the alliance stations in its window, or have your robot code set one in simulation. Choose blue for a path drawn on the blue side.</li>
+  <li><strong>Choose the autonomous opmode</strong> for your path in the Driver Station's list. Only a path that has a routine registered (Lesson 63.3) appears there. Choosing it sets the start pose (Lessons 58.3 and 62.1), so the robot should jump to the path's first point.</li>
+  <li><strong>Enable.</strong> The robot follows the path and stops at the end.</li>
+  <li><strong>To run again, choose the opmode again.</strong> The robot is disabled, so select it (or pick another and come back), and the start pose is set again. In the test robot, choosing the opmode again also <strong>reloads the path files</strong>, so after editing and saving a path in Choreo you do not need to restart the simulation. If a Choreo change does not seem to take effect, restart once and compare.</li>
+</ol>
+<p>Elastic (Lesson 63.4) can show all of this, but it cannot do steps 2 to 4: it has no Driver Station controls, so use the simulated Driver Station window.</p>
+<p>If nothing happens when you enable, check the list in this order:</p>
+<table>
+<thead><tr><th>What you see</th><th>Likely cause</th></tr></thead>
+<tbody>
+<tr><td>The opmode is not in the list</td><td>No routine registered for that path, or the code did not rebuild</td></tr>
+<tr><td>The robot does not move and the log says nothing</td><td>No alliance, or the robot was never enabled, or the wrong opmode is selected</td></tr>
+<tr><td>It moves, but starts at the wrong place</td><td>The pose was not set on selection (Lesson 63.3), or set from the wrong frame</td></tr>
+<tr><td>Fine on the first run, wrong on the second</td><td>The gyro was reset to start the path. <strong>Reset the pose, never the gyro</strong> (Lessons 58.3 and 41.4)</td></tr>
+<tr><td>It drives the mirror image</td><td>Alliance flipping applied to the wrong alliance (Lesson 46.4)</td></tr>
+</tbody>
+</table>
+<p>The second row is worth remembering. In the test robot, a second run started with the robot heading turned half a circle away from where it should be. The cause was a line that forced the simulated gyro to a new heading and read it back before the gyro had changed. It was the mistake Lesson 58.3 warns about: the fix was to give the pose estimator the gyro's current reading and the new pose, and leave the gyro alone. After the fix the second run ended in about the same place as the first. In that test, the first run ended 0.22 m and 2 degrees from the end point and the second 0.18 m and 1.2 degrees; those are one example, not a target.</p>
+<h2>Logging the Plan</h2>
+<p>AdvantageScope can show what the robot did, because you log the estimated pose (Lesson 49.3). To compare, also log what the robot <strong>was supposed to do</strong>. ChoreoLib helps with the first. Its <code class="inline">AutoFactory</code> has a version of the constructor that takes a <strong>trajectory logger</strong>: a function ChoreoLib calls with the trajectory when a path starts and when it finishes. Log the planned poses there:</p>
+<pre class="code"><code>// Text only: ChoreoLib is not on the course's checker.
+autoFactory = new AutoFactory(
+    drive::getPose, drive::resetPose, drive::followTrajectory, true, drive,
+    (trajectory, starting) -&gt;
+    {
+        if (starting)
+        {
+            Logger.recordOutput("Auto/PlannedPath", trajectory.getPoses());
+        }
+    });</code></pre>
+<p><code class="inline">trajectory.getPoses()</code> returns an array of <code class="inline">Pose2d</code> (Lesson 33.2), one per sample, and <code class="inline">Logger.recordOutput</code> (Lesson 47.3) stores it so AdvantageScope can draw it as a line. The trajectory handed to the logger is the path <strong>as drawn in Choreo</strong>. On the red alliance the robot follows the mirrored copy, so the logged line is on the other side of the field from the robot. Remember that when you compare a red run.</p>
+<p>For the second half of the plan, log the pose the follower is <strong>aiming at right now</strong>. Lesson 63.3's <code class="inline">followTrajectory(sample)</code> receives it every loop:</p>
+<pre class="code"><code>public void followTrajectory(SwerveSample sample)
+{
+    Logger.recordOutput("Auto/TargetPose", sample.getPose());
+    // ... the follower from Lesson 63.3 ...
+}</code></pre>
+<p>The sample is the plan <strong>at this moment in time</strong>. The path's line shows where the robot should go; the target pose shows where it should be <strong>now</strong>.</p>
+<h2>Looking at It in AdvantageScope</h2>
+<p>Connect to the simulation (<strong>File</strong>, then <strong>Connect to Simulator</strong>, as in Lesson 31.3). AdvantageScope reads the pose structs directly, so no extra topic is needed (an Elastic-only array is not used here).</p>
+<p><strong>On the 2D Field tab</strong> (Lesson 49.4):</p>
+<ol>
+  <li>Drag the estimated pose into <strong>Poses</strong>. The first one becomes the robot.</li>
+  <li>Drag <code class="inline">Auto/PlannedPath</code> into <strong>Poses</strong> and change its type to <strong>Trajectory</strong>.</li>
+  <li>Drag <code class="inline">Auto/TargetPose</code> in and change it to a <strong>Ghost</strong>, in a color that is easy to tell apart from the robot.</li>
+</ol>
+<p><strong>On the 3D Field tab</strong>, do the same again. Tabs do not share their pose lists: a pose you added to the 2D tab is not on the 3D tab until you add it there. The 3D tab shows the same floor positions, and is more useful when a mechanism moves with the path.</p>
+<p>Press play on the timeline and watch. The robot should stay on the line, and the ghost should stay near the robot.</p>
+<h2>Reading What the Robot Did</h2>
+<table>
+<thead><tr><th>You see</th><th>It means</th></tr></thead>
+<tbody>
+<tr><td>The robot sits on the line the whole time</td><td>The follower is tracking well</td></tr>
+<tr><td>The robot cuts inside a corner</td><td>The path asked for more speed or acceleration than the robot delivers there, or the position gain is low (Lesson 63.6)</td></tr>
+<tr><td>The robot trails behind its ghost, and the gap grows</td><td>Not enough speed for the plan; the drivetrain limits in the Choreo app may be higher than the real robot's</td></tr>
+<tr><td>It reaches the end point but the heading is off</td><td>The heading gain is low, or the final heading was not set in Choreo (Lesson 63.2)</td></tr>
+<tr><td>It starts off the line</td><td>The start pose is wrong (Lesson 63.3)</td></tr>
+<tr><td>The line is on the wrong side of the field</td><td>An alliance or frame mix-up (Lessons 46.4 and 49.4)</td></tr>
+<tr><td>The line, robot and ghost all agree, but the real robot will not</td><td>Something the simulation cannot show; see below</td></tr>
+</tbody>
+</table>
+<p>For a number instead of a picture, log the gap between the robot and its target each loop and put it on a Line Graph (Lesson 49.2). Run, read the largest gap, change <strong>one</strong> thing (Lesson 63.6), and run again. Lesson 62.4 has the habit of a short log for each step, which also applies here.</p>
+<h2>What Simulation Cannot Tell You</h2>
+<p>In <strong>simulation your pose estimate equals the truth</strong>. The simulated wheels turn exactly as commanded, nothing slips, and the estimator is fed those wheel readings, so the pose you log is where the simulated robot really is. That means you <strong>cannot see odometry drift here</strong> (Lesson 58.4). On the carpet, wheels slip, the robot gets pushed, and the estimate drifts from the real robot; the path planner does not see the difference, because it trusts the estimate. A path that tracks perfectly in simulation can still end half a meter off on a field. Simulation checks the logic and the plan. The robot and the field are still the test (Lesson 62.4), and a vision correction is how a team fights drift (Lesson 63.7).</p>
+<p>The same goes for a robot that is heavier, slower, or more worn than the simulation assumes. If the Choreo app's robot settings are not the real robot's, the plan is optimistic and the robot will fall behind it. Measure first and mark any made-up value as made up.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your own laptop with your own robot's code and the path from Lessons 63.2 and 63.3. They were not run when this lesson was written, so tell a mentor if a name differs on your version. Do not commit these changes.</p>
+<ol>
+  <li>Add the trajectory logger to your <code class="inline">AutoFactory</code> and the <code class="inline">Auto/TargetPose</code> line to <code class="inline">followTrajectory</code>.</li>
+  <li>Run <strong>WPILib: Simulate Robot Code</strong>. In the simulated Driver Station, enable the robot <strong>without</strong> an alliance and with the path's opmode selected. Write down what the robot does and what the console says.</li>
+  <li>Choose an alliance, select the opmode, and enable. Watch the robot follow the path.</li>
+  <li>Connect AdvantageScope to the simulator. On the 2D Field tab add your estimated pose, <code class="inline">Auto/PlannedPath</code> as a Trajectory, and <code class="inline">Auto/TargetPose</code> as a Ghost. Press play on the timeline.</li>
+  <li>Open the 3D Field tab. Notice what is missing, and add the poses.</li>
+  <li>Select the opmode again and run twice more. Do all three runs end in the same place? Note the distance from the end point each time.</li>
+  <li>Change the alliance to red and run again. Where is the planned line, and where does the robot go?</li>
+  <li>Write one sentence on what this run could <strong>not</strong> tell you about the real robot.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Enabling with no alliance.</strong> Choreo will not start the routine; set one first.",
+      "<strong>Resetting the gyro to start a path.</strong> Reset the pose.",
+      "<strong>Forgetting to choose the opmode again.</strong> The second run needs the start pose set and the path reloaded.",
+      "<strong>Adding a pose to one AdvantageScope tab and expecting it on the other.</strong> Add it to each tab.",
+      "<strong>Comparing a red run with the blue line.</strong> The logged plan is the path as drawn; the robot follows the mirror.",
+      "<strong>Judging by one run.</strong> Run it several times; one good run proves little.",
+      "<strong>Trusting a clean simulation as proof.</strong> It cannot show drift, slip or a wrong robot configuration.",
+      "<strong>Changing several things between runs.</strong> Then you cannot tell which one mattered."
+    ],
+    takeaways: [
+      "Simulation and the robot differ in one place, the IO layer, so the routine you test is the one that will run.",
+      "Set the alliance, choose the opmode, enable, and choose it again for each run. Reset the pose, not the gyro.",
+      "Log the planned path (the factory's trajectory logger) and the current target pose, so AdvantageScope can show plan against actual.",
+      "Add the poses to the 2D tab and again to the 3D tab; the tabs do not share them.",
+      "In simulation the estimate equals the truth, so odometry drift is invisible; the robot on a field is still the real test."
+    ],
+    prov: "a working simulation test robot for the team's drivetrain: its README (alliance must be known, re-selecting reloads the path, the second-run gyro bug and fix, the run-one and run-two end errors) and its <code class=\"inline\">Robot.java</code>, <code class=\"inline\">Drive.java</code> and <code class=\"inline\">SimDashControls.java</code> (alliance station set in simulation; Elastic has no Driver Station controls); ChoreoLib's Commands v3 source <code class=\"inline\">AutoFactory.java</code> and <code class=\"inline\">AutoTrajectory.java</code> (the six-argument constructor with a <code class=\"inline\">TrajectoryLogger</code>, called with the trajectory unmirrored when a path starts and finishes) and <code class=\"inline\">Trajectory.getPoses()</code>, compiled from source because its Maven artifact is not published; Lessons 31.3, 46.4, 47.3, 49.2, 49.4, 58.3, 58.4, 62.4 and 63.3; the test project targets WPILib 2027 alpha-8; the simulation was not run while writing this lesson, the AdvantageScope steps follow Lesson 49.4's description of the 2D and 3D tabs and were not tried on a screen, and where the alliance is chosen inside the simulated Driver Station window was not checked · Deck context: none"
+  },
+  "63.6": {
+    title: "Adjust and Iterate",
+    ref: "63.6 — Adjust and Iterate (ChoreoLib AutoFactory and AutoTrajectory source, a working simulation test robot, WPILib 2027 simulation; Lessons 58.3, 58.4, 60.4, 62.4, 63.2, 63.3, 63.5)",
+    body: `
+<p>The first run of a path is rarely the last. The robot may cut a corner, end a little short, or finish pointing a few degrees away. This lesson is about changing the right thing, one thing at a time, and knowing when the robot is already close enough. The tools are the ones from Lesson 63.5: run in simulation, compare the plan with what happened, and change one thing.</p>
+<p>Choreo is the team's current path tool and may change. The method in this lesson does not depend on it.</p>
+<h2>Three Places to Change Something</h2>
+<p>When a path does not come out the way you wanted, the cause is in one of three places. Learn which is which before you touch anything.</p>
+<table>
+<thead><tr><th>Place</th><th>What you change</th><th>Where it lives</th><th>Fixes</th></tr></thead>
+<tbody>
+<tr><td><strong>The plan</strong></td><td>Waypoints, constraints, the robot settings</td><td>The Choreo app (Lesson 63.2)</td><td>The path asks for something the robot cannot do, or asks for the wrong thing</td></tr>
+<tr><td><strong>The follower</strong></td><td>The tracking gains</td><td>Your <code class="inline">Drive</code> (Lesson 63.3)</td><td>The robot has the ability but does not stay on the plan</td></tr>
+<tr><td><strong>The start</strong></td><td>The pose the robot starts from</td><td>The routine's start pose (Lesson 63.3)</td><td>Everything is shifted or turned from the first moment</td></tr>
+</tbody>
+</table>
+<p>A good first question is: <strong>is the robot wrong from the first loop, or does it drift from the plan along the way?</strong> From the first loop is the start. Along the way is the follower or the plan.</p>
+<h2>The Tracking Gains</h2>
+<p>Lesson 63.3's <code class="inline">followTrajectory</code> adds a correction to the plan's own velocity. The correction is the gap between where the robot is and where the plan says it should be, multiplied by a <strong>gain</strong>. A bigger gain pushes harder to close the gap.</p>
+<p>In the test robot, the gains are two constants in <code class="inline">Constants.Auto</code>, with the values from Choreo's own documentation example:</p>
+<table>
+<thead><tr><th>Constant</th><th>Used for</th><th>Test robot's example value</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">KP_TRANSLATION</code></td><td>The <code class="inline">x</code> and <code class="inline">y</code> controllers</td><td>10.0</td></tr>
+<tr><td><code class="inline">KP_HEADING</code></td><td>The heading controller</td><td>7.5</td></tr>
+</tbody>
+</table>
+<p>Those are example numbers. Your gains, and Lesson 63.3's starting <code class="inline">5.0</code>, are starting points that you adjust against your own robot.</p>
+<p>What changing a gain does:</p>
+<ul>
+  <li><strong>Too low:</strong> the robot is lazy about closing a gap. It runs a little behind the plan and ends short or off to one side. The gap can grow in a long path.</li>
+  <li><strong>Too high:</strong> the robot over-corrects. It may wiggle around the line, or hunt back and forth near the end. A gain this high can also ask the wheels for more than they can give.</li>
+  <li><strong>Feedforward does the main work.</strong> The plan's own velocity is already doing most of the driving. If the robot is far from the line, check the plan and the robot's limits first. The gains only correct what is left.</li>
+</ul>
+<p>Change one gain by a modest step, such as half or double, and run again. Never change the translation and heading gains in the same run.</p>
+<h2>Constraints and the Robot Settings</h2>
+<p>If the robot <strong>cannot keep up</strong> with the plan even with a decent gain, the plan is optimistic. Lesson 63.5 listed the sign: the robot trails its ghost and the gap grows. The cause is usually that the Choreo app's robot settings (maximum speed, acceleration, mass) are larger than the real drivetrain's (Lesson 63.2). Then you have two honest choices:</p>
+<ol>
+  <li><strong>Make the settings true.</strong> Measure the real robot and put real values in the Choreo app. Generate and save again.</li>
+  <li><strong>Add a constraint to the part that is too hard.</strong> A tighter speed limit on a sharp corner, for example, gives the robot a path it can follow. Choreo's documentation lists the constraint types (Lesson 63.2).</li>
+</ol>
+<p>Do not "fix" an optimistic plan by turning the gains up. The robot will fight a plan it can never reach.</p>
+<p>A path with more speed than it needs is also a risk on a real field. A slower plan that arrives at the same place is a good plan.</p>
+<h2>The Start Pose</h2>
+<p>If the whole path is shifted or turned, look at the start. The start pose comes from the path's first waypoint, and the robot must really be on that spot (Lessons 62.1 and 63.3).</p>
+<blockquote><p><strong>Note: Choreo's frame.</strong> This lesson, like Lesson 63.3, uses Choreo's own field frame: origin at the blue-alliance wall corner, +X toward the red wall, +Y to the left. ChoreoLib mirrors the path for red with <code class="inline">fieldLength - x</code> and heading <code class="inline">PI - heading</code>. This is different from the 2027 center-origin frame of Chapter 46, and the two fields are not mirrored the same way: Chapter 46's field is <strong>rotated</strong> for the other alliance, while Choreo's flip is a <strong>mirror</strong>. Some flip or mirror step will almost always be needed between the two. These facts are kept in note blocks so they are easy to update when Choreo's updated code is released.</p></blockquote>
+<p>A start pose that is a few centimeters off in the real field will be a few centimeters off at the end too, because the planner trusts the pose estimate (Lesson 63.5). So on a real robot, placing the robot on the marked spot, with the heading right, is a repeatable job, not a detail.</p>
+<h2>What Error Is Normal</h2>
+<p>A planner is not a ruler. Even with good gains and a good plan, the robot ends <strong>near</strong> the end point, not on it. How near? On the test robot in simulation, the first run of the path ended <strong>0.22 m and 2 degrees</strong> from the end point, and the second run ended <strong>0.18 m and 1.2 degrees</strong> from it. Those are labeled examples from one simulated robot with one path. They are not a target, and they are not a limit.</p>
+<p>What they show:</p>
+<ul>
+  <li>A path can end tens of centimeters away from its last waypoint and still be working.</li>
+  <li>Two runs of the same path end in <strong>similar</strong> places, not the same place. If the two runs of your path differ by much more than that, something is not repeatable (the start, the alliance, or a gyro reset, Lesson 63.5).</li>
+  <li>What counts as close enough is a question about what comes next. If the next step is a mechanism that needs the robot within 10 centimeters, 0.2 m is not close enough. If the robot is just leaving the starting zone, it is plenty. The team decides this, not the code.</li>
+</ul>
+<p>Also keep in mind what the simulation cannot show. In simulation the pose estimate equals the truth, so the numbers above have <strong>no odometry drift</strong> (Lesson 58.4) and <strong>no vision correction</strong> (Lesson 60.4) in them. On a real robot the estimate drifts and the camera pulls it back, and the error you see on the field has the estimate's error added to it.</p>
+<h2>Change One Thing at a Time</h2>
+<p>If you change the gain, a constraint and the start pose together and the robot ends closer, you do not know which one helped. Worse, one may have made things worse while another made them better.</p>
+<p>The loop for each change:</p>
+<ol>
+  <li><strong>Run first.</strong> Write down where the robot ended and how far it was from the end point (log the gap, Lesson 63.5), and what it did on the way.</li>
+  <li><strong>Pick one cause</strong> from the table above, with a reason.</li>
+  <li><strong>Make one change</strong> and write it down: what, from what value to what value.</li>
+  <li><strong>Run it the same way, several times.</strong> One run proves little (Lesson 63.5).</li>
+  <li><strong>Compare</strong> with the first run. Keep the change if it helped. Undo it if it did not.</li>
+</ol>
+<h2>Log What Actually Arrives Before Changing Code</h2>
+<p>When the cause is not obvious, <strong>find out what the code actually receives before you change it.</strong> The test project hit this twice:</p>
+<ul>
+  <li>A dashboard control did nothing. The code looked right. Printing every write the dashboard made showed that the choice arrived on a different topic than the code was listening to (Lesson 63.4). Guessing would never have found that.</li>
+  <li>A second run started in the wrong place. Printing the pose at selection showed it was half a turn off before the robot moved. That led to the gyro reset (Lesson 63.5).</li>
+</ul>
+<p>For a path, the useful things to log are the plan's sample, the estimated pose, and the gap, once at the start and then each half second or each loop (Lessons 49.2 and 62.4). If the first sample and the first estimated pose are far apart before the robot has moved, the problem is the start or the frame. It is not the gains. If they are close at the start and the gap opens slowly, it is the plan's limits or the gains.</p>
+<h2>On a Real Robot</h2>
+<p>Everything above applies on the field, and more. A real robot differs from the simulation in several ways that this lesson cannot test for you:</p>
+<ul>
+  <li><strong>Odometry drifts</strong> (Lesson 58.4). Wheels slip and the estimate moves away from the real robot. A path that tracks perfectly in simulation can end well off on carpet.</li>
+  <li><strong>Vision corrects the estimate</strong> (Lesson 60.4), which can make the pose jump. The follower will turn that jump into sudden velocity. Watch for a path that jerks when a tag is seen.</li>
+  <li><strong>Weight, wear and battery</strong> change what the robot can do. A robot with a low battery cannot follow a plan it followed an hour ago (Lesson 62.4).</li>
+  <li><strong>Real obstacles</strong> exist, and so do other robots.</li>
+</ul>
+<p>So: change gains in small steps, with the robot on blocks first and the area clear, and keep a mentor and the stop switch ready (Lesson 62.4). Treat the numbers from simulation as a starting point only.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your laptop, in your robot project, in simulation (Lesson 31.3), with the path from Lessons 63.2 and 63.3 and the logging from Lesson 63.5. They were not run when this lesson was written, so tell a mentor if a name differs. Do not commit these changes.</p>
+<ol>
+  <li>Run your path three times. For each run, write down the distance and heading error at the end. How much do the three differ?</li>
+  <li>Write down your current gains. Predict, in one sentence, what halving the translation gain will do.</li>
+  <li>Halve <strong>only</strong> the translation gain and run three times. Compare with step 1. Was your prediction right?</li>
+  <li>Put it back. Now double the translation gain and run three times. Look at the line in AdvantageScope. Does the robot wiggle?</li>
+  <li>Restore the gain. Make a copy of the path in Choreo with the speed limit lowered on one corner, and run that. What changed in the plan, and what changed in the result?</li>
+  <li>Log the first plan sample and the first estimated pose for one run. How far apart are they before the robot moves?</li>
+  <li>Write a short list of three things that would be different on the real robot, and one way you would check each.</li>
+  <li>Undo your changes with <code class="inline">git restore</code> (Lesson 30.4).</li>
+</ol>
+`,
+    pitfalls: [
+      "<strong>Raising the gains to fix an optimistic plan.</strong> Make the Choreo robot settings true instead.",
+      "<strong>Changing two things between runs.</strong> You cannot tell which one mattered.",
+      "<strong>Judging by one run.</strong> Run it several times.",
+      "<strong>Treating the simulated error as the real one.</strong> It has no drift and no vision in it.",
+      "<strong>A gain too high.</strong> The robot wiggles around the line or hunts near the end.",
+      "<strong>Fixing the follower when the start is wrong.</strong> If the robot is off from the first loop, look at the start pose and the frame.",
+      "<strong>Chasing a perfect finish.</strong> Decide what \"close enough\" means for the next step, then stop.",
+      "<strong>Changing code before looking at what arrives.</strong> Log first."
+    ],
+    takeaways: [
+      "A wrong result comes from the plan, the follower or the start. Work out which before changing anything.",
+      "The plan's own velocity does most of the work; the tracking gains correct what is left. Too low trails, too high wiggles.",
+      "If the robot cannot keep up, make the Choreo robot settings true or add a constraint. Do not hide it with gains.",
+      "A path ends near its end point. The test robot ended 0.22 m and 2 degrees, then 0.18 m and 1.2 degrees, off: labeled examples from one simulated robot, not a target.",
+      "Change one thing, run several times, compare, and write it down.",
+      "Log what actually arrives before changing code.",
+      "Odometry drift and vision correction are not visible in simulation, so the field is still the real test."
+    ],
+    prov: "a working simulation test robot for the team's drivetrain: its README (the second-run bug and fix, the run-one and run-two end errors of 0.22 m and 2.0 degrees, then 0.18 m and 1.2 degrees, the debugging logs, and the corner-origin field frame), <code class=\"inline\">Constants.java</code> (<code class=\"inline\">Auto.KP_TRANSLATION</code> 10.0 and <code class=\"inline\">Auto.KP_HEADING</code> 7.5, which its comment says are the values of Choreo's own documentation example) and <code class=\"inline\">Drive.java</code> (<code class=\"inline\">followTrajectory</code>: sample velocity plus three proportional corrections); ChoreoLib's Commands v3 source <code class=\"inline\">AutoTrajectory.java</code> and <code class=\"inline\">AutoFactory.java</code> (<code class=\"inline\">getInitialPose</code>, <code class=\"inline\">resetOdometry</code>, the alliance flip); Lessons 49.2, 58.3, 58.4, 60.4, 62.1, 62.4, 63.2, 63.3 and 63.5; the test project targets WPILib 2027 alpha-8; nothing was run in this lesson's writing and no gain was tuned by the author, so the effects of changing a gain are the general behavior of a proportional controller, not a measurement from the test robot; the claim that a vision correction makes the follower jerk was not tested; the mirror formula (<code class=\"inline\">fieldLength - x</code>, heading <code class=\"inline\">PI - heading</code>) was read in <code class=\"inline\">ChoreoAllianceFlipUtil.java</code> (<code class=\"inline\">MirroredX</code>) · Deck context: none"
+  },
+  "63.7": {
+    title: "More Than One Path",
+    ref: "63.7 — More Than One Path (ChoreoLib AutoFactory, AutoRoutine and AutoTrajectory source, a working simulation test robot, WPILib 2027 Commands v3; Lessons 36.3, 60.3, 62.2, 62.3, 63.2, 63.3, 63.5)",
+    body: `
+<p>One path with one routine is where you start. A real autonomous period has several routines to choose from, and some routines need more than one path. This lesson covers both: many routines on the Driver Station, one routine with several paths, and the events that start a mechanism along the way. It ends with a pointer to vision, and a note on what happens if the team changes tools.</p>
+<p>Names and numbers are examples. The code is <strong>text only</strong>: it uses your own robot classes and ChoreoLib, which is not on the course's code checker.</p>
+<h2>Several Routines, Several Opmodes</h2>
+<p>Each routine is its own autonomous opmode (Lessons 62.1 and 62.3). With ChoreoLib you register one per call to <code class="inline">addRoutine</code>, each with a unique name:</p>
+<pre class="code"><code>autoFactory.addRoutine(this, "Leave", routine -&gt;
+{
+    var leave = routine.trajectory("Leave");
+    leave.getInitialPose().ifPresent(this::startAt);
+    routine.active().onTrue(leave.cmd().withAutomaticName());
+});
+
+autoFactory.addRoutine(this, "Score And Leave", routine -&gt;
+{
+    var score = routine.trajectory("ScoreAndLeave");
+    score.getInitialPose().ifPresent(this::startAt);
+    routine.active().onTrue(score.cmd().withAutomaticName());
+});
+
+publishOpModes();   // once, after all of them</code></pre>
+<p><code class="inline">startAt</code> is Lesson 63.3's method. Each routine sets the start pose of <strong>its own</strong> first path, so the drive team must place the robot where that routine starts.</p>
+<p><code class="inline">addRoutine</code> has a second form with a group name, <code class="inline">addRoutine(this, name, group, body)</code>. The group sorts related routines together in the Driver Station list. The name must be <strong>unique among autonomous opmodes</strong>, so a routine for a different start spot needs a different name.</p>
+<p>Only a path that has a routine registered appears (Lesson 63.5). A teammate who adds a path in Choreo and forgets the routine will not find it in the list. The test project has a small script that lists the paths with no routine and writes a standard one for each. Writing your own check, even by hand, is a good habit: list the <code class="inline">.traj</code> files and list the opmode names, and compare.</p>
+<p>Two cautions from Lesson 62.3 still apply. Name each opmode for what the robot does, because the name is all the drive team sees. And decide as a team which one is the safe fallback, and test it as carefully as the others.</p>
+<h2>One Routine, Several Paths</h2>
+<p>A routine can follow a path, run a mechanism, then follow another path. Each <code class="inline">routine.trajectory("...")</code> gives one <code class="inline">AutoTrajectory</code>, and a trajectory has triggers that say what it is doing:</p>
+<table>
+<thead><tr><th>Trigger</th><th>True when</th></tr></thead>
+<tbody>
+<tr><td><code class="inline">active()</code></td><td>The path is being followed</td></tr>
+<tr><td><code class="inline">done()</code></td><td>The path has just finished</td></tr>
+<tr><td><code class="inline">doneDelayed(seconds)</code></td><td>The given time after it finished</td></tr>
+<tr><td><code class="inline">atTime("name")</code></td><td>The robot reaches an event marker with that name</td></tr>
+</tbody>
+</table>
+<p>The shortest way to run two paths in a row is <code class="inline">chain</code>, which ChoreoLib defines as a shorthand for <code class="inline">done().onTrue(other.cmd())</code>:</p>
+<pre class="code"><code>autoFactory.addRoutine(this, "Two Paths", routine -&gt;
+{
+    var first = routine.trajectory("ToScore");
+    var second = routine.trajectory("ToPickup");
+
+    first.getInitialPose().ifPresent(this::startAt);
+    routine.active().onTrue(first.cmd().withAutomaticName());
+    first.chain(second);
+});</code></pre>
+<p>When you need a step <strong>between</strong> the paths, such as waiting for a mechanism, write the sequence as a command instead of a chain:</p>
+<pre class="code"><code>routine.active().onTrue(
+    Command.noRequirements(co -&gt;
+    {
+        co.await(first.cmd());
+        co.await(scoreCommand().withTimeout(Seconds.of(3.0)));
+        co.await(second.cmd());
+        drive.stop();
+    }).named("Two Paths"));</code></pre>
+<p>The <code class="inline">await</code> lines run one after the other (Lesson 62.2), and the timeout keeps a failed step from stopping the rest forever.</p>
+<h3>A Path That Ends Where the Next One Starts</h3>
+<p>The second path should begin where the first one ends. If it does not, the robot's first move on the second path is to correct a gap, and the correction can be large and sudden. The robot is <strong>not</strong> teleported to the second start: only the first path's start sets the pose.</p>
+<p>So draw the paths so that the last waypoint of one is the same point, with the same heading, as the first waypoint of the next. You can check it from code, because a trajectory knows both ends:</p>
+<pre class="code"><code>first.getFinalPose().ifPresent(end -&gt; Logger.recordOutput("Auto/FirstEnd", end));
+second.getInitialPose().ifPresent(start -&gt; Logger.recordOutput("Auto/SecondStart", start));</code></pre>
+<p>Compare the two lines in AdvantageScope. Both come back already mirrored for the alliance, so on red they will be equal if they are equal on blue. Remember that the robot will not end <em>exactly</em> on the end point (Lesson 63.6): a path that starts a few centimeters from where the robot really is, is normal. The start of the second path is a plan, and the robot's follower closes the small gap, as it does everywhere else.</p>
+<h2>Events: Doing Something While Driving</h2>
+<p>An <strong>event marker</strong> (Lesson 63.2) is a name on a point of a path. In code it becomes a trigger, and a command bound to it starts when the robot gets there:</p>
+<pre class="code"><code>var pickup = routine.trajectory("ToPickup");
+pickup.atTime("intake").onTrue(intakeCommand());</code></pre>
+<p>The command starts when that moment in the path arrives, and the drive carries on. It does <strong>not</strong> stop the robot. Three details are in the source:</p>
+<ul>
+  <li>If the name is not found in the path file, the trigger never fires, and ChoreoLib reports the missing event. The name must match exactly.</li>
+  <li>If a path has the same event name twice, the trigger fires at each.</li>
+  <li><code class="inline">atTime</code> fires on <strong>time</strong>, from the start of the path. A path that runs late, because the robot trails the plan, fires its events at the planned time even if the robot is behind. If the robot must be at a place before something starts, use a trigger on position instead: ChoreoLib has <code class="inline">atPose</code> and <code class="inline">atTranslation</code>, which are true when the robot is within a tolerance you give. Both are in <code class="inline">AutoTrajectory</code>.</li>
+</ul>
+<p>The factory also has <code class="inline">bind(name, command)</code>, which attaches a command to an event name in <strong>every</strong> path created after that. It is handy for a name used everywhere, such as <code class="inline">intake</code>. Use it when the same name always does the same thing, and <code class="inline">atTime</code> when it depends on the path.</p>
+<p>Where a mechanism needs a pose or a state before something else begins, say so in code, not in the Choreo file. A marker says <em>when</em>; your commands decide <em>whether it is safe</em>.</p>
+<h2>Choosing Between Routines</h2>
+<p>The Driver Station's opmode list is the chooser (Lesson 62.3), so the drive team picks one routine before the match. A few points are specific to paths:</p>
+<ul>
+  <li><strong>The choice also sets the start pose,</strong> at selection (Lesson 63.3). Selecting the wrong routine puts the robot's idea of its pose in the wrong spot.</li>
+  <li><strong>The alliance must be known</strong> before the routine starts (Lesson 63.3). In a match, the Driver Station knows. In simulation, set it yourself.</li>
+  <li><strong>Select it again after changing the alliance,</strong> so the start pose is set again from the mirrored path.</li>
+  <li><strong>Log which routine is running</strong> and where it thinks it starts (Lesson 62.4), so a failure can be explained from the log.</li>
+  <li>A variation inside a routine, such as what to do after scoring, can use a chooser (Lesson 62.3) that the routine reads when it starts. Do not make a new path file for every combination if one chooser will do.</li>
+</ul>
+<h2>A Pointer to Vision Correction</h2>
+<p>All of this assumes the pose estimate is good. On the carpet it drifts (Lesson 58.4), and Lesson 63.6 listed that as the main thing simulation cannot show. The fix is the camera: the pose estimator takes AprilTag measurements as a second sensor (Lesson 60.3), weighted by how much to trust them (Lesson 60.4). The path follower needs no special code for this. It already follows the <strong>estimate</strong>, so a better estimate gives a better path.</p>
+<p>One consequence is worth knowing now. A vision measurement can move the estimate suddenly, and the follower will turn that sudden gap into a sudden correction. Watch for it in AdvantageScope when you test with the camera on, and read Lesson 60.4 again if a path jerks when a tag comes into view.</p>
+<h2>Choreo Is the Current Tool</h2>
+<p>The team uses Choreo for paths now. That is a decision about today's tool, not a rule. The code in this chapter is written against ChoreoLib's Commands v3 build, which was not yet published when these lessons were written, and its names are rechecked when it is. If the team adds another way to make paths, this course will add a chapter or a section. If the team switches fully, the course will rewrite these chapters. What should survive any change is the method: plan the motion, wrap it in a routine, run it in simulation, compare plan with actual, change one thing at a time, and test on the field.</p>
+<h2>Try It Yourself</h2>
+<p>These steps run on your laptop, in your robot project, in simulation (Lesson 31.3), with a mentor who has ChoreoLib in the project. They were not run when this lesson was written, so tell a mentor if a name differs. Do not commit these changes.</p>
+<ol>
+  <li>Make a second simple path in Choreo (Lesson 63.2) that starts at the end point of your <code class="inline">Practice</code> path. Give the last waypoint of the first path and the first waypoint of the second the same position and heading.</li>
+  <li>Register a routine that follows the first path and then the second with <code class="inline">chain</code>. Run it in simulation with an alliance set.</li>
+  <li>Log <code class="inline">getFinalPose()</code> of the first and <code class="inline">getInitialPose()</code> of the second, and view both in AdvantageScope. How far apart are they?</li>
+  <li>Replace <code class="inline">chain</code> with the sequence version and put a 1 second wait between the paths. What did the robot do during the wait?</li>
+  <li>Add an event marker named <code class="inline">intake</code> near the middle of the second path and bind a command that only prints a message with <code class="inline">atTime("intake")</code>. When does the message print? Misspell the name once and see what ChoreoLib reports.</li>
+  <li>Register a third routine under a new name and check both appear in the Driver Station list. Select each and note the start pose.</li>
+  <li>Write down, in one paragraph, which routine your team should use as its safe fallback and why. Bring it to a mentor.</li>
+  <li>Delete your practice routines and paths when you are done.</li>
+</ol>
+`,
+    pitfalls: [
+      "**A routine with no <code class=\"inline\">publishOpModes()</code>.** It is registered but not shown.",
+      "<strong>Two opmodes with the same name.</strong> Names must be unique among autonomous opmodes.",
+      "<strong>A second path that does not start where the first ended.</strong> The robot lurches at the join.",
+      "<strong>Expecting the second path to reset the pose.</strong> Only the first path's start sets it.",
+      "<strong>Event names that do not match.</strong> The marker's name and the code's name must be the same.",
+      "**Using <code class=\"inline\">atTime</code> when position matters.** Time-based events fire on schedule even if the robot is late.",
+      "<strong>No step or timeout between paths.</strong> If the mechanism fails, the routine waits forever, or drives on without it.",
+      "<strong>Choosing a routine for the wrong start spot.</strong> The pose is set to that routine's start.",
+      "<strong>Treating Choreo as permanent.</strong> It is today's tool."
+    ],
+    takeaways: [
+      "Each routine is its own autonomous opmode, with a unique name, registered with <code class=\"inline\">addRoutine</code>, shown by <code class=\"inline\">publishOpModes()</code>.",
+      "Several paths in one routine: <code class=\"inline\">chain</code> for back to back, or a sequence command with a step and a timeout in between.",
+      "A path should end where the next begins; log both ends and compare.",
+      "An event marker is a name; <code class=\"inline\">atTime(\"name\")</code> starts a command at that moment, <code class=\"inline\">atPose</code> or <code class=\"inline\">atTranslation</code> when position matters.",
+      "Selecting a routine sets its start pose and needs a known alliance; select again after changing the alliance.",
+      "Vision improves the estimate the follower already uses; it needs no special path code, but a sudden correction can show up as a jerk.",
+      "Choreo is the team's current tool; the course will add or rewrite chapters if that changes."
+    ],
+    prov: "a working simulation test robot for the team's drivetrain: its README (the script <code class=\"inline\">tools/add_path_routines.py</code> that lists paths with no routine and writes a standard one between markers; only paths with a routine appear as opmodes; selecting the opmode again reloads the path) and <code class=\"inline\">Robot.java</code> (<code class=\"inline\">addRoutine</code> with <code class=\"inline\">publishOpModes()</code>); ChoreoLib's Commands v3 source, compiled from source because its Maven artifact is not published: <code class=\"inline\">AutoFactory.java</code> (<code class=\"inline\">addRoutine</code> with and without a group, <code class=\"inline\">bind</code>, with the note that <code class=\"inline\">trajectoryCmd</code> does not run bindings), <code class=\"inline\">AutoRoutine.java</code> (<code class=\"inline\">trajectory</code>, <code class=\"inline\">active</code>, <code class=\"inline\">idle</code>) and <code class=\"inline\">AutoTrajectory.java</code> (<code class=\"inline\">cmd</code>, <code class=\"inline\">done</code>, <code class=\"inline\">doneDelayed</code>, <code class=\"inline\">chain</code>, <code class=\"inline\">atTime(String)</code> with its missing-event report, <code class=\"inline\">atPose</code>, <code class=\"inline\">atTranslation</code>, <code class=\"inline\">getInitialPose</code>, <code class=\"inline\">getFinalPose</code>); Lessons 36.3, 58.4, 60.3, 60.4, 62.1 to 62.4, 63.2, 63.3, 63.5 and 63.6; the test project targets WPILib 2027 alpha-8; nothing was run: the test robot has one routine written by hand, so the multi-routine and two-path examples (including <code class=\"inline\">chain</code>, and whether <code class=\"inline\">getFinalPose</code> equals the next path's start after mirroring) and the way the Driver Station groups opmodes were not run or compiled; the claim that a vision jump becomes a sudden correction follows from how the follower uses the estimate and was not tested · Deck context: none"
+  }
+};
+
+let currentItem = "63.1";
+
+function renderList(){
+  const host = document.getElementById('itemlist');
+  host.innerHTML = '';
+  Object.keys(DATA).forEach(key => {
+    const it = DATA[key];
+    const el = document.createElement('div');
+    el.className = 'item' + (key === currentItem ? ' on' : '');
+    el.innerHTML = `<span class="iref">${key}</span><span class="ititle">${it.title}</span>`;
+    el.addEventListener('click', () => { currentItem = key; renderList(); renderMain(); });
+    host.appendChild(el);
+  });
+}
+
+function renderMain(){
+  const it = DATA[currentItem];
+  const host = document.getElementById('maininner');
+  host.innerHTML = `
+    <div class="doc">
+      <h1 class="doctitle">${it.title}</h1>
+      ${it.body}
+      <div class="pitfalls"><div class="lbl">Common Pitfalls</div><ul>${it.pitfalls.map(p => `<li>${p}</li>`).join('')}</ul></div>
+      <div class="takeaways"><div class="lbl">Key Takeaways</div><ul>${it.takeaways.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="prov"><strong>Derived from</strong> ${it.prov}</div>
+    </div>
+  `;
+  document.getElementById('main').scrollTop = 0;
+}
+
+renderList();
+renderMain();
+</script>
+</body>
+</html>

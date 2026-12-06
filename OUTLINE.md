@@ -230,7 +230,7 @@ VISION
 AUTONOMOUS & PATHS
 61  Aiming & Drive-to-Pose                  (new, Joe 12-05-2026; heading lock, aiming, drive to a pose; leads into auto)
 62  Autonomous I  [written 12-05-2026, voice Jessica]
-63  Autonomous II: Path Planning with Choreo (tool is Choreo, Joe 12-06-2026)  [planned, brief in docs/new-chapters/ch63-brief.md; 7 lessons incl. an in-depth Elastic lesson; teaches Choreo's corner-origin frame in note blocks; build on today's alpha-8 ChoreoLib and update if the API or frame changes]
+63  Autonomous II: Path Planning with Choreo (tool is Choreo, Joe 12-06-2026)  [written 12-06-2026, voice Puck, brief in docs/new-chapters/ch63-brief.md; 7 lessons incl. an in-depth Elastic lesson; teaches Choreo's corner-origin frame in note blocks; build on today's alpha-8 ChoreoLib and update if the API or frame changes]
 ```
 
 ## Dropped from the deck, absorbed elsewhere
