@@ -8,8 +8,8 @@ Ch.55 (flywheel states), Ch.61 (drive-to-pose, heading lock, start gate), Ch.47-
 
 ## Decisions (Joe, 12-05-2026)
 
-- **No path library.** Autonomous II (PathPlanner & Trajectories, Ch.63) is on hold until PathPlanner supports Commands v3; Joe
-  wants to stay with PathPlanner. Refer to it only by title; don't teach path following; don't mention Choreo.
+- **No path library in Ch.62.** Path following is Autonomous II (Path Planning with Choreo, Ch.63; Joe, 12-06-2026: Choreo is the path tool).
+  Refer to it only by title; don't teach path following here.
 - **4 lessons.** Voice `af_jessica`.
 - Start pose: the team SETS the pose once at robot initialization and places the robot at the known start; no reset when auto starts (58.3).
 - Team facts: REV MAXSwerve, Pigeon 2, SPARK MAX; field and spots are the made-up field of Ch.46 (no real game); all times, speeds and

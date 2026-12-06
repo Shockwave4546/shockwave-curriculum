@@ -231,7 +231,7 @@ VISION
 AUTONOMOUS & PATHS
 61  Aiming & Drive-to-Pose                  (new, Joe 12-05-2026; heading lock, aiming, drive to a pose; leads into auto)
 62  Autonomous I                            (6328 auto-1)  [written 12-05-2026, voice Jessica]
-63  Autonomous II: PathPlanner & Trajectories (6328 auto-2)  [ON HOLD (Joe, 12-05-2026): waiting for PathPlanner to support Commands v3]
+63  Autonomous II: Path Planning with Choreo (6328 auto-2 topic; tool is Choreo, Joe 12-06-2026)  [planned, brief in docs/new-chapters/ch63-brief.md; 7 lessons incl. an in-depth Elastic lesson; build on today's alpha-8 ChoreoLib and update if the API changes]
 ```
 
 ## Dropped from the deck, absorbed elsewhere

@@ -225,3 +225,10 @@ Sources: PhotonVision repo `main` (commit 592690a, 12-02-2026; docs read as page
 - `MatchState.getAlliance()` is empty until a station is reported; team rule is to assume Red 1.
 - PhotonLib: newest numbered 2027 release targets alpha-6; only the dev snapshot builds against alpha-8 (needs CameraServer and AprilTag vendordeps). Not installed or run.
 - Follow-ups from Ch.62 now handled: 25.7 warning, 57.4 default moved to teleop opmode, unknown alliance = Red 1.
+
+## Ch.63 path tool: Choreo — 12-06-2026
+- Decision (Joe): Ch.63 teaches **Choreo** (docs for the app itself are Choreo's own). Students use their own Ch.57-58 drivetrain.
+- Write Ch.63 against today's code; do not wait for a release. ChoreoLib's Commands v3 build (`choreo.commands3`) is merged on Choreo's `main` but its Maven artifact is not published yet; until it is, projects compile it from source. Update the chapter if the API changes.
+- Teach the 2027 center-origin field frame; Joe expects Choreo to follow it. Recheck on release: the frame, `AutoFactory`/`AutoRoutine` names, and that a routine will not start until the alliance is known (it mirrors paths for red).
+- Elastic gets an in-depth lesson in this chapter (Lessons 31.1/31.3/31.4/36.1 only mention it).
+- Recheck Ch.63 code and the exact names when the release is published. Choreo is the current tool, not a permanent one: if the team changes tools, add chapters or sections (more options) or rewrite them (full switch).
