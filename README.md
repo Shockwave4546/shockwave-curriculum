@@ -37,7 +37,7 @@ checking, is a separate repo.
 narrated lessons (Kokoro TTS). Exercises are Multiple Choice, Micro-Parsons and, where plain Java can run, Coding.
 
 - Ch.1-28: Java and design topics. Ch.29-62: FRC robot programming for WPILib 2027.
-- **Ch.63 (Autonomous II: Path Planning with Choreo)** is planned (brief: `docs/new-chapters/ch63-brief.md`), not yet written. Choreo is the current path tool; the course will add or rewrite chapters if that changes.
+- **Ch.63 (Autonomous II: Path Planning with Choreo)** is planned (brief: `docs/new-chapters/ch63-brief.md`), not yet written. Choreo is the current path tool (taught in its own corner-origin frame); the course will add or rewrite chapters if that changes.
 - Back burner: more mechanism recipes (intake, arm).
 - The learning site (lessons, in-browser code checking, accounts) lives in
   [`shockwave-programming-academy`](../shockwave-programming-academy) and is deployed. Sections from Ch.29 on are

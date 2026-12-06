@@ -12,7 +12,7 @@ dashboards), 38 (scheduler).
   chapters or sections are added; if it switches fully, these chapters are rewritten.
 - **Do not wait for a release.** Write against today's ChoreoLib (Commands v3 build `choreo.commands3`, compiled from source until its Maven
   artifact is published) and update if the API changes. Recheck list: `docs/wpilib-version-tracking.md`.
-- **Teach the 2027 center-origin field frame** (Choreo is expected to follow it).
+- **Frame (revised by Joe, 12-06-2026): teach Choreo's own corner origin** (origin at the blue-alliance wall corner, +X toward red, +Y left; ChoreoLib mirrors for red with `fieldLength - x` and heading `PI - heading`). Put a clearly marked NOTE BLOCK in the lessons that use it listing how this differs from the 2027 center-origin frame (Ch.46) and that some flip/mirror step will almost always be needed (mirror vs rotate: Ch.46's field is rotated, Choreo's flip is a mirror). Choreo is expected to change when its updated code is released: keep the frame facts inside those note blocks so they are easy to update.
 - **Students use their own Ch.57-58 drivetrain** (they have built or used swerve bases before this point). No provided reference drive.
 - **Choreo app itself: rely on Choreo's own documentation** (link it); teach what students need, not every feature.
 - **Simulation is the test bed.** Sim and real robot differ by one switch (the IO layer picks sim or real IO); the rest of the code is the same.

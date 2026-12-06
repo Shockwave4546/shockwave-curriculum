@@ -229,6 +229,6 @@ Sources: PhotonVision repo `main` (commit 592690a, 12-02-2026; docs read as page
 ## Ch.63 path tool: Choreo — 12-06-2026
 - Decision (Joe): Ch.63 teaches **Choreo** (docs for the app itself are Choreo's own). Students use their own Ch.57-58 drivetrain.
 - Write Ch.63 against today's code; do not wait for a release. ChoreoLib's Commands v3 build (`choreo.commands3`) is merged on Choreo's `main` but its Maven artifact is not published yet; until it is, projects compile it from source. Update the chapter if the API changes.
-- Teach the 2027 center-origin field frame; Joe expects Choreo to follow it. Recheck on release: the frame, `AutoFactory`/`AutoRoutine` names, and that a routine will not start until the alliance is known (it mirrors paths for red).
+- Frame (revised 12-06-2026): Ch.63 teaches Choreo's current corner origin (mirror flip, `fieldLength - x`), with note blocks on the differences from the 2027 center frame; Joe expects Choreo's updated code to change this, so update the note blocks then. Recheck on release: the frame, `AutoFactory`/`AutoRoutine` names, and that a routine will not start until the alliance is known (it mirrors paths for red).
 - Elastic gets an in-depth lesson in this chapter (Lessons 31.1/31.3/31.4/36.1 only mention it).
 - Recheck Ch.63 code and the exact names when the release is published. Choreo is the current tool, not a permanent one: if the team changes tools, add chapters or sections (more options) or rewrite them (full switch).

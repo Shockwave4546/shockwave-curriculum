@@ -230,7 +230,7 @@ VISION
 AUTONOMOUS & PATHS
 61  Aiming & Drive-to-Pose                  (new, Joe 12-05-2026; heading lock, aiming, drive to a pose; leads into auto)
 62  Autonomous I  [written 12-05-2026, voice Jessica]
-63  Autonomous II: Path Planning with Choreo (tool is Choreo, Joe 12-06-2026)  [planned, brief in docs/new-chapters/ch63-brief.md; 7 lessons incl. an in-depth Elastic lesson; build on today's alpha-8 ChoreoLib and update if the API changes]
+63  Autonomous II: Path Planning with Choreo (tool is Choreo, Joe 12-06-2026)  [planned, brief in docs/new-chapters/ch63-brief.md; 7 lessons incl. an in-depth Elastic lesson; teaches Choreo's corner-origin frame in note blocks; build on today's alpha-8 ChoreoLib and update if the API or frame changes]
 ```
 
 ## Dropped from the deck, absorbed elsewhere
@@ -313,8 +313,7 @@ FRC-code examples of enum state machines living inside command-based subsystems.
 2025. This is the actual origin of Ch.20's pattern, not just an analogy: the deck's existing
 IntakeIOSparkMax/IntakeIOSim example is a direct application of AdvantageKit's "IO layer"
 convention. User specifically wanted to lean into this source heavily, since it's one of Team
-6328's biggest community contributions and the curriculum's deck is expected to go deeper on it
-later. Captured into `other-reference-repo/advantagekit/` — see that repo's own README for the
+6328's biggest community contributions; Ch.47-50 (AdvantageKit and AdvantageScope) cover it. Captured into `other-reference-repo/advantagekit/` — see that repo's own README for the
 numbering scheme (**ADVKIT Unit 40**) and full scope table (11 pages: the conceptual "why",
 real case studies, data-flow mechanics including the anchor "IO Interfaces" page, and replay
 theory including real 2025 usage-comparison data against Hoot Replay).
