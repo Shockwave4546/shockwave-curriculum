@@ -483,6 +483,4 @@ Deck context: mechacoder-test/src/lessons/java-1.js ("Control Structures" slide)
 
 ## Back burner (Joe, 12-04-2026)
 
-- Competition Day chapter (pre-match checklist, pit routine, event-day git, code freeze).
-- Capstone after Autonomous II.
 - More mechanism recipes (intake, arm) beyond the Ch.55 flywheel.

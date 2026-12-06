@@ -170,10 +170,24 @@ public class ScoreThenPickupAuto implements OpMode
 <tr><td>the right opmode is selected</td><td>otherwise the wrong routine runs</td><td>Lesson 62.3</td></tr>
 </tbody>
 </table>
-<p>The team's way to set the pose is Lesson 58.3's: <strong>once, when the robot code initializes</strong>, then the robot is placed on the known start spot. Nothing resets the pose when autonomous starts:</p>
-<pre class="code"><code>// In the Robot constructor, once (Lesson 58.3)
-drive.resetPose(AllianceFlip.apply(FieldConstants.Blue.Start.MIDDLE));</code></pre>
-<p>(<code class="inline">resetPose</code> here is a method on the team's <code class="inline">Drive</code> that calls the estimator's <code class="inline">resetPose</code>.) The alliance is asked at that moment. If the Driver Station has not said yet, the code from Lesson 46.4 assumes Red 1, so check the shown start pose before the match.</p>
+<p>Selecting a routine sets the pose (Lesson 58.3). The drive team has placed the robot on that routine's start spot, and the code trusts them:</p>
+<pre class="code"><code>// In each autonomous opmode's constructor, which runs when it is selected
+robot.startAt(FieldConstants.Blue.Start.MIDDLE);</code></pre>
+<pre class="code"><code>// In Robot
+private boolean enabledOnce = false;
+
+public void startAt(Pose2d blueStart)
+{
+    if (!enabledOnce)
+    {
+        drive.resetPose(AllianceFlip.apply(blueStart));
+    }
+}
+
+// Add this line inside robotPeriodic()
+enabledOnce = enabledOnce || RobotState.isEnabled();</code></pre>
+<p><code class="inline">enabledOnce</code> matters. The framework makes a new opmode object whenever the robot is disabled with the same opmode still selected, including after autonomous. Without the check, that would move the pose back to the start in the middle of a match.</p>
+<p>(<code class="inline">resetPose</code> here is a method on the team's <code class="inline">Drive</code> that calls the estimator's <code class="inline">resetPose</code>.) The alliance is asked at the moment of selection. If the Driver Station has not said yet, the code from Lesson 46.4 assumes Red 1; if the alliance then turns out different, select another opmode and then this one again before enabling.</p>
 <p>What the code <strong>can</strong> do at the start is compare the estimate with the pose this routine expects, and do nothing if they disagree:</p>
 <pre class="code"><code>public static String startProblem(Pose2d pose, Pose2d expected, boolean gyroConnected, boolean flywheelIdle)
 {
@@ -196,7 +210,7 @@ drive.resetPose(AllianceFlip.apply(FieldConstants.Blue.Start.MIDDLE));</code></p
     return "ok";
 }</code></pre>
 <p>Keep it with the routines in <code class="inline">Autos</code>. The 0.3 m and 10 degrees are examples. <code class="inline">Rotation2d.minus</code> wraps, so 175 and -175 degrees are only 10 apart. In <code class="inline">start()</code>, schedule the routine only when the answer is <code class="inline">"ok"</code>, and log the answer either way.</p>
-<p>Be clear about what this catches: a pose set for the wrong alliance, a routine that expects a different start, and a second run after the robot has already driven away. It <strong>cannot</strong> catch a robot placed on the wrong spot, because the estimate still holds the start pose. Only a vision measurement accepted before the start (Chapter 60) could move the estimate toward the truth.</p>
+<p>Be clear about what this catches: a pose set for the wrong alliance, and a second run after the robot has already driven away. It <strong>cannot</strong> catch a robot placed on the wrong spot, because the estimate still holds the start pose. Only a vision measurement accepted before the start (Chapter 60) could move the estimate toward the truth.</p>
 <h2>What Runs Between Steps</h2>
 <p>While a routine waits with no command holding the drive, the drive's <strong>default command</strong> runs. If the joystick command were the default set in the <code class="inline">Robot</code> constructor, it would be global, and a leaning stick could move the robot in autonomous. That is why Lesson 57.4 sets it in the <strong>teleop opmode</strong>, and autonomous keeps the <code class="inline">Drive</code>'s own stop command. Lesson 38.5 shows the team's opmode parent classes.</p>
 <h2>Try It Yourself</h2>
@@ -214,7 +228,7 @@ drive.resetPose(AllianceFlip.apply(FieldConstants.Blue.Start.MIDDLE));</code></p
       "<strong>Scheduling in the constructor.</strong> It runs while the robot is disabled, so a command that needs a mechanism is refused.",
       "<strong>Building the routine in the constructor.</strong> Values it reads then, such as a choice or a flipped pose, may be stale at the start.",
       "<strong>No cancel in <code class=\"inline\">end()</code>.</strong> A routine that was only waiting when the robot disabled can carry on when it is enabled again.",
-      "<strong>Resetting the pose when autonomous starts.</strong> The team sets it once at initialization and places the robot.",
+      "<strong>Setting the pose after the first enable.</strong> It is set when the routine is selected. Setting it at the start or end of autonomous throws away what the robot knows.",
       "<strong>Believing the start check proves the robot is in the right place.</strong> It checks the estimate, not the carpet.",
       "<strong>Running the routine a second time without restarting.</strong> The estimate says the robot is somewhere else, and the robot probably is.",
       "<strong>A joystick default command left active in autonomous.</strong> It runs whenever nothing else holds the drive."
@@ -223,7 +237,7 @@ drive.resetPose(AllianceFlip.apply(FieldConstants.Blue.Start.MIDDLE));</code></p
       "Autonomous code is an <code class=\"inline\">@Autonomous</code> opmode: the constructor runs at selection, <code class=\"inline\">start()</code> once at enable, then <code class=\"inline\">periodic()</code>, <code class=\"inline\">end()</code> and <code class=\"inline\">close()</code>.",
       "Build and schedule the routine in <code class=\"inline\">start()</code>, and cancel it in <code class=\"inline\">end()</code>.",
       "A routine scheduled in an opmode is canceled when another opmode is selected, but disabling alone does not cancel a routine that is only waiting.",
-      "Set the pose once at initialization, place the robot, and compare the estimate with the expected start before moving.",
+      "Selecting a routine sets its start pose, before the first enable only; the drive team places the robot, and <code class=\"inline\">start()</code> compares the pose with the expected start before moving.",
       "The start check cannot see a robot that was put on the wrong spot.",
       "The drive's default command runs between steps, so keep the joystick default in teleop."
     ],
@@ -452,12 +466,12 @@ public void start()
 }</code></pre>
 <p>The constructor runs when the opmode is selected, which may be long before the match, and the drive team can change the chooser afterward. A value copied in the constructor, or in the <code class="inline">Robot</code> constructor, is the value from <strong>then</strong>. Reading in <code class="inline">start()</code> takes the value that is there when the robot is enabled.</p>
 <h2>Start Positions</h2>
-<p>The three start spots of the example field are <code class="inline">TOP</code>, <code class="inline">MIDDLE</code> and <code class="inline">BOTTOM</code> (Lesson 46.3). The pose is set <strong>once, when the robot code initializes</strong> (Lesson 58.3), and the robot is placed on that spot. Choosing a routine does not move the pose, and autonomous does not reset it.</p>
-<p>So each routine states the start it was written for, and <code class="inline">start()</code> compares it with the estimate using Lesson 62.1's <code class="inline">startProblem</code>:</p>
+<p>The three start spots of the example field are <code class="inline">TOP</code>, <code class="inline">MIDDLE</code> and <code class="inline">BOTTOM</code> (Lesson 46.3). Selecting a routine sets the pose to the spot that routine starts from, before the first enable (Lessons 58.3 and 62.1), so the drive team must place the robot on that spot. Each opmode calls <code class="inline">robot.startAt(...)</code> with its own spot in its constructor: one routine may start at the middle and another at the top. Autonomous does not reset the pose.</p>
+<p>Each routine also states the start it was written for, and <code class="inline">start()</code> compares it with the estimate using Lesson 62.1's <code class="inline">startProblem</code>:</p>
 <pre class="code"><code>Pose2d expected = AllianceFlip.apply(FieldConstants.Blue.Start.MIDDLE);
 String problem = Autos.startProblem(robot.drive.getPose(), expected,
     robot.drive.isGyroConnected(), robot.flywheel.getState() == Flywheel.State.IDLE);</code></pre>
-<p>In <code class="inline">start()</code>, run the routine only when the answer is <code class="inline">"ok"</code>, for example <code class="inline">routine = problem.equals("ok") ? Autos.scoreThen(robot.drive, robot.flywheel, after) : Autos.doNothing();</code>. A routine written for the top spot, chosen while the pose was set for the middle spot, answers <code class="inline">pose not at start</code> and should not move. (<code class="inline">isGyroConnected</code> is a method on the team's <code class="inline">Drive</code> that returns the gyro's <code class="inline">connected</code> input.) How a team that uses more than one start spot tells the code which one to set at initialization is a procedure to agree with your mentors; this course does not choose it for you.</p>
+<p>In <code class="inline">start()</code>, run the routine only when the answer is <code class="inline">"ok"</code>, for example <code class="inline">routine = problem.equals("ok") ? Autos.scoreThen(robot.drive, robot.flywheel, after) : Autos.doNothing();</code>. If the alliance changed after the routine was selected, the answer is <code class="inline">pose not at start</code> and the robot should not move: select the routine again. (<code class="inline">isGyroConnected</code> is a method on the team's <code class="inline">Drive</code> that returns the gyro's <code class="inline">connected</code> input.)</p>
 <h2>The Alliance Flip</h2>
 <p>Spots are written for blue and flipped <strong>when used</strong> (Lesson 46.4). In this chapter that happens inside <code class="inline">autoDriveCommand</code>, inside <code class="inline">isAt</code>, and where <code class="inline">expected</code> is made in <code class="inline">start()</code>. Nothing chosen on a dashboard needs a "red version": the same choice works for both alliances. Do not flip a pose and keep it in a field, and do not flip it again after a command already did.</p>
 <h2>Showing the Choice to the Drive Team</h2>
@@ -489,7 +503,7 @@ public void disabledPeriodic()
       "<strong>A default that moves.</strong> <code class=\"inline\">getSelected()</code> falls back to it when nothing is chosen, so make it the cautious option.",
       "<strong>A chooser with no default.</strong> <code class=\"inline\">getSelected()</code> returns <code class=\"inline\">null</code>.",
       "<strong>Opmode names that do not say what happens.</strong> \"Auto 2\" tells the drive team nothing.",
-      "<strong>Choosing a routine for one start spot with the pose set for another.</strong> Check the expected start before moving.",
+      "<strong>Choosing a routine for a spot the robot is not on.</strong> The code trusts the drive team. Read the opmode name and check the field view before the match.",
       "<strong>Flipping at startup.</strong> The alliance may not be known yet. Flip when used.",
       "<strong>Never showing the choice.</strong> A wrong choice is found only when the robot drives."
     ],
@@ -497,7 +511,7 @@ public void disabledPeriodic()
       "The Driver Station's opmode list chooses the routine: one <code class=\"inline\">@Autonomous</code> class per routine, with a clear name.",
       "Have a routine that stays still, and decide as a team what the safe fallback is.",
       "Use a <code class=\"inline\">Selectable</code> created once in <code class=\"inline\">Robot</code> for variations, with a cautious default, and read it in <code class=\"inline\">start()</code>.",
-      "Each routine states its expected start pose and checks the estimate against it; the pose is not reset in autonomous.",
+      "Selecting a routine sets its start pose before the first enable; <code class=\"inline\">start()</code> checks the pose, and autonomous does not reset it.",
       "Flip at the moment of use, and show the choice, the expected start and any problem while disabled."
     ],
     prov: "<code class=\"inline\">other-reference-repo</code>: Lesson 25.7 and Lesson 36.3 (opmodes choose autonomous; <code class=\"inline\">Selectable</code>), Lesson 46.3 (<code class=\"inline\">FieldConstants.Blue.Start</code>), Lesson 46.4 (the flip), Lesson 47.4 (<code class=\"inline\">NT4Publisher</code>), Lesson 49.4 (the 2D Field tab), Lesson 58.3 (the start pose) and Lessons 62.1 and 62.2; <code class=\"inline\">Selectable</code> (<code class=\"inline\">add</code>, <code class=\"inline\">addDefault</code>, <code class=\"inline\">getSelected</code> and its fallback), <code class=\"inline\">Tunables.publish</code>, <code class=\"inline\">Autonomous</code> (<code class=\"inline\">name</code>, <code class=\"inline\">group</code>) and <code class=\"inline\">OpModeRobot</code> (no opmode is created when none is selected) were read in allwpilib <code class=\"inline\">v2027.0.0-alpha-8</code> (source jars); the team code was compiled on the course's code checker against stand-ins and was not run; what the Driver Station selects by default was not checked · Deck context: <code class=\"inline\">mechacoder-test/src/lessons/auto-1.js</code>, \"Picking a Routine\" (topics only; it uses <code class=\"inline\">SendableChooser</code> and <code class=\"inline\">SmartDashboard</code>, which WPILib 2027 does not have)"
@@ -509,7 +523,7 @@ public void disabledPeriodic()
 <p>A routine that worked once has been shown to be possible. A routine you can count on works the tenth time, on a tired battery, with the robot placed a little carelessly by someone in a hurry. This lesson is about getting from one to the other: simulate it, log it, budget its time, know what changes from run to run, test it in steps, and read the log when it fails.</p>
 <h2>Simulate First</h2>
 <p>Run every routine in simulation (Lesson 31.3) before it touches the robot. Simulation finds wrong spots, a wrong flip, steps in the wrong order, a missing timeout and an <code class="inline">end()</code> that does not stop things. Run it once as blue and once as red.</p>
-<p>The pose is set once at initialization, so after a run the simulated robot is somewhere else. <strong>Restart the simulation</strong> before the next run, or the start check of Lesson 62.1 will rightly refuse.</p>
+<p>The pose can be set only before the first enable, so after a run the simulated robot is somewhere else. <strong>Restart the simulation</strong> before the next run, or the start check of Lesson 62.1 will rightly refuse.</p>
 <p>Simulate the failures too. Make the simulated flywheel never get ready, or the simulated drive stand still, and watch the routine take the branch you meant it to take. A branch that never ran has not been tested.</p>
 <h2>Log Every Step</h2>
 <p>When a routine misbehaves on the field, nobody was watching the code. Record which routine ran, which step it was on and how it ended (Lesson 47.3):</p>

@@ -9,18 +9,12 @@ Prices API, 2026-10-07) and should be re-checked before a purchase.
 > academy repo `docs/deploy-azure-academy.md` (Web + Piston VMs, codeacademy.dovershockwave.org),
 > `docs/backups.md` (locked WORM backups, daily report email), `docs/data-structure.md` (accounts and
 > rules); shockwave-openproject repo `docs/deploy-azure.md` (OpenProject VM, projects.dovershockwave.org)
-> and `docs/instructor-guide.md` (the bootcamp). Since then: an admin password reset or new account no
+>. Since then: an admin password reset or new account no
 > longer forces a password change unless the admin ticks the box (2026-10-24); OpenProject's Enterprise
 > banners are hidden and its sample projects are private (2026-10-24).
 >
 > **2026-10-25/26:**
 >
-> - **OpenProject bootcamp revamp (built and live):**
->   - 49 lessons, a Practice Season with stage reviews, an Engineering Journal wiki, and an illustrated
->     guide at codeacademy `/bootcamp-guide/`.
->   - Site working days are the meeting days (Mon/Wed/Thu/Sat/Sun).
->   - See shockwave-openproject `docs/bootcamp-revamp.md` (status and every decision) and
->     `docs/instructor-guide.md`.
 > - **Academy:**
 >   - Chapter 1.2 text and narration say the Piston code checker is live.
 >   - 1.1 explains how progress is saved, with **Mark complete** on lessons that have no exercises.
@@ -37,16 +31,13 @@ Prices API, 2026-10-07) and should be re-checked before a purchase.
 >   and the reports and brief are in `docs/parsons-orders/`.
 > - **WPILib version:** the course uses `whenExited` (allwpilib `main`), which isn't in the 2027.0.0-alpha-7
 >   release or our Piston jars yet. Track it in `docs/wpilib-version-tracking.md`.
-> - **Bootcamp:** first real student copy `bootcamp-oliver` (PM track), status reminder on every copy's
->   Overview, and the 1.1 status callout. See shockwave-openproject `docs/bootcamp-revamp.md`.
 > - **Heavy local jobs:** run them under a `systemd-run --user --scope -p MemoryMax=...` cap (a 10-27
 >   out-of-memory crash killed the Claude app).
 >
 > **10-28-2026: Java Tracks.** The academy serves every lesson and worked example of Java I, Java II and
 > Optional Advanced on one page, at `/java-tracks/` (with a PDF), linked from the Tracks page. Rebuild it
 > with the academy's `python3 scripts/library.py` after bumping the submodule. Run it from a regular
-> terminal (Ctrl+Alt+T): the snap Chromium that prints the PDF won't start inside the Claude app. The
-> same applies to the bootcamp guide's PDF.
+> terminal (Ctrl+Alt+T): the snap Chromium that prints the PDF won't start inside the Claude app.
 >
 > **10-28-2026: team number.** Our team is **4546**. Examples 1.2, 5.1, 5.2, 5.4, 5.5, 6.1 and 7.3, lesson 6.1,
 > narrated lesson 6.1 (and its build script) and review ch06 now say 4546 (20 places). **1622** stays where
@@ -58,7 +49,7 @@ Prices API, 2026-10-07) and should be re-checked before a purchase.
 >   through the Azure portal and the old one removed from all 3 VMs; `~/.ssh/config` uses `IdentityAgent none`. See the
 >   academy's `docs/deploy-azure-academy.md` (step 4.4 note).
 > - **OpenProject uploads fixed:** Rails commands run as root had left `/tmp/carrierwave` and `/tmp/op_uploaded_files`
->   root-owned in the container, so uploads failed. Both folders now belong to `app`, and `bootcamp/bootcamp.py` runs
+>   root-owned in the container, so uploads failed. Both folders now belong to `app`, and scripts run
 >   Rails as `app` (`podman exec -u app`). See shockwave-openproject `docs/deploy-azure.md`, Troubleshooting.
 > - **Podman review:** nothing missing. Watch the OpenProject VM's memory (3.8 GB, swap in use); the resize option is in
 >   its deploy doc.
@@ -73,10 +64,10 @@ Prices API, 2026-10-07) and should be re-checked before a purchase.
 > (site rsync only, back end unchanged); live pages checked. Joe to confirm one Run on the live site.
 >
 > **11-10-2026: Library.** Printable docs moved to **https://codeacademy.dovershockwave.org/library/** (an index page, not
-> linked from the app; Joe shares it in Slack): `/library/java-tracks/` and `/library/bootcamp-guide/`, each with its
-> PDF. The "Java Tracks: all on one page" card is gone from Tracks. The old `/java-tracks/` and `/bootcamp-guide/` are
-> redirect pages (the OpenProject wiki still links the old guide address; the repo's wiki seed now has the new one).
-> Academy 9d417ca, shockwave-openproject 36c5e9d. Deployed and checked live.
+> linked from the app; Joe shares it in Slack): `/library/java-tracks/`, with its
+> PDF. The "Java Tracks: all on one page" card is gone from Tracks. The old `/java-tracks/` is a
+> redirect page.
+> Academy 9d417ca. Deployed and checked live.
 >
 > **11-29-2026: Micro-Parsons fix.** Multi-line fragments (a fenced block in a fragment list item) showed blank: 2.5
 > (c, i), 4.1 (h), 4.2 (j), 21 (a, l). Fixed in the app (academy c4fcae5), all 4 solved and checked, deployed.

@@ -38,7 +38,7 @@ narrated lessons (Kokoro TTS). Exercises are Multiple Choice, Micro-Parsons and,
 
 - Ch.1-28: Java and design topics. Ch.29-62: FRC robot programming for WPILib 2027.
 - **Ch.63 (Autonomous II: PathPlanner & Trajectories) is on hold** until PathPlanner supports Commands v3.
-- Back burner: a Competition Day chapter, a capstone, and more mechanism recipes (intake, arm).
+- Back burner: more mechanism recipes (intake, arm).
 - The learning site (lessons, in-browser code checking, accounts) lives in
   [`shockwave-programming-academy`](../shockwave-programming-academy) and is deployed. Sections from Ch.29 on are
   staff-only until a mentor has reviewed them.
