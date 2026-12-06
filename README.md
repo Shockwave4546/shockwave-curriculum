@@ -24,7 +24,7 @@ checking, is a separate repo.
 - **`OUTLINE.md`** — the source of truth. A plain-text chapter/item tree of the entire combined
   curriculum, with CSA/ORACLE/WPILIB/T5817 citations on every item, plus the reasoning behind
   every structural decision (why something moved, was dropped, was merged, is still open).
-- **`curriculum-ledger.html`** — an old formatted view of the outline. No longer maintained (12-05-2026): the tracks
+- **`archive/curriculum-ledger.html`** — an old formatted view of the outline, archived 12-06-2026 and no longer maintained: the tracks
   on the learning site show the table of contents.
 - **`docs/exercise-authoring-conventions.md`** — the rules for authoring `examples/` (worked
   examples) and `exercises/` (Multiple Choice, Micro-Parsons and Coding) content: the complexity rubric,

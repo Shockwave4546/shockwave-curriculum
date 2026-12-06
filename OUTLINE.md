@@ -18,7 +18,7 @@ time; that constraint doesn't apply to solo learners here.
 ## Combined Learning Path — v15
 
 **This file is the source of truth.** The learning site's tracks show the table of contents. The older "Curriculum
-Ledger" page (`curriculum-ledger.html` and its published copy) is **no longer maintained** (12-05-2026): do not sync or
+Ledger" page (`archive/curriculum-ledger.html`) is archived and **no longer maintained** (12-05-2026): do not sync or
 republish it.
 
 **Numbering rule**: every chapter number is a pure organizational label — it never carries a
